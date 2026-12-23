@@ -1,0 +1,26 @@
+{
+  "$description": "Text recipes (data-text on any element): the steps of a card's or a section's words, so a title is clearly a title and a label clearly a label (the original's small, uppercase, tracked labels). Each reads the type scale; a family may give its titles and labels a face of its own (retro vector's mono), and the person's legibility type set wins over every family.",
+  "$extensions": {
+    "coldlight.texts": {
+      "eyebrow": "A small, uppercase, tracked, quiet label over a title: what kind of thing this is (FLAT, MACHINE, STEP 2).",
+      "title": "The title of a card or a tile: bold and a clear step above its body.",
+      "body": "The words under a title: a step smaller, and quieter."
+    }
+  },
+  "text": {
+    "eyebrow": {
+      "font": { "$type": "string", "$value": "{weight.medium} {step.-2}/{leading.normal} {font.ui}", "$description": "An eyebrow's face and size: the smallest step, medium weight." },
+      "tracking": { "$type": "dimension", "$value": "0.08em", "$description": "An eyebrow's letter spacing: open, so small capitals read." },
+      "case": { "$type": "string", "$value": "uppercase", "$description": "An eyebrow is set in capitals." },
+      "ink": { "$type": "color", "$value": "{color.fg.muted}", "$description": "An eyebrow's colour: quiet." }
+    },
+    "title": {
+      "font": { "$type": "string", "$value": "{type.title}", "$description": "A card's or tile's title: the title step, bold." },
+      "ink": { "$type": "color", "$value": "{color.fg.default}", "$description": "A title's colour." }
+    },
+    "body": {
+      "font": { "$type": "string", "$value": "{type.small}", "$description": "The words under a title: the small step." },
+      "ink": { "$type": "color", "$value": "{color.fg.muted}", "$description": "The words under a title: quiet." }
+    }
+  }
+}

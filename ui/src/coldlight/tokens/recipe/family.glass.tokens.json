@@ -1,5 +1,5 @@
 {
-  "$description": "Glass (the original's glass presets, ADR 0014 point 2), in the operator's palette: frosted panes with a lit top edge, a sheen across them, a spring rim and a cyber glow, over a backdrop (with data-backdrop=\"grid\", the operator's glass/cyber). Only what floats blurs (the budget: four blurred layers a viewport); the cards of a section over a backdrop are frost, the backdrop showing through softened, every word measured over it. A glass section with no backdrop is refused (testing/effects.ts).",
+  "$description": "Glass (the original's glass presets, ADR 0014 point 2), in the operator's palette: frosted panes with a hairline lit edge (brighter along the top), a sheen across them and a soft halo behind each, the glow outside the edge, over a backdrop (with data-backdrop=\"grid\", the operator's glass/cyber). Only what floats blurs (the budget: four blurred layers a viewport); the cards of a section over a backdrop are frost, the backdrop showing through softened, every word measured over it. A glass section with no backdrop is refused (testing/effects.ts).",
   "$extensions": {
     "coldlight.family": {
       "label": "Glass / cyber",
@@ -14,7 +14,7 @@
       "highlight": { "$value": "inset 0 0.0625rem 0 0 {color.glass.highlight}" },
       "key": { "$value": "0 0.625rem 1.75rem -0.625rem {color.depth.key}" },
       "fill": { "$value": "0 0 1.25rem -0.125rem {color.glow.spring}" },
-      "rim": { "$value": "0 0 0 0.0625rem {color.depth.rim}" },
+      "rim": { "$value": "0 0 0 0 transparent" },
       "ambient": { "$value": "0 1.25rem 3rem -1.25rem {color.depth.ambient}" }
     }
   },
@@ -27,7 +27,9 @@
       "fill": { "$value": "{color.glass.frost}" },
       "image": { "$value": "{glass.sheen}" },
       "edge": { "$value": "{color.glass.edge-strong}" },
-      "radius": { "$value": "{radius.xl}" }
+      "radius": { "$value": "{radius.xl}" },
+      "shadow": { "$value": "{depth.raised}, {glow.halo}" },
+      "shadow-lit": { "$value": "{depth.overlay}" }
     },
     "deep": {
       "fill": { "$value": "{color.glass.strong}" },
@@ -36,21 +38,24 @@
     },
     "minimal": {
       "edge": { "$value": "{color.glass.edge-strong}" },
-      "radius": { "$value": "{radius.xl}" }
+      "radius": { "$value": "{radius.xl}" },
+      "shadow-lit": { "$value": "{depth.rest}" }
     },
     "solid": {
       "fill": { "$value": "{color.glass.frost}" },
       "image": { "$value": "{glass.sheen}" },
       "edge": { "$value": "{color.glass.edge-strong}" },
       "radius": { "$value": "{radius.xl}" },
-      "shadow": { "$value": "{depth.part.highlight}, {depth.rest}" }
+      "shadow": { "$value": "{depth.part.highlight}, {depth.rest}, {glow.halo}" },
+      "shadow-lit": { "$value": "{depth.raised}" }
     },
     "glow": {
       "fill": { "$value": "{color.glass.frost}" },
       "image": { "$value": "{glass.sheen}" },
       "edge": { "$value": "{color.accent.fg}" },
       "radius": { "$value": "{radius.xl}" },
-      "shadow": { "$value": "{depth.part.highlight}, {depth.rest}" }
+      "shadow": { "$value": "{depth.part.highlight}, {depth.rest}" },
+      "shadow-lit": { "$value": "{depth.raised}" }
     },
     "muted": {
       "fill": { "$value": "{color.glass.frost}" },
@@ -86,6 +91,6 @@
   "float": {
     "fill": { "$value": "{color.glass.strong}" },
     "edge": { "$value": "{color.glass.edge-strong}" },
-    "shadow": { "$value": "{depth.float}, 0 0 2rem -0.5rem {color.glow.spring}" }
+    "shadow": { "$value": "{depth.float}, 0 0 2.5rem -0.75rem {color.glow.spring}" }
   }
 }

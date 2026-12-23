@@ -1,12 +1,12 @@
 {
   "button": {
-    "$description": "Button's variants as data (components D8): for each tone and emphasis, what each layer wears at rest and lit (under a pointer or keyboard focus; pressed wears lit, and the motion differs, motion/interaction.ts). Layers: surface (the fill; surface-end makes it a gradient), edge, label, icon, wave (the light spreading from a press), sheen (the pointer's light) and glow (the light it gives off, which the family's control depth draws: the spring for the main action, coral for one that destroys). The token build writes each variant's block, its TypeScript type and its catalog entry, and checks every label and icon against its surface, in each state and mode.",
+    "$description": "Button's variants as data (components D8): for each tone and emphasis, what each layer wears at rest, lit (under a pointer or keyboard focus: the same fill or a richer one, never paler; pressed wears lit, and the motion differs, motion/interaction.ts) and disabled (dimmed toward the surface in its own hue, its words quiet but legible). Layers: surface (the fill; surface-end makes it a gradient), edge, label, icon, wave (the light spreading from a press), sheen (the pointer's light) and glow (the light it gives off, which the family's control depth draws: the spring for the main action, coral for one that destroys). The token build writes each variant's block, its TypeScript type and its catalog entry, and checks every label and icon against its surface, in each state and mode.",
     "$type": "color",
     "$extensions": {
       "coldlight.variants": {
         "attribute": "data-cl-button",
         "axes": ["tone", "emphasis"],
-        "states": ["rest", "lit"],
+        "states": ["rest", "lit", "disabled"],
         "layers": ["surface", "surface-end", "edge", "label", "icon", "wave", "sheen", "glow"],
         "cssNames": { "sheen": "sheen-color" },
         "shared": { "toggle-on": "data-cl-button-state=\"on\"" },
@@ -33,6 +33,12 @@
           "edge": { "$value": "{color.action.fill-lit}" },
           "label": { "$value": "{color.action.on-fill-lit}" },
           "icon": { "$value": "{color.action.on-fill-lit}" }
+        },
+        "disabled": {
+          "surface": { "$value": "{color.bg.soft}" },
+          "edge": { "$value": "{color.bg.soft}" },
+          "label": { "$value": "{color.fg.muted}" },
+          "icon": { "$value": "{color.fg.muted}" }
         }
       },
       "outline": {
@@ -50,6 +56,12 @@
           "edge": { "$value": "{color.accent.fg}" },
           "label": { "$value": "{color.accent.fg}" },
           "icon": { "$value": "{color.accent.fg}" }
+        },
+        "disabled": {
+          "surface": { "$value": "{color.bg.surface}" },
+          "edge": { "$value": "{color.border.default}" },
+          "label": { "$value": "{color.fg.muted}" },
+          "icon": { "$value": "{color.fg.muted}" }
         }
       },
       "quiet": {
@@ -67,6 +79,12 @@
           "edge": { "$value": "{color.none}" },
           "label": { "$value": "{color.accent.fg}" },
           "icon": { "$value": "{color.accent.fg}" }
+        },
+        "disabled": {
+          "surface": { "$value": "{color.none}" },
+          "edge": { "$value": "{color.none}" },
+          "label": { "$value": "{color.fg.muted}" },
+          "icon": { "$value": "{color.fg.muted}" }
         }
       }
     },
@@ -87,6 +105,12 @@
           "edge": { "$value": "{color.action.fill-lit}" },
           "label": { "$value": "{color.action.on-fill-lit}" },
           "icon": { "$value": "{color.action.on-fill-lit}" }
+        },
+        "disabled": {
+          "surface": { "$value": "{color.action.off}" },
+          "edge": { "$value": "{color.action.off}" },
+          "label": { "$value": "{color.fg.muted}" },
+          "icon": { "$value": "{color.fg.muted}" }
         }
       },
       "outline": {
@@ -104,6 +128,12 @@
           "edge": { "$value": "{color.accent.fg-lit}" },
           "label": { "$value": "{color.accent.fg-lit}" },
           "icon": { "$value": "{color.accent.fg-lit}" }
+        },
+        "disabled": {
+          "surface": { "$value": "{color.bg.surface}" },
+          "edge": { "$value": "{color.accent.subtle}" },
+          "label": { "$value": "{color.fg.muted}" },
+          "icon": { "$value": "{color.fg.muted}" }
         }
       },
       "quiet": {
@@ -121,6 +151,12 @@
           "edge": { "$value": "{color.none}" },
           "label": { "$value": "{color.accent.fg-lit}" },
           "icon": { "$value": "{color.accent.fg-lit}" }
+        },
+        "disabled": {
+          "surface": { "$value": "{color.none}" },
+          "edge": { "$value": "{color.none}" },
+          "label": { "$value": "{color.fg.muted}" },
+          "icon": { "$value": "{color.fg.muted}" }
         }
       }
     },
@@ -141,6 +177,12 @@
           "edge": { "$value": "{color.danger.fill-lit}" },
           "label": { "$value": "{color.danger.on-fill-lit}" },
           "icon": { "$value": "{color.danger.on-fill-lit}" }
+        },
+        "disabled": {
+          "surface": { "$value": "{color.danger.subtle}" },
+          "edge": { "$value": "{color.danger.subtle}" },
+          "label": { "$value": "{color.fg.muted}" },
+          "icon": { "$value": "{color.fg.muted}" }
         }
       },
       "outline": {
@@ -158,6 +200,12 @@
           "edge": { "$value": "{color.danger.fg-lit}" },
           "label": { "$value": "{color.danger.fg-lit}" },
           "icon": { "$value": "{color.danger.fg-lit}" }
+        },
+        "disabled": {
+          "surface": { "$value": "{color.bg.surface}" },
+          "edge": { "$value": "{color.danger.subtle}" },
+          "label": { "$value": "{color.fg.muted}" },
+          "icon": { "$value": "{color.fg.muted}" }
         }
       },
       "quiet": {
@@ -175,6 +223,12 @@
           "edge": { "$value": "{color.none}" },
           "label": { "$value": "{color.danger.fg-lit}" },
           "icon": { "$value": "{color.danger.fg-lit}" }
+        },
+        "disabled": {
+          "surface": { "$value": "{color.none}" },
+          "edge": { "$value": "{color.none}" },
+          "label": { "$value": "{color.fg.muted}" },
+          "icon": { "$value": "{color.fg.muted}" }
         }
       }
     },
@@ -197,6 +251,13 @@
           "edge": { "$value": "{color.brand.end}" },
           "label": { "$value": "{color.brand.on-fill}" },
           "icon": { "$value": "{color.brand.on-fill}" }
+        },
+        "disabled": {
+          "surface": { "$value": "{color.accent.subtle}" },
+          "surface-end": { "$value": "{color.accent.subtle}" },
+          "edge": { "$value": "{color.accent.subtle}" },
+          "label": { "$value": "{color.fg.muted}" },
+          "icon": { "$value": "{color.fg.muted}" }
         }
       }
     },

@@ -2779,7 +2779,7 @@
     {
       "name": "atkinson",
       "label": "Atkinson Hyperlegible",
-      "about": "Atkinson Hyperlegible Next and Mono, from the Braille Institute, for low vision: no two letters alike (I, l and 1; O and 0)."
+      "about": "Atkinson Hyperlegible Next and Mono, from the Braille Institute, for low vision: no two letters alike (I, l and 1; O and 0). A legibility set: its faces win over every family's, retro vector's mono titles too."
     },
     {
       "name": "geist",
@@ -2806,7 +2806,7 @@
     {
       "name": "chrome",
       "label": "Chrome",
-      "about": "Liquid metal: a sheen across each surface, a specular top edge and a turned foot.",
+      "about": "Brushed metal: lighter than the page, a specular sheen across it and a bright top edge.",
       "original": "chrome",
       "needsBackdrop": false
     },
@@ -2834,7 +2834,7 @@
     {
       "name": "retro",
       "label": "Retro vector",
-      "about": "Thick ink edges, stepped corners and hard offset shadows, answering a touch in steps.",
+      "about": "Thick ink edges, stepped corners and hard offset shadows on lime panels, mono titles and labels, answering a touch in steps.",
       "original": "retro",
       "needsBackdrop": false
     },
@@ -2960,6 +2960,20 @@
     {
       "name": "muted",
       "about": "Dimmed: secondary, or not yet ready."
+    }
+  ],
+  "texts": [
+    {
+      "name": "eyebrow",
+      "about": "A small, uppercase, tracked, quiet label over a title: what kind of thing this is (FLAT, MACHINE, STEP 2)."
+    },
+    {
+      "name": "title",
+      "about": "The title of a card or a tile: bold and a clear step above its body."
+    },
+    {
+      "name": "body",
+      "about": "The words under a title: a step smaller, and quieter."
     }
   ],
   "tiers": [
@@ -3601,9 +3615,9 @@
       "css": "--cl-color-action-fill-lit",
       "layer": "semantic",
       "type": "color",
-      "description": "An action under the pointer.",
-      "value": "#2e4c3e",
-      "dark": "#ddf7be"
+      "description": "An action under the pointer: the same ink, a touch richer (deep spring), never paler.",
+      "value": "#15260f",
+      "dark": "#abdf75"
     },
     {
       "name": "color.action.on-fill-lit",
@@ -3612,7 +3626,16 @@
       "type": "color",
       "description": "A label and its icon on an action or neutral fill when the control answers a hand: hover or focus lights the label, then the icon.",
       "value": "#68e4ad",
-      "dark": "#2b6a12"
+      "dark": "#2a4420"
+    },
+    {
+      "name": "color.action.off",
+      "css": "--cl-color-action-off",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The main action when it cannot be pressed: dimmed toward the surface in its own hue (ink to the soft ground in light, spring to deep spring in dark).",
+      "value": "#e2eed6",
+      "dark": "#2a4420"
     },
     {
       "name": "color.success.fg",
@@ -3718,9 +3741,9 @@
       "css": "--cl-color-danger-fill-lit",
       "layer": "semantic",
       "type": "color",
-      "description": "A solid danger control under a pointer or keyboard focus.",
+      "description": "A solid danger control under a pointer or keyboard focus: richer, never paler.",
       "value": "#733238",
-      "dark": "#f4babf"
+      "dark": "#e66570"
     },
     {
       "name": "color.danger.on-fill-lit",
@@ -4003,7 +4026,7 @@
       "type": "color",
       "description": "The light side of a carved or raised neumorphic surface.",
       "value": "#f8fcf2",
-      "dark": "rgba(46, 76, 62, 0.6)"
+      "dark": "rgba(74, 94, 80, 0.5)"
     },
     {
       "name": "color.neu.shade",
@@ -4012,7 +4035,7 @@
       "type": "color",
       "description": "The shaded side of a carved or raised neumorphic surface.",
       "value": "rgba(163, 191, 171, 0.6)",
-      "dark": "rgba(2, 10, 6, 0.62)"
+      "dark": "rgba(2, 10, 6, 0.85)"
     },
     {
       "name": "color.glass.strong",
@@ -4030,7 +4053,7 @@
       "type": "color",
       "description": "Frost: a card over a section's backdrop, with no blur.",
       "value": "rgba(248, 252, 242, 0.56)",
-      "dark": "rgba(26, 49, 40, 0.78)"
+      "dark": "rgba(26, 49, 40, 0.66)"
     },
     {
       "name": "color.glass.veil",
@@ -4048,7 +4071,7 @@
       "type": "color",
       "description": "Glass's inner top highlight, the line that says it is a pane.",
       "value": "rgba(248, 252, 242, 0.9)",
-      "dark": "rgba(204, 252, 147, 0.24)"
+      "dark": "rgba(204, 252, 147, 0.4)"
     },
     {
       "name": "color.glass.sheen",
@@ -4065,8 +4088,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "Glass's edge over a backdrop.",
-      "value": "rgba(59, 122, 20, 0.32)",
-      "dark": "rgba(204, 252, 147, 0.28)"
+      "value": "rgba(59, 122, 20, 0.24)",
+      "dark": "rgba(204, 252, 147, 0.2)"
     },
     {
       "name": "color.glass.solid",
@@ -4201,7 +4224,7 @@
       "type": "color",
       "description": "Liquid metal's highlight stop: where the light catches it.",
       "value": "#f8fcf2",
-      "dark": "#2e4c3e"
+      "dark": "#4a5e50"
     },
     {
       "name": "color.chrome.mid",
@@ -4209,8 +4232,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "Liquid metal's middle stop.",
-      "value": "#ecf4e2",
-      "dark": "#1a3128"
+      "value": "#e2eed6",
+      "dark": "#2e4c3e"
     },
     {
       "name": "color.chrome.lo",
@@ -4219,7 +4242,88 @@
       "type": "color",
       "description": "Liquid metal's low stop: where it turns from the light.",
       "value": "#d0e0c2",
-      "dark": "#132620"
+      "dark": "#1a3128"
+    },
+    {
+      "name": "color.chrome.band",
+      "css": "--cl-color-chrome-band",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The second band of light across the metal.",
+      "value": "#ecf4e2",
+      "dark": "#2e4c3e"
+    },
+    {
+      "name": "color.chrome.grain",
+      "css": "--cl-color-chrome-grain",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Brushed metal's grain.",
+      "value": "rgba(248, 252, 242, 0.35)",
+      "dark": "rgba(163, 191, 171, 0.07)"
+    },
+    {
+      "name": "color.chrome.shine",
+      "css": "--cl-color-chrome-shine",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Liquid metal's bright top edge.",
+      "value": "#f8fcf2",
+      "dark": "rgba(208, 224, 194, 0.55)"
+    },
+    {
+      "name": "color.chrome.edge",
+      "css": "--cl-color-chrome-edge",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Liquid metal's turned edge.",
+      "value": "#a3bfab",
+      "dark": "#758d7c"
+    },
+    {
+      "name": "color.chrome.muted",
+      "css": "--cl-color-chrome-muted",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Quieter words on metal, stronger than the page's muted so they hold 4.5:1.",
+      "value": "#2e4c3e",
+      "dark": "#d0e0c2"
+    },
+    {
+      "name": "color.retro.fill",
+      "css": "--cl-color-retro-fill",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A retro panel's lime fill.",
+      "value": "#c5ef5d",
+      "dark": "#2c3515"
+    },
+    {
+      "name": "color.retro.shadow",
+      "css": "--cl-color-retro-shadow",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Retro's hard offset shadow: ink in light, deep lime in dark.",
+      "value": "#11211a",
+      "dark": "#536427"
+    },
+    {
+      "name": "color.retro.accent",
+      "css": "--cl-color-retro-accent",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Retro's lit edge and its glow: lime.",
+      "value": "#536427",
+      "dark": "#c5ef5d"
+    },
+    {
+      "name": "color.retro.edge",
+      "css": "--cl-color-retro-edge",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Retro's thick edge: ink in light, bright lime in dark.",
+      "value": "#11211a",
+      "dark": "#c5ef5d"
     },
     {
       "name": "font.ui",
@@ -4426,8 +4530,8 @@
       "layer": "component",
       "type": "color",
       "description": "",
-      "value": "#2e4c3e",
-      "dark": "#ddf7be"
+      "value": "#15260f",
+      "dark": "#abdf75"
     },
     {
       "name": "button.neutral.solid.lit.edge",
@@ -4435,8 +4539,8 @@
       "layer": "component",
       "type": "color",
       "description": "",
-      "value": "#2e4c3e",
-      "dark": "#ddf7be"
+      "value": "#15260f",
+      "dark": "#abdf75"
     },
     {
       "name": "button.neutral.solid.lit.label",
@@ -4445,7 +4549,7 @@
       "type": "color",
       "description": "",
       "value": "#68e4ad",
-      "dark": "#2b6a12"
+      "dark": "#2a4420"
     },
     {
       "name": "button.neutral.solid.lit.icon",
@@ -4454,7 +4558,43 @@
       "type": "color",
       "description": "",
       "value": "#68e4ad",
-      "dark": "#2b6a12"
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.neutral.solid.disabled.surface",
+      "css": "--cl-button-neutral-solid-disabled-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#e2eed6",
+      "dark": "#132620"
+    },
+    {
+      "name": "button.neutral.solid.disabled.edge",
+      "css": "--cl-button-neutral-solid-disabled-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#e2eed6",
+      "dark": "#132620"
+    },
+    {
+      "name": "button.neutral.solid.disabled.label",
+      "css": "--cl-button-neutral-solid-disabled-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "button.neutral.solid.disabled.icon",
+      "css": "--cl-button-neutral-solid-disabled-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
     },
     {
       "name": "button.neutral.outline.rest.surface",
@@ -4555,6 +4695,42 @@
       "dark": "#ccfc93"
     },
     {
+      "name": "button.neutral.outline.disabled.surface",
+      "css": "--cl-button-neutral-outline-disabled-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "button.neutral.outline.disabled.edge",
+      "css": "--cl-button-neutral-outline-disabled-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#d0e0c2",
+      "dark": "#2e4c3e"
+    },
+    {
+      "name": "button.neutral.outline.disabled.label",
+      "css": "--cl-button-neutral-outline-disabled-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "button.neutral.outline.disabled.icon",
+      "css": "--cl-button-neutral-outline-disabled-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
       "name": "button.neutral.quiet.rest.surface",
       "css": "--cl-button-neutral-quiet-rest-surface",
       "layer": "component",
@@ -4650,6 +4826,40 @@
       "dark": "#ccfc93"
     },
     {
+      "name": "button.neutral.quiet.disabled.surface",
+      "css": "--cl-button-neutral-quiet-disabled-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.neutral.quiet.disabled.edge",
+      "css": "--cl-button-neutral-quiet-disabled-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.neutral.quiet.disabled.label",
+      "css": "--cl-button-neutral-quiet-disabled-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "button.neutral.quiet.disabled.icon",
+      "css": "--cl-button-neutral-quiet-disabled-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
       "name": "button.accent.solid.rest.surface",
       "css": "--cl-button-accent-solid-rest-surface",
       "layer": "component",
@@ -4718,8 +4928,8 @@
       "layer": "component",
       "type": "color",
       "description": "",
-      "value": "#2e4c3e",
-      "dark": "#ddf7be"
+      "value": "#15260f",
+      "dark": "#abdf75"
     },
     {
       "name": "button.accent.solid.lit.edge",
@@ -4727,8 +4937,8 @@
       "layer": "component",
       "type": "color",
       "description": "",
-      "value": "#2e4c3e",
-      "dark": "#ddf7be"
+      "value": "#15260f",
+      "dark": "#abdf75"
     },
     {
       "name": "button.accent.solid.lit.label",
@@ -4737,7 +4947,7 @@
       "type": "color",
       "description": "",
       "value": "#68e4ad",
-      "dark": "#2b6a12"
+      "dark": "#2a4420"
     },
     {
       "name": "button.accent.solid.lit.icon",
@@ -4746,7 +4956,43 @@
       "type": "color",
       "description": "",
       "value": "#68e4ad",
-      "dark": "#2b6a12"
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.accent.solid.disabled.surface",
+      "css": "--cl-button-accent-solid-disabled-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#e2eed6",
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.accent.solid.disabled.edge",
+      "css": "--cl-button-accent-solid-disabled-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#e2eed6",
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.accent.solid.disabled.label",
+      "css": "--cl-button-accent-solid-disabled-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "button.accent.solid.disabled.icon",
+      "css": "--cl-button-accent-solid-disabled-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
     },
     {
       "name": "button.accent.outline.rest.surface",
@@ -4847,6 +5093,42 @@
       "dark": "#ddf7be"
     },
     {
+      "name": "button.accent.outline.disabled.surface",
+      "css": "--cl-button-accent-outline-disabled-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "button.accent.outline.disabled.edge",
+      "css": "--cl-button-accent-outline-disabled-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ddf7be",
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.accent.outline.disabled.label",
+      "css": "--cl-button-accent-outline-disabled-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "button.accent.outline.disabled.icon",
+      "css": "--cl-button-accent-outline-disabled-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
       "name": "button.accent.quiet.rest.surface",
       "css": "--cl-button-accent-quiet-rest-surface",
       "layer": "component",
@@ -4942,6 +5224,40 @@
       "dark": "#ddf7be"
     },
     {
+      "name": "button.accent.quiet.disabled.surface",
+      "css": "--cl-button-accent-quiet-disabled-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.accent.quiet.disabled.edge",
+      "css": "--cl-button-accent-quiet-disabled-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.accent.quiet.disabled.label",
+      "css": "--cl-button-accent-quiet-disabled-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "button.accent.quiet.disabled.icon",
+      "css": "--cl-button-accent-quiet-disabled-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
       "name": "button.danger.solid.rest.surface",
       "css": "--cl-button-danger-solid-rest-surface",
       "layer": "component",
@@ -5011,7 +5327,7 @@
       "type": "color",
       "description": "",
       "value": "#733238",
-      "dark": "#f4babf"
+      "dark": "#e66570"
     },
     {
       "name": "button.danger.solid.lit.edge",
@@ -5020,7 +5336,7 @@
       "type": "color",
       "description": "",
       "value": "#733238",
-      "dark": "#f4babf"
+      "dark": "#e66570"
     },
     {
       "name": "button.danger.solid.lit.label",
@@ -5039,6 +5355,42 @@
       "description": "",
       "value": "#fce9eb",
       "dark": "#2e1416"
+    },
+    {
+      "name": "button.danger.solid.disabled.surface",
+      "css": "--cl-button-danger-solid-disabled-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#fce9eb",
+      "dark": "#2e1416"
+    },
+    {
+      "name": "button.danger.solid.disabled.edge",
+      "css": "--cl-button-danger-solid-disabled-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#fce9eb",
+      "dark": "#2e1416"
+    },
+    {
+      "name": "button.danger.solid.disabled.label",
+      "css": "--cl-button-danger-solid-disabled-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "button.danger.solid.disabled.icon",
+      "css": "--cl-button-danger-solid-disabled-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
     },
     {
       "name": "button.danger.outline.rest.surface",
@@ -5139,6 +5491,42 @@
       "dark": "#f4babf"
     },
     {
+      "name": "button.danger.outline.disabled.surface",
+      "css": "--cl-button-danger-outline-disabled-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "button.danger.outline.disabled.edge",
+      "css": "--cl-button-danger-outline-disabled-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#fce9eb",
+      "dark": "#2e1416"
+    },
+    {
+      "name": "button.danger.outline.disabled.label",
+      "css": "--cl-button-danger-outline-disabled-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "button.danger.outline.disabled.icon",
+      "css": "--cl-button-danger-outline-disabled-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
       "name": "button.danger.quiet.rest.surface",
       "css": "--cl-button-danger-quiet-rest-surface",
       "layer": "component",
@@ -5232,6 +5620,40 @@
       "description": "",
       "value": "#733238",
       "dark": "#f4babf"
+    },
+    {
+      "name": "button.danger.quiet.disabled.surface",
+      "css": "--cl-button-danger-quiet-disabled-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.danger.quiet.disabled.edge",
+      "css": "--cl-button-danger-quiet-disabled-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.danger.quiet.disabled.label",
+      "css": "--cl-button-danger-quiet-disabled-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "button.danger.quiet.disabled.icon",
+      "css": "--cl-button-danger-quiet-disabled-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
     },
     {
       "name": "button.brand.solid.rest.surface",
@@ -5339,6 +5761,51 @@
       "type": "color",
       "description": "",
       "value": "#11211a"
+    },
+    {
+      "name": "button.brand.solid.disabled.surface",
+      "css": "--cl-button-brand-solid-disabled-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ddf7be",
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.brand.solid.disabled.surface-end",
+      "css": "--cl-button-brand-solid-disabled-surface-end",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ddf7be",
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.brand.solid.disabled.edge",
+      "css": "--cl-button-brand-solid-disabled-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ddf7be",
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.brand.solid.disabled.label",
+      "css": "--cl-button-brand-solid-disabled-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "button.brand.solid.disabled.icon",
+      "css": "--cl-button-brand-solid-disabled-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
     },
     {
       "name": "button.toggle-on.rest.surface",
@@ -5526,8 +5993,8 @@
       "layer": "component",
       "type": "color",
       "description": "",
-      "value": "#2e4c3e",
-      "dark": "#ddf7be"
+      "value": "#15260f",
+      "dark": "#abdf75"
     },
     {
       "name": "switch.on.lit.edge",
@@ -5535,8 +6002,8 @@
       "layer": "component",
       "type": "color",
       "description": "",
-      "value": "#2e4c3e",
-      "dark": "#ddf7be"
+      "value": "#15260f",
+      "dark": "#abdf75"
     },
     {
       "name": "switch.on.lit.knob",
@@ -5545,7 +6012,7 @@
       "type": "color",
       "description": "",
       "value": "#68e4ad",
-      "dark": "#2b6a12"
+      "dark": "#2a4420"
     },
     {
       "name": "switch.on.lit.mark",
@@ -5553,8 +6020,8 @@
       "layer": "component",
       "type": "color",
       "description": "",
-      "value": "#2e4c3e",
-      "dark": "#ddf7be"
+      "value": "#15260f",
+      "dark": "#abdf75"
     },
     {
       "name": "bevel.off",
@@ -5744,6 +6211,33 @@
       "dark": "inset 0 0.125rem 0.3125rem 0 rgba(2, 10, 6, 0.5), inset 0 -0.0625rem 0 0 rgba(204, 252, 147, 0.14)"
     },
     {
+      "name": "depth.soft.rest",
+      "css": "--cl-depth-soft-rest",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "One soft shadow: standing on the page.",
+      "value": "0 0.125rem 0.375rem -0.0625rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 0.125rem 0.375rem -0.0625rem rgba(2, 10, 6, 0.55)"
+    },
+    {
+      "name": "depth.soft.raised",
+      "css": "--cl-depth-soft-raised",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "One soft shadow: raised off the page.",
+      "value": "0 0.5rem 1.25rem -0.375rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 0.5rem 1.25rem -0.375rem rgba(2, 10, 6, 0.55)"
+    },
+    {
+      "name": "depth.soft.overlay",
+      "css": "--cl-depth-soft-overlay",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "One soft shadow: the deepest, under a hand or over the page.",
+      "value": "0 1rem 2rem -0.5rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 1rem 2rem -0.5rem rgba(2, 10, 6, 0.55)"
+    },
+    {
       "name": "text-depth.offset",
       "css": "--cl-text-depth-offset",
       "layer": "composite",
@@ -5920,6 +6414,15 @@
       "description": "A two-ring spring halo, tight and wide (the original's glow at full strength).",
       "value": "0 0 0.75rem 0 rgba(76, 138, 20, 0.34), 0 0 2.5rem 0.25rem rgba(76, 138, 20, 0.34)",
       "dark": "0 0 0.75rem 0 rgba(204, 252, 147, 0.32), 0 0 2.5rem 0.25rem rgba(204, 252, 147, 0.32)"
+    },
+    {
+      "name": "glow.halo",
+      "css": "--cl-glow-halo",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "The faint light a glass pane gives off over its backdrop's halo: the pane sits in the light behind it, it does not glow itself.",
+      "value": "0 0 1.75rem -0.375rem rgba(65, 143, 108, 0.3)",
+      "dark": "0 0 1.75rem -0.375rem rgba(104, 228, 173, 0.32)"
     },
     {
       "name": "spring.press",
@@ -6106,8 +6609,8 @@
       "layer": "recipe",
       "type": "shadow",
       "description": "An elevated surface's depth.",
-      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
-      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+      "value": "0 0.5rem 1.25rem -0.375rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 0.5rem 1.25rem -0.375rem rgba(2, 10, 6, 0.55)"
     },
     {
       "name": "preset.elevated.shadow-lit",
@@ -6115,8 +6618,8 @@
       "layer": "recipe",
       "type": "shadow",
       "description": "An elevated surface's depth under a hand.",
-      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 1.5rem 3rem -1rem rgba(14, 29, 23, 0.16), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2)",
-      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 1.5rem 3rem -1rem rgba(2, 10, 6, 0.55), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62)"
+      "value": "0 1rem 2rem -0.5rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 1rem 2rem -0.5rem rgba(2, 10, 6, 0.55)"
     },
     {
       "name": "preset.elevated.filter",
@@ -6268,8 +6771,8 @@
       "layer": "recipe",
       "type": "shadow",
       "description": "A minimal surface's depth under a hand.",
-      "value": "0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
-      "dark": "0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+      "value": "0 0.125rem 0.375rem -0.0625rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 0.125rem 0.375rem -0.0625rem rgba(2, 10, 6, 0.55)"
     },
     {
       "name": "preset.minimal.filter",
@@ -6336,8 +6839,8 @@
       "layer": "recipe",
       "type": "shadow",
       "description": "The usual card's depth: standing on the page.",
-      "value": "0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
-      "dark": "0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+      "value": "0 0.125rem 0.375rem -0.0625rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 0.125rem 0.375rem -0.0625rem rgba(2, 10, 6, 0.55)"
     },
     {
       "name": "preset.solid.shadow-lit",
@@ -6345,8 +6848,8 @@
       "layer": "recipe",
       "type": "shadow",
       "description": "The usual card's depth under a hand: it rises.",
-      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
-      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+      "value": "0 0.5rem 1.25rem -0.375rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 0.5rem 1.25rem -0.375rem rgba(2, 10, 6, 0.55)"
     },
     {
       "name": "preset.solid.filter",
@@ -6413,8 +6916,8 @@
       "layer": "recipe",
       "type": "shadow",
       "description": "A lit surface's depth (its halo is its own layer).",
-      "value": "0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
-      "dark": "0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+      "value": "0 0.125rem 0.375rem -0.0625rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 0.125rem 0.375rem -0.0625rem rgba(2, 10, 6, 0.55)"
     },
     {
       "name": "preset.glow.shadow-lit",
@@ -6422,8 +6925,8 @@
       "layer": "recipe",
       "type": "shadow",
       "description": "A lit surface's depth under a hand.",
-      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
-      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+      "value": "0 0.5rem 1.25rem -0.375rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 0.5rem 1.25rem -0.375rem rgba(2, 10, 6, 0.55)"
     },
     {
       "name": "preset.glow.halo",
@@ -6563,7 +7066,7 @@
       "layer": "recipe",
       "type": "shadow",
       "description": "The light a filled control gives off under a hand: wider.",
-      "value": "0 0.375rem 1.5rem 0.125rem currentcolor"
+      "value": "0 0.375rem 1.5rem 0.125rem currentcolor, 0 0 0.75rem 0 currentcolor"
     },
     {
       "name": "control.solid.shadow",
@@ -6755,11 +7258,11 @@
       "value": "blur(1rem) saturate(160%)"
     },
     {
-      "name": "backdrop.none.base",
-      "css": "--cl-backdrop-none-base",
+      "name": "family.ground",
+      "css": "--cl-family-ground",
       "layer": "recipe",
       "type": "color",
-      "description": "No backdrop: nothing drawn.",
+      "description": "A family section's own ground under its content: none in flat vector (the page or the backdrop shows); neumorphic carves its cards from a ground of its own.",
       "value": "rgba(0, 0, 0, 0)"
     },
     {
@@ -6767,7 +7270,7 @@
       "css": "--cl-backdrop-none-image",
       "layer": "recipe",
       "type": "string",
-      "description": "No backdrop: nothing drawn.",
+      "description": "No backdrop: nothing drawn, and no ground of its own, so a family's ground (neumorphic's) or the page shows.",
       "value": "none"
     },
     {
@@ -6949,8 +7452,8 @@
       "layer": "recipe",
       "type": "shadow",
       "description": "The usual surface's depth.",
-      "value": "0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
-      "dark": "0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+      "value": "0 0.125rem 0.375rem -0.0625rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 0.125rem 0.375rem -0.0625rem rgba(2, 10, 6, 0.55)"
     },
     {
       "name": "surface.raised.fill",
@@ -7009,8 +7512,8 @@
       "layer": "recipe",
       "type": "shadow",
       "description": "A raised surface's depth.",
-      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
-      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+      "value": "0 0.5rem 1.25rem -0.375rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 0.5rem 1.25rem -0.375rem rgba(2, 10, 6, 0.55)"
     },
     {
       "name": "surface.soft.fill",
@@ -7251,6 +7754,73 @@
       "description": "A brand moment's depth.",
       "value": "0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
       "dark": "0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "text.eyebrow.font",
+      "css": "--cl-text-eyebrow-font",
+      "layer": "recipe",
+      "type": "string",
+      "description": "An eyebrow's face and size: the smallest step, medium weight.",
+      "value": "550 clamp(0.6944rem, 0.684rem + 0.04646vw, 0.72rem)/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif"
+    },
+    {
+      "name": "text.eyebrow.tracking",
+      "css": "--cl-text-eyebrow-tracking",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "An eyebrow's letter spacing: open, so small capitals read.",
+      "value": "0.08em"
+    },
+    {
+      "name": "text.eyebrow.case",
+      "css": "--cl-text-eyebrow-case",
+      "layer": "recipe",
+      "type": "string",
+      "description": "An eyebrow is set in capitals.",
+      "value": "uppercase"
+    },
+    {
+      "name": "text.eyebrow.ink",
+      "css": "--cl-text-eyebrow-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "An eyebrow's colour: quiet.",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "text.title.font",
+      "css": "--cl-text-title-font",
+      "layer": "recipe",
+      "type": "string",
+      "description": "A card's or tile's title: the title step, bold.",
+      "value": "650 clamp(1.2rem, 1.116rem + 0.375vw, 1.406rem)/1.2 'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    },
+    {
+      "name": "text.title.ink",
+      "css": "--cl-text-title-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A title's colour.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "text.body.font",
+      "css": "--cl-text-body-font",
+      "layer": "recipe",
+      "type": "string",
+      "description": "The words under a title: the small step.",
+      "value": "400 clamp(0.8333rem, 0.8061rem + 0.1212vw, 0.9rem)/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif"
+    },
+    {
+      "name": "text.body.ink",
+      "css": "--cl-text-body-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The words under a title: quiet.",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
     }
   ]
 }

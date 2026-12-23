@@ -93,12 +93,16 @@
         "$description": "Text and icons on an action: spring on ink in light, ink on spring in dark."
       },
       "fill-lit": {
-        "$value": "{palette.neutral.8}",
-        "$description": "An action under the pointer."
+        "$value": "{palette.spring.12}",
+        "$description": "An action under the pointer: the same ink, a touch richer (deep spring), never paler."
       },
       "on-fill-lit": {
         "$value": "{palette.mint.3}",
         "$description": "A label and its icon on an action or neutral fill when the control answers a hand: hover or focus lights the label, then the icon."
+      },
+      "off": {
+        "$value": "{palette.neutral.3}",
+        "$description": "The main action when it cannot be pressed: dimmed toward the surface in its own hue (ink to the soft ground in light, spring to deep spring in dark)."
       }
     },
     "success": {
@@ -158,7 +162,7 @@
       },
       "fill-lit": {
         "$value": "{palette.coral.10}",
-        "$description": "A solid danger control under a pointer or keyboard focus."
+        "$description": "A solid danger control under a pointer or keyboard focus: richer, never paler."
       },
       "on-fill-lit": {
         "$value": "{palette.coral.1}",
@@ -404,18 +408,57 @@
       }
     },
     "chrome": {
-      "$description": "Liquid metal (the original's chrome): the stops of its sheen, every word on it measured over each.",
+      "$description": "Liquid metal (the original's chrome): a brushed surface lighter than the page, its sheen's stops, its grain, its bright top edge, its edge, and the muted words that read on it. Every word on it is measured over each.",
       "hi": {
         "$value": "{palette.neutral.1}",
         "$description": "Liquid metal's highlight stop: where the light catches it."
       },
       "mid": {
-        "$value": "{palette.neutral.2}",
+        "$value": "{palette.neutral.3}",
         "$description": "Liquid metal's middle stop."
       },
       "lo": {
         "$value": "{palette.neutral.4}",
         "$description": "Liquid metal's low stop: where it turns from the light."
+      },
+      "band": {
+        "$value": "{palette.neutral.2}",
+        "$description": "The second band of light across the metal."
+      },
+      "grain": {
+        "$value": "{palette.tint.chrome-grain-light}",
+        "$description": "Brushed metal's grain."
+      },
+      "shine": {
+        "$value": "{palette.tint.chrome-shine-light}",
+        "$description": "Liquid metal's bright top edge."
+      },
+      "edge": {
+        "$value": "{palette.neutral.5}",
+        "$description": "Liquid metal's turned edge."
+      },
+      "muted": {
+        "$value": "{palette.neutral.8}",
+        "$description": "Quieter words on metal, stronger than the page's muted so they hold 4.5:1."
+      }
+    },
+    "retro": {
+      "$description": "Retro vector's own colours: lime panels (coral stays stop and failed), the hard shadow, the edge of its lit panel.",
+      "fill": {
+        "$value": "{palette.lime.2}",
+        "$description": "A retro panel's lime fill."
+      },
+      "shadow": {
+        "$value": "{palette.neutral.11}",
+        "$description": "Retro's hard offset shadow: ink in light, deep lime in dark."
+      },
+      "accent": {
+        "$value": "{palette.lime.8}",
+        "$description": "Retro's lit edge and its glow: lime."
+      },
+      "edge": {
+        "$value": "{palette.neutral.11}",
+        "$description": "Retro's thick edge: ink in light, bright lime in dark."
       }
     }
   }

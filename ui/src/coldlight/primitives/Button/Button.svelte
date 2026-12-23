@@ -99,15 +99,31 @@
     cursor: pointer;
   }
 
+  /* Lit drawn without a hand (state="lit" or "focus"): the surface and its words rise a little, as
+     the interaction's lift does under a pointer (motion/interaction.ts). */
+  .button:is([data-state="lit"], [data-state="focus"]):enabled :is(.surface, .content) {
+    translate: 0 calc(-1 * var(--cl-line-thick));
+  }
+
   /* Keyboard focus drawn without a keyboard (state="focus"): the ring base.css gives :focus-visible. */
   .button[data-state="focus"] {
     outline: var(--cl-focus-width) solid var(--cl-color-border-focus);
     outline-offset: var(--cl-focus-offset);
   }
 
-  .button:disabled {
+  /* Disabled: every layer dimmed toward the surface in its own hue (its variant's disabled colours,
+     tokens/component/button.tokens.json), its words quiet but legible; no glow, no band under it.
+     Never a fade over the page, which turns spring olive and coral brown. Busy keeps its colours: it
+     is working, not unavailable. */
+  .button:disabled:not([aria-busy="true"]) {
+    --surface: var(--surface-disabled);
+    --surface-end: var(--surface-end-disabled);
+    --edge: var(--edge-disabled);
+    --label: var(--label-disabled);
+    --icon: var(--icon-disabled);
+    --glow: var(--cl-color-none);
+
     cursor: not-allowed;
-    opacity: var(--cl-opacity-disabled);
   }
 
   .button[aria-busy="true"] {
@@ -198,6 +214,11 @@
 
   .button[data-emphasis="quiet"] .surface {
     box-shadow: var(--cl-control-quiet-shadow);
+  }
+
+  /* Disabled, nothing casts a shadow or a glow: it is down on the page, unavailable. */
+  .button:disabled:not([aria-busy="true"]) .surface {
+    box-shadow: none;
   }
 
   .button[data-emphasis="solid"]:is(:hover, :focus-visible, [data-state="lit"], [data-state="focus"]):enabled .surface {

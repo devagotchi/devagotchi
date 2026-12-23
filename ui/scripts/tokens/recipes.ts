@@ -210,6 +210,10 @@ export interface RecipeBuild {
   families: Array<Omit<Family, "layer"> & { changes: number }>;
   backdrops: Backdrop[];
   surfaces: Array<{ name: string; about: string; reads: string[] }>;
+  texts: Array<{ name: string; about: string }>;
+  /** The type tokens a family changes (its titles, headings and labels), with flat's value of each:
+   *  a legibility type set writes its own over every family (build.ts). */
+  retyped: Array<{ name: string; css: string }>;
   presets: Array<{ name: string; about: string }>;
   tiers: Tier[];
   /** Every text pair measured: the lowest ratio of each, where it was found. */
@@ -288,6 +292,7 @@ export function recipes(root: string, ctx: Context): RecipeBuild {
   const tiers: Tier[] = [];
   const backdrops: Backdrop[] = [];
   const surfaces: RecipeBuild["surfaces"] = [];
+  const texts: RecipeBuild["texts"] = [];
   for (const file of recipeFiles) {
     const path = `recipe/${file}`;
     const json = readJson(`${root}/${path}`);
@@ -303,6 +308,7 @@ export function recipes(root: string, ctx: Context): RecipeBuild {
     for (const [name, b] of Object.entries(ext<Record<string, { about: string; stops: string[] }>>(json, "coldlight.backdrops") ?? {})) {
       backdrops.push({ name, about: b.about, stops: b.stops });
     }
+    for (const [name, about] of Object.entries(ext<Record<string, string>>(json, "coldlight.texts") ?? {})) texts.push({ name, about });
     for (const [name, s] of Object.entries(ext<Record<string, { about: string; reads?: string[] }>>(json, "coldlight.surfaces") ?? {})) {
       surfaces.push({ name, about: s.about, reads: s.reads ?? ["ink", "muted", "accent"] });
     }
@@ -409,7 +415,20 @@ export function recipes(root: string, ctx: Context): RecipeBuild {
     }
     if (lines.length) rules.push(block(selector, lines, "  "));
   };
+  // A family's section stands on its family's ground (none in flat vector), under any backdrop.
+  if (base.has("family.ground")) rules.push(block("[data-family]", [`background-color: var(${cssName("family.ground")});`], "  "));
   for (const s of surfaces) paint(`[data-surface="${s.name}"]`, `surface.${s.name}`);
+  for (const t of texts) {
+    const lines = [
+      ["font", "font"],
+      ["tracking", "letter-spacing"],
+      ["case", "text-transform"],
+      ["ink", "color"],
+    ]
+      .filter(([axis]) => base.has(`text.${t.name}.${axis}`))
+      .map(([axis, property]) => `${property}: var(${cssName(`text.${t.name}.${axis}`)});`);
+    rules.push(block(`[data-text="${t.name}"]`, ["margin: 0;", ...lines], "  "));
+  }
   for (const p of presets) {
     paint(`[data-depth="${p.name}"]`, `preset.${p.name}`);
     // A preset with a halo draws it on its own layer, still at the standard tier and breathing at
@@ -490,8 +509,8 @@ export function recipes(root: string, ctx: Context): RecipeBuild {
       const page = v("color.bg.page");
       const behind: Array<{ on: string; color: string }> = [{ on: "the page", color: page }];
       for (const b of backdrops) {
-        // A backdrop that draws nothing of its own is the page.
-        const drawn = v(`backdrop.${b.name}.base`);
+        // A backdrop that draws nothing of its own (no ground, or a clear one) is the page.
+        const drawn = base.has(`backdrop.${b.name}.base`) ? v(`backdrop.${b.name}.base`) : "rgba(0, 0, 0, 0)";
         const backdropBase = fail(() => (parse(drawn).a < 1 ? over(page, drawn) : drawn), page);
         const stops = b.stops.map((stop) => v(stop.replace(/^\{|\}$/g, "")));
         const here = [{ on: `${b.name}'s ground`, color: backdropBase }];
@@ -549,6 +568,13 @@ export function recipes(root: string, ctx: Context): RecipeBuild {
     }
   }
 
+  const typeish = (name: string) => name.startsWith("type.") || /^text\..+\.font$/.test(name);
+  const retyped = [...changed].filter(typeish).flatMap((name) => {
+    const raw = base.get(name);
+    const css = raw ? fail(() => emitValue(raw, [base], ctx)) : ctx.declared.get(name);
+    return css === undefined ? [] : [{ name, css }];
+  });
+
   return {
     tokens,
     root: root_,
@@ -561,6 +587,8 @@ export function recipes(root: string, ctx: Context): RecipeBuild {
     families: families.map(({ layer, ...f }) => ({ ...f, changes: layer.size })),
     backdrops,
     surfaces,
+    texts,
+    retyped,
     presets,
     tiers,
     measured,
@@ -591,6 +619,9 @@ export function recipesTs(build: RecipeBuild): string {
     "/** Every surface recipe (data-surface, ui.md U23). */",
     `export const surfaces = ${JSON.stringify(build.surfaces, null, 2)} as const;`,
     "",
+    "/** Every text recipe (data-text): the steps of a card's or a section's words. */",
+    `export const texts = ${JSON.stringify(build.texts, null, 2)} as const;`,
+    "",
     "/** Every preset a family draws (data-depth, the original's six depth variants). */",
     `export const presets = ${JSON.stringify(build.presets, null, 2)} as const;`,
     "",
@@ -601,6 +632,7 @@ export function recipesTs(build: RecipeBuild): string {
     "export type BackdropName = (typeof backdrops)[number][\"name\"];",
     "export type SurfaceName = (typeof surfaces)[number][\"name\"];",
     "export type PresetName = (typeof presets)[number][\"name\"];",
+    "export type TextName = (typeof texts)[number][\"name\"];",
     "export type TierName = (typeof tiers)[number][\"name\"];",
     "",
   ].join("\n");

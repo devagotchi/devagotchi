@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 import type { BuiltToken } from "../tokens/build.ts";
 import type { ComponentMeta, Level } from "../../src/coldlight/catalog/types.ts";
 import { typeSets } from "../../src/coldlight/tokens/build/fonts.ts";
-import { backdrops, families, presets, surfaces, tiers } from "../../src/coldlight/tokens/build/recipes.ts";
+import { backdrops, families, presets, surfaces, texts, tiers } from "../../src/coldlight/tokens/build/recipes.ts";
 
 const UI = new URL("../../", import.meta.url);
 const ROOT = new URL("src/coldlight/", UI);
@@ -130,12 +130,13 @@ function markdown(list: BuiltToken[], entries: Entry[]): string {
     "",
     "## Surfaces and presets",
     "",
-    "`data-surface=\"<name>\"` paints a region as a surface recipe (ui.md U23); `data-depth=\"<name>\"` as one of the family's presets.",
+    "`data-surface=\"<name>\"` paints a region as a surface recipe (ui.md U23); `data-depth=\"<name>\"` as one of the family's presets; `data-text=\"<name>\"` sets words as an eyebrow, a title or a body.",
     "",
     "| Attribute | Name | What it is for |",
     "|---|---|---|",
     ...surfaces.map((x) => `| \`data-surface\` | \`${x.name}\` | ${cell(x.about)} |`),
     ...presets.map((x) => `| \`data-depth\` | \`${x.name}\` | ${cell(x.about)} |`),
+    ...texts.map((x) => `| \`data-text\` | \`${x.name}\` | ${cell(x.about)} |`),
     "",
     "## Effects tiers",
     "",
@@ -178,7 +179,7 @@ function markdown(list: BuiltToken[], entries: Entry[]): string {
 const list = tokens();
 const entries = await components();
 const files = {
-  "catalog.json": `${JSON.stringify({ generatedBy: "ui/scripts/catalog/build.ts", rules: RULES, components: entries, typeSets, families, backdrops, surfaces, presets, tiers, tokens: list }, null, 2)}\n`,
+  "catalog.json": `${JSON.stringify({ generatedBy: "ui/scripts/catalog/build.ts", rules: RULES, components: entries, typeSets, families, backdrops, surfaces, presets, texts, tiers, tokens: list }, null, 2)}\n`,
   "CATALOG.md": markdown(list, entries),
 };
 

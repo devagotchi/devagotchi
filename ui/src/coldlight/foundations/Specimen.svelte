@@ -43,6 +43,7 @@
 
   <div class="body">
     <hgroup class="intro">
+      <p data-text="eyebrow">Family</p>
       <h2 class="title" id="{id}-title">{title ?? about?.label}</h2>
       <p class="about">{about?.about}</p>
     </hgroup>
@@ -52,8 +53,9 @@
       <div class="tiles">
         {#each surfaces as surface (surface.name)}
           <div class="tile" data-surface={surface.name}>
-            <strong class="name">{surface.name}</strong>
-            <span class="line">{surface.about}</span>
+            <span data-text="eyebrow">Surface</span>
+            <strong data-text="title">{surface.name}</strong>
+            <span data-text="body">{surface.about}</span>
           </div>
         {/each}
       </div>
@@ -64,8 +66,9 @@
       <div class="tiles">
         {#each presets as preset (preset.name)}
           <div class="tile" data-depth={preset.name}>
-            <strong class="name">{preset.name}</strong>
-            <span class="line">{preset.about}</span>
+            <span data-text="eyebrow">Preset</span>
+            <strong data-text="title">{preset.name}</strong>
+            <span data-text="body">{preset.about}</span>
           </div>
         {/each}
       </div>
@@ -76,14 +79,14 @@
       <div class="cards">
         <Card title={t.card.flat.title} description={t.card.flat.description} headingLevel={4}>
           {#snippet actions()}<Button emphasis="outline">{t.card.flat.open}</Button>{/snippet}
-          <p class="line"><Badge tone="success">Online</Badge> {t.card.flat.body}</p>
+          <p data-text="body"><Badge tone="success">Online</Badge> {t.card.flat.body}</p>
         </Card>
         <Card title={t.card.raised.title} description={t.card.raised.description} emphasis="raised" headingLevel={4}>
           {#snippet actions()}
             <Button emphasis="quiet">{t.card.raised.later}</Button>
             <Button tone="accent" emphasis="solid" icon={Rocket}>{t.card.raised.ship}</Button>
           {/snippet}
-          <p class="line">{t.card.raised.body}</p>
+          <p data-text="body">{t.card.raised.body}</p>
         </Card>
       </div>
     {/if}
@@ -205,8 +208,7 @@
     text-shadow: var(--cl-text-depth-heading);
   }
 
-  .about,
-  .line {
+  .about {
     margin: 0;
   }
 
@@ -226,10 +228,6 @@
     gap: var(--cl-space-3xs);
     align-content: start;
     padding: var(--cl-space-s);
-  }
-
-  .name {
-    font: var(--cl-type-label);
   }
 
   .cards,

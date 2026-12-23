@@ -2,7 +2,7 @@
   "$extensions": {
     "coldlight.typeset": {
       "label": "Atkinson Hyperlegible",
-      "about": "Atkinson Hyperlegible Next and Mono, from the Braille Institute, for low vision: no two letters alike (I, l and 1; O and 0).",
+      "about": "Atkinson Hyperlegible Next and Mono, from the Braille Institute, for low vision: no two letters alike (I, l and 1; O and 0). A legibility set: its faces win over every family's, retro vector's mono titles too.",
       "faces": [
         {
           "package": "@fontsource-variable/atkinson-hyperlegible-next",
@@ -18,7 +18,8 @@
             "wght-italic.css"
           ]
         }
-      ]
+      ],
+      "legibility": true
     }
   },
   "font": {

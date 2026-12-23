@@ -1392,7 +1392,7 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | Name | Label | For |
 |---|---|---|
 | `system` | System | Each computer's own interface font (Segoe UI, San Francisco, Roboto) with DIN for headings: nothing to download. The default. |
-| `atkinson` | Atkinson Hyperlegible | Atkinson Hyperlegible Next and Mono, from the Braille Institute, for low vision: no two letters alike (I, l and 1; O and 0). |
+| `atkinson` | Atkinson Hyperlegible | Atkinson Hyperlegible Next and Mono, from the Braille Institute, for low vision: no two letters alike (I, l and 1; O and 0). A legibility set: its faces win over every family's, retro vector's mono titles too. |
 | `geist` | Geist | Geist and Geist Mono: a crisp, modern interface face and its own code face. |
 | `inter` | Inter | Inter 4.1 for everything you read, the same on every computer, with JetBrains Mono for code. Inter comes from the repository's font pack, shared with generated documents. |
 | `lexend` | Lexend | Lexend, drawn to ease visual strain and help reading speed, with JetBrains Mono for code. |
@@ -1404,11 +1404,11 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 
 | Name | Label | What it is | The original's |
 |---|---|---|---|
-| `chrome` | Chrome | Liquid metal: a sheen across each surface, a specular top edge and a turned foot. | `chrome` |
+| `chrome` | Chrome | Brushed metal: lighter than the page, a specular sheen across it and a bright top edge. | `chrome` |
 | `flat` | Flat vector 2.0 | Flat fills, crisp hairlines and one soft depth per step: the default, and the fastest to draw. | `flat` |
 | `glass` | Glass / cyber | Frosted panes with a lit edge and a spring glow, over a backdrop: the circuit grid makes it cyber. Only over a backdrop. | `glass` |
 | `neuro` | Neumorphic | Surfaces carved from the ground, raised and sunk by light and shade, with embossed words. | `neuro` |
-| `retro` | Retro vector | Thick ink edges, stepped corners and hard offset shadows, answering a touch in steps. | `retro` |
+| `retro` | Retro vector | Thick ink edges, stepped corners and hard offset shadows on lime panels, mono titles and labels, answering a touch in steps. | `retro` |
 | `stark` | Stark | Maximum contrast: thick ink edges, bold deep shadows, tight corners. | `stark` |
 
 ## Backdrops
@@ -1425,7 +1425,7 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 
 ## Surfaces and presets
 
-`data-surface="<name>"` paints a region as a surface recipe (ui.md U23); `data-depth="<name>"` as one of the family's presets.
+`data-surface="<name>"` paints a region as a surface recipe (ui.md U23); `data-depth="<name>"` as one of the family's presets; `data-text="<name>"` sets words as an eyebrow, a title or a body.
 
 | Attribute | Name | What it is for |
 |---|---|---|
@@ -1443,6 +1443,9 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `data-depth` | `solid` | The usual card: a fill and an edge standing on the page. |
 | `data-depth` | `glow` | Lit from within: the card that is live, or the one the person should look at. |
 | `data-depth` | `muted` | Dimmed: secondary, or not yet ready. |
+| `data-text` | `eyebrow` | A small, uppercase, tracked, quiet label over a title: what kind of thing this is (FLAT, MACHINE, STEP 2). |
+| `data-text` | `title` | The title of a card or a tile: bold and a clear step above its body. |
+| `data-text` | `body` | The words under a title: a step smaller, and quieter. |
 
 ## Effects tiers
 
@@ -1532,8 +1535,9 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-color-accent-fill-lit)` | A solid accent control under a pointer or keyboard focus. | `#1f4f0c` | `#ddf7be` |
 | `var(--cl-color-action-fill)` | The fill of the one main action on a screen (a primary button): ink in light, spring in dark. | `#11211a` | `#ccfc93` |
 | `var(--cl-color-action-on-fill)` | Text and icons on an action: spring on ink in light, ink on spring in dark. | `#ccfc93` | `#0e1d17` |
-| `var(--cl-color-action-fill-lit)` | An action under the pointer. | `#2e4c3e` | `#ddf7be` |
-| `var(--cl-color-action-on-fill-lit)` | A label and its icon on an action or neutral fill when the control answers a hand: hover or focus lights the label, then the icon. | `#68e4ad` | `#2b6a12` |
+| `var(--cl-color-action-fill-lit)` | An action under the pointer: the same ink, a touch richer (deep spring), never paler. | `#15260f` | `#abdf75` |
+| `var(--cl-color-action-on-fill-lit)` | A label and its icon on an action or neutral fill when the control answers a hand: hover or focus lights the label, then the icon. | `#68e4ad` | `#2a4420` |
+| `var(--cl-color-action-off)` | The main action when it cannot be pressed: dimmed toward the surface in its own hue (ink to the soft ground in light, spring to deep spring in dark). | `#e2eed6` | `#2a4420` |
 | `var(--cl-color-success-fg)` | Done, online, allowed. | `#2f674e` | `#68e4ad` |
 | `var(--cl-color-success-subtle)` | The background of a success notice or badge. | `#e8fbf3` | `#13291f` |
 | `var(--cl-color-warning-fg)` | Needs attention but nothing failed: offline, expiring. | `#7d6219` | `#e0c063` |
@@ -1545,7 +1549,7 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-color-danger-on-fill)` | Text and icons on a danger background. | `#f8fcf2` | `#0e1d17` |
 | `var(--cl-color-danger-subtle)` | The background of an error notice or badge. | `#fce9eb` | `#2e1416` |
 | `var(--cl-color-danger-fg-lit)` | Danger text and lines under a pointer or keyboard focus. | `#733238` | `#f4babf` |
-| `var(--cl-color-danger-fill-lit)` | A solid danger control under a pointer or keyboard focus. | `#733238` | `#f4babf` |
+| `var(--cl-color-danger-fill-lit)` | A solid danger control under a pointer or keyboard focus: richer, never paler. | `#733238` | `#e66570` |
 | `var(--cl-color-danger-on-fill-lit)` | A label and its icon on a danger fill when the control answers a hand. | `#fce9eb` | `#2e1416` |
 | `var(--cl-color-brand-start)` | The brand's spring, where the gradient starts: the mark, the brand button, the person's own chat bubble. Never text on a light ground. | `#ccfc93` | same |
 | `var(--cl-color-brand-end)` | Where the brand gradient ends (spring into mint). | `#68e4ad` | same |
@@ -1577,14 +1581,14 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-color-bevel-light)` | A bevel's lit edge: the top of a raised surface. | `rgba(248, 252, 242, 0.95)` | `rgba(204, 252, 147, 0.14)` |
 | `var(--cl-color-bevel-shade)` | A bevel's shaded edge: the foot of a raised surface, or the top of a sunk one. | `rgba(14, 29, 23, 0.14)` | `rgba(2, 10, 6, 0.5)` |
 | `var(--cl-color-bevel-on-fill)` | The lit top edge of a filled control. | `rgba(204, 252, 147, 0.3)` | `rgba(248, 252, 242, 0.5)` |
-| `var(--cl-color-neu-light)` | The light side of a carved or raised neumorphic surface. | `#f8fcf2` | `rgba(46, 76, 62, 0.6)` |
-| `var(--cl-color-neu-shade)` | The shaded side of a carved or raised neumorphic surface. | `rgba(163, 191, 171, 0.6)` | `rgba(2, 10, 6, 0.62)` |
+| `var(--cl-color-neu-light)` | The light side of a carved or raised neumorphic surface. | `#f8fcf2` | `rgba(74, 94, 80, 0.5)` |
+| `var(--cl-color-neu-shade)` | The shaded side of a carved or raised neumorphic surface. | `rgba(163, 191, 171, 0.6)` | `rgba(2, 10, 6, 0.85)` |
 | `var(--cl-color-glass-strong)` | Dense glass: a floating layer that holds words over a busy backdrop. | `rgba(248, 252, 242, 0.6)` | `rgba(19, 38, 32, 0.76)` |
-| `var(--cl-color-glass-frost)` | Frost: a card over a section's backdrop, with no blur. | `rgba(248, 252, 242, 0.56)` | `rgba(26, 49, 40, 0.78)` |
+| `var(--cl-color-glass-frost)` | Frost: a card over a section's backdrop, with no blur. | `rgba(248, 252, 242, 0.56)` | `rgba(26, 49, 40, 0.66)` |
 | `var(--cl-color-glass-veil)` | A veil: a surface that is barely there (the minimal preset), still holding its words over any backdrop. | `rgba(248, 252, 242, 0.6)` | `rgba(14, 29, 23, 0.7)` |
-| `var(--cl-color-glass-highlight)` | Glass's inner top highlight, the line that says it is a pane. | `rgba(248, 252, 242, 0.9)` | `rgba(204, 252, 147, 0.24)` |
+| `var(--cl-color-glass-highlight)` | Glass's inner top highlight, the line that says it is a pane. | `rgba(248, 252, 242, 0.9)` | `rgba(204, 252, 147, 0.4)` |
 | `var(--cl-color-glass-sheen)` | The light across the top of a glass pane. | `rgba(248, 252, 242, 0.55)` | `rgba(204, 252, 147, 0.05)` |
-| `var(--cl-color-glass-edge-strong)` | Glass's edge over a backdrop. | `rgba(59, 122, 20, 0.32)` | `rgba(204, 252, 147, 0.28)` |
+| `var(--cl-color-glass-edge-strong)` | Glass's edge over a backdrop. | `rgba(59, 122, 20, 0.24)` | `rgba(204, 252, 147, 0.2)` |
 | `var(--cl-color-glass-solid)` | The solid fallback of glass: what it becomes when the browser has no backdrop-filter, at the light effects tier, or when the person asks for less transparency. | `#f8fcf2` | `#1a3128` |
 | `var(--cl-color-glow-spring)` | A spring glow: the brand, the main action lit. | `rgba(76, 138, 20, 0.34)` | `rgba(204, 252, 147, 0.32)` |
 | `var(--cl-color-glow-mint)` | A mint glow: live and done. | `rgba(65, 143, 108, 0.3)` | `rgba(104, 228, 173, 0.32)` |
@@ -1599,9 +1603,18 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-color-backdrop-mesh-mint)` | The mesh's mint corner. | `rgba(187, 243, 218, 0.9)` | `rgba(35, 78, 59, 0.85)` |
 | `var(--cl-color-backdrop-mesh-lime)` | The mesh's lime corner. | `rgba(197, 239, 93, 0.6)` | `rgba(44, 53, 21, 0.8)` |
 | `var(--cl-color-backdrop-scan)` | Retro vector's scan lines: barely there, never moving. | `rgba(17, 33, 26, 0.04)` | `rgba(204, 252, 147, 0.035)` |
-| `var(--cl-color-chrome-hi)` | Liquid metal's highlight stop: where the light catches it. | `#f8fcf2` | `#2e4c3e` |
-| `var(--cl-color-chrome-mid)` | Liquid metal's middle stop. | `#ecf4e2` | `#1a3128` |
-| `var(--cl-color-chrome-lo)` | Liquid metal's low stop: where it turns from the light. | `#d0e0c2` | `#132620` |
+| `var(--cl-color-chrome-hi)` | Liquid metal's highlight stop: where the light catches it. | `#f8fcf2` | `#4a5e50` |
+| `var(--cl-color-chrome-mid)` | Liquid metal's middle stop. | `#e2eed6` | `#2e4c3e` |
+| `var(--cl-color-chrome-lo)` | Liquid metal's low stop: where it turns from the light. | `#d0e0c2` | `#1a3128` |
+| `var(--cl-color-chrome-band)` | The second band of light across the metal. | `#ecf4e2` | `#2e4c3e` |
+| `var(--cl-color-chrome-grain)` | Brushed metal's grain. | `rgba(248, 252, 242, 0.35)` | `rgba(163, 191, 171, 0.07)` |
+| `var(--cl-color-chrome-shine)` | Liquid metal's bright top edge. | `#f8fcf2` | `rgba(208, 224, 194, 0.55)` |
+| `var(--cl-color-chrome-edge)` | Liquid metal's turned edge. | `#a3bfab` | `#758d7c` |
+| `var(--cl-color-chrome-muted)` | Quieter words on metal, stronger than the page's muted so they hold 4.5:1. | `#2e4c3e` | `#d0e0c2` |
+| `var(--cl-color-retro-fill)` | A retro panel's lime fill. | `#c5ef5d` | `#2c3515` |
+| `var(--cl-color-retro-shadow)` | Retro's hard offset shadow: ink in light, deep lime in dark. | `#11211a` | `#536427` |
+| `var(--cl-color-retro-accent)` | Retro's lit edge and its glow: lime. | `#536427` | `#c5ef5d` |
+| `var(--cl-color-retro-edge)` | Retro's thick edge: ink in light, bright lime in dark. | `#11211a` | `#c5ef5d` |
 | `var(--cl-font-ui)` | Interface text: controls, labels, hints. | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | same |
 | `var(--cl-font-text)` | Running text: what a person reads. | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | same |
 | `var(--cl-font-display)` | Headings and large numbers. | `'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` | same |
@@ -1645,6 +1658,9 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-depth-overlay)` | Dialogs and sheets, over a scrim: every part but the rim, the deepest (the original's modal). | `inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 1.5rem 3rem -1rem rgba(14, 29, 23, 0.16), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2)` | `inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 1.5rem 3rem -1rem rgba(2, 10, 6, 0.55), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62)` |
 | `var(--cl-depth-float)` | What floats over everything: the header once scrolled, the dock, toasts, notifications; with glass (the original's lifted). | `inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 -0.0625rem 0.75rem 0.125rem rgba(107, 165, 57, 0.22), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)` | `inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 -0.0625rem 0.75rem 0.125rem rgba(204, 252, 147, 0.2), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)` |
 | `var(--cl-depth-pressed)` | Sunk into the page: a well, a pressed control, a field. | `inset 0 0.125rem 0.3125rem 0 rgba(14, 29, 23, 0.14), inset 0 -0.0625rem 0 0 rgba(248, 252, 242, 0.95)` | `inset 0 0.125rem 0.3125rem 0 rgba(2, 10, 6, 0.5), inset 0 -0.0625rem 0 0 rgba(204, 252, 147, 0.14)` |
+| `var(--cl-depth-soft-rest)` | One soft shadow: standing on the page. | `0 0.125rem 0.375rem -0.0625rem rgba(14, 29, 23, 0.16)` | `0 0.125rem 0.375rem -0.0625rem rgba(2, 10, 6, 0.55)` |
+| `var(--cl-depth-soft-raised)` | One soft shadow: raised off the page. | `0 0.5rem 1.25rem -0.375rem rgba(14, 29, 23, 0.16)` | `0 0.5rem 1.25rem -0.375rem rgba(2, 10, 6, 0.55)` |
+| `var(--cl-depth-soft-overlay)` | One soft shadow: the deepest, under a hand or over the page. | `0 1rem 2rem -0.5rem rgba(14, 29, 23, 0.16)` | `0 1rem 2rem -0.5rem rgba(2, 10, 6, 0.55)` |
 | `var(--cl-text-depth-offset)` | Flat vector depth for a heading: a spring offset under it. | `0 0.125rem 0 #ccfc93` | `0 0.125rem 0 #15260f` |
 | `var(--cl-text-depth-emboss)` | Words pressed into the surface: lit below, shaded above. | `0 0.0625rem 0 rgba(248, 252, 242, 0.95), 0 -0.0625rem 0 rgba(14, 29, 23, 0.14)` | `0 0.0625rem 0 rgba(204, 252, 147, 0.14), 0 -0.0625rem 0 rgba(2, 10, 6, 0.5)` |
 | `var(--cl-text-depth-glow)` | Words that give off light (the original's glow emission on text). | `0 0 0.25rem rgba(76, 138, 20, 0.34), 0 0 0.75rem rgba(76, 138, 20, 0.34)` | `0 0 0.25rem rgba(204, 252, 147, 0.32), 0 0 0.75rem rgba(204, 252, 147, 0.32)` |
@@ -1666,6 +1682,7 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-glow-lime)` | A lime halo: new and waiting. | `0 0 1.25rem 0.125rem rgba(119, 144, 56, 0.3)` | `0 0 1.25rem 0.125rem rgba(197, 239, 93, 0.28)` |
 | `var(--cl-glow-coral)` | A coral halo: only for stop and failed. | `0 0 1.25rem 0.125rem rgba(192, 85, 94, 0.3)` | `0 0 1.25rem 0.125rem rgba(230, 101, 112, 0.34)` |
 | `var(--cl-glow-wide)` | A two-ring spring halo, tight and wide (the original's glow at full strength). | `0 0 0.75rem 0 rgba(76, 138, 20, 0.34), 0 0 2.5rem 0.25rem rgba(76, 138, 20, 0.34)` | `0 0 0.75rem 0 rgba(204, 252, 147, 0.32), 0 0 2.5rem 0.25rem rgba(204, 252, 147, 0.32)` |
+| `var(--cl-glow-halo)` | The faint light a glass pane gives off over its backdrop's halo: the pane sits in the light behind it, it does not glow itself. | `0 0 1.75rem -0.375rem rgba(65, 143, 108, 0.3)` | `0 0 1.75rem -0.375rem rgba(104, 228, 173, 0.32)` |
 | `var(--cl-spring-press)` | Sinking under a finger or a click: at once, no overshoot (U18: within 120 ms). As a CSS easing, over spring.press-duration. | `linear(0, 0.023, 0.08, 0.155, 0.238, 0.324, 0.406, 0.484, 0.554, 0.618, 0.675, 0.724, 0.767, 0.804, 0.836, 0.863, 0.885, 0.905, 0.921, 0.934, 0.946, 0.955, 0.963, 0.97, 0.975, 0.98, 0.983, 0.986, 0.989, 0.991, 0.993, 0.994, 0.995, 0.996, 0.997, 0.997, 0.998, 0.998, 0.999, 0.999, 1)` | same |
 | `var(--cl-spring-press-duration)` | How long spring.press takes to settle. 0ms under reduced motion. | `213ms` | same |
 | `var(--cl-spring-lift)` | Rising under a pointer: quick, with a touch of give. As a CSS easing, over spring.lift-duration. | `linear(0, 0.02, 0.073, 0.146, 0.23, 0.32, 0.41, 0.497, 0.578, 0.652, 0.718, 0.775, 0.825, 0.867, 0.902, 0.93, 0.953, 0.972, 0.986, 0.996, 1.004, 1.009, 1.012, 1.014, 1.015, 1.015, 1.014, 1.014, 1.012, 1.011, 1.01, 1.008, 1.007, 1.006, 1.005, 1.004, 1.003, 1.002, 1.002, 1.001, 1)` | same |
@@ -1693,8 +1710,8 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-preset-elevated-edge)` | An elevated surface's edge. | `#d0e0c2` | `#2e4c3e` |
 | `var(--cl-preset-elevated-edge-width)` | How thick an elevated surface's edge is. | `0.0625rem` | same |
 | `var(--cl-preset-elevated-radius)` | An elevated surface's corners. | `0.75rem` | same |
-| `var(--cl-preset-elevated-shadow)` | An elevated surface's depth. | `inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)` | `inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)` |
-| `var(--cl-preset-elevated-shadow-lit)` | An elevated surface's depth under a hand. | `inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 1.5rem 3rem -1rem rgba(14, 29, 23, 0.16), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2)` | `inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 1.5rem 3rem -1rem rgba(2, 10, 6, 0.55), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62)` |
+| `var(--cl-preset-elevated-shadow)` | An elevated surface's depth. | `0 0.5rem 1.25rem -0.375rem rgba(14, 29, 23, 0.16)` | `0 0.5rem 1.25rem -0.375rem rgba(2, 10, 6, 0.55)` |
+| `var(--cl-preset-elevated-shadow-lit)` | An elevated surface's depth under a hand. | `0 1rem 2rem -0.5rem rgba(14, 29, 23, 0.16)` | `0 1rem 2rem -0.5rem rgba(2, 10, 6, 0.55)` |
 | `var(--cl-preset-elevated-filter)` | What an elevated surface does to what is behind it (none: only what floats blurs). | `none` | same |
 | `var(--cl-preset-deep-fill)` | A sunk surface's fill. | `#e2eed6` | `#132620` |
 | `var(--cl-preset-deep-image)` | What is drawn over a sunk surface's fill. | `none` | same |
@@ -1712,7 +1729,7 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-preset-minimal-edge-width)` | How thick a minimal surface's edge is. | `0.0625rem` | same |
 | `var(--cl-preset-minimal-radius)` | A minimal surface's corners. | `0.75rem` | same |
 | `var(--cl-preset-minimal-shadow)` | A minimal surface's depth: none. | `none` | same |
-| `var(--cl-preset-minimal-shadow-lit)` | A minimal surface's depth under a hand. | `0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)` | `0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)` |
+| `var(--cl-preset-minimal-shadow-lit)` | A minimal surface's depth under a hand. | `0 0.125rem 0.375rem -0.0625rem rgba(14, 29, 23, 0.16)` | `0 0.125rem 0.375rem -0.0625rem rgba(2, 10, 6, 0.55)` |
 | `var(--cl-preset-minimal-filter)` | What a minimal surface does to what is behind it. | `none` | same |
 | `var(--cl-preset-solid-fill)` | The usual card's fill. | `#f8fcf2` | `#1a3128` |
 | `var(--cl-preset-solid-image)` | What is drawn over the usual card's fill. | `none` | same |
@@ -1720,8 +1737,8 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-preset-solid-edge)` | The usual card's hairline. | `#d0e0c2` | `#2e4c3e` |
 | `var(--cl-preset-solid-edge-width)` | How thick the usual card's edge is. | `0.0625rem` | same |
 | `var(--cl-preset-solid-radius)` | The usual card's corners. | `0.75rem` | same |
-| `var(--cl-preset-solid-shadow)` | The usual card's depth: standing on the page. | `0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)` | `0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)` |
-| `var(--cl-preset-solid-shadow-lit)` | The usual card's depth under a hand: it rises. | `inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)` | `inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)` |
+| `var(--cl-preset-solid-shadow)` | The usual card's depth: standing on the page. | `0 0.125rem 0.375rem -0.0625rem rgba(14, 29, 23, 0.16)` | `0 0.125rem 0.375rem -0.0625rem rgba(2, 10, 6, 0.55)` |
+| `var(--cl-preset-solid-shadow-lit)` | The usual card's depth under a hand: it rises. | `0 0.5rem 1.25rem -0.375rem rgba(14, 29, 23, 0.16)` | `0 0.5rem 1.25rem -0.375rem rgba(2, 10, 6, 0.55)` |
 | `var(--cl-preset-solid-filter)` | What the usual card does to what is behind it. | `none` | same |
 | `var(--cl-preset-glow-fill)` | A lit surface's fill. | `#f8fcf2` | `#1a3128` |
 | `var(--cl-preset-glow-image)` | What is drawn over a lit surface's fill. | `none` | same |
@@ -1729,8 +1746,8 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-preset-glow-edge)` | A lit surface's edge: the accent. | `#2b6a12` | `#ccfc93` |
 | `var(--cl-preset-glow-edge-width)` | How thick a lit surface's edge is. | `0.0625rem` | same |
 | `var(--cl-preset-glow-radius)` | A lit surface's corners. | `0.75rem` | same |
-| `var(--cl-preset-glow-shadow)` | A lit surface's depth (its halo is its own layer). | `0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)` | `0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)` |
-| `var(--cl-preset-glow-shadow-lit)` | A lit surface's depth under a hand. | `inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)` | `inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)` |
+| `var(--cl-preset-glow-shadow)` | A lit surface's depth (its halo is its own layer). | `0 0.125rem 0.375rem -0.0625rem rgba(14, 29, 23, 0.16)` | `0 0.125rem 0.375rem -0.0625rem rgba(2, 10, 6, 0.55)` |
+| `var(--cl-preset-glow-shadow-lit)` | A lit surface's depth under a hand. | `0 0.5rem 1.25rem -0.375rem rgba(14, 29, 23, 0.16)` | `0 0.5rem 1.25rem -0.375rem rgba(2, 10, 6, 0.55)` |
 | `var(--cl-preset-glow-halo)` | A lit surface's halo, on its own layer: still at the standard tier, breathing at the full one, gone at the light one. | `0 0 0.75rem 0 rgba(76, 138, 20, 0.34), 0 0 2.5rem 0.25rem rgba(76, 138, 20, 0.34)` | `0 0 0.75rem 0 rgba(204, 252, 147, 0.32), 0 0 2.5rem 0.25rem rgba(204, 252, 147, 0.32)` |
 | `var(--cl-preset-glow-filter)` | What a lit surface does to what is behind it. | `none` | same |
 | `var(--cl-preset-muted-fill)` | A dimmed surface's fill. | `#e2eed6` | `#132620` |
@@ -1747,7 +1764,7 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-control-edge-width)` | How thick a control's edge is. | `0.0625rem` | same |
 | `var(--cl-control-tracking)` | The spacing of a control's label. | `0em` | same |
 | `var(--cl-control-glow)` | The light a filled control gives off at rest, in its own glow colour (currentcolor: the tone's, tokens/component/button.tokens.json). None at the light tier. | `0 0.25rem 1rem -0.125rem currentcolor` | same |
-| `var(--cl-control-glow-lit)` | The light a filled control gives off under a hand: wider. | `0 0.375rem 1.5rem 0.125rem currentcolor` | same |
+| `var(--cl-control-glow-lit)` | The light a filled control gives off under a hand: wider. | `0 0.375rem 1.5rem 0.125rem currentcolor, 0 0 0.75rem 0 currentcolor` | same |
 | `var(--cl-control-solid-shadow)` | A filled control at rest: its lit top edge and the band it stands on. | `inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.3), 0rem 0.125rem 0rem 0rem rgba(17, 40, 25, 0.14)` | `inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.5), 0rem 0.125rem 0rem 0rem rgba(17, 40, 25, 0.14)` |
 | `var(--cl-control-solid-shadow-lit)` | A filled control under a hand: it rises, its band deepens and its shadow falls further. | `inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.3), 0rem 0.25rem 0rem 0rem rgba(17, 40, 25, 0.14), 0 0.625rem 1rem -0.5rem rgba(14, 29, 23, 0.16)` | `inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.5), 0rem 0.25rem 0rem 0rem rgba(17, 40, 25, 0.14), 0 0.625rem 1rem -0.5rem rgba(2, 10, 6, 0.55)` |
 | `var(--cl-control-solid-shadow-pressed)` | A filled control pressed: down on the page, its shade inside. | `inset 0 0.125rem 0.25rem 0 rgba(14, 29, 23, 0.2)` | `inset 0 0.125rem 0.25rem 0 rgba(2, 10, 6, 0.62)` |
@@ -1770,8 +1787,8 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-float-radius)` | A floating layer's corners, where it has any. | `1.25rem` | same |
 | `var(--cl-float-shadow)` | A floating layer's depth: the rim and the deepest drop but one. | `inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 -0.0625rem 0.75rem 0.125rem rgba(107, 165, 57, 0.22), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)` | `inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 -0.0625rem 0.75rem 0.125rem rgba(204, 252, 147, 0.2), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)` |
 | `var(--cl-float-filter)` | A floating layer's backdrop filter. | `blur(1rem) saturate(160%)` | same |
-| `var(--cl-backdrop-none-base)` | No backdrop: nothing drawn. | `rgba(0, 0, 0, 0)` | same |
-| `var(--cl-backdrop-none-image)` | No backdrop: nothing drawn. | `none` | same |
+| `var(--cl-family-ground)` | A family section's own ground under its content: none in flat vector (the page or the backdrop shows); neumorphic carves its cards from a ground of its own. | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-backdrop-none-image)` | No backdrop: nothing drawn, and no ground of its own, so a family's ground (neumorphic's) or the page shows. | `none` | same |
 | `var(--cl-backdrop-wash-base)` | The wash's ground. | `#ecf4e2` | `#0e1d17` |
 | `var(--cl-backdrop-wash-image)` | The three washes. | `radial-gradient(60% 46% at 0% 0%, rgba(204, 252, 147, 0.9), transparent), radial-gradient(46% 40% at 100% 0%, rgba(104, 228, 173, 0.34), transparent), radial-gradient(52% 44% at 78% 100%, rgba(197, 239, 93, 0.32), transparent)` | `radial-gradient(60% 46% at 0% 0%, rgba(204, 252, 147, 0.14), transparent), radial-gradient(46% 40% at 100% 0%, rgba(104, 228, 173, 0.13), transparent), radial-gradient(52% 44% at 78% 100%, rgba(197, 239, 93, 0.08), transparent)` |
 | `var(--cl-backdrop-wash-attachment)` | The wash stays as the page scrolls. | `fixed` | same |
@@ -1792,14 +1809,14 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-surface-surface-edge)` | The usual surface's edge. | `#d0e0c2` | `#2e4c3e` |
 | `var(--cl-surface-surface-edge-width)` | How thick the usual surface's edge is. | `0.0625rem` | same |
 | `var(--cl-surface-surface-radius)` | The usual surface's corners. | `0.75rem` | same |
-| `var(--cl-surface-surface-shadow)` | The usual surface's depth. | `0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)` | `0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)` |
+| `var(--cl-surface-surface-shadow)` | The usual surface's depth. | `0 0.125rem 0.375rem -0.0625rem rgba(14, 29, 23, 0.16)` | `0 0.125rem 0.375rem -0.0625rem rgba(2, 10, 6, 0.55)` |
 | `var(--cl-surface-raised-fill)` | A raised surface's fill. | `#f8fcf2` | `#1a3128` |
 | `var(--cl-surface-raised-image)` | What is drawn over a raised surface. | `none` | same |
 | `var(--cl-surface-raised-ink)` | A raised surface's words. | `#11211a` | `#ecf4e2` |
 | `var(--cl-surface-raised-edge)` | A raised surface's edge. | `#d0e0c2` | `#2e4c3e` |
 | `var(--cl-surface-raised-edge-width)` | How thick a raised surface's edge is. | `0.0625rem` | same |
 | `var(--cl-surface-raised-radius)` | A raised surface's corners. | `0.75rem` | same |
-| `var(--cl-surface-raised-shadow)` | A raised surface's depth. | `inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)` | `inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)` |
+| `var(--cl-surface-raised-shadow)` | A raised surface's depth. | `0 0.5rem 1.25rem -0.375rem rgba(14, 29, 23, 0.16)` | `0 0.5rem 1.25rem -0.375rem rgba(2, 10, 6, 0.55)` |
 | `var(--cl-surface-soft-fill)` | A soft surface's fill. | `#e2eed6` | `#132620` |
 | `var(--cl-surface-soft-image)` | What is drawn over a soft surface. | `none` | same |
 | `var(--cl-surface-soft-ink)` | A soft surface's words. | `#11211a` | `#ecf4e2` |
@@ -1828,6 +1845,14 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-surface-brand-ink)` | The words on a brand moment. | `#11211a` | same |
 | `var(--cl-surface-brand-radius)` | A brand moment's corners. | `0.75rem` | same |
 | `var(--cl-surface-brand-shadow)` | A brand moment's depth. | `0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)` | `0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)` |
+| `var(--cl-text-eyebrow-font)` | An eyebrow's face and size: the smallest step, medium weight. | `550 clamp(0.6944rem, 0.684rem + 0.04646vw, 0.72rem)/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | same |
+| `var(--cl-text-eyebrow-tracking)` | An eyebrow's letter spacing: open, so small capitals read. | `0.08em` | same |
+| `var(--cl-text-eyebrow-case)` | An eyebrow is set in capitals. | `uppercase` | same |
+| `var(--cl-text-eyebrow-ink)` | An eyebrow's colour: quiet. | `#4a5e50` | `#a3bfab` |
+| `var(--cl-text-title-font)` | A card's or tile's title: the title step, bold. | `650 clamp(1.2rem, 1.116rem + 0.375vw, 1.406rem)/1.2 'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` | same |
+| `var(--cl-text-title-ink)` | A title's colour. | `#11211a` | `#ecf4e2` |
+| `var(--cl-text-body-font)` | The words under a title: the small step. | `400 clamp(0.8333rem, 0.8061rem + 0.1212vw, 0.9rem)/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | same |
+| `var(--cl-text-body-ink)` | The words under a title: quiet. | `#4a5e50` | `#a3bfab` |
 
 ## Tokens: component variants
 
@@ -1846,10 +1871,14 @@ its track, an edge on the page); the token build checks each pair in every state
 | `var(--cl-button-neutral-solid-rest-wave)` | button neutral solid rest wave | `rgba(204, 252, 147, 0.26)` | `rgba(14, 29, 23, 0.22)` |
 | `var(--cl-button-neutral-solid-rest-sheen)` | button neutral solid rest sheen | `rgba(204, 252, 147, 0.16)` | `rgba(14, 29, 23, 0.1)` |
 | `var(--cl-button-neutral-solid-rest-glow)` | button neutral solid rest glow | `rgba(14, 29, 23, 0.16)` | `rgba(2, 10, 6, 0.55)` |
-| `var(--cl-button-neutral-solid-lit-surface)` | button neutral solid lit surface | `#2e4c3e` | `#ddf7be` |
-| `var(--cl-button-neutral-solid-lit-edge)` | button neutral solid lit edge | `#2e4c3e` | `#ddf7be` |
-| `var(--cl-button-neutral-solid-lit-label)` | button neutral solid lit label | `#68e4ad` | `#2b6a12` |
-| `var(--cl-button-neutral-solid-lit-icon)` | button neutral solid lit icon | `#68e4ad` | `#2b6a12` |
+| `var(--cl-button-neutral-solid-lit-surface)` | button neutral solid lit surface | `#15260f` | `#abdf75` |
+| `var(--cl-button-neutral-solid-lit-edge)` | button neutral solid lit edge | `#15260f` | `#abdf75` |
+| `var(--cl-button-neutral-solid-lit-label)` | button neutral solid lit label | `#68e4ad` | `#2a4420` |
+| `var(--cl-button-neutral-solid-lit-icon)` | button neutral solid lit icon | `#68e4ad` | `#2a4420` |
+| `var(--cl-button-neutral-solid-disabled-surface)` | button neutral solid disabled surface | `#e2eed6` | `#132620` |
+| `var(--cl-button-neutral-solid-disabled-edge)` | button neutral solid disabled edge | `#e2eed6` | `#132620` |
+| `var(--cl-button-neutral-solid-disabled-label)` | button neutral solid disabled label | `#4a5e50` | `#a3bfab` |
+| `var(--cl-button-neutral-solid-disabled-icon)` | button neutral solid disabled icon | `#4a5e50` | `#a3bfab` |
 | `var(--cl-button-neutral-outline-rest-surface)` | button neutral outline rest surface | `#f8fcf2` | `#1a3128` |
 | `var(--cl-button-neutral-outline-rest-edge)` | button neutral outline rest edge | `#d0e0c2` | `#2e4c3e` |
 | `var(--cl-button-neutral-outline-rest-label)` | button neutral outline rest label | `#11211a` | `#ecf4e2` |
@@ -1861,6 +1890,10 @@ its track, an edge on the page); the token build checks each pair in every state
 | `var(--cl-button-neutral-outline-lit-edge)` | button neutral outline lit edge | `#2b6a12` | `#ccfc93` |
 | `var(--cl-button-neutral-outline-lit-label)` | button neutral outline lit label | `#2b6a12` | `#ccfc93` |
 | `var(--cl-button-neutral-outline-lit-icon)` | button neutral outline lit icon | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-neutral-outline-disabled-surface)` | button neutral outline disabled surface | `#f8fcf2` | `#1a3128` |
+| `var(--cl-button-neutral-outline-disabled-edge)` | button neutral outline disabled edge | `#d0e0c2` | `#2e4c3e` |
+| `var(--cl-button-neutral-outline-disabled-label)` | button neutral outline disabled label | `#4a5e50` | `#a3bfab` |
+| `var(--cl-button-neutral-outline-disabled-icon)` | button neutral outline disabled icon | `#4a5e50` | `#a3bfab` |
 | `var(--cl-button-neutral-quiet-rest-surface)` | button neutral quiet rest surface | `rgba(0, 0, 0, 0)` | same |
 | `var(--cl-button-neutral-quiet-rest-edge)` | button neutral quiet rest edge | `rgba(0, 0, 0, 0)` | same |
 | `var(--cl-button-neutral-quiet-rest-label)` | button neutral quiet rest label | `#11211a` | `#ecf4e2` |
@@ -1872,6 +1905,10 @@ its track, an edge on the page); the token build checks each pair in every state
 | `var(--cl-button-neutral-quiet-lit-edge)` | button neutral quiet lit edge | `rgba(0, 0, 0, 0)` | same |
 | `var(--cl-button-neutral-quiet-lit-label)` | button neutral quiet lit label | `#2b6a12` | `#ccfc93` |
 | `var(--cl-button-neutral-quiet-lit-icon)` | button neutral quiet lit icon | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-neutral-quiet-disabled-surface)` | button neutral quiet disabled surface | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-neutral-quiet-disabled-edge)` | button neutral quiet disabled edge | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-neutral-quiet-disabled-label)` | button neutral quiet disabled label | `#4a5e50` | `#a3bfab` |
+| `var(--cl-button-neutral-quiet-disabled-icon)` | button neutral quiet disabled icon | `#4a5e50` | `#a3bfab` |
 | `var(--cl-button-accent-solid-rest-surface)` | button accent solid rest surface | `#11211a` | `#ccfc93` |
 | `var(--cl-button-accent-solid-rest-edge)` | button accent solid rest edge | `#11211a` | `#ccfc93` |
 | `var(--cl-button-accent-solid-rest-label)` | button accent solid rest label | `#ccfc93` | `#0e1d17` |
@@ -1879,10 +1916,14 @@ its track, an edge on the page); the token build checks each pair in every state
 | `var(--cl-button-accent-solid-rest-wave)` | button accent solid rest wave | `rgba(204, 252, 147, 0.26)` | `rgba(14, 29, 23, 0.22)` |
 | `var(--cl-button-accent-solid-rest-sheen)` | button accent solid rest sheen | `rgba(204, 252, 147, 0.16)` | `rgba(14, 29, 23, 0.1)` |
 | `var(--cl-button-accent-solid-rest-glow)` | button accent solid rest glow | `rgba(76, 138, 20, 0.34)` | `rgba(204, 252, 147, 0.32)` |
-| `var(--cl-button-accent-solid-lit-surface)` | button accent solid lit surface | `#2e4c3e` | `#ddf7be` |
-| `var(--cl-button-accent-solid-lit-edge)` | button accent solid lit edge | `#2e4c3e` | `#ddf7be` |
-| `var(--cl-button-accent-solid-lit-label)` | button accent solid lit label | `#68e4ad` | `#2b6a12` |
-| `var(--cl-button-accent-solid-lit-icon)` | button accent solid lit icon | `#68e4ad` | `#2b6a12` |
+| `var(--cl-button-accent-solid-lit-surface)` | button accent solid lit surface | `#15260f` | `#abdf75` |
+| `var(--cl-button-accent-solid-lit-edge)` | button accent solid lit edge | `#15260f` | `#abdf75` |
+| `var(--cl-button-accent-solid-lit-label)` | button accent solid lit label | `#68e4ad` | `#2a4420` |
+| `var(--cl-button-accent-solid-lit-icon)` | button accent solid lit icon | `#68e4ad` | `#2a4420` |
+| `var(--cl-button-accent-solid-disabled-surface)` | button accent solid disabled surface | `#e2eed6` | `#2a4420` |
+| `var(--cl-button-accent-solid-disabled-edge)` | button accent solid disabled edge | `#e2eed6` | `#2a4420` |
+| `var(--cl-button-accent-solid-disabled-label)` | button accent solid disabled label | `#4a5e50` | `#a3bfab` |
+| `var(--cl-button-accent-solid-disabled-icon)` | button accent solid disabled icon | `#4a5e50` | `#a3bfab` |
 | `var(--cl-button-accent-outline-rest-surface)` | button accent outline rest surface | `#f8fcf2` | `#1a3128` |
 | `var(--cl-button-accent-outline-rest-edge)` | button accent outline rest edge | `#2b6a12` | `#ccfc93` |
 | `var(--cl-button-accent-outline-rest-label)` | button accent outline rest label | `#2b6a12` | `#ccfc93` |
@@ -1894,6 +1935,10 @@ its track, an edge on the page); the token build checks each pair in every state
 | `var(--cl-button-accent-outline-lit-edge)` | button accent outline lit edge | `#1f4f0c` | `#ddf7be` |
 | `var(--cl-button-accent-outline-lit-label)` | button accent outline lit label | `#1f4f0c` | `#ddf7be` |
 | `var(--cl-button-accent-outline-lit-icon)` | button accent outline lit icon | `#1f4f0c` | `#ddf7be` |
+| `var(--cl-button-accent-outline-disabled-surface)` | button accent outline disabled surface | `#f8fcf2` | `#1a3128` |
+| `var(--cl-button-accent-outline-disabled-edge)` | button accent outline disabled edge | `#ddf7be` | `#2a4420` |
+| `var(--cl-button-accent-outline-disabled-label)` | button accent outline disabled label | `#4a5e50` | `#a3bfab` |
+| `var(--cl-button-accent-outline-disabled-icon)` | button accent outline disabled icon | `#4a5e50` | `#a3bfab` |
 | `var(--cl-button-accent-quiet-rest-surface)` | button accent quiet rest surface | `rgba(0, 0, 0, 0)` | same |
 | `var(--cl-button-accent-quiet-rest-edge)` | button accent quiet rest edge | `rgba(0, 0, 0, 0)` | same |
 | `var(--cl-button-accent-quiet-rest-label)` | button accent quiet rest label | `#2b6a12` | `#ccfc93` |
@@ -1905,6 +1950,10 @@ its track, an edge on the page); the token build checks each pair in every state
 | `var(--cl-button-accent-quiet-lit-edge)` | button accent quiet lit edge | `rgba(0, 0, 0, 0)` | same |
 | `var(--cl-button-accent-quiet-lit-label)` | button accent quiet lit label | `#1f4f0c` | `#ddf7be` |
 | `var(--cl-button-accent-quiet-lit-icon)` | button accent quiet lit icon | `#1f4f0c` | `#ddf7be` |
+| `var(--cl-button-accent-quiet-disabled-surface)` | button accent quiet disabled surface | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-accent-quiet-disabled-edge)` | button accent quiet disabled edge | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-accent-quiet-disabled-label)` | button accent quiet disabled label | `#4a5e50` | `#a3bfab` |
+| `var(--cl-button-accent-quiet-disabled-icon)` | button accent quiet disabled icon | `#4a5e50` | `#a3bfab` |
 | `var(--cl-button-danger-solid-rest-surface)` | button danger solid rest surface | `#9c454c` | `#eb848d` |
 | `var(--cl-button-danger-solid-rest-edge)` | button danger solid rest edge | `#9c454c` | `#eb848d` |
 | `var(--cl-button-danger-solid-rest-label)` | button danger solid rest label | `#f8fcf2` | `#0e1d17` |
@@ -1912,10 +1961,14 @@ its track, an edge on the page); the token build checks each pair in every state
 | `var(--cl-button-danger-solid-rest-wave)` | button danger solid rest wave | `rgba(204, 252, 147, 0.26)` | `rgba(14, 29, 23, 0.22)` |
 | `var(--cl-button-danger-solid-rest-sheen)` | button danger solid rest sheen | `rgba(204, 252, 147, 0.16)` | `rgba(14, 29, 23, 0.1)` |
 | `var(--cl-button-danger-solid-rest-glow)` | button danger solid rest glow | `rgba(192, 85, 94, 0.3)` | `rgba(230, 101, 112, 0.34)` |
-| `var(--cl-button-danger-solid-lit-surface)` | button danger solid lit surface | `#733238` | `#f4babf` |
-| `var(--cl-button-danger-solid-lit-edge)` | button danger solid lit edge | `#733238` | `#f4babf` |
+| `var(--cl-button-danger-solid-lit-surface)` | button danger solid lit surface | `#733238` | `#e66570` |
+| `var(--cl-button-danger-solid-lit-edge)` | button danger solid lit edge | `#733238` | `#e66570` |
 | `var(--cl-button-danger-solid-lit-label)` | button danger solid lit label | `#fce9eb` | `#2e1416` |
 | `var(--cl-button-danger-solid-lit-icon)` | button danger solid lit icon | `#fce9eb` | `#2e1416` |
+| `var(--cl-button-danger-solid-disabled-surface)` | button danger solid disabled surface | `#fce9eb` | `#2e1416` |
+| `var(--cl-button-danger-solid-disabled-edge)` | button danger solid disabled edge | `#fce9eb` | `#2e1416` |
+| `var(--cl-button-danger-solid-disabled-label)` | button danger solid disabled label | `#4a5e50` | `#a3bfab` |
+| `var(--cl-button-danger-solid-disabled-icon)` | button danger solid disabled icon | `#4a5e50` | `#a3bfab` |
 | `var(--cl-button-danger-outline-rest-surface)` | button danger outline rest surface | `#f8fcf2` | `#1a3128` |
 | `var(--cl-button-danger-outline-rest-edge)` | button danger outline rest edge | `#9c454c` | `#eb848d` |
 | `var(--cl-button-danger-outline-rest-label)` | button danger outline rest label | `#9c454c` | `#eb848d` |
@@ -1927,6 +1980,10 @@ its track, an edge on the page); the token build checks each pair in every state
 | `var(--cl-button-danger-outline-lit-edge)` | button danger outline lit edge | `#733238` | `#f4babf` |
 | `var(--cl-button-danger-outline-lit-label)` | button danger outline lit label | `#733238` | `#f4babf` |
 | `var(--cl-button-danger-outline-lit-icon)` | button danger outline lit icon | `#733238` | `#f4babf` |
+| `var(--cl-button-danger-outline-disabled-surface)` | button danger outline disabled surface | `#f8fcf2` | `#1a3128` |
+| `var(--cl-button-danger-outline-disabled-edge)` | button danger outline disabled edge | `#fce9eb` | `#2e1416` |
+| `var(--cl-button-danger-outline-disabled-label)` | button danger outline disabled label | `#4a5e50` | `#a3bfab` |
+| `var(--cl-button-danger-outline-disabled-icon)` | button danger outline disabled icon | `#4a5e50` | `#a3bfab` |
 | `var(--cl-button-danger-quiet-rest-surface)` | button danger quiet rest surface | `rgba(0, 0, 0, 0)` | same |
 | `var(--cl-button-danger-quiet-rest-edge)` | button danger quiet rest edge | `rgba(0, 0, 0, 0)` | same |
 | `var(--cl-button-danger-quiet-rest-label)` | button danger quiet rest label | `#9c454c` | `#eb848d` |
@@ -1938,6 +1995,10 @@ its track, an edge on the page); the token build checks each pair in every state
 | `var(--cl-button-danger-quiet-lit-edge)` | button danger quiet lit edge | `rgba(0, 0, 0, 0)` | same |
 | `var(--cl-button-danger-quiet-lit-label)` | button danger quiet lit label | `#733238` | `#f4babf` |
 | `var(--cl-button-danger-quiet-lit-icon)` | button danger quiet lit icon | `#733238` | `#f4babf` |
+| `var(--cl-button-danger-quiet-disabled-surface)` | button danger quiet disabled surface | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-danger-quiet-disabled-edge)` | button danger quiet disabled edge | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-danger-quiet-disabled-label)` | button danger quiet disabled label | `#4a5e50` | `#a3bfab` |
+| `var(--cl-button-danger-quiet-disabled-icon)` | button danger quiet disabled icon | `#4a5e50` | `#a3bfab` |
 | `var(--cl-button-brand-solid-rest-surface)` | button brand solid rest surface | `#ccfc93` | same |
 | `var(--cl-button-brand-solid-rest-surface-end)` | button brand solid rest surface-end | `#68e4ad` | same |
 | `var(--cl-button-brand-solid-rest-edge)` | button brand solid rest edge | `#ccfc93` | same |
@@ -1951,6 +2012,11 @@ its track, an edge on the page); the token build checks each pair in every state
 | `var(--cl-button-brand-solid-lit-edge)` | button brand solid lit edge | `#68e4ad` | same |
 | `var(--cl-button-brand-solid-lit-label)` | button brand solid lit label | `#11211a` | same |
 | `var(--cl-button-brand-solid-lit-icon)` | button brand solid lit icon | `#11211a` | same |
+| `var(--cl-button-brand-solid-disabled-surface)` | button brand solid disabled surface | `#ddf7be` | `#2a4420` |
+| `var(--cl-button-brand-solid-disabled-surface-end)` | button brand solid disabled surface-end | `#ddf7be` | `#2a4420` |
+| `var(--cl-button-brand-solid-disabled-edge)` | button brand solid disabled edge | `#ddf7be` | `#2a4420` |
+| `var(--cl-button-brand-solid-disabled-label)` | button brand solid disabled label | `#4a5e50` | `#a3bfab` |
+| `var(--cl-button-brand-solid-disabled-icon)` | button brand solid disabled icon | `#4a5e50` | `#a3bfab` |
 | `var(--cl-button-toggle-on-rest-surface)` | button toggle-on rest surface | `#ddf7be` | `#2a4420` |
 | `var(--cl-button-toggle-on-rest-edge)` | button toggle-on rest edge | `#2b6a12` | `#ccfc93` |
 | `var(--cl-button-toggle-on-rest-label)` | button toggle-on rest label | `#11211a` | `#ecf4e2` |
@@ -1971,7 +2037,7 @@ its track, an edge on the page); the token build checks each pair in every state
 | `var(--cl-switch-on-rest-knob)` | switch on rest knob | `#ccfc93` | `#0e1d17` |
 | `var(--cl-switch-on-rest-mark)` | switch on rest mark | `#11211a` | `#ccfc93` |
 | `var(--cl-switch-on-rest-wave)` | switch on rest wave | `rgba(204, 252, 147, 0.26)` | `rgba(14, 29, 23, 0.22)` |
-| `var(--cl-switch-on-lit-track)` | switch on lit track | `#2e4c3e` | `#ddf7be` |
-| `var(--cl-switch-on-lit-edge)` | switch on lit edge | `#2e4c3e` | `#ddf7be` |
-| `var(--cl-switch-on-lit-knob)` | switch on lit knob | `#68e4ad` | `#2b6a12` |
-| `var(--cl-switch-on-lit-mark)` | switch on lit mark | `#2e4c3e` | `#ddf7be` |
+| `var(--cl-switch-on-lit-track)` | switch on lit track | `#15260f` | `#abdf75` |
+| `var(--cl-switch-on-lit-edge)` | switch on lit edge | `#15260f` | `#abdf75` |
+| `var(--cl-switch-on-lit-knob)` | switch on lit knob | `#68e4ad` | `#2a4420` |
+| `var(--cl-switch-on-lit-mark)` | switch on lit mark | `#15260f` | `#abdf75` |

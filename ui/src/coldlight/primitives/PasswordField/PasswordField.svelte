@@ -170,17 +170,23 @@
     gap: var(--cl-space-3xs);
   }
 
+  /* Its corners, edge and well are the family's field recipe (field.*), as Field's are. */
   .control {
     flex: 1 1 auto;
     min-inline-size: 0;
     min-block-size: var(--cl-size-target);
     padding-block: var(--cl-space-3xs);
     padding-inline: var(--cl-space-xs);
-    border: var(--cl-line-thin) solid var(--cl-color-border-default);
-    border-radius: var(--cl-radius-m);
+    border: var(--cl-field-edge-width) solid var(--cl-color-border-default);
+    border-radius: var(--cl-field-radius);
     background: var(--cl-color-bg-surface);
     color: var(--cl-color-fg-default);
     font: var(--cl-type-body);
+    box-shadow: var(--cl-field-shadow);
+  }
+
+  .control:focus-visible {
+    border-color: var(--cl-color-border-focus);
   }
 
   .control[aria-invalid="true"] {
@@ -191,8 +197,8 @@
     min-block-size: var(--cl-size-target);
     min-inline-size: var(--cl-size-target);
     padding-inline: var(--cl-space-xs);
-    border: var(--cl-line-thin) solid var(--cl-color-border-default);
-    border-radius: var(--cl-radius-m);
+    border: var(--cl-control-edge-width) solid var(--cl-color-border-default);
+    border-radius: var(--cl-control-radius);
     background: var(--cl-color-bg-soft);
     color: var(--cl-color-fg-default);
     font: var(--cl-type-label);

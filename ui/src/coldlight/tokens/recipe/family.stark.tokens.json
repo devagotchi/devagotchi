@@ -19,7 +19,9 @@
     "elevated": {
       "edge": { "$value": "{color.fg.default}" },
       "edge-width": { "$value": "{line.thick}" },
-      "radius": { "$value": "{radius.s}" }
+      "radius": { "$value": "{radius.s}" },
+      "shadow": { "$value": "{depth.raised}" },
+      "shadow-lit": { "$value": "{depth.overlay}" }
     },
     "deep": {
       "edge": { "$value": "{color.fg.default}" },
@@ -28,17 +30,22 @@
     },
     "minimal": {
       "edge": { "$value": "{color.fg.muted}" },
-      "radius": { "$value": "{radius.s}" }
+      "radius": { "$value": "{radius.s}" },
+      "shadow-lit": { "$value": "{depth.rest}" }
     },
     "solid": {
       "edge": { "$value": "{color.fg.default}" },
       "edge-width": { "$value": "{line.thick}" },
-      "radius": { "$value": "{radius.s}" }
+      "radius": { "$value": "{radius.s}" },
+      "shadow": { "$value": "{depth.rest}" },
+      "shadow-lit": { "$value": "{depth.raised}" }
     },
     "glow": {
       "edge": { "$value": "{color.accent.fg}" },
       "edge-width": { "$value": "{line.thick}" },
-      "radius": { "$value": "{radius.s}" }
+      "radius": { "$value": "{radius.s}" },
+      "shadow": { "$value": "{depth.rest}" },
+      "shadow-lit": { "$value": "{depth.raised}" }
     },
     "muted": {
       "edge": { "$value": "{color.fg.muted}" },

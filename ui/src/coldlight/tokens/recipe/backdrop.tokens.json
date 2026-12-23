@@ -2,61 +2,69 @@
   "$description": "The backdrops (ADR 0014 point 4; the original's theme/backdrop.css and its gradients): what a section's content sits over, chosen with data-backdrop. All CSS gradients, never an image. Each names the colours behind a pane over it; the build measures every text role on every translucent surface over each of them, alone and together. The operator's glass/cyber is data-family=\"glass\" over data-backdrop=\"grid\".",
   "$extensions": {
     "coldlight.backdrops": {
-      "none": { "about": "Nothing: the page shows through.", "stops": [] },
+      "none": {
+        "about": "Nothing: the page shows through.",
+        "stops": []
+      },
       "wash": {
         "about": "The page's spring wash: three soft washes from its corners, fixed as the page scrolls.",
-        "stops": ["{color.effect.wash-spring}", "{color.effect.wash-mint}", "{color.effect.wash-lime}"]
+        "stops": [
+          "{color.effect.wash-spring}",
+          "{color.effect.wash-mint}",
+          "{color.effect.wash-lime}"
+        ]
       },
       "glow": {
         "about": "Glow halos: mint from the top, spring at the corner, lime from the foot (the original's backdrop glow).",
-        "stops": ["{color.backdrop.halo-spring}", "{color.backdrop.halo-mint}", "{color.backdrop.halo-lime}"]
+        "stops": [
+          "{color.backdrop.halo-spring}",
+          "{color.backdrop.halo-mint}",
+          "{color.backdrop.halo-lime}"
+        ]
       },
       "grid": {
         "about": "The circuit grid: hairlines every 40 px, a node where they cross, under a mint halo from the top and spring at the corner (the original's circuit grid; with the glass family, the operator's glass/cyber).",
-        "stops": ["{color.backdrop.grid}", "{color.backdrop.node}", "{color.backdrop.halo-spring}", "{color.backdrop.halo-mint}"]
+        "stops": [
+          "{color.backdrop.grid}",
+          "{color.backdrop.node}",
+          "{color.backdrop.halo-spring}",
+          "{color.backdrop.halo-mint}"
+        ]
       },
       "mesh": {
         "about": "A gradient mesh: spring, mint and lime from the corners, meeting in the middle.",
-        "stops": ["{color.backdrop.mesh-spring}", "{color.backdrop.mesh-mint}", "{color.backdrop.mesh-lime}", "{color.backdrop.halo-mint}"]
+        "stops": [
+          "{color.backdrop.mesh-spring}",
+          "{color.backdrop.mesh-mint}",
+          "{color.backdrop.mesh-lime}",
+          "{color.backdrop.halo-mint}"
+        ]
       }
     }
   },
   "backdrop": {
     "$type": "string",
     "none": {
-      "base": { "$type": "color", "$value": "{color.none}", "$description": "No backdrop: nothing drawn." },
-      "image": { "$value": "none", "$description": "No backdrop: nothing drawn." }
+      "image": { "$value": "none", "$description": "No backdrop: nothing drawn, and no ground of its own, so a family's ground (neumorphic's) or the page shows." }
     },
     "wash": {
       "base": { "$type": "color", "$value": "{color.bg.page}", "$description": "The wash's ground." },
-      "image": {
-        "$value": "radial-gradient(60% 46% at 0% 0%, {color.effect.wash-spring}, transparent), radial-gradient(46% 40% at 100% 0%, {color.effect.wash-mint}, transparent), radial-gradient(52% 44% at 78% 100%, {color.effect.wash-lime}, transparent)",
-        "$description": "The three washes."
-      },
+      "image": { "$value": "radial-gradient(60% 46% at 0% 0%, {color.effect.wash-spring}, transparent), radial-gradient(46% 40% at 100% 0%, {color.effect.wash-mint}, transparent), radial-gradient(52% 44% at 78% 100%, {color.effect.wash-lime}, transparent)", "$description": "The three washes." },
       "attachment": { "$value": "fixed", "$description": "The wash stays as the page scrolls." }
     },
     "glow": {
       "base": { "$type": "color", "$value": "{color.bg.page}", "$description": "The glow's ground." },
-      "image": {
-        "$value": "radial-gradient(ellipse 72% 58% at 50% 18%, {color.backdrop.halo-mint}, transparent 70%), radial-gradient(circle at 88% 12%, {color.backdrop.halo-spring}, transparent 36%), radial-gradient(ellipse 56% 44% at 14% 100%, {color.backdrop.halo-lime}, transparent 72%)",
-        "$description": "A halo from the top, one at the corner, one rising from the foot (the original's boot backdrop, widened)."
-      }
+      "image": { "$value": "radial-gradient(ellipse 72% 58% at 50% 18%, {color.backdrop.halo-mint}, transparent 70%), radial-gradient(circle at 88% 12%, {color.backdrop.halo-spring}, transparent 36%), radial-gradient(ellipse 56% 44% at 14% 100%, {color.backdrop.halo-lime}, transparent 72%)", "$description": "A halo from the top, one at the corner, one rising from the foot (the original's boot backdrop, widened)." }
     },
     "grid": {
       "base": { "$type": "color", "$value": "{color.bg.page}", "$description": "The circuit grid's ground." },
-      "image": {
-        "$value": "radial-gradient(circle, {color.backdrop.node} 0.09375rem, transparent 0.125rem), linear-gradient({color.backdrop.grid} 0.0625rem, transparent 0.0625rem), linear-gradient(90deg, {color.backdrop.grid} 0.0625rem, transparent 0.0625rem), radial-gradient(ellipse 82% 68% at 50% 12%, {color.backdrop.halo-mint}, transparent 62%), radial-gradient(circle at 86% 14%, {color.backdrop.halo-spring}, transparent 34%)",
-        "$description": "Nodes, hairlines across and down, a halo from the top and one at the corner (the original's devpulse backdrop, its composition kept)."
-      },
+      "image": { "$value": "radial-gradient(circle, {color.backdrop.node} 0.09375rem, transparent 0.125rem), linear-gradient({color.backdrop.grid} 0.0625rem, transparent 0.0625rem), linear-gradient(90deg, {color.backdrop.grid} 0.0625rem, transparent 0.0625rem), radial-gradient(ellipse 82% 68% at 50% 12%, {color.backdrop.halo-mint}, transparent 62%), radial-gradient(circle at 86% 14%, {color.backdrop.halo-spring}, transparent 34%)", "$description": "Nodes, hairlines across and down, a halo from the top and one at the corner (the original's devpulse backdrop, its composition kept)." },
       "size": { "$value": "2.5rem 2.5rem, 2.5rem 2.5rem, 2.5rem 2.5rem, 100% 100%, 100% 100%", "$description": "The grid's pitch (40 px, the original's) and the halos' reach." },
       "position": { "$value": "-1.25rem -1.25rem, 0 0, 0 0, 0 0, 0 0", "$description": "Each node where two lines cross." }
     },
     "mesh": {
       "base": { "$type": "color", "$value": "{color.bg.page}", "$description": "The mesh's ground." },
-      "image": {
-        "$value": "radial-gradient(at 0% 0%, {color.backdrop.mesh-spring} 0, transparent 58%), radial-gradient(at 100% 0%, {color.backdrop.mesh-mint} 0, transparent 56%), radial-gradient(at 100% 100%, {color.backdrop.mesh-lime} 0, transparent 52%), radial-gradient(at 0% 100%, {color.backdrop.halo-mint} 0, transparent 52%)",
-        "$description": "Four corners of colour meeting in the middle."
-      }
+      "image": { "$value": "radial-gradient(at 0% 0%, {color.backdrop.mesh-spring} 0, transparent 58%), radial-gradient(at 100% 0%, {color.backdrop.mesh-mint} 0, transparent 56%), radial-gradient(at 100% 100%, {color.backdrop.mesh-lime} 0, transparent 52%), radial-gradient(at 0% 100%, {color.backdrop.halo-mint} 0, transparent 52%)", "$description": "Four corners of colour meeting in the middle." }
     }
   }
 }

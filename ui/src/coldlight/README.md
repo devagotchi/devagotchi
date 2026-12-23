@@ -37,9 +37,18 @@ A look is chosen by scope, with attributes on any element, never by restyling a 
 ```
 
 - `data-family`: `flat` (default), `glass` (only over a backdrop), `retro`, `neuro`, `chrome`, `stark`.
+  Each is unmistakable at a glance: flat a flat fill, a crisp hairline, one soft shadow; glass a
+  translucent pane with a hairline lit edge and a soft halo behind it; retro lime panels, thick ink
+  edges, hard offsets and mono titles and labels; neumorphic cards carved from a ground of their
+  own colour by light and shade; chrome brushed metal lighter than the page; stark thick ink edges
+  and bold shadows. Retro's mono is the person's type set's own monospace for titles, headings and
+  small labels only (their body text stays theirs); a legibility type set (`atkinson`, marked
+  `legibility` in its file) wins over every family's faces everywhere.
 - `data-backdrop`: `none`, `wash`, `glow`, `grid`, `mesh`.
 - `data-surface`: `page`, `surface`, `raised`, `soft`, `menu`, `glass`, `inverse`, `brand`.
 - `data-depth`: `elevated`, `deep`, `minimal`, `solid`, `glow`, `muted` (the original's six variants).
+- `data-text`: `eyebrow` (small, uppercase, tracked, quiet), `title`, `body` (a step smaller, quieter):
+  the steps of a card's or tile's words.
 - `data-fx`: `lite`, `standard` (default), `full` ([ADR 0015](../../../.ai/decisions/0015-depth-motion-and-effects-are-tokens-held-to-a-budget.md));
   `effects/tier.ts` sets the page's. A section may ask for `full`; the page's `lite` wins.
 - `data-seeds="<name>"`: a white-label palette, with `tokens/build/seeds.<name>.css` loaded.

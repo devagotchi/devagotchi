@@ -285,13 +285,13 @@
       "about": "Neumorphic depth, in light: the raised side's shade, down and to the right."
     },
     "neu-light-dark": {
-      "of": "neutral.8",
-      "alpha": 0.6,
+      "of": "neutral.7",
+      "alpha": 0.5,
       "about": "Neumorphic depth, in dark: the light side."
     },
     "neu-shade-dark": {
       "of": "#020617",
-      "alpha": 0.62,
+      "alpha": 0.85,
       "about": "Neumorphic depth, in dark: the shade side."
     },
     "glass-strong-light": {
@@ -311,8 +311,8 @@
     },
     "glass-frost-dark": {
       "of": "neutral.9",
-      "alpha": 0.78,
-      "about": "Frost in dark."
+      "alpha": 0.66,
+      "about": "Frost in dark: a card over a section's backdrop, with no blur, translucent enough that the halo behind it shows."
     },
     "glass-highlight-light": {
       "of": "neutral.1",
@@ -321,8 +321,8 @@
     },
     "glass-highlight-dark": {
       "of": "spring.2",
-      "alpha": 0.24,
-      "about": "Glass's inner top highlight, in dark."
+      "alpha": 0.4,
+      "about": "Glass's inner top highlight, in dark: the bright top of its hairline edge."
     },
     "glass-sheen-light": {
       "of": "neutral.1",
@@ -336,13 +336,13 @@
     },
     "glass-edge-strong-light": {
       "of": "spring.7",
-      "alpha": 0.32,
-      "about": "Glass's edge over a backdrop, in light: spring, so the pane reads against the halos."
+      "alpha": 0.24,
+      "about": "Glass's hairline edge over a backdrop, in light."
     },
     "glass-edge-strong-dark": {
       "of": "spring.2",
-      "alpha": 0.28,
-      "about": "Glass's edge over a backdrop, in dark."
+      "alpha": 0.2,
+      "about": "Glass's hairline edge over a backdrop, in dark."
     },
     "glow-spring-light": {
       "of": "spring.6",
@@ -402,7 +402,7 @@
     "halo-spring-dark": {
       "of": "spring.8",
       "alpha": 0.5,
-      "about": "A backdrop's spring halo, in dark: a saturated green that glows without lifting the ground under light words."
+      "about": "A backdrop's spring halo, in dark: a saturated green at the corner, glowing without lifting the ground under light words."
     },
     "halo-mint-dark": {
       "of": "mint.9",
@@ -483,6 +483,26 @@
       "of": "neutral.12",
       "alpha": 0.7,
       "about": "A veil in dark."
+    },
+    "chrome-grain-light": {
+      "of": "neutral.1",
+      "alpha": 0.35,
+      "about": "Brushed metal's grain, in light: fine vertical lines of light."
+    },
+    "chrome-grain-dark": {
+      "of": "neutral.5",
+      "alpha": 0.07,
+      "about": "Brushed metal's grain, in dark."
+    },
+    "chrome-shine-light": {
+      "of": "neutral.1",
+      "alpha": 1,
+      "about": "Liquid metal's bright top edge, in light."
+    },
+    "chrome-shine-dark": {
+      "of": "neutral.4",
+      "alpha": 0.55,
+      "about": "Liquid metal's bright top edge, in dark."
     }
   }
 }

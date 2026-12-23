@@ -8,30 +8,11 @@
       "lg": { "$value": "1.875rem", "$description": "A wide halo (30 px)." },
       "xl": { "$value": "2.5rem", "$description": "The widest halo (40 px): a celebration, a hero." }
     },
-    "spring": {
-      "$type": "shadow",
-      "$value": "0 0 {glow.spread.md} 0.125rem {color.glow.spring}",
-      "$description": "A spring halo: the brand, the one main action lit."
-    },
-    "mint": {
-      "$type": "shadow",
-      "$value": "0 0 {glow.spread.md} 0.125rem {color.glow.mint}",
-      "$description": "A mint halo: live and done."
-    },
-    "lime": {
-      "$type": "shadow",
-      "$value": "0 0 {glow.spread.md} 0.125rem {color.glow.lime}",
-      "$description": "A lime halo: new and waiting."
-    },
-    "coral": {
-      "$type": "shadow",
-      "$value": "0 0 {glow.spread.md} 0.125rem {color.glow.coral}",
-      "$description": "A coral halo: only for stop and failed."
-    },
-    "wide": {
-      "$type": "shadow",
-      "$value": "0 0 {glow.spread.sm} 0 {color.glow.spring}, 0 0 {glow.spread.xl} 0.25rem {color.glow.spring}",
-      "$description": "A two-ring spring halo, tight and wide (the original's glow at full strength)."
-    }
+    "spring": { "$type": "shadow", "$value": "0 0 {glow.spread.md} 0.125rem {color.glow.spring}", "$description": "A spring halo: the brand, the one main action lit." },
+    "mint": { "$type": "shadow", "$value": "0 0 {glow.spread.md} 0.125rem {color.glow.mint}", "$description": "A mint halo: live and done." },
+    "lime": { "$type": "shadow", "$value": "0 0 {glow.spread.md} 0.125rem {color.glow.lime}", "$description": "A lime halo: new and waiting." },
+    "coral": { "$type": "shadow", "$value": "0 0 {glow.spread.md} 0.125rem {color.glow.coral}", "$description": "A coral halo: only for stop and failed." },
+    "wide": { "$type": "shadow", "$value": "0 0 {glow.spread.sm} 0 {color.glow.spring}, 0 0 {glow.spread.xl} 0.25rem {color.glow.spring}", "$description": "A two-ring spring halo, tight and wide (the original's glow at full strength)." },
+    "halo": { "$type": "shadow", "$value": "0 0 1.75rem -0.375rem {color.glow.mint}", "$description": "The faint light a glass pane gives off over its backdrop's halo: the pane sits in the light behind it, it does not glow itself." }
   }
 }

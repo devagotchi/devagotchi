@@ -267,10 +267,13 @@ const fonts = Object.fromEntries(
 interface Declared {
   label?: string;
   about?: string;
+  /** A set for reading with low vision or difficulty: its faces win over every family's (retro's mono). */
+  legibility?: boolean;
   faces?: Array<{ package: string; css: string[] } | (Omit<Face, "file"> & { file: string; licence: string })>;
 }
 const root = resolvePath("..");
 const sets: TypeSet[] = [];
+const legible: string[] = [];
 const imports = new Set<string>();
 const faceByFile = new Map<string, Face>();
 const typeProblems: string[] = [];
@@ -284,6 +287,7 @@ for (const name of fontNames) {
     continue;
   }
   sets.push({ name, label: declared.label, about: declared.about });
+  if (declared.legibility) legible.push(name);
   for (const face of declared.faces ?? []) {
     if ("package" in face) {
       const dir = resolvePath("node_modules", face.package);
@@ -382,11 +386,23 @@ for (const file of (await readdir(`${SOURCES}/primitive`)).filter((f) => /^palet
 }
 
 const durations = built.tokens.filter((t) => t.type === "duration").map((t) => t.css);
+// A legibility type set (its $extensions["coldlight.typeset"].legibility) keeps its own faces in every
+// family: each type token a family changes is written again, in that set, inside any family scope.
+const legibility = legible.map((name) =>
+  block(
+    `[data-font="${name}"] [data-family], [data-font="${name}"][data-family]`,
+    built.retyped.map(({ name: token, css: flat }) => {
+      const own = fonts[name]?.find((t) => t.name === token);
+      return `${`--${PREFIX}-${token.split(".").join("-")}`}: ${own ? valueOf(own) : flat};`;
+    }),
+    "  ",
+  ),
+);
 await mkdir(OUT, { recursive: true });
 await Promise.all([
   writeFile(
     `${OUT}/tokens.css`,
-    css(tokens, { fonts, faces, imports: [...imports], variants: blocks, recipes: { ...built, durations } }),
+    css(tokens, { fonts, faces, imports: [...imports], variants: blocks, recipes: { ...built, durations, legibility } }),
   ),
   writeFile(`${OUT}/variants.ts`, variantsTs(variantLists)),
   writeFile(`${OUT}/fonts.ts`, typeSets(sets)),

@@ -74,10 +74,13 @@
         "$value": "{palette.neutral.12}"
       },
       "fill-lit": {
-        "$value": "{palette.spring.1}"
+        "$value": "{palette.spring.3}"
       },
       "on-fill-lit": {
-        "$value": "{palette.spring.8}"
+        "$value": "{palette.spring.10}"
+      },
+      "off": {
+        "$value": "{palette.spring.10}"
       }
     },
     "success": {
@@ -125,7 +128,7 @@
         "$value": "{palette.coral.3}"
       },
       "fill-lit": {
-        "$value": "{palette.coral.3}"
+        "$value": "{palette.coral.6}"
       },
       "on-fill-lit": {
         "$value": "{palette.coral.12}"
@@ -319,13 +322,42 @@
     },
     "chrome": {
       "hi": {
-        "$value": "{palette.neutral.8}"
+        "$value": "{palette.neutral.7}"
       },
       "mid": {
-        "$value": "{palette.neutral.9}"
+        "$value": "{palette.neutral.8}"
       },
       "lo": {
-        "$value": "{palette.neutral.10}"
+        "$value": "{palette.neutral.9}"
+      },
+      "band": {
+        "$value": "{palette.neutral.8}"
+      },
+      "grain": {
+        "$value": "{palette.tint.chrome-grain-dark}"
+      },
+      "shine": {
+        "$value": "{palette.tint.chrome-shine-dark}"
+      },
+      "edge": {
+        "$value": "{palette.neutral.6}"
+      },
+      "muted": {
+        "$value": "{palette.neutral.4}"
+      }
+    },
+    "retro": {
+      "fill": {
+        "$value": "{palette.lime.11}"
+      },
+      "shadow": {
+        "$value": "{palette.lime.8}"
+      },
+      "accent": {
+        "$value": "{palette.lime.2}"
+      },
+      "edge": {
+        "$value": "{palette.lime.2}"
       }
     }
   }

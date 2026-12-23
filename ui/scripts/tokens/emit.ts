@@ -46,6 +46,8 @@ export interface RecipeCss {
   derived: string[];
   /** The families' and the effects tiers' blocks. */
   scopes: string[];
+  /** A legibility type set's own faces over every family (build.ts), after the families. */
+  legibility?: string[];
   /** The person's settings, by scope (recipes.ts WHEN), each a list of declarations. */
   when: Record<string, string[]>;
   /** The rules that paint a scope, in `@layer recipes`. */
@@ -115,7 +117,7 @@ export function css(tokens: BuiltToken[], scopes: Scopes = { fonts: {}, faces: [
       block(`[${FONT_ATTRIBUTE}="${name}"]`, set.map((t) => `${t.css}: ${valueOf(t)};`), "  "),
     ),
     ...(scopes.variants ?? []),
-    ...(recipes ? [block(SCOPE_ROOTS, recipes.derived, "  "), ...recipes.scopes] : []),
+    ...(recipes ? [block(SCOPE_ROOTS, recipes.derived, "  "), ...recipes.scopes, ...(recipes.legibility ?? [])] : []),
     ...(recipes ? WHEN_ORDER.filter((scope) => scope !== "reduced-motion").map((scope) => whenBlock(scope, recipes.when[scope] ?? [])).filter(Boolean) : []),
     block("@media (prefers-reduced-motion: reduce)", [], "  ").replace("{\n\n  }", `{\n${block(rootsUnderReducedMotion, still, "    ")}\n  }`),
     "}",

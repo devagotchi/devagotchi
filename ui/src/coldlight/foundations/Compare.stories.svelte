@@ -50,8 +50,8 @@
   <div class="frame" id="glass">
     <section class="stage" data-family="glass" data-backdrop="grid" aria-label="Glass over the grid">
       <div class="pane" data-surface="glass">
-        <h2 class="title">Over the grid</h2>
-        <p class="muted">The words stay clear over the brightest point behind.</p>
+        <h2 data-text="title">Over the grid</h2>
+        <p data-text="body">The words stay clear over the brightest point behind.</p>
         <a class="link" href="#top">See what changed</a>
       </div>
     </section>
@@ -62,7 +62,7 @@
   <div class="frame" id="depth">
     <div class="tiles" data-family="neuro">
       {#each presets as preset (preset.name)}
-        <div class="tile" data-depth={preset.name}><strong class="name">{preset.name}</strong><span class="line">neuro {preset.name}</span></div>
+        <div class="tile" data-depth={preset.name}><strong data-text="title">{preset.name}</strong><span data-text="body">neuro {preset.name}</span></div>
       {/each}
     </div>
   </div>
@@ -72,7 +72,7 @@
   <div class="frame" id="depth-flat">
     <div class="tiles">
       {#each presets as preset (preset.name)}
-        <div class="tile" data-depth={preset.name}><strong class="name">{preset.name}</strong><span class="line">flat {preset.name}</span></div>
+        <div class="tile" data-depth={preset.name}><strong data-text="title">{preset.name}</strong><span data-text="body">flat {preset.name}</span></div>
       {/each}
     </div>
   </div>
@@ -106,11 +106,11 @@
   <div class="frame" id="families">
     <div class="tiles">
       {#each families as family (family.name)}
-        <div class="cell" data-family={family.name} data-backdrop={family.needsBackdrop ? "grid" : "none"}>
+        <div class="cell" data-family={family.name} data-backdrop={family.needsBackdrop ? "glow" : "none"}>
           <div class="tile" data-depth="elevated">
-            <span class="family">{family.label}</span>
-            <strong class="name">Ready to ship</strong>
-            <span class="line">Every check passed.</span>
+            <span data-text="eyebrow">{family.label}</span>
+            <strong data-text="title">Ready to ship</strong>
+            <span data-text="body">Every check passed.</span>
           </div>
         </div>
       {/each}
@@ -131,8 +131,7 @@
     gap: var(--cl-space-3xs);
   }
 
-  .state-name,
-  .family {
+  .state-name {
     color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
   }
@@ -158,15 +157,7 @@
     padding: var(--cl-space-s);
   }
 
-  .title {
-    margin: 0;
-    font: var(--cl-type-title);
-  }
 
-  .muted {
-    margin: 0;
-    color: var(--cl-color-fg-muted);
-  }
 
   .link {
     color: var(--cl-color-accent-fg);
@@ -186,21 +177,15 @@
     padding: var(--cl-space-s);
   }
 
-  .cell {
-    display: grid;
-    padding: var(--cl-space-xs);
-  }
-
-  .name {
-    font: var(--cl-type-label);
-  }
-
-  .line {
-    margin: 0;
-    color: var(--cl-color-fg-muted);
-  }
-
   .body {
     margin: 0;
   }
+
+  .cell {
+    display: grid;
+    padding: var(--cl-space-m);
+  }
+
+
+
 </style>
