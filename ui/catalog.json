@@ -3356,6 +3356,14 @@
       "value": "min(70dvh, 48rem)"
     },
     {
+      "name": "size.screen",
+      "css": "--cl-size-screen",
+      "layer": "semantic",
+      "type": "dimension",
+      "description": "The window's height, as it is now (the phone's bars counted out): the least a column beside the page runs, so the side menu reaches the window's foot.",
+      "value": "100dvh"
+    },
+    {
       "name": "weight.regular",
       "css": "--cl-weight-regular",
       "layer": "semantic",

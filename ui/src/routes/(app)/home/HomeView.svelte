@@ -123,13 +123,12 @@
       <Notice tone="info" title={content.finish.title}>
         {content.finish.body}
         {#snippet next()}
-          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the app's own welcome page -->
-          <a href={content.finish.path}>{content.finish.action}</a>
+          <Button tone="accent" onclick={() => onpage?.(content.finish.path)}>{content.finish.action}</Button>
         {/snippet}
       </Notice>
     {/if}
 
-    <Offers profile={shown.profile} propagation={shown.propagation} {answering} {onpropagate} />
+    <Offers profile={shown.profile} propagation={shown.propagation} {answering} {onpropagate} {onpage} />
 
     {#if shown.asks && shown.asks.asks.length > 0}
       <Card title={content.waiting.title} emphasis="raised">

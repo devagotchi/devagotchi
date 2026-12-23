@@ -25,7 +25,7 @@
 //! # Serves
 //!
 //! - `/api/v1/tenancy/address` and its changes (`http::ENDPOINTS`, joined to the `tenancy`
-//!   client), for `/account/address` (`ui/src/routes/account/address/`).
+//!   client), for `/account/address` (`ui/src/routes/(app)/account/address/`).
 //! - The spaces' live domains, from memory ([`service::Domains`]), for the edge's on-demand
 //!   certificate check (`web::tls::tls_ask`, `GET /tls/ask?domain=`), which asks after the
 //!   service's own names and the spaces' addresses too.

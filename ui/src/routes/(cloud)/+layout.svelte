@@ -86,11 +86,13 @@
 
 <style>
   /* One column that never grows past the screen: the rail's row and the page's tabs scroll inside
-     themselves instead. */
+     themselves instead. At least the window's height, so the rail beside a short page still runs
+     to the window's foot. */
   .cloud {
     display: grid;
     grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 1fr);
+    min-block-size: var(--cl-size-screen);
   }
 
   .bar {

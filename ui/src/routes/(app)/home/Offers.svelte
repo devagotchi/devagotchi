@@ -13,9 +13,11 @@
     /** An answer to the offer is being kept. */
     answering?: boolean;
     onpropagate?: (answer: "yes" | "no") => void;
+    /** Goes to a page of the hub's own (its account page, where a passkey is made). */
+    onpage?: (path: string) => void;
   }
 
-  let { profile, propagation, answering = false, onpropagate }: Props = $props();
+  let { profile, propagation, answering = false, onpropagate, onpage }: Props = $props();
 
   const t = content.offers;
   const fields = $derived((propagation?.sends ?? []).map((sent) => ({ label: t.propagate.fields[sent.field] ?? sent.field, detail: sent.value })));
@@ -44,8 +46,7 @@
   <Notice tone="info" title={t.passkey.title}>
     {t.passkey.body}
     {#snippet next()}
-      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the hub's own account page, where a passkey is made -->
-      <a href={t.passkey.path} data-sveltekit-reload>{t.passkey.action}</a>
+      <Button tone="accent" onclick={() => onpage?.(t.passkey.path)}>{t.passkey.action}</Button>
     {/snippet}
   </Notice>
 {/if}

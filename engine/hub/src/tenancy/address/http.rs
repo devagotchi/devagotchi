@@ -1,5 +1,5 @@
 //! The address page's typed endpoints (`.ai/patterns/api.md`), for the signed-in person on their
-//! own space's page (`ui/src/routes/account/address/`). The edge's certificate check, which asks
+//! own space's page (`ui/src/routes/(app)/account/address/`). The edge's certificate check, which asks
 //! after the spaces' live domains too, is `web::tls::tls_ask`.
 //!
 //! - [`TENANCY_ADDRESS_GET`]: where the space's AI apps connect, its username, its domains.

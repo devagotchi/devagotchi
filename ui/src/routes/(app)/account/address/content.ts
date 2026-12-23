@@ -5,7 +5,7 @@
 // check each has its words; `refusals` is checked against the codes the endpoints declare by
 // AddressView.test.ts.
 
-import type { AddressKind, OfferState, RecordPurpose, RecordState } from "../../../api/generated/tenancy.ts";
+import type { AddressKind, OfferState, RecordPurpose, RecordState } from "../../../../api/generated/tenancy.ts";
 
 export const content = {
   title: "Your address",

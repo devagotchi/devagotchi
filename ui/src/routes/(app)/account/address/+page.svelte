@@ -1,7 +1,7 @@
 <!-- /account/address: reads the space's addresses through the generated client, and changes them (AddressView). A domain of their own shows only while the one answer has `tenancy.own_domains` on. -->
 <script lang="ts">
   import { onMount } from "svelte";
-  import { ApiError, call } from "../../../api/call.ts";
+  import { ApiError, call } from "../../../../api/call.ts";
   import {
     tenancyAddressGet,
     tenancyDomainAdd,
@@ -10,8 +10,8 @@
     tenancyDomainSet,
     tenancyUsernameTake,
     type AddressChanged,
-  } from "../../../api/generated/tenancy.ts";
-  import { access, on } from "../../access.svelte.ts";
+  } from "../../../../api/generated/tenancy.ts";
+  import { access, on } from "../../../access.svelte.ts";
   import AddressView, { type AddressState } from "./AddressView.svelte";
   import { content } from "./content.ts";
 

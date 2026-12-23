@@ -2,8 +2,8 @@
 // tenancy types: a change to the Rust shape stops these from compiling. They are shaped as
 // `tenancy/address/service.rs` writes them, with made-up names and documentation addresses.
 
-import { ApiError } from "../../../api/call.ts";
-import type { AddressAnswer, DomainRecord, DomainView } from "../../../api/generated/tenancy.ts";
+import { ApiError } from "../../../../api/call.ts";
+import type { AddressAnswer, DomainRecord, DomainView } from "../../../../api/generated/tenancy.ts";
 
 const token = "4f9a0c2e7b1d8e3f6a5c9b0d2e4f6a8c";
 

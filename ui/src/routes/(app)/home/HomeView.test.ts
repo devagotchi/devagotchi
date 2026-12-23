@@ -94,9 +94,13 @@ describe("HomeView", () => {
 
   it("offers a passkey and, once, the same login elsewhere, saying what it would send", async () => {
     const onpropagate = vi.fn();
-    render(HomeView, { view: { kind: "shown", dashboard: offered, at: NOW }, catalog: { kind: "closed" }, now: NOW, onpropagate });
+    const onpage = vi.fn();
+    render(HomeView, { view: { kind: "shown", dashboard: offered, at: NOW }, catalog: { kind: "closed" }, now: NOW, onpropagate, onpage });
     expect(screen.getByText(content.offers.passkey.title)).toBeTruthy();
-    expect(screen.getByRole("link", { name: content.offers.passkey.action }).getAttribute("href")).toBe(content.offers.passkey.path);
+    // The shared button, never a bare link (POA&M 195), leading to the account page's passkeys.
+    expect(screen.queryByRole("link", { name: content.offers.passkey.action })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: content.offers.passkey.action }));
+    expect(onpage).toHaveBeenCalledWith(content.offers.passkey.path);
     expect(screen.getByText(content.offers.propagate.title)).toBeTruthy();
     expect(screen.getByText("sam@example.com")).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: content.offers.propagate.no }));

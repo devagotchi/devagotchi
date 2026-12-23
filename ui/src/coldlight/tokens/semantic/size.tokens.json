@@ -157,6 +157,10 @@
     "region": {
       "$value": "{scale.width.region}",
       "$description": "The tallest a region that scrolls inside the page gets (a long table whose header stays): most of the screen, never all of it."
+    },
+    "screen": {
+      "$value": "{scale.width.screen}",
+      "$description": "The window's height, as it is now (the phone's bars counted out): the least a column beside the page runs, so the side menu reaches the window's foot."
     }
   },
   "weight": {

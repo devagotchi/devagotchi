@@ -55,6 +55,29 @@ function appPagesOnTheAppsHost(): Plugin {
   };
 }
 
+/** SvelteKit's route announcer (its own root.svelte), which tells a screen reader each new page's
+ *  title, carries an inline style, and the hub's pages refuse every inline style (`style-src
+ *  'self'`, engine/hub/src/web/ui_build/http.rs): the browser drops it and the announcer shows. Its
+ *  rules are in the stylesheet instead (coldlight/base.css, `#svelte-announcer`), so the attribute
+ *  is taken out before Svelte compiles the component. A SvelteKit whose announcer changed stops
+ *  the build here, so its rules are looked at again. */
+const ANNOUNCER_STYLE =
+  ' style="position: absolute; left: 0; top: 0; clip: rect(0 0 0 0); clip-path: inset(50%); overflow: hidden; white-space: nowrap; width: 1px; height: 1px"';
+function announcerStyleInTheStylesheet(): Plugin {
+  return {
+    name: "devagotchi-announcer-style-in-the-stylesheet",
+    enforce: "pre",
+    transform(code, id) {
+      if (!id.replaceAll("\\", "/").endsWith("/@sveltejs/kit/src/runtime/components/root.svelte")) return;
+      const flat = code.replace(/\r?\n\s*style="/, ' style="');
+      if (!flat.includes(ANNOUNCER_STYLE)) {
+        this.error("SvelteKit's root.svelte no longer carries the announcer style coldlight/base.css repeats: compare them, then update ANNOUNCER_STYLE");
+      }
+      return { code: flat.replace(ANNOUNCER_STYLE, ""), map: null };
+    },
+  };
+}
+
 export default defineConfig({
   server: hub
     ? {
@@ -71,8 +94,11 @@ export default defineConfig({
       }
     : undefined,
   // The CSS is built for the browsers that draw light-dark() themselves (scripts/css-targets.ts says why).
-  build: { cssTarget: CSS_TARGETS },
+  // No font is inlined as a data: URL, however small: the hub's pages load fonts from the hub only
+  // (`font-src 'self'`), so each font is a file of the build, kept as long as the rest.
+  build: { cssTarget: CSS_TARGETS, assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/i.test(file) ? false : undefined) },
   plugins: [
+    announcerStyleInTheStylesheet(),
     ...(hub && site ? [appPagesOnTheAppsHost()] : []),
     // The hub serves this static build (ui.md U1); every route behind sign-in falls back to the shell.
     sveltekit({

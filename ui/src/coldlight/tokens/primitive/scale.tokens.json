@@ -120,6 +120,9 @@
       "region": {
         "$value": "min(70dvh, 48rem)"
       },
+      "screen": {
+        "$value": "100dvh"
+      },
       "dialog": {
         "$value": "34rem"
       },

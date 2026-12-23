@@ -1,7 +1,7 @@
 <!-- AddressView: a space's addresses, its username and its own domain, step by step, in each state the screen can be in. Its own domain is not shown at all while the one answer has `tenancy.own_domains` off (`ownDomains`). -->
 <script lang="ts">
-  import type { ApiError } from "../../../api/call.ts";
-  import type { AddressAnswer, DomainRecord, DomainView, RecordState } from "../../../api/generated/tenancy.ts";
+  import type { ApiError } from "../../../../api/call.ts";
+  import type { AddressAnswer, DomainRecord, DomainView, RecordState } from "../../../../api/generated/tenancy.ts";
   import Badge from "#coldlight/primitives/Badge/Badge.svelte";
   import Button from "#coldlight/primitives/Button/Button.svelte";
   import Card from "#coldlight/primitives/Card/Card.svelte";

@@ -15,6 +15,20 @@
     display: contents;
   }
 
+  /* SvelteKit's route announcer, which tells a screen reader each new page's title: out of sight,
+     by this rule, not the inline style it ships with, which the hub's policy refuses (style-src
+     'self'; vite.config.ts takes that attribute out). */
+  #svelte-announcer {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1ch;
+    block-size: 1ch;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   /* Crisp type: the font's own kerning and optical sizes, never a weight or slant the browser fakes,
      and grey-scale smoothing where the system offers it. Controls keep words out of anything that
      scales (motion/interaction.ts), so they stay sharp while they move. */

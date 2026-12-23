@@ -1534,6 +1534,7 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-size-chart)` | How tall a chart's plot is: the usual chart in a card. | `15rem` | same |
 | `var(--cl-size-chart-tall)` | How tall a tall chart's plot is: the one chart a screen is about. | `22.5rem` | same |
 | `var(--cl-size-region)` | The tallest a region that scrolls inside the page gets (a long table whose header stays): most of the screen, never all of it. | `min(70dvh, 48rem)` | same |
+| `var(--cl-size-screen)` | The window's height, as it is now (the phone's bars counted out): the least a column beside the page runs, so the side menu reaches the window's foot. | `100dvh` | same |
 | `var(--cl-weight-regular)` | Body text. | `400` | same |
 | `var(--cl-weight-medium)` | Labels, buttons and table headers. | `550` | same |
 | `var(--cl-weight-bold)` | Headings. | `650` | same |

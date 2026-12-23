@@ -8,7 +8,7 @@ import {
   tenancyDomainRemove,
   tenancyDomainSet,
   tenancyUsernameTake,
-} from "../../../api/generated/tenancy.ts";
+} from "../../../../api/generated/tenancy.ts";
 import AddressView from "./AddressView.svelte";
 import { content } from "./content.ts";
 import { done, free, inTheWay, invalidDomain, notYet, open, pending, signIn, unavailable } from "./fixtures.ts";

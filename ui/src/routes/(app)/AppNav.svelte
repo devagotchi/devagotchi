@@ -276,7 +276,8 @@
 </Sheet>
 
 <style>
-  /* A column beside the page on a computer. */
+  /* A column beside the page on a computer, the window's height at least, so its edge runs to the
+     window's foot however short the menu. */
   .shell {
     position: sticky;
     inset-block-start: 0;
@@ -286,6 +287,7 @@
     gap: var(--cl-space-s);
     align-self: flex-start;
     box-sizing: border-box;
+    min-block-size: var(--cl-size-screen);
     max-inline-size: 30ch;
     padding: var(--cl-space-s) var(--cl-space-xs);
     border-inline-end: var(--cl-line-thin) solid var(--cl-color-border-default);
@@ -606,6 +608,7 @@
       flex: 1 1 100%;
       flex-flow: row wrap;
       align-items: center;
+      min-block-size: 0;
       max-inline-size: none;
       padding: var(--cl-space-2xs) var(--cl-space-s);
       border-inline-end: none;
