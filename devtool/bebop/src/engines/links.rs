@@ -116,7 +116,9 @@ pub fn mentions(tree: &Tree, scope: &Scope, prefixes: &[String]) -> Result<Vec<F
                 if named.len() < prefix.trim_end_matches('/').len() {
                     continue;
                 }
-                if tree.is_file(named) || tree.is_dir(named) || named == prefix.trim_end_matches('/')
+                if tree.is_file(named)
+                    || tree.is_dir(named)
+                    || named == prefix.trim_end_matches('/')
                 {
                     continue;
                 }

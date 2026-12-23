@@ -43,9 +43,7 @@ fn the_map_is_current() {
             .iter()
             .any(|page| page.path == devagotchi_bebop::map::PAGE)
             && pages.iter().any(|page| page.path == ".ai/README.md")
-            && pages
-                .iter()
-                .any(|page| page.path == ".ai/ui/README.md"),
+            && pages.iter().any(|page| page.path == ".ai/ui/README.md"),
         "the map, the index and the cards are all generated"
     );
     let stale: Vec<&str> = pages

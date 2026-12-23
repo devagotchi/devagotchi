@@ -35,7 +35,10 @@ fn numbered_decisions_in_their_categories_keep_the_rule() {
     let found = problems(&[
         (".ai/identity/decisions/0001-one-account.md", &good),
         (".ai/engine/decisions/0002-every-change-audited.md", &every),
-        (".ai/identity/decisions/README.md", "# The card is not a record\n"),
+        (
+            ".ai/identity/decisions/README.md",
+            "# The card is not a record\n",
+        ),
     ]);
     assert!(found.is_empty(), "{found:?}");
 }
@@ -75,10 +78,15 @@ fn a_number_is_used_once_in_every_category_and_each_field_is_checked() {
     assert!(unnamed.contains("next free number 0005"), "{unnamed}");
     assert!(unnamed.contains("it has no front matter"));
     let unknown = problem(".ai/engine/decisions/0003-unknown.md");
-    assert!(unknown.contains("`status: maybe` is not a decision's status"), "{unknown}");
+    assert!(
+        unknown.contains("`status: maybe` is not a decision's status"),
+        "{unknown}"
+    );
     assert!(unknown.contains("`decides` is missing"), "{unknown}");
     assert!(
-        unknown.contains("`hub-identity` in `areas` is not a category: name one of engine, every, identity"),
+        unknown.contains(
+            "`hub-identity` in `areas` is not a category: name one of engine, every, identity"
+        ),
         "{unknown}"
     );
     assert!(

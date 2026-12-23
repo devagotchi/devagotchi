@@ -104,9 +104,15 @@ fn a_taxonomy_that_names_a_folder_twice_or_not_in_kebab_case_is_refused() {
     assert!(problem.contains("`identity` is named twice"), "{problem}");
     let shouting = SMALL.replace("name = \"engine\"", "name = \"Engine\"");
     let problem = Taxonomy::parse("t.toml", &shouting).unwrap_err();
-    assert!(problem.contains("`Engine` is not a kebab-case"), "{problem}");
+    assert!(
+        problem.contains("`Engine` is not a kebab-case"),
+        "{problem}"
+    );
     let half = SMALL.replace("kinds = [\"plan\"]", "");
     let problem = Taxonomy::parse("t.toml", &half).unwrap_err();
-    assert!(problem.contains("statuses and kinds come together"), "{problem}");
+    assert!(
+        problem.contains("statuses and kinds come together"),
+        "{problem}"
+    );
     assert!(Taxonomy::parse("t.toml", "root = 3").is_err());
 }

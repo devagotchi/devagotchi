@@ -87,13 +87,21 @@ fn the_map_writes_every_card_of_the_taxonomy_its_rule_names() {
     let end = "<!-- bebop:generated end -->";
     let dir = tree(&[
         (".ai/rules/docs/cards-current/rule.toml", CARDS_RULE),
-        (".ai/ui/README.md", "# The rule's example path, outside the small taxonomy\n"),
+        (
+            ".ai/ui/README.md",
+            "# The rule's example path, outside the small taxonomy\n",
+        ),
         (".ai/taxonomy.toml", crate::taxonomy::tests::SMALL),
         (
             ".ai/identity/README.md",
-            &format!("# Identity\n\nIn its own words.\n\n{begin}\n- stale\n{end}\n\nAfter the block.\n"),
+            &format!(
+                "# Identity\n\nIn its own words.\n\n{begin}\n- stale\n{end}\n\nAfter the block.\n"
+            ),
         ),
-        (".ai/engine/README.md", &format!("# Engine\n\n{begin}\n{end}\n")),
+        (
+            ".ai/engine/README.md",
+            &format!("# Engine\n\n{begin}\n{end}\n"),
+        ),
         (
             ".ai/identity/plans/sign-in.md",
             "---\nstatus: proposed\narea: identity\nkind: plan\nupdated: 2026-12-19\n---\n\n# Sign-in\n",
@@ -149,7 +157,8 @@ fn the_map_writes_every_card_of_the_taxonomy_its_rule_names() {
         text(".ai/engine/README.md")
     );
     assert!(
-        text(".ai/identity/plans/README.md").starts_with("# Identity: plans\n\n<!-- bebop:generated begin"),
+        text(".ai/identity/plans/README.md")
+            .starts_with("# Identity: plans\n\n<!-- bebop:generated begin"),
         "a new card: {}",
         text(".ai/identity/plans/README.md")
     );
@@ -163,10 +172,16 @@ fn the_map_writes_every_card_of_the_taxonomy_its_rule_names() {
 fn a_card_without_its_block_stops_the_map() {
     let dir = tree(&[
         (".ai/rules/docs/cards-current/rule.toml", CARDS_RULE),
-        (".ai/ui/README.md", "# The rule's example path, outside the small taxonomy\n"),
+        (
+            ".ai/ui/README.md",
+            "# The rule's example path, outside the small taxonomy\n",
+        ),
         (".ai/taxonomy.toml", crate::taxonomy::tests::SMALL),
         (".ai/identity/README.md", "# Identity, its lists by hand\n"),
-        (".ai/README.md", "# Index\n<!-- bebop:generated begin: x -->\n<!-- bebop:generated end -->\n"),
+        (
+            ".ai/README.md",
+            "# Index\n<!-- bebop:generated begin: x -->\n<!-- bebop:generated end -->\n",
+        ),
     ]);
     let broken = pages(&Workspace::load(dir.path()).unwrap()).unwrap_err();
     assert!(
@@ -177,7 +192,10 @@ fn a_card_without_its_block_stops_the_map() {
 
 #[test]
 fn with_no_rule_that_names_a_taxonomy_the_map_writes_only_itself() {
-    let dir = tree(&[(".ai/rules/.keep", ""), (".ai/identity/README.md", "# Identity\n")]);
+    let dir = tree(&[
+        (".ai/rules/.keep", ""),
+        (".ai/identity/README.md", "# Identity\n"),
+    ]);
     let pages = pages(&Workspace::load(dir.path()).unwrap()).unwrap();
     let paths: Vec<&str> = pages.iter().map(|page| page.path.as_str()).collect();
     assert_eq!(paths, [PAGE]);

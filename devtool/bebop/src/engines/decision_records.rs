@@ -94,7 +94,9 @@ fn front_matter(text: &str, kind: &Kind, valid: &BTreeSet<String>, listed: &str)
     };
     let mut problems = Vec::new();
     match fields.get("status").map(String::as_str) {
-        None | Some("") => problems.push(format!("`status` is missing: add `status: <{statuses}>`")),
+        None | Some("") => {
+            problems.push(format!("`status` is missing: add `status: <{statuses}>`"))
+        }
         Some(status) if !kind.statuses.iter().any(|s| s == status) => problems.push(format!(
             "`status: {status}` is not a decision's status: set one of {}",
             kind.statuses.join(", ")

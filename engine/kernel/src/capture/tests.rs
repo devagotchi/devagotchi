@@ -536,11 +536,7 @@ fn archive_and_import_limits_refuse_foreign_checkouts_and_oversized_sources() {
 
 #[test]
 fn lifecycle_promotion_and_policy_schema_drift_require_explicit_reconciliation() {
-    let actual = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap();
+    let actual = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
     let temp = tempfile::tempdir().unwrap();
     let repo = temp.path();
     for file in [
@@ -592,7 +588,11 @@ fn lifecycle_promotion_and_policy_schema_drift_require_explicit_reconciliation()
             .contains("default drift")
     );
     fs::write(&file, serde_json::to_vec(&original).unwrap()).unwrap();
-    fs::write(repo.join(".ai/process/patterns/capture-event.schema.json"), b"{}").unwrap();
+    fs::write(
+        repo.join(".ai/process/patterns/capture-event.schema.json"),
+        b"{}",
+    )
+    .unwrap();
     assert!(
         check_contracts(repo)
             .unwrap_err()

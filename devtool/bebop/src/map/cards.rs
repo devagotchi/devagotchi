@@ -73,7 +73,7 @@ fn decisions(tree: &Tree, taxonomy: &Taxonomy) -> Result<Vec<Decision>, String> 
                     .filter(|word| !word.is_empty())
                     .map(str::to_owned)
                     .collect();
-                if areas.iter().any(|a| *a == taxonomy.every) {
+                if areas.contains(&taxonomy.every) {
                     areas = taxonomy.categories.iter().map(|c| c.name.clone()).collect();
                 }
                 found.push(Decision {
@@ -162,7 +162,10 @@ fn listing(tree: &Tree, folder: &str, kind: Option<&Kind>) -> Result<Vec<String>
         } else {
             format!("{name}/")
         };
-        lines.push(format!("- [{name}/]({target}): a folder of {}", files(count)));
+        lines.push(format!(
+            "- [{name}/]({target}): a folder of {}",
+            files(count)
+        ));
     }
     for path in tree.child_files(folder) {
         if tree::name(path) != "README.md" {
@@ -239,7 +242,11 @@ fn category_card(
     let folder = format!("{}/{name}", taxonomy.root);
     let path = Taxonomy::card(&folder);
     let kept = kept(tree, &path)?;
-    let mut body = vec![String::new(), format!("Holds: {}.", category.holds), String::new()];
+    let mut body = vec![
+        String::new(),
+        format!("Holds: {}.", category.holds),
+        String::new(),
+    ];
     if category.code.is_empty() {
         body.push("Governs: no code of its own.".to_owned());
     } else {
@@ -259,7 +266,11 @@ fn category_card(
                 .iter()
                 .filter(|d| d.home != name && d.areas.iter().any(|a| a == name))
                 .collect();
-            body.extend([String::new(), format!("## {}", capital(&kind.title)), String::new()]);
+            body.extend([
+                String::new(),
+                format!("## {}", capital(&kind.title)),
+                String::new(),
+            ]);
             if own.is_empty() {
                 body.push("- None recorded in this category yet.".to_owned());
             } else {
@@ -278,7 +289,11 @@ fn category_card(
         if !present {
             continue;
         }
-        body.extend([String::new(), format!("## {}", capital(&kind.title)), String::new()]);
+        body.extend([
+            String::new(),
+            format!("## {}", capital(&kind.title)),
+            String::new(),
+        ]);
         if kind.nested {
             let count = tree.files_under(&kind_folder).count();
             body.push(format!(
@@ -357,7 +372,11 @@ fn folder_card(
             if place.rest.is_empty() {
                 category.title.clone()
             } else {
-                format!("{}: {}", category.title, kind.map_or("", |k| k.title.as_str()))
+                format!(
+                    "{}: {}",
+                    category.title,
+                    kind.map_or("", |k| k.title.as_str())
+                )
             }
         ),
         String::new(),
@@ -403,7 +422,11 @@ fn index(
             }
         ));
     }
-    body.extend([String::new(), "## Every decision, by number".to_owned(), String::new()]);
+    body.extend([
+        String::new(),
+        "## Every decision, by number".to_owned(),
+        String::new(),
+    ]);
     if decisions.is_empty() {
         body.push("- None recorded yet.".to_owned());
     }
@@ -427,7 +450,13 @@ pub(crate) fn pages(
         Err(problem) => problems.push(problem),
     };
     for category in &taxonomy.categories {
-        keep(category_card(tree, taxonomy, taxonomy_file, &category.name, &decisions));
+        keep(category_card(
+            tree,
+            taxonomy,
+            taxonomy_file,
+            &category.name,
+            &decisions,
+        ));
     }
     let inside = format!("{}/", taxonomy.root);
     for dir in tree.dirs().filter(|dir| dir.starts_with(&inside)) {

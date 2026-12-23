@@ -220,11 +220,16 @@ fn live_plan(root: &Path, file: &str) -> Result<String, String> {
     if file == "poam.md" {
         return Ok(format!("{DOCUMENTS}/poam.md"));
     }
-    let categories = std::fs::read_dir(root.join(DOCUMENTS))
-        .map_err(|error| format!("{DOCUMENTS}: {error}"))?;
+    let categories =
+        std::fs::read_dir(root.join(DOCUMENTS)).map_err(|error| format!("{DOCUMENTS}: {error}"))?;
     let mut found: Vec<String> = categories
         .flatten()
-        .map(|c| format!("{DOCUMENTS}/{}/{PLANS}/{file}", c.file_name().to_string_lossy()))
+        .map(|c| {
+            format!(
+                "{DOCUMENTS}/{}/{PLANS}/{file}",
+                c.file_name().to_string_lossy()
+            )
+        })
         .filter(|path| root.join(path).is_file())
         .collect();
     found.sort();

@@ -73,7 +73,10 @@ fn the_cards_name_the_code_the_decisions_and_every_file() {
     let dir = generated();
     let read = |path: &str| fs::read_to_string(dir.path().join(path)).unwrap();
     let identity = read(".ai/identity/README.md");
-    assert!(identity.starts_with("# Identity\n\nIn its own words.\n\n"), "{identity}");
+    assert!(
+        identity.starts_with("# Identity\n\nIn its own words.\n\n"),
+        "{identity}"
+    );
     assert!(
         identity.contains(
             "Governs: [`engine/hub/src/identity`](../../engine/hub/src/identity), \
@@ -91,7 +94,10 @@ fn the_cards_name_the_code_the_decisions_and_every_file() {
     assert!(identity.contains("- [Sign-in](plans/sign-in.md): plan, active, updated 2026-12-20"));
     let plans = read(".ai/identity/plans/README.md");
     assert!(plans.starts_with("# Identity: plans\n"), "{plans}");
-    assert!(plans.contains("Up: [Identity](../README.md). Holds: Plans."), "{plans}");
+    assert!(
+        plans.contains("Up: [Identity](../README.md). Holds: Plans."),
+        "{plans}"
+    );
     let index = read(".ai/README.md");
     assert!(index.contains("- [Identity](identity/README.md): Accounts. (decisions: 1, plans: 1)"));
     let one = index.find("ADR 0001: one store").unwrap();
@@ -111,7 +117,20 @@ fn a_missing_card_and_a_stale_block_are_found() {
     fs::write(&card, stale).unwrap();
     let found = found_in(&dir);
     let files: Vec<&str> = found.iter().map(|f| f.file.as_str()).collect();
-    assert_eq!(files, [".ai/engine/README.md", ".ai/identity/plans/README.md"]);
-    assert!(found[0].var("problem").unwrap().starts_with("its generated block is stale: line"));
-    assert!(found[1].var("problem").unwrap().starts_with("it is missing"));
+    assert_eq!(
+        files,
+        [".ai/engine/README.md", ".ai/identity/plans/README.md"]
+    );
+    assert!(
+        found[0]
+            .var("problem")
+            .unwrap()
+            .starts_with("its generated block is stale: line")
+    );
+    assert!(
+        found[1]
+            .var("problem")
+            .unwrap()
+            .starts_with("it is missing")
+    );
 }

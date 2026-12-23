@@ -198,7 +198,10 @@ fn a_mention_that_names_what_is_there_keeps_mentions_resolve() {
         &mentions(),
         &[
             (".ai/ui/plans/components.md", "# Components\n"),
-            ("docs/product.md", "# The product: `.ai/ui/plans/components.md`.\n"),
+            (
+                "docs/product.md",
+                "# The product: `.ai/ui/plans/components.md`.\n",
+            ),
             (
                 "engine/hub/src/ui/mod.rs",
                 "//! The screens (`.ai/ui/plans/components.md`, [plan](../../../../.ai/ui/plans/components.md)),\n\

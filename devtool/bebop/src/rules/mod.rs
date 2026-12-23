@@ -29,6 +29,4 @@ mod model;
 mod tests;
 
 pub use load::{RuleError, load, parse, placeholders};
-pub use model::{
-    Approval, Case, Check, Guidance, Listing, Rule, ScopeSpec, Severity, Status,
-};
+pub use model::{Approval, Case, Check, Guidance, Listing, Rule, ScopeSpec, Severity, Status};

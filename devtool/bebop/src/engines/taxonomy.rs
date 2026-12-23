@@ -22,7 +22,11 @@ pub fn run(tree: &Tree, scope: &Scope, file: &str) -> Result<Vec<Finding>, Strin
         problems.entry(path.to_owned()).or_default().push(problem);
     };
     let root = taxonomy.root.as_str();
-    let categories: Vec<&str> = taxonomy.categories.iter().map(|c| c.name.as_str()).collect();
+    let categories: Vec<&str> = taxonomy
+        .categories
+        .iter()
+        .map(|c| c.name.as_str())
+        .collect();
     let kinds: Vec<&str> = taxonomy.kinds.iter().map(|k| k.folder.as_str()).collect();
     for path in tree.child_files(root) {
         let name = tree::name(path);
@@ -69,7 +73,8 @@ pub fn run(tree: &Tree, scope: &Scope, file: &str) -> Result<Vec<Finding>, Strin
         .filter(|dir| dir.starts_with(&inside))
         .filter(|dir| !taxonomy.is_own_shape(dir))
     {
-        let verbatim_inside = taxonomy.is_verbatim(dir) && !taxonomy.verbatim.iter().any(|v| v == dir);
+        let verbatim_inside =
+            taxonomy.is_verbatim(dir) && !taxonomy.verbatim.iter().any(|v| v == dir);
         if verbatim_inside {
             continue;
         }
@@ -140,7 +145,11 @@ pub fn run(tree: &Tree, scope: &Scope, file: &str) -> Result<Vec<Finding>, Strin
     for pattern in &taxonomy.units {
         let glob = tree::glob(pattern)?.compile_matcher();
         for dir in tree.dirs().filter(|dir| glob.is_match(dir)) {
-            let owners: Vec<&str> = taxonomy.owners(dir).iter().map(|c| c.name.as_str()).collect();
+            let owners: Vec<&str> = taxonomy
+                .owners(dir)
+                .iter()
+                .map(|c| c.name.as_str())
+                .collect();
             if owners.len() > 1 {
                 add(
                     dir,
@@ -209,9 +218,8 @@ fn naming(name: &str, kind: &crate::taxonomy::Kind) -> Option<String> {
         ));
     }
     let words = dated.unwrap_or(stem);
-    (!is_kebab(words)).then(|| {
-        format!("`{name}` is not kebab-case (lowercase words joined by `-`): rename it")
-    })
+    (!is_kebab(words))
+        .then(|| format!("`{name}` is not kebab-case (lowercase words joined by `-`): rename it"))
 }
 
 /// The rest of `stem` after a `YYYY-MM-DD-` prefix.

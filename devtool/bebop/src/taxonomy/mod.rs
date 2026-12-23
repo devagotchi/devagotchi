@@ -168,7 +168,10 @@ impl Taxonomy {
                 ));
             }
             if kind.numbered && kind.statuses.is_empty() {
-                problems.push(format!("kinds.{}: a numbered kind needs its statuses", kind.folder));
+                problems.push(format!(
+                    "kinds.{}: a numbered kind needs its statuses",
+                    kind.folder
+                ));
             }
         }
         problems

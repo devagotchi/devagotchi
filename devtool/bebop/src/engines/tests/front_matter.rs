@@ -55,12 +55,21 @@ fn documents_that_say_what_they_are_keep_the_rule() {
     let found = problems(&[
         (".ai/identity/plans/sign-in.md", &live),
         (".ai/identity/plans/passkeys.md", &crlf),
-        (".ai/identity/plans/README.md", "# A card, no front matter\n"),
+        (
+            ".ai/identity/plans/README.md",
+            "# A card, no front matter\n",
+        ),
         (".ai/identity/archive/browser.md", &replaced),
         (".ai/identity/archive/older/wave.md", &deep),
         (".ai/engine/research/2026-12-19-maps.md", &research),
-        (".ai/engine/patterns/layout.md", "# A pattern, no front matter\n"),
-        (".ai/engine/decisions/0001-one.md", "# A decision is another rule's\n"),
+        (
+            ".ai/engine/patterns/layout.md",
+            "# A pattern, no front matter\n",
+        ),
+        (
+            ".ai/engine/decisions/0001-one.md",
+            "# A decision is another rule's\n",
+        ),
     ]);
     assert!(found.is_empty(), "{found:?}");
 }
@@ -100,8 +109,14 @@ fn each_problem_is_named_with_where_the_document_belongs() {
         "{found:?}"
     );
     let browser = problem(".ai/identity/archive/browser.md");
-    assert!(browser.contains("`area: engine` is not the category it sits in"), "{browser}");
-    assert!(browser.contains("`updated: yesterday` is not a date"), "{browser}");
+    assert!(
+        browser.contains("`area: engine` is not the category it sits in"),
+        "{browser}"
+    );
+    assert!(
+        browser.contains("`updated: yesterday` is not a date"),
+        "{browser}"
+    );
     assert!(
         browser.contains("`superseded-by: .ai/identity/plans/gone.md` names nothing"),
         "{browser}"
@@ -112,7 +127,10 @@ fn each_problem_is_named_with_where_the_document_belongs() {
         "{found:?}"
     );
     let half = problem(".ai/identity/plans/half.md");
-    assert!(half.contains("`area` is missing: add `area: identity`"), "{half}");
+    assert!(
+        half.contains("`area` is missing: add `area: identity`"),
+        "{half}"
+    );
     assert!(half.contains("`kind` is missing"), "{half}");
     assert!(half.contains("`updated` is missing"), "{half}");
 }

@@ -30,7 +30,10 @@ fn base(taxonomy: &str) -> Vec<(&'static str, String)> {
         (".ai/README.md", "# The documents\n".to_owned()),
         (".ai/identity/README.md", "# Identity\n".to_owned()),
         (".ai/engine/README.md", "# Engine\n".to_owned()),
-        ("engine/hub/src/identity/mod.rs", "//! Identity.\n".to_owned()),
+        (
+            "engine/hub/src/identity/mod.rs",
+            "//! Identity.\n".to_owned(),
+        ),
         ("engine/hub/src/login/mod.rs", "//! Login.\n".to_owned()),
         ("engine/hub/src/api/mod.rs", "//! The API.\n".to_owned()),
     ]
@@ -57,14 +60,29 @@ fn a_tree_in_its_taxonomy_keeps_the_rule() {
         (".ai/identity/plans/README.md", "# Identity: plans\n"),
         (".ai/identity/plans/sign-in.md", "# Sign-in\n"),
         (".ai/identity/research/README.md", "# Identity: research\n"),
-        (".ai/identity/research/2026-12-20-passkeys.md", "# Passkeys\n"),
+        (
+            ".ai/identity/research/2026-12-20-passkeys.md",
+            "# Passkeys\n",
+        ),
         (".ai/identity/archive/README.md", "# Identity: archive\n"),
-        (".ai/identity/archive/2026-11-01-old.md", "# Old research, dated\n"),
-        (".ai/identity/archive/group/README.md", "# A group kept together\n"),
+        (
+            ".ai/identity/archive/2026-11-01-old.md",
+            "# Old research, dated\n",
+        ),
+        (
+            ".ai/identity/archive/group/README.md",
+            "# A group kept together\n",
+        ),
         (".ai/identity/archive/group/s1-files.json", "{}\n"),
         (".ai/engine/patterns/README.md", "# Engine: patterns\n"),
-        (".ai/engine/patterns/template/mod.rs", "//! A verbatim template.\n"),
-        (".ai/engine/patterns/template/tests/mod.rs", "//! Inside it, no card.\n"),
+        (
+            ".ai/engine/patterns/template/mod.rs",
+            "//! A verbatim template.\n",
+        ),
+        (
+            ".ai/engine/patterns/template/tests/mod.rs",
+            "//! Inside it, no card.\n",
+        ),
         (".ai/rules/docs/x/rule.toml", "# its own shape\n"),
     ]);
     assert!(found.is_empty(), "{found:?}");
@@ -77,11 +95,20 @@ fn every_document_out_of_its_place_is_found_with_its_fix() {
         (".ai/areas/ui/README.md", "# An old area\n"),
         (".ai/identity/sign-in.md", "# Directly in the category\n"),
         (".ai/identity/drafts/README.md", "# Not a kind\n"),
-        (".ai/identity/plans/2026-12-20-sign-in.md", "# A plan with a date\n"),
+        (
+            ".ai/identity/plans/2026-12-20-sign-in.md",
+            "# A plan with a date\n",
+        ),
         (".ai/identity/plans/Sign_In.md", "# Not kebab-case\n"),
         (".ai/identity/research/README.md", "# Identity: research\n"),
-        (".ai/identity/research/passkeys.md", "# Research with no date\n"),
-        (".ai/identity/plans/inner/x.md", "# A folder in a kind that is not nested\n"),
+        (
+            ".ai/identity/research/passkeys.md",
+            "# Research with no date\n",
+        ),
+        (
+            ".ai/identity/plans/inner/x.md",
+            "# A folder in a kind that is not nested\n",
+        ),
         ("engine/hub/src/billing/mod.rs", "//! In no category.\n"),
     ]);
     let problem = |file: &str| {
@@ -94,7 +121,9 @@ fn every_document_out_of_its_place_is_found_with_its_fix() {
     assert!(problem(".ai/notes.md").contains("sits directly in `.ai/`"));
     assert!(problem(".ai/areas").contains("`areas` is not a category"));
     assert!(problem(".ai/identity/sign-in.md").contains("directly in the category `identity`"));
-    assert!(problem(".ai/identity/drafts").contains("`drafts` is not one of the standard sub-folders"));
+    assert!(
+        problem(".ai/identity/drafts").contains("`drafts` is not one of the standard sub-folders")
+    );
     let plans = problem(".ai/identity/plans");
     assert!(plans.contains("it has no card"), "{plans}");
     assert!(problem(".ai/identity/plans/2026-12-20-sign-in.md").contains("starts with a date"));
