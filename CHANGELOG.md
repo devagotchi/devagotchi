@@ -2462,5 +2462,5 @@ hub the same file and command tools for every linked machine.
   Caddy in front with automatic TLS (`--caddy`). CI runs it on a real systemd host behind Caddy.
 
 ### Absorbing the Go hub (increment 9)
-- `docs/devagotchi/README.md`: the ledger of what `shippinAI/agent-hub` had, what is ported,
+- `docs/devagotchi/README.md`: the ledger of what the Go hub's own repository (private; name redacted 2026-12-23) had, what is ported,
   partial or pending, plan row D19, and the one-command import of its design documents.

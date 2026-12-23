@@ -227,7 +227,7 @@ Desktop Commander local is the OS user: stdio to a process on that machine, no a
 |---|---|
 | Keep resolving only at request time against Nomen, store nothing | The next project restore breaks every connector, which is the outage this plan exists to end. |
 | Use the Nomen `sub` as the Devagotchi id forever | The account cannot survive a second issuer, and the product does not exist when Nomen is removed. |
-| Auto-grant one of the operator's machines to a new account | Those machines are the operator's. A new account gets a personal workspace and the machines they enroll. |
+| Auto-grant one of the operator's machines to a new account | Those machines are Jesse's. A new account gets a personal workspace and the machines they enroll. |
 | Link on unverified email or on a display name | `valid_subject` exists because both have been shared (`config.rs:484-486`). |
 | Implement DCR by proxying Nomen's registration | Nomen DCR is not built (`security-baseline.md:17`), and it would leave Nomen as the authorization server Claude talks to. |
 | Show the magic link in the HTTP response | The person who typed the address would be signed in without controlling the mailbox. |

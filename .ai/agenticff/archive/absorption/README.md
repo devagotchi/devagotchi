@@ -2,7 +2,9 @@
 
 How the Go AgentHub was absorbed into this repository (2026-11-14 to 12-04): each packet's
 source comparison and handoff, the manifests of the source files read (`s1` to `s5`), and the
-preserved-source inventory.
+preserved-source inventory. The manifests are as recorded, except one path in `s1-files.json`
+whose file was named after a machine: it reads `deploy/bundles/hosts/[a machine, name redacted].env`
+since 2026-12-23, its blob hash kept.
 
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 

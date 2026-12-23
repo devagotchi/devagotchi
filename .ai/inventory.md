@@ -79,7 +79,7 @@ Each: what disagrees, where, and which one stands and why.
    - Stands: The POA&M holds; the notes are history.
 26. **The operator rules' collision table.** `.ai/operator-rules.md` "Known collisions" (2026-11-23): the hub's pages in Rust strings with hand-written CSS, AgentHub's pages inside the hub.
    - Stands: Partly overtaken: ColdLight and its token build exist (ADRs 0012 to 0019) while 64 Rust pages remain (POA&M 26). Only the operator edits the page.
-27. **Decision number 0026.** the chat-space plan and the playback reserve 0026 for where the chat lives; no 0026 file exists. The provisioning decisions arrived on main on 2026-12-23 as ADRs 0028 to 0033 (49572f68).
+27. **Decision number 0026** (resolved). The chat-space plan and the playback reserve 0026 for where the chat lives; no 0026 file exists. The provisioning decisions arrived on main on 2026-12-23 as ADRs 0028 to 0033 (49572f68).
    - Stands: 0026 stays reserved for the chat (D7); numbers are taken from the files on main at the moment of the commit.
 28. **A how-to that leans on an archived plan.** `deploy/linux/README.md` cites "plan §11b" of `docs/product-and-platform-plan.md`.
    - Stands: The plan is superseded; the README is stale until its steps are read against `install-devagotchi.sh`.
@@ -359,7 +359,7 @@ Each: what disagrees, where, and which one stands and why.
 | `docs/product-and-platform-plan.md` | plan | product | superseded: the architecture plan of 2026-10-17 (edits to 2026-11-18), replaced by `docs/product.md`, editions and the ADRs; its D-rows cited by ADR 0006 stay readable there | `.ai/product/archive/product-and-platform-plan.md` |
 | `docs/product.md` | reference | product | live: the one product description; its status table was checked at 2b3feec and is rewritten 2026-12-23 | stays |
 | `docs/roles-and-permissions.md` | reference | identity | live: generated from the access matrix, checked by `authz::tests::proof` | stays |
-| `docs/security-baseline.md` | rule | process | live as the baseline; its line on the deployments that run it names an old hosted deployment and DevPulse, and is stale (last commit 2026-12-23) | stays |
+| `docs/security-baseline.md` | rule | security | live as the baseline; its line on the deployments that run it names an old hosted deployment and DevPulse, and is stale (last commit 2026-12-23) | stays |
 | `docs/signals.md` | reference | engine | live: implemented (increment 117), schema held equal by a test | stays |
 | `docs/spec-first-connect.md` | plan | machines | superseded: done (approved 2026-11-04; first connect built, `tests/first_connect.py`) | `.ai/machines/archive/spec-first-connect.md` |
 | `docs/spec-machine-update.md` | plan | machines | superseded: done (approved 2026-11-05; `tests/machine_update_probe.py`) | `.ai/machines/archive/spec-machine-update.md` |
@@ -378,11 +378,11 @@ Each: what disagrees, where, and which one stands and why.
 | `CHANGELOG.md` | history | deployment | live as history; its last dated entry is 2026-12-02 | stays |
 | `CLAUDE.md` | router | process | live: imports `AGENTS.md` | stays |
 | `README.md` | reference | product | live, with stale lines: it opens on the solo developer (2026-11-22) where `docs/product.md` makes the hosted service the priority (2026-12-19) | stays |
-| `SECURITY.md` | rule | process | live: how to report a defect | stays |
+| `SECURITY.md` | rule | security | live: how to report a defect | stays |
 | `apps/desktop/README.md` | reference | clients | live (not checked against the app) | stays |
 | `apps/website/README.md` | reference | site | stale: the Worker site of 2026-07-28; POA&M 114 archives `apps/website` | stays |
 | `apps/website/public/reference/task-graph-and-mesh-contract.md` | plan | agenticff | duplicate of `docs/task-graph-and-mesh-contract.md` (2026-10-17), published by the old website | stays |
-| `audit/README.md` | reference | machines | live: the upstream Desktop Commander evidence at f508e52 | stays |
+| `audit/README.md` | reference | testing | live: the upstream Desktop Commander evidence at f508e52 | stays |
 | `deploy/SETUP.md` | rule | deployment | live: the AI's install runbook (2026-12-22), one-hour claim link | stays |
 | `deploy/compose/README.md` | reference | deployment | live: the compose stack (2026-12-21) | stays |
 | `deploy/compose/site/README.md` | reference | site | live | stays |
@@ -401,7 +401,7 @@ Each: what disagrees, where, and which one stands and why.
 | `engine/hub/site/default/content/** (nine pages)` | reference | site | live: the built-in site's words (blog, docs, guides, help, privacy, terms, llms) | stays |
 | `engine/providers/README.md` | reference | ops | live | stays |
 | `runtime/link/README.md` | reference | machines | live | stays |
-| `tests/fixtures/neutral-site/content/** (five pages)` | reference | site | live: a test fixture, a site that is not ours | stays |
+| `tests/fixtures/neutral-site/content/** (five pages)` | reference | testing | live: a test fixture, a site that is not ours | stays |
 | `ui/.ai/README.md` | router | ui | superseded: the program's §8 card for `ui/`, which ADR 0025 replaced; duplicate of `.ai/areas/ui/README.md` | `.ai/ui/archive/ui-boundary-card.md` |
 | `ui/AGENTS.md` | router | ui | live; routes to `.ai/areas/ui/README.md`, which the taxonomy replaces | stays |
 | `ui/CATALOG.md` | reference | ui | live: generated by `npm run catalog` | stays |
@@ -410,7 +410,7 @@ Each: what disagrees, where, and which one stands and why.
 | `ui/design/README.md` | research | ui | live: the boards for review (components C0), 2026-12-15 | stays |
 | `ui/src/coldlight/README.md` | reference | ui | live | stays |
 | `ui/src/coldlight/blocks/Visual/references.md` | pattern | ui | live: the flat vector 2.0 reference, 2026-12-12 | stays |
-| `verification/README.md` | history | machines | stale: the October 2026 foundation runs | stays |
+| `verification/README.md` | history | testing | stale: the October 2026 foundation runs | stays |
 
 ### `plugins/`
 
@@ -485,7 +485,8 @@ are those still to carry in.
 ## Added the same day, after this list was made
 
 - The provisioning decisions arrived on main after the list was made (49572f68): ADRs 0028 to 0033,
-  decisions, deployment, live (accepted 2026-12-23), home `.ai/deployment/decisions/`. Their own
+  decisions, live (accepted 2026-12-23), homes `.ai/deployment/decisions/` (0028 to 0032) and
+  `.ai/commercial/decisions/` (0033). Their own
   record of which earlier notes disagree is in the commercial repository's provisioning sources,
   not in this repository, so it is not repeated here.
 - `.ai/taxonomy.toml` (rule data, process, live): the taxonomy itself (ADR 0034).
@@ -539,22 +540,26 @@ What replaced each kind:
 
 Where: `.ai/product/research/2026-12-22-plans-recovered.md`, `.ai/poam.md` (rows 04, 84, 95,
 105, 114 and the preview server's paragraph), `.ai/product/plans/{chat-space,commercial-launch,
-program,roadmap,vision-playback}.md`, `.ai/commercial/plans/cloud-edition.md`,
+vision-playback}.md`, `.ai/product/archive/{program,roadmap}.md`, `.ai/commercial/plans/cloud-edition.md`,
 `.ai/connections/plans/connections-gateway.md`, `.ai/engine/plans/sessions-and-events.md`,
 `.ai/identity/plans/ai-identity-at-connect.md`, `.ai/ui/plans/{components,launch-ui}.md`,
 `.ai/ui/patterns/ui.md`, `.ai/ui/research/2026-12-22-ui-audit.md`,
 `.ai/product/research/2026-12-23-independent-audit.md`,
 `.ai/machines/research/2026-11-03-desktop-commander-teardown.md`, seven archived records (each a
 history whose words otherwise stay as written), `docs/{agent-board,deploy,platform}.md`,
-`docs/parity/desktop-commander.md`, `AGENTS.md`; three accepted decisions (0007, 0008, 0012),
-each with a dated note at its end that says what was redacted and that nothing decided changed;
+`docs/parity/desktop-commander.md`, `AGENTS.md`, `CHANGELOG.md` (one private repository's name);
+two accepted decisions (0007, 0012) and the proposed 0008, each with a dated note at its end that says what was redacted and that nothing decided changed;
 and, outside the documents, the events front door's example (`engine/hub/src/events/mod.rs`),
 a comment in `.github/workflows/ci.yml`, a story's sample machine and a test fixture's broker name.
 
 Left as written, because they describe code that once hardcoded such a path:
-`.ai/machines/archive/link-and-join-b2.md` and `.ai/product/archive/path.md`. Left in code, not
-named in the review: machine names used as test fixtures in `engine/hub/src/events/tests/` and
-`engine/hub/src/agenticff/model.rs`'s doc comment; a POA&M row holds them.
+`.ai/machines/archive/link-and-join-b2.md`, `.ai/machines/patterns/link.md`,
+`.ai/product/archive/path.md` and `.ai/identity/archive/connect-scopes-and-guest-merge.md`. The
+operator's first name stays where the documents use it. Left in code: one machine's nickname as
+the example machine in `engine/hub/src/events/tests/`, `engine/hub/src/input/asks/tests.rs`,
+`engine/hub/src/machines/clis/tests.rs`, the doc comments of `engine/hub/src/agenticff/model.rs`
+and `engine/hub/src/input/model.rs` (and the UI types generated from them), and the UI's
+fixtures; POA&M 236 renames them.
 
 ## Counts
 
@@ -564,5 +569,5 @@ named in the review: machine names used as test fixtures in `engine/hub/src/even
 - By status: live 180, stale 21, superseded 93, duplicate 5 (corrected 2026-12-23 after the
   review: `docs/identity.md` and `program.md` are superseded, not stale, and `roadmap.md` is
   superseded, not a duplicate).
-- By category, as the taxonomy now files them: product 23, site 6, deployment 24, ops 16, identity 16, engine 42, machines 28, clients 13, connections 2, ui 32, agenticff 51, commercial 15, testing 1, security 1, process 29, process 29.
-- Duplicates and contradictions: 29.
+- By category, as the taxonomy now files them: product 23, site 5, deployment 24, ops 16, identity 16, engine 42, machines 26, clients 13, connections 2, ui 32, agenticff 51, commercial 15, testing 4, security 3, process 27.
+- Duplicates and contradictions: 29, 28 of them open (27 is resolved).

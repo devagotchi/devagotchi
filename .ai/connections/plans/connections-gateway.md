@@ -51,7 +51,7 @@ updated: 2026-12-22
   anthropic …), placeholders swapped per host, and an MCP that returns references, never values.
   Machine sign-in: `POST /api/v1/auth/universal-auth/login`; a secret:
   `GET /api/v4/secrets/:name?projectId&environment&secretPath`, `Authorization: Bearer`.
-- Nomen (the operator's own checkout) issues `client_credentials` and RFC 8693 token exchange
+- Nomen (its source, in the operator's own checkout) issues `client_credentials` and RFC 8693 token exchange
   (`act` delegation): the hub can call a Nomen-protected service as itself, or on a person's
   behalf with a token scoped to that call.
 - OWASP Top 10 for Agentic Applications (ASI01–10): least privilege per tool, no secrets in the
