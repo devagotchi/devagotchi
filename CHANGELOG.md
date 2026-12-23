@@ -16,6 +16,22 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/areas/machine-engine/desktop-commander-gaps.md](.ai/machines/research/2026-12-05-desktop-commander-gaps.md).
 
+### Cloud Admin › Service: the service measured by itself
+
+- **Health**: requests, failures and how long they took (p50, p95, p99) per page and API and per
+  AI tool, over the last hour, day or week; the service's six promises over 28 days with the room
+  left for failure and the last hour's burn; the database's queries and connections; outside
+  services; the hub's memory, CPU and open files (on Linux). Measured by the hub itself and kept in
+  its own database (minutes 2 days, hours 35 days): no outside service needed.
+- **Errors**: every refusal and failure by its code over time, newest first, each with its request
+  id; a search by request id. **A request**: one request's way through the service step by step
+  (its AI tool call, each query, each outside call, a machine's hops) and the lines it logged.
+- **Diagnostics**: sending to the telemetry provider (level 1, off as it ships), one account
+  recorded in full for up to a day (level 2: a person's own Calls switch, or support for a
+  customer), the whole hub at debug for up to an hour (level 3); each with who turned it on and
+  when it ends, on the service's record. Level 2 is that account's alone now (it was the whole
+  hub's). Behind a release flag until it has been looked at; each page by its permission.
+
 ### The console's overview (increment 381)
 
 - The operator console opens on **Overview**: customers in, waiting, paid and comped; AI calls

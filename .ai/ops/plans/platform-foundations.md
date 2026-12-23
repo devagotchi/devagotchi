@@ -247,6 +247,22 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   withheld beside it). Finished, its release flag `analytics.dashboards` went with its declaration
   and its tests. Not yet: F2, the per-id journey (`insights:journey`, waits on 0027-d's analytics
   id), the display rules on Installs and on the old `/operator/analytics` page.
+- 2026-12-23: F2 built, and the measurements' screens (the operator: "clear RBAC/feature flag
+  enforced UI for measurements, debugging, so we can optimize and make sure this is all faithfully
+  getting built"), on branch `ops-measure`, not pushed. The hub measures itself with no outside
+  collector: the instruments always exist and an in-process OpenTelemetry reader keeps each minute
+  in Postgres (migration 0074, `observe_minutes` 2 days, `observe_hours` 35 days), each request's
+  trace is collected in its root span and kept by its level (`observe_traces`, 3 days), each refusal
+  and failure with its request id (`observe_errors`, 14 days). Cloud Admin › Service (release flag
+  `observe.screens`): Health (requests, failures and p50/p95/p99 per route and MCP tool over 1 h, 24
+  h, 7 d; the six objectives of measurement.md over 28 days with their error budgets and the last
+  hour's burn, the machine one marked not measured; the store, outside calls, the processes), Errors
+  (by code over time, newest first, a search by request id), A request (the trace as a waterfall,
+  ColdLight's new `Waterfall`, which `/ops/calls` now draws its hops with too, and the log lines) and
+  Diagnostics (F2's levels: level 1 the ops flag `observe.service`, which pauses the export live;
+  level 2 per account at most 24 h, a person's dev stats or support's for a customer, on the chain,
+  that account alone at debug; level 3 at most 1 h by `service:manage`). Six endpoints, each with
+  its matrix row. Not yet: row-level security on these tables, burn-rate alerts (F4), T2's spans.
 
 ## Non-goals here
 

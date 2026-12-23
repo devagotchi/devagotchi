@@ -43,9 +43,9 @@ B05, W01 to W15). Checked against the code on 2026-12-18.
 | Level | Who turns it on | What it adds | For how long | Today |
 |---|---|---|---|---|
 | 0 Off | default for a self-hosted hub | the log at `info` (a JSON-lines file a day, and standard error: plain on a terminal, JSON lines under systemd or Docker; `log.level`, `DEVAGOTCHI_LOG`), the daily anonymous report | always | built (`ops/observe`) |
-| 1 Service | the operator (an ops flag, F2) | metrics, sampled traces, logs to the telemetry provider | until turned off | built as deploy-time settings (T1: `otel.endpoint`, `OTEL_EXPORTER_OTLP_ENDPOINT`, or the telemetry provider in use, read at start); not yet an ops flag (F2) |
-| 2 Advanced, per account | the person for themselves, or staff with `support:access` for a customer, audited | debug logs, every trace whole, arguments redacted, the call waterfall on `/ops/calls` | an end time, at most 24 hours | partial: dev stats opens a **process-wide** debug window, so one account's switch logs every account's calls (`platform/diagnostics/src/trace/mod.rs:135`) |
-| 3 Global debug | an operator, audited | debug for the whole hub | an end time, at most 1 hour | missing |
+| 1 Service | the operator (an ops flag, F2: `observe.service`, `settings:manage` through `flags_set`) | metrics, sampled traces, logs to the telemetry provider | until turned off | built, off as it ships: the target is set at start (`otel.endpoint`, `OTEL_EXPORTER_OTLP_ENDPOINT`, or the telemetry provider in use); the flag pauses and resumes the export live, heard within 10 s (`ops/observe/export`); a target connected after start is sent to from the next start |
+| 2 Advanced, per account | the person for themselves (`/ops/calls`, `ops_dev_stats_set`), or staff with `support:access` for a customer (`observe_advanced_set`), audited on the home tenant's chain and the customer's | debug logs, every trace whole, arguments redacted, the call waterfall on `/ops/calls` | an end time, at most 24 hours | built: `observe_levels` (migration 0074), read by every process every 10 s; that account's calls alone log at debug (the call's own flag, carried to each machine; `devagotchi_diagnostics::trace`), and support opens its requests only while it lasts |
+| 3 Global debug | whoever runs the service (`service:manage`, `observe_debug_set`), audited | debug for the whole hub, every trace kept | an end time, at most 1 hour | built: a window of `observe_levels`, the process's debug window set from it |
 
 ## Feature flags
 
@@ -75,8 +75,10 @@ every flag with its kind and last day (marked when within 14 days or past), what
 each edition, its rules and the ones it ships with, its value for the person reading and for
 someone signed out, a rule added, changed, moved or removed through the page's own confirm step,
 and the latest changes with who and when from the chain; the sign-up rule shown there and changed
-only on Sign-ups (`flags_set` refuses it `changed_elsewhere`). Not yet: the evaluation context's
-targeting key (the analytics id, 0027-d), the diagnostic levels as ops flags (F2). Hub settings (`hub_settings`, `/admin`) and deploy-time
+only on Sign-ups (`flags_set` refuses it `changed_elsewhere`). The diagnostic levels (F2) are built:
+level 1 the ops flag `observe.service`, levels 2 and 3 windows with an end time
+(`ops/observe/levels`). Not yet: the evaluation context's targeting key (the analytics id, 0027-d).
+Hub settings (`hub_settings`, `/admin`) and deploy-time
 switches (`DEVAGOTCHI_HUB_ANALYTICS`, `DEVAGOTCHI_TELEMETRY`, `DEVAGOTCHI_LOG`) still do the rest.
 
 ## The signals
@@ -84,7 +86,7 @@ switches (`DEVAGOTCHI_HUB_ANALYTICS`, `DEVAGOTCHI_TELEMETRY`, `DEVAGOTCHI_LOG`) 
 | Signal | Kind, unit | Labels | Owner | Today |
 |---|---|---|---|---|
 | Every HTTP route | `http.server.request.duration` histogram, s; count from it | `http.route`, `http.request.method`, `http.response.status_code`, `error.type` (5xx) | the hub's axum layer | built: `ops/observe/http.rs`, with a span per request (`GET /healthz`) and its id in `x-request-id` |
-| Every MCP tool | `devagotchi.mcp.tool.duration` histogram, s | `tool`, `outcome` (ok or error), `surface` (hub) | the MCP dispatcher | built: `mcp/handler.rs` (a span per call, under its request's); each call's hops also kept in memory (`ops/audit/details`) |
+| Every MCP tool | `devagotchi.mcp.tool.duration` histogram, s | `tool`, `outcome` (ok or error), `surface` (hub), `via` (`hub`, or `machine` for a call with a link hop) | the MCP dispatcher | built: `mcp/handler.rs` (a span per call, under its request's); each call's hops also kept in memory (`ops/audit/details`) and in its trace |
 | Open MCP sessions | `devagotchi.mcp.sessions` gauge | `client` (the client's family, bounded) | `mcp::service::Sessions` | built: `ops/observe/gauges/service.rs`, from `Sessions::by_client` |
 | A call's hops | spans | `hop` | each process | partial: the request and its MCP call are spans of one trace (a trusted `traceparent` continued); the link's and machine's hops are still custom (T2) |
 | Each query | `db.client.operation.duration` histogram, s | `db.operation.name`, `db.collection.name` (the table) | the store (`platform/store`) | built: `platform/store/src/metrics.rs`, from sqlx's own timing of each statement; the statement is never kept |
@@ -94,7 +96,7 @@ switches (`DEVAGOTCHI_HUB_ANALYTICS`, `DEVAGOTCHI_TELEMETRY`, `DEVAGOTCHI_LOG`) 
 | Machines linked | `devagotchi.link.machines` gauge, `devagotchi.link.reconnects` counter | `state` | `machines::link` | partial: the gauge of connected links (`ops/observe/gauges`); no reconnects counter yet |
 | Queues | `devagotchi.queue.depth` gauge, `devagotchi.queue.age` s | `queue` (events, analytics export, push) | each queue's owner | partial: the analytics export's pending count in `/healthz` |
 | Sign-ins | `devagotchi.auth.sign_in` counter | `method` (password, passkey, provider, email link, recovery), `outcome` | identity | partial: on the audit chain, not counted |
-| Errors | `devagotchi.errors` counter by `BridgeError` code; each error with its trace | `code`, `domain` | where refused | partial: every refusal or failure the audit chain records (`ops/audit`, the MCP tools and the hub's own actions); an HTTP endpoint's coded refusal that is not audited is counted only as its route's status |
+| Errors | `devagotchi.errors` counter by `BridgeError` code; each error with its trace | `code`, `domain` | where refused | built: the counter at the audit chain (`ops/audit`); each refused or failed HTTP request (its JSON's code, else `http_<status>`) and MCP tool call recorded with its request id, route template or tool, status, account and space by id (`ops/observe/errors`, `observe_errors`, 14 days) |
 | The process | CPU, memory, open files, async tasks (OpenTelemetry's process and runtime metrics) | none | the runtime | built: `ops/observe/gauges/service.rs` (`process.memory.usage`, `process.cpu.time`, `process.unix.file_descriptor.count`, `process.thread.count` on Linux; `devagotchi.runtime.tasks` everywhere) |
 | The build | `devagotchi.build.info` gauge = 1 | `version`, `channel`, `edition` | start | built: `ops/observe/gauges/service.rs`; `/healthz` says it too |
 | The browser | LCP, INP, CLS, TTFB (web vitals) | the route template | the UI, sent first-party | missing (T3) |
@@ -104,6 +106,24 @@ switches (`DEVAGOTCHI_HUB_ANALYTICS`, `DEVAGOTCHI_TELEMETRY`, `DEVAGOTCHI_LOG`) 
 | The installs (POA&M 62) | the daily report (`devagotchi.telemetry/2`), received | the envelope's `hub`, `build`, `channel`, `edition`; the host's platform | `ops/telemetry` (sent), `ops/telemetry/installs` (read) | built: Cloud Admin › Installation › Installs (`ops_installs_get`, `service:read`) |
 | Search visibility (SEO) | `devagotchi.site.crawl` counter; a page's first contentful paint for crawlers from the web vitals above | `crawler` (from `bots.txt`'s list), `page` (the site's page template), `http.response.status_code` | the site's visit recorder (`ops/analytics/visit.rs`), which already tells crawlers apart | partial: crawler visits told apart, not counted per page |
 | What each customer uses of the hosted service | the business row above, by plan and tool, and machines linked per plan | `plan`, `tool` | `ops/analytics` | built; read in Cloud Admin › Insights with `insights:read` |
+
+## Kept by the hub itself (Cloud Admin › Service)
+
+The instruments always exist, whether or not anything is exported: the hub's own reader of them
+(`ops/observe/measure`, an OpenTelemetry periodic reader every minute with delta temporality) keeps
+each minute in its Postgres (`observe_minutes`, 2 days; each hour rolled up from every process's
+minutes into `observe_hours`, 35 days), so Cloud Admin › Service › Health reads requests, errors and
+p50/p95/p99 per route template and MCP tool, the objectives below over 28 days with their error
+budgets and the last hour's burn, the store's queries and pool, outside calls by host and the
+processes with no outside collector. Each request's trace (`ops/observe/traces`: its spans, its
+statements by operation and table, outside calls, a machine's hops, its log lines scrubbed) is kept
+as rule 7 says, the slow ones (a second or more) too, for 3 days, at most 20,000 (`observe_traces`),
+and read on Service › A request; a customer's only by its own account, the owner, or staff with
+`support:access` while the customer is at level 2. Each page is behind the release flag
+`observe.screens` and its permission (the access matrix): `service:read` for Health, Errors, A
+request and Diagnostics; level 2 for a customer `support:access`; level 3 `service:manage`. Not
+built: row-level security by permission on these tables (platform-foundations R3), burn-rate alerts
+(F4), the machine-hop objective (it needs T2's split of the machine's own time).
 
 ## The envelope
 
