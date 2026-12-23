@@ -2,7 +2,9 @@
 """Actual self-hosted OAuth -> grant -> hub -> link -> broker file acceptance.
 
 Requires a disposable PostgreSQL database in DEVAGOTCHI_HUB_STORAGE_URL and a built
-binary. Uses public owner/client/access APIs, never seeded grants or real user data.
+binary. Uses public owner/client/access APIs, never seeded grants or real user data: the owner
+claims the hub (ADR 0020: the link `devagotchi hub claim-link` prints, the built-in account's
+password, then their own master account).
 """
 import argparse
 import base64
@@ -18,8 +20,14 @@ from pathlib import Path
 
 from analytics_browser import start
 from operator_browser import Person, free_port, wait_ready
-from compose_join_access import human, owner_cookie, register
+from compose_join_access import human, register
+from first_run import claim_link, claim_over_http
 from mcp_payload import payload
+
+
+OWNER = {"first": "File", "last": "Owner", "username": "files-owner", "email": "file-owner@example.test",
+         "password": "a disposable acceptance passphrase"}
+BUILTIN = "the built-in spare key for this run"
 
 
 def tool(person, name, **args):
@@ -71,10 +79,8 @@ def main():
             hub, _ = start([binary, "hub", "serve", "--state-dir", str(state), "--config", str(config)], "hub", work)
             processes.append(hub)
             wait_ready(url, hub, work / "hub.log")
-            owner = subprocess.run([binary, "hub", "owner", "--state-dir", str(state),
-                "--config", str(config), "--name", "File acceptance owner"],
-                capture_output=True, text=True, check=True, timeout=30).stdout.strip()
-            person = Person(url, cookie=owner_cookie(url, owner))
+            link = claim_link([binary, "hub", "claim-link", "--state-dir", str(state), "--config", str(config)])
+            person = Person(url, cookie=claim_over_http(link, OWNER, BUILTIN))
             added_result = person.tool("machine_add", {"name": "files"})
             assert not added_result.get("isError"), added_result
             added = payload(added_result)

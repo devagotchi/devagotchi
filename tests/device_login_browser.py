@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """`devagotchi login --hub` against a hub with its own accounts, approved in a real browser.
 
-Starts `devagotchi hub serve` in `auth.mode hub` on SQLite at http://localhost (a secure
-context, so WebAuthn works without TLS), makes the owner's passkey in Chromium with the
-Chrome DevTools virtual authenticator, then runs the CLI as a person would, in a temporary
-config directory:
+Starts `devagotchi hub serve` in `auth.mode hub` on PostgreSQL at http://localhost, claims it in
+Chromium as a person does (ADR 0020: the link `devagotchi hub claim-link` prints, the built-in
+account's password, then their own master account), signs out, then runs the CLI as a person
+would, in a temporary config directory:
 
 1. `devagotchi login --hub URL` prints the hub's `/device` link and a code (RFC 8628, the
    endpoints from the hub's RFC 8414 metadata). Signed out, the link sends the browser to
-   the passkey sign-in and back; the page shows the same code; Approve signs the terminal
-   in, and `login` exits 0 naming the account.
+   sign in (the master account's username and password) and back; the page shows the same
+   code; Approve signs the terminal in, and `login` exits 0 naming the account.
 2. `whoami --json`: the account at that hub, its id and name, from an owner-only
    `account.json`.
 3. `devagotchi mcp --hub` relays an MCP session with the stored token: `whoami` on the hub
@@ -19,9 +19,11 @@ config directory:
 6. Cancel on the page: `login` exits non-zero and says so; nothing is written.
 
 No token or code is printed. Needs Python Playwright with its Chromium
-(tests/requirements-browser.txt). CI runs it on ubuntu-24.04 (`e2e`); locally:
+(tests/requirements-browser.txt) and an empty Postgres database (`DEVAGOTCHI_HUB_STORAGE_URL`).
+CI runs it on ubuntu-24.04 (`e2e`); locally:
 
-    python3 tests/device_login_browser.py --devagotchi "$PWD/target/debug/devagotchi"
+    DEVAGOTCHI_HUB_STORAGE_URL=postgres://… python3 tests/device_login_browser.py --channel chrome \\
+        --devagotchi "$PWD/target/debug/devagotchi"
 """
 
 import argparse
@@ -40,7 +42,14 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from mcp_payload import payload
-from first_run import landed
+from claim_browser import claim_in_browser, sign_out
+from first_run import claim_link
+
+OWNER = {
+    "first": "Jesse", "last": "Example", "username": "jesse", "email": "jesse@example.com",
+    "password": "a terminal signed in from the browser",
+}
+SHOWN = f"{OWNER['first']} {OWNER['last']}"
 
 
 def free_port() -> int:
@@ -133,48 +142,38 @@ def main() -> int:
     try:
         until(lambda: hub.poll() is not None or get(url + "/healthz") == 200, "the hub answered", 30)
         assert hub.poll() is None, (work / "hub.log").read_text()
-        owner_link = subprocess.run(
-            [args.devagotchi, "hub", "owner", "--state-dir", str(work / "state"), "--config",
-             str(config), "--name", "Jesse"], capture_output=True, text=True, check=True, env=env,
-        ).stdout.strip()
+        claim = claim_link([args.devagotchi, "hub", "claim-link", "--state-dir", str(work / "state"),
+                            "--config", str(config)], env=env)
 
         with sync_playwright() as p:
             browser = p.chromium.launch(channel=args.channel)
             page = browser.new_context().new_page()
-            cdp = page.context.new_cdp_session(page)
-            cdp.send("WebAuthn.enable")
-            cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
-                "protocol": "ctap2", "transport": "internal", "hasResidentKey": True,
-                "hasUserVerification": True, "isUserVerified": True,
-                "automaticPresenceSimulation": True}})
-            page.goto(owner_link)
-            page.click("#passkey-register")
-            landed(page, url)
-            page.click("header form button")
-            page.wait_for_url(f"{url}/signed-out")
-            print("PASS the owner's passkey is made; signed out")
+            claim_in_browser(page, claim, url, OWNER)
+            sign_out(page, url)
+            print("PASS the hub is claimed: the built-in account's password, then the master account; signed out")
 
-            # 1. login: the link, the passkey sign-in, the same code, Approve.
+            # 1. login: the link, the sign-in with the username and password, the same code, Approve.
             login = Login(args.devagotchi, url, cli_env)
             link, code = login.link(url)
             page.goto(link)
             page.wait_for_url(re.compile(re.escape(url) + r"/auth/login\?return_to=.*"))
-            page.locator("details.ways summary").click()
-            page.click("#passkey-sign-in")
+            page.fill("form[action='/auth/password'] input[name='email']", OWNER["username"])
+            page.fill("form[action='/auth/password'] input[name='password']", OWNER["password"])
+            page.click("form[action='/auth/password'] button[type='submit']")
             page.wait_for_url(re.compile(re.escape(url) + r"/device\?code=.*"), timeout=15_000)
             text = page.inner_text("main")
-            assert "Sign in Devagotchi CLI?" in text and code in text and "Jesse" in text, text
+            assert "Sign in Devagotchi CLI?" in text and code in text and SHOWN in text, text
             page.click("button[value=approve]")
             page.wait_for_url(f"{url}/device", timeout=15_000)
             assert "Your terminal is signed in" in page.inner_text("main")
             assert login.finish() == 0, "".join(login.said)
             said = "".join(login.said)
-            assert "signed in as Jesse at " + url in said, said
-            print("PASS login: the hub's /device link, passkey sign-in, the same code, Approve")
+            assert f"signed in as {SHOWN} at {url}" in said, said
+            print("PASS login: the hub's /device link, the sign-in with the username and password, the same code, Approve")
 
             # 2. whoami, and the file only its owner reads.
             who = json.loads(run("whoami", "--json").stdout)
-            assert who["signed_in"] and who["issuer"] == url and who["username"] == "Jesse", who
+            assert who["signed_in"] and who["issuer"] == url and who["username"] == SHOWN, who
             assert who["subject"].startswith("acct_") and who["standing"] == "fresh", who
             if os.name == "posix":
                 assert stat.S_IMODE(account_file.stat().st_mode) == 0o600

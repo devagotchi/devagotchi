@@ -9,8 +9,9 @@ Two hubs on PostgreSQL, each behind a recording front at the address people use:
   `mcp.hub.localhost`.
   No DNS is needed: every client is given the front as its HTTP proxy, and the front sends each
   of those names to the hub with its own `Host`;
-- a self-hosted hub (`tenancy.mode single`) at `http://127.0.0.1:<port>`, claimed by its owner
-  with an email and a password.
+- a self-hosted hub (`tenancy.mode single`) at `http://127.0.0.1:<port>`, claimed by its owner as
+  ADR 0020 has it (the link `devagotchi hub claim-link` prints, the built-in account's password,
+  then their own account, whose email and password they sign in with).
 
 For each client binary found (`claude`, `codex`; `--claude`, `--codex` name others) and each
 address form (the site, `app.`, `mcp.` and the IP:port of the commercial hub; the IP:port of the
@@ -73,6 +74,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from fake_anthropic import FakeAnthropic, Script, Step  # noqa: E402
 from mcp_payload import payload  # noqa: E402
+from first_run import claim_link, claim_over_http  # noqa: E402
 from pty_run import Terminal  # noqa: E402
 
 # Names under .localhost: a hub takes plain http on them (browsers treat them as loopback);
@@ -450,15 +452,20 @@ def free_port() -> int:
 
 
 def claim(hub: Hub, person: Person) -> None:
-    """The self-hosted hub's owner claims it with an email and a password (`devagotchi hub owner`)."""
-    owner = subprocess.run([str(hub.binary), "hub", "owner", "--state-dir", str(hub.work / "state"),
-                            "--config", str(hub.config), "--name", "Owner"], capture_output=True, text=True,
-                           timeout=60, env=clean_env(("DEVAGOTCHI_HUB_",)))
-    check(owner.returncode == 0, "`devagotchi hub owner` gives the owner's link", owner.stderr[-2000:])
-    link = urllib.parse.unquote(urllib.parse.urlsplit(owner.stdout.strip()).fragment)
-    status, _, page = Browser(hub.front.port).go(hub.url + "/owner/password",
-                                                 {"link": link, "email": person.email, "password": person.password})
-    check(status == 303, "the owner claims the self-hosted hub with an email and a password", page[:800])
+    """The self-hosted hub's owner claims it from the link `devagotchi hub claim-link` prints, with
+    the claim page's own calls: the built-in account's password, then their own account, with the
+    email and password they sign in with from then on (ADR 0020)."""
+    link = claim_link([str(hub.binary), "hub", "claim-link", "--state-dir", str(hub.work / "state"),
+                       "--config", str(hub.config)], env=clean_env(("DEVAGOTCHI_HUB_",)))
+    check(link.startswith(hub.url + "/claim#"), "`devagotchi hub claim-link` gives the self-hosted hub's claim link",
+          link.split("#", 1)[0])
+    owner = {"first": "Owner", "last": "Example", "username": "self-hosted-owner", "email": person.email,
+             "password": person.password}
+    cookie = claim_over_http(link, owner, "the built-in spare key " + secrets.token_hex(4), hub=hub.url)
+    status, _, body = request(hub.front.port, hub.url + "/api/v1/identity/session", headers={"Cookie": cookie})
+    seen = json.loads(body) if status == 200 else {}
+    check(seen.get("signed_in") and not seen.get("builtin") and not seen.get("needs_profile"),
+          "the owner claims the self-hosted hub: the built-in account's password, then their own account", body[:800])
     person.new = False
 
 

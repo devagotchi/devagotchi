@@ -2,10 +2,11 @@
 """The operator's analytics (`/operator/analytics`) in a real browser: counts and the funnel move.
 
 Starts `devagotchi hub serve` as a hosted hub (`tenancy.mode multi`, sign-up open) on PostgreSQL
-at http://localhost (a secure context, so WebAuthn works without TLS). Then:
+at http://localhost. Then:
 
-1. The operator signs in with a passkey (`devagotchi hub owner`'s link, the Chrome DevTools
-   virtual authenticator). Their analytics page, with JavaScript off, counts nothing yet.
+1. The operator claims the hub (ADR 0020: the link `devagotchi hub claim-link` prints, the
+   built-in account's password, then their own master account, which owns the hub) and is
+   signed in. Their analytics page, with JavaScript off, counts nothing yet.
 2. A visitor's browser (a person's User-Agent, JavaScript off) opens three public pages, one
    from a campaign link. A person's AI client connects (dynamic registration, Connect,
    PKCE), adds a machine with `machine_add`; a broker and its `devagotchi link` enroll it
@@ -33,7 +34,13 @@ from pathlib import Path
 
 from operator_browser import Person, call, free_port, wait_ready
 from mcp_payload import payload
-from first_run import landed
+from claim_browser import claim_in_browser
+from first_run import claim_link
+
+OPERATOR = {
+    "first": "Jesse", "last": "Example", "username": "jesse", "email": "jesse@example.com",
+    "password": "counting the visitors at dawn",
+}
 
 # A person's browser. Headless Chrome names itself in its User-Agent, and robots are not
 # counted, so the visitor's browser says what a person's would.
@@ -108,28 +115,15 @@ def main() -> int:
     processes.append(hub)
     try:
         wait_ready(url, hub, work / "hub.log")
-        link = subprocess.run(
-            [args.devagotchi, "hub", "owner", "--state-dir", str(state), "--config", str(config),
-             "--name", "Jesse"],
-            capture_output=True, text=True, check=True,
-        ).stdout.strip()
-        assert link.startswith(f"{url}/owner#dgl_"), link
+        link = claim_link([args.devagotchi, "hub", "claim-link", "--state-dir", str(state),
+                           "--config", str(config)])
 
         with sync_playwright() as p:
             browser = p.chromium.launch(channel=args.channel)
-            # 1. The operator signs in with a passkey; nothing is counted yet.
+            # 1. The operator claims the hub and is signed in; nothing is counted yet.
             signing = browser.new_context()
             page = signing.new_page()
-            cdp = page.context.new_cdp_session(page)
-            cdp.send("WebAuthn.enable")
-            cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
-                "protocol": "ctap2", "transport": "internal", "hasResidentKey": True,
-                "hasUserVerification": True, "isUserVerified": True,
-                "automaticPresenceSimulation": True,
-            }})
-            page.goto(link)
-            page.click("#passkey-register")
-            landed(page, url)
+            claim_in_browser(page, link, url, OPERATOR)
             operator = browser.new_context(java_script_enabled=False,
                                            viewport={"width": 390, "height": 900},
                                            user_agent=PERSON_UA)

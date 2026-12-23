@@ -9,8 +9,9 @@ Runs against a deploy/compose stack already up from the hub image this commit bu
    serves every file `SHA256SUMS` lists with that checksum: the Linux archive holds the
    `devagotchi` binary (Linux and macOS) and the Windows zip `devagotchi.exe`, for x86_64 and
    ARM64.
-2. The owner claims this environment with its host-issued link and a local password.
-   Their AI client connects (dynamic registration, Connect, PKCE) and calls
+2. The owner claims this environment as ADR 0020 has it: the claim link `devagotchi hub
+   claim-link` prints in the hub's container, the built-in account's password, then their own
+   master account. Their AI client connects (dynamic registration, Connect, PKCE) and calls
    `machine_add`. The Windows line's script names the checksum of both Windows builds and
    of the PowerShell installer, as served.
 3. The server line runs exactly as `machine_add` gave it (`curl -fsSL … | sudo sh`, a
@@ -41,6 +42,7 @@ import json
 import lzma
 import os
 import re
+import secrets
 import subprocess
 import sys
 import tarfile
@@ -53,7 +55,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from operator_browser import Person, call  # noqa: E402
-from compose_join_access import approve, owner_cookie, register  # noqa: E402
+from compose_join_access import approve, register  # noqa: E402
+from first_run import claim_link, claim_over_http  # noqa: E402
 from mcp_payload import payload
 
 ARCHIVES = {
@@ -218,12 +221,13 @@ def main() -> int:
     ok(f"the image's hub hands out {args.version} with nothing configured: nine files, each as listed")
 
     # 2. A person's AI connects and adds a machine; the Windows line is ready to run.
-    owner_link = subprocess.run([
-        "docker", "exec", "devagotchi-hub", "/usr/local/bin/devagotchi", "hub", "owner",
+    link = claim_link([
+        "docker", "exec", "devagotchi-hub", "/usr/local/bin/devagotchi", "hub", "claim-link",
         "--state-dir", "/var/lib/devagotchi", "--config", "/etc/devagotchi/hub.json",
-        "--name", "Image owner",
-    ], capture_output=True, text=True, check=True, timeout=30).stdout.strip()
-    person = Person(hub, cookie=owner_cookie(hub, owner_link))
+    ])
+    owner = {"first": "Image", "last": "Owner", "username": "image-owner", "email": "image-owner@example.test",
+             "password": secrets.token_urlsafe(24)}
+    person = Person(hub, cookie=claim_over_http(link, owner, secrets.token_urlsafe(24), hub=hub))
     ok("the self-hosted owner claimed the environment and connected the AI with PKCE")
     added = person.tool("machine_add", {"name": "joined"})
     assert not added.get("isError"), added

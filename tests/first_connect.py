@@ -7,8 +7,10 @@ the install line to the token numbers, on this machine with this build.
    (tests/first_connect_install.py): it fetches this machine's archive, checks it against
    SHA256SUMS, starts the broker and ends with `devagotchi setup`, whose own check answers.
 2. A client connects. A self-hosted hub (`auth.mode hub`, one tenant, on Postgres) is claimed by
-   its owner with an email and a password: the hub's own sign-in, the identity provider the
-   browser tests use. An AI client connects as the plugin's connect skill does: the 401 names the
+   its owner as ADR 0020 has it, over the claim page's own calls: the link `devagotchi hub
+   claim-link` prints, the built-in account's password, then their own master account (a
+   username, an email and a password; the hub's own sign-in, the identity provider the browser
+   tests use). An AI client connects as the plugin's connect skill does: the 401 names the
    protected-resource metadata, then the authorization-server metadata, dynamic registration,
    authorize with PKCE. With no session the browser is sent to sign in, and straight back with a
    code for the default 8 hours. Connecting again in that browser shows the approval page, where
@@ -59,12 +61,14 @@ import first_connect_install as setup
 from first_connect_tools import SOFT_FAILURES, Failed, check, numbers, tools
 from mcp_payload import payload
 from operator_browser import call, free_port, wait_ready
+from first_run import claim_link, claim_over_http
 
 REDIRECT = "http://127.0.0.1:9/callback"
 MACHINE = "journey"
 # The code a machine shows (RFC 8628 §6.1's consonants, `XXXX-XXXX`).
 USER_CODE = re.compile(r"\b([BCDFGHJKLMNPQRSTVWXZ]{4}-[BCDFGHJKLMNPQRSTVWXZ]{4})\b")
 EMAIL, PASSWORD = "solo@example.test", "a journey password " + secrets.token_hex(4)
+OWNER = {"first": "Solo", "last": "Traveller", "username": "solo", "email": EMAIL, "password": PASSWORD}
 
 
 class Browser:
@@ -375,12 +379,13 @@ def main() -> int:
                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=open(work / "hub.log", "w"))
         processes.append(hub)
         wait_ready(url, hub, work / "hub.log")
-        owner = subprocess.run([str(binary), "hub", "owner", "--state-dir", str(state), "--config", str(config),
-                                "--name", "Solo"], capture_output=True, text=True, timeout=60)
-        check(owner.returncode == 0, "`devagotchi hub owner` gives the owner's link", owner.stderr)
-        link = urllib.parse.unquote(urllib.parse.urlsplit(owner.stdout.strip()).fragment)
-        status, _, page = Browser(url).go("/owner/password", {"link": link, "email": EMAIL, "password": PASSWORD})
-        check(status == 303, "the owner claims the hub with an email and a password", page)
+        link = claim_link([str(binary), "hub", "claim-link", "--state-dir", str(state), "--config", str(config)])
+        check(link.startswith(f"{url}/claim#"), "`devagotchi hub claim-link` gives the claim link", link)
+        owner = claim_over_http(link, OWNER, "the built-in spare key " + secrets.token_hex(4))
+        status, _, body = call(url + "/api/v1/identity/session", headers={"Cookie": owner})
+        seen = json.loads(body) if status == 200 else {}
+        check(seen.get("signed_in") and not seen.get("builtin") and not seen.get("needs_profile"),
+              "the owner claims the hub: the built-in account's password, then their own account, signed in as it", body)
         ai, browser = step_connect(url, psql)
         step_machine(url, env, work, ai, browser)
         tools(ai, browser, MACHINE)

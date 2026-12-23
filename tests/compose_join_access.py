@@ -1,26 +1,11 @@
-"""Public human and agent setup for the disposable image-join acceptance journey."""
+"""Public human and agent setup for the disposable image-join acceptance journey. The hub's owner
+is the person who claims it (`first_run.claim_over_http`); nothing is seeded in its database."""
 
 import json
-import http.cookies
-import secrets
 import urllib.parse
 
 from operator_browser import call
 from mcp_payload import payload
-
-
-def owner_cookie(hub, link):
-    """Redeem the real host-issued setup link; no database seeding or public signup."""
-    token = urllib.parse.unquote(urllib.parse.urlsplit(link).fragment)
-    assert token, "the owner command returned no setup token"
-    status, headers, body = call(hub + "/owner/password", urllib.parse.urlencode({
-        "link": token, "email": "image-owner@example.test", "password": secrets.token_urlsafe(24),
-    }).encode(), {"Origin": hub, "Content-Type": "application/x-www-form-urlencoded"})
-    assert status == 303, (status, body)
-    jar = http.cookies.SimpleCookie()
-    for value in headers.get_all("Set-Cookie") or []:
-        jar.load(value)
-    return f"dg_session={jar['dg_session'].value}"
 
 
 def human(person, path, value=None, *, method=None, key=None):

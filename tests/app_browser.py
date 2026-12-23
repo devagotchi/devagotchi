@@ -5,8 +5,9 @@ Starts `devagotchi hub serve` as a self-hosted hub (`tenancy.mode single`) on Po
 (`DEVAGOTCHI_HUB_STORAGE_URL`) at http://localhost (a secure context, so the service worker
 runs without TLS). Then:
 
-1. The owner claims the hub with a local password on an iPhone 13 (emulated), connects
-   an OAuth client, registers its agent and approves its requested machine access. The AI
+1. The owner claims the hub on an iPhone 13 (emulated) from the link `devagotchi hub claim-link`
+   prints (ADR 0020: the built-in account's password, then their own master account, its fields
+   big enough for a thumb), connects an OAuth client, registers its agent and approves its requested machine access. The AI
    adds a machine (a broker and `devagotchi link`, online), a board and a real command.
 2. `/app` on the iPhone shows the machine online and the board, in one frame that does not
    scroll sideways at 390 px; the install banner says Share, then Add to Home Screen.
@@ -48,9 +49,11 @@ from workflow_browser import Connector, downloads
 from self_hosted_access_browser import grant_command_access
 from app_board_live_browser import live_board
 from mcp_payload import payload
-from first_run import landed
+from claim_browser import claim_in_browser
+from first_run import claim_link
 
-EMAIL, PASSWORD = "phone@example.com", "a good password"
+EMAIL, PASSWORD = "phone@example.com", "thumbs on a small bright screen"
+OWNER = {"first": "Phone", "last": "Owner", "username": "phone", "email": EMAIL, "password": PASSWORD}
 
 
 def device(p, name: str) -> dict:
@@ -198,22 +201,19 @@ def main() -> int:
             assert seen <= 390, f"the landing page is {seen} px wide at 390 px: it scrolls sideways"
             print("PASS the landing page fits an iPhone 13 (no sideways scroll at 390 px)")
 
-            # 1. Claim this environment with a local password, then connect the AI.
-            owner_link = subprocess.run(
-                [args.devagotchi, "hub", "owner", "--state-dir", str(state), "--config", str(config), "--name", "Phone"],
-                capture_output=True, text=True, check=True,
-            ).stdout.strip()
-            page.goto(owner_link)
-            page.click("#owner-password-link")
-            page.wait_for_url(f"{url}/owner/password")
-            for field in ("email", "password"):
-                box = page.locator(f"input[name={field}]").bounding_box()
-                size = page.locator(f"input[name={field}]").evaluate("e => parseFloat(getComputedStyle(e).fontSize)")
-                assert box["height"] >= 44 and box["width"] >= 300 and size >= 16, (field, box, size)
-            page.locator("input[name=email]").fill(EMAIL)
-            page.locator("input[name=password]").fill(PASSWORD)
-            page.click("#owner-password-submit")
-            landed(page, url)
+            # 1. Claim this environment on the phone, then connect the AI.
+            link = claim_link([args.devagotchi, "hub", "claim-link", "--state-dir", str(state),
+                               "--config", str(config)])
+            page.goto(link)
+            # Thumb-sized, never zoomed into on focus (under 16 px iOS zooms), and on the screen.
+            for label in ("Claim code", "Built-in account password"):
+                field = page.get_by_label(label)
+                box = field.bounding_box()
+                size = field.evaluate("e => parseFloat(getComputedStyle(e).fontSize)")
+                assert box["height"] >= 44 and size >= 16 and box["x"] + box["width"] <= 390, (label, box, size)
+            # The link again as a page load of its own (a changed fragment alone is not one).
+            page.goto("about:blank")
+            claim_in_browser(page, link, url, OWNER)
             page.goto(ai.authorize_url)
             page.click("button[value=approve]")
             page.wait_for_url(re.compile(re.escape(ai.redirect) + r"\?.*code="), timeout=15_000)
@@ -413,7 +413,8 @@ def main() -> int:
             page.wait_for_url(re.compile(r".*/app/me$"))
             assert page.locator("nav.tabs a[aria-current=page]").inner_text() == "You"
             assert page.locator("#who h1").inner_text() == "Phone"
-            assert page.locator("#login").count() == 0  # The owner name is already the heading.
+            # The account's full name (the claim's first and last) under the name it is called by.
+            assert page.locator("#login").inner_text() == "Phone Owner"
             no_sideways_scroll(page, 390)
             light = page.evaluate("getComputedStyle(document.body).backgroundColor")
             page.locator("#prefs input[name=name]").fill("Grace Hopper")

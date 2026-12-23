@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Real AI clients signing in to a hub in `auth.mode hub`: the MCP authorization flow end to end.
 
-Starts `devagotchi hub serve` in `auth.mode hub` on isolated PostgreSQL, claims it in Chromium with a
-virtual passkey (as tests/claim_browser.py does), and puts a recording proxy in front of it
-at the hub's `public_url`, so every request a client makes is captured (secrets redacted).
+Starts `devagotchi hub serve` in `auth.mode hub` on isolated PostgreSQL, claims it in Chromium (as
+tests/claim_browser.py does: the built-in account's password, then the owner's own account, ADR
+0020), and puts a recording proxy in front of it at the hub's `public_url`, so every request a
+client makes is captured (secrets redacted).
 Then each client connects the way it does for a person, and the person's approval is the
 hub's consent page in that browser:
 
 1. protocol: this harness, step by step as the MCP authorization spec says: the 401 from
    /mcp, protected-resource metadata (RFC 9728), authorization-server metadata (RFC 8414),
    dynamic registration (RFC 7591), authorize with PKCE S256 and `resource` (RFC 8707),
-   consent after a passkey sign-in, `iss` on the redirect (RFC 9207), token, initialize,
-   tools/list, `whoami` and `machines`, refresh rotation, revocation (RFC 7009).
+   the owner signing in with their username and password straight back to the client (a
+   sign-in made for the request is its approval), `iss` on the redirect (RFC 9207), token,
+   initialize, tools/list, `whoami` and `machines`, refresh rotation, revocation (RFC 7009).
 2. sdk: the official MCP TypeScript SDK: its own discovery, registration, PKCE, token,
    tools/list, `whoami`, and a refresh it does by itself on a 401.
 3. codex: the real Codex CLI in a temporary CODEX_HOME with a fixed callback port and the
@@ -23,8 +25,9 @@ hub's consent page in that browser:
 4. hosted: a second hub in `tenancy.mode multi`, as app.devagotchi.com runs. A brand-new
    person with no account, in a browser with no passkey, connects the SDK and then Codex:
    the first Connect makes their account and its own tenant, the second finds it signed in,
-   and both clients call `whoami` as that one account, not secured yet. Nothing is claimed:
-   the hub prints no claim code and `/` and `/claim` offer none.
+   and both clients call `whoami` as that one account, not secured yet. Nothing is claimed
+   (its database is the first hub's, claimed): the hub prints no claim code, `/` offers none,
+   and the claim page (ADR 0020, the app's) finds nothing to claim.
 
 Both clients are pinned with integrity hashes by tests/clients/package-lock.json. CI runs
 this on ubuntu-24.04 (`e2e`). `--receipt FILE` writes what ran, the versions and each
@@ -73,6 +76,9 @@ from first_run import landed
 
 HERE = Path(__file__).resolve().parent
 PROTOCOL_VERSION = "2025-11-25"
+# The claimed hub's owner (the claim page's master account), who signs in to approve each client.
+OWNER = {"first": "Owner", "last": "Example", "username": "owner-example", "email": "owner@example.com",
+         "password": "a quiet lantern by the orchard"}
 # Values a receipt may hold. Everything else a client sends is replaced by "…".
 SAFE = {
     "response_type", "code_challenge_method", "scope", "resource", "redirect_uri",
@@ -292,9 +298,10 @@ class Steps:
         print(f"PASS {client}: {step}")
 
 
-def consent(page, url: str, authorize: str, sign_in: bool) -> str:
-    """The person's side: (sign in with the passkey,) see the app, press Connect. Returns
-    the app's name as the page showed it."""
+def consent(page, url: str, authorize: str, sign_in: bool) -> str | None:
+    """The person's side: see the app, press Connect; returns the app's name as the page showed
+    it. Or, signed out (`sign_in`), sign in with the username and password: a sign-in made for
+    this request is its approval, and the browser goes straight back to the app (None)."""
     try:
         return approve(page, url, authorize, sign_in)
     except Exception as failed:
@@ -302,13 +309,15 @@ def consent(page, url: str, authorize: str, sign_in: bool) -> str:
                          + page.inner_text("body")[:1000])
 
 
-def approve(page, url: str, authorize: str, sign_in: bool) -> str:
+def approve(page, url: str, authorize: str, sign_in: bool) -> str | None:
     page.goto(authorize)
     if sign_in:
         page.wait_for_url(re.compile(re.escape(url) + r"/auth/login\?return_to=%2Foauth%2Fauthorize.*"))
-        page.locator("details.ways summary").click()
-        page.click("#passkey-sign-in")
-        page.wait_for_url(re.compile(re.escape(url) + r"/oauth/authorize\?.*"), timeout=15_000)
+        page.fill("form[action='/auth/password'] input[name='email']", OWNER["username"])
+        page.fill("form[action='/auth/password'] input[name='password']", OWNER["password"])
+        page.click("form[action='/auth/password'] button[type='submit']")
+        page.wait_for_url(lambda now: not now.startswith(url), timeout=15_000)
+        return None
     # The approval screen draws the consent JSON once it has read it.
     page.wait_for_selector("button[value=approve]", timeout=15_000)
     heading = page.inner_text("h1")
@@ -394,9 +403,9 @@ def protocol(url: str, page, steps: Steps, rec: Recorder) -> None:
         "scope": " ".join(prm.get("scopes_supported", [])), "resource": url + "/mcp"})
     shown = consent(page, url, authorize, sign_in=True)
     answer = callback.wait()
-    assert shown == "clients_oauth.py protocol walk", shown
+    assert shown is None, f"a fresh sign-in went on to the approval screen ({shown})"
     assert answer.get("state") == sent_state and answer.get("iss") == issuer and answer.get("code"), redact(answer)
-    steps.ok(name, "authorize with PKCE and resource; passkey sign-in, then consent; state and iss back",
+    steps.ok(name, "authorize with PKCE and resource; the password sign-in made for it goes straight back; state and iss back",
              redact(answer))
 
     status, _, body = fetch("POST", meta["token_endpoint"], {
@@ -588,9 +597,7 @@ def claim(page, url: str, log: Path) -> None:
     from claim_browser import claim_in_browser, sign_out
     link = until(lambda: re.findall(rf"{re.escape(url)}/claim#[0-9A-Z-]+", log.read_text()),
                  "the hub printed its claim link")[0]
-    claim_in_browser(page, link, url, {
-        "first": "Owner", "last": "Example", "username": "owner", "email": "owner@example.com",
-        "password": "a quiet lantern by the orchard"})
+    claim_in_browser(page, link, url, OWNER)
     sign_out(page, url)
 
 
@@ -626,10 +633,12 @@ def hosted(args, browser, steps: Steps, work: Path, versions: dict) -> list:
         status, _, body = fetch("GET", url + "/")
         page_text = body.decode()
         assert status == 200 and "Get started" in page_text and "Claim this hub" not in page_text
-        status, _, _ = fetch("GET", url + "/claim")
-        assert status == 404, status
+        # Its database is the first hub's, claimed above: the claim page (the app's, ADR 0020)
+        # finds nothing to claim, and nobody who connects needs it.
+        status, _, body = fetch("GET", url + "/api/v1/identity/claim")
+        assert status == 200 and json.loads(body)["state"] == "done", (status, body)
         assert "/claim#" not in log.read_text() and "is hosted (tenancy multi)" in log.read_text()
-        steps.ok(name, "a hosted hub: no claim code in its log; / gets people started; /claim is 404")
+        steps.ok(name, "a hosted hub: no claim code in its log; / gets people started; nothing to claim")
         # A browser that holds no passkey and has never been here.
         context = browser.new_context()
         page = context.new_page()
@@ -683,14 +692,8 @@ def main() -> int:
             browser = p.chromium.launch(channel=args.channel)
             versions["browser"] = f"{args.channel or browser.browser_type.name} {browser.version}"
             page = browser.new_context().new_page()
-            cdp = page.context.new_cdp_session(page)
-            cdp.send("WebAuthn.enable")
-            cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
-                "protocol": "ctap2", "transport": "internal", "hasResidentKey": True,
-                "hasUserVerification": True, "isUserVerified": True,
-                "automaticPresenceSimulation": True}})
             claim(page, url, log)
-            steps.ok("hub", "claimed in the browser with a virtual passkey; signed out")
+            steps.ok("hub", "claimed in the browser: the built-in account's password, then the owner's own account; signed out")
             protocol(url, page, steps, rec)
             node = subprocess.run([args.node, "--version"], capture_output=True, text=True).stdout.strip()
             versions["node"] = node
@@ -711,7 +714,7 @@ def main() -> int:
         receipt = {
             "status": "passed",
             "what": "tests/clients_oauth.py: real MCP clients through the hub's own OAuth 2.1 "
-                    "server (auth.mode hub, PostgreSQL) on loopback, consent with a virtual passkey",
+                    "server (auth.mode hub, PostgreSQL) on loopback, consent after the owner's password sign-in",
             "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "seconds": seconds,
             "source_commit": commit,
