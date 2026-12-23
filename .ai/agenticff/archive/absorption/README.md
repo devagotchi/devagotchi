@@ -1,5 +1,9 @@
 # AgenticFF: archive: absorption
 
+How the Go AgentHub was absorbed into this repository (2026-11-14 to 12-04): each packet's
+source comparison and handoff, the manifests of the source files read (`s1` to `s5`), and the
+preserved-source inventory.
+
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
 Up: [AgenticFF: archive](../README.md). Holds: a group of documents kept together.

@@ -1,7 +1,7 @@
 ---
 status: stale
-area: site
-kind: plan
+category: site
+type: plan
 updated: 2026-11-29
 ---
 

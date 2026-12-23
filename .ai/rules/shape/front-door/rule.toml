@@ -12,7 +12,7 @@ before any of its code is read, and every domain answers the same four questions
 place: layout rule 7 (`.ai/engine/patterns/layout.md`, free-edition R0). On main at 31c20e21 only 11 of \
 the hub's 26 folders had all four. The authoring framework (`.ai/engine/plans/authoring-framework.md`, \
 operator 2026-12-09) makes the written shape a checked one; the template a new domain starts \
-from is `.ai/engine/patterns/domain-template/mod.rs`."""
+from is `.ai/engine/contracts/domain-template/mod.rs`."""
 sources = ["https://doc.rust-lang.org/rustdoc/how-to-write-documentation.html"]
 severity = "error"
 status = "proposed"
@@ -39,7 +39,7 @@ expected = """
 order; `{text}` is {problem}."""
 fix = """
 Add the domain's sections to the module docs of `{file}`, in order, from \
-`.ai/engine/patterns/domain-template/mod.rs`: what tables it owns (by prefix, or none), what it serves, \
+`.ai/engine/contracts/domain-template/mod.rs`: what tables it owns (by prefix, or none), what it serves, \
 the settings it reads and where each is set, and what it depends on. Say what is true of the \
 code today; a section with nothing in it says so."""
 example = "engine/hub/src/tenancy/mod.rs"

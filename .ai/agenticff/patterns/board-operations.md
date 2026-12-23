@@ -18,7 +18,7 @@ Related documents:
 - The form of every MCP tool (names, titles, hints, closed and documented inputs, object
   outputs): [mcp-tools.md](../../clients/patterns/mcp-tools.md).
 - Migrations, RLS and store fixtures: [persistence.md](../../engine/patterns/persistence.md) and
-  [tests-and-ci.md](../../engine/patterns/tests-and-ci.md).
+  [tests-and-ci.md](../../testing/patterns/tests-and-ci.md).
 
 References below name a file and a function, not a line: lines move, names are checked by the
 compiler. Paths under `agenticff` are in the AgenticFF submodule (its own repository,

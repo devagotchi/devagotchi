@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: agenticff
-kind: work-order
+category: agenticff
+type: work-order
 updated: 2026-12-04
 superseded-by: .ai/product/plans/program.md
 ---

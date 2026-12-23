@@ -1,7 +1,7 @@
 ---
 status: done
-area: ops
-kind: history
+category: ops
+type: history
 updated: 2026-11-29
 ---
 

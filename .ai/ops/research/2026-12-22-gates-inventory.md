@@ -1,7 +1,7 @@
 ---
 status: active
-area: ops
-kind: research
+category: ops
+type: research
 updated: 2026-12-22
 ---
 

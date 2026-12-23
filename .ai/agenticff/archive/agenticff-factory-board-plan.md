@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: agenticff
-kind: plan
+category: agenticff
+type: plan
 updated: 2026-12-21
 superseded-by: .ai/agenticff/plans/agenticff-factory-flow.md
 ---

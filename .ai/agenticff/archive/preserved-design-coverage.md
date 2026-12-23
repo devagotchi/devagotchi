@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: agenticff
-kind: history
+category: agenticff
+type: history
 updated: 2026-12-21
 superseded-by: agenticff/README.md
 ---
@@ -16,7 +16,7 @@ not establish implemented behavior. All five preserved sources remain open until
 code, surfaces and source-specific acceptance are verified and merged.
 
 The public home is `devagotchi/devagotchi`; hosted-service work belongs in the private
-`devagotchi/devagotchi-cloud` repository ([editions](../../product/plans/editions.md)). Enterprise
+`devagotchi/devagotchi-cloud` repository ([editions](../../commercial/plans/editions.md)). Enterprise
 code, secrets, and hosted-service deployment configurations must never go in the public
 repository.
 
@@ -24,7 +24,7 @@ The 2026-10-21 ruling put the agents' board in this hub; this directory puts the
 the code. The source is the Go AgentHub's own repository (private) at `97172d9`, the head of its local branch
 `feat/devspace-bridge-contract` (2026-10-22, never pushed; its last push, `ca626db` of
 2026-10-20, lacks that branch's changes to `08-threat-model.md`, `26-connectivity.md`,
-`27-gap-tracking.md` and `39c-architecture-on-gold.md`): `.ai/agenticff/archive/01`–`39g` and `adr/`,
+`27-gap-tracking.md` and `39c-architecture-on-gold.md`): `docs/devagotchi/01`–`39g` and `adr/`,
 its `docs/devagotchi-spec.md` (the index; keep it at `../devagotchi-spec.md` so the links
 inside the files still resolve), `docs/spec.md` (keep as `go-hub-spec.md`) and
 `docs/connect.md` (`go-hub-connect.md`). Nothing has been copied yet: this README is the only
@@ -39,8 +39,8 @@ requirements against the current Rust owners before importing historical documen
 # both clones side by side, ../agent-hub checked out at 97172d9
 cp -r ../agent-hub/docs/devagotchi/. .ai/agenticff/archive/
 cp ../agent-hub/docs/devagotchi-spec.md docs/devagotchi-spec.md
-cp ../agent-hub/docs/spec.md .ai/agenticff/archive/go-hub-spec.md
-cp ../agent-hub/docs/connect.md .ai/agenticff/archive/go-hub-connect.md
+cp ../agent-hub/docs/spec.md docs/devagotchi/go-hub-spec.md
+cp ../agent-hub/docs/connect.md docs/devagotchi/go-hub-connect.md
 git add docs && git commit -m "docs: import the Devagotchi design from <the Go AgentHub's repository>@97172d9"
 ```
 

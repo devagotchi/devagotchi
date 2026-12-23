@@ -1,7 +1,7 @@
 ---
 status: done
-area: machines
-kind: plan
+category: machines
+type: plan
 updated: 2026-11-30
 ---
 
@@ -9,11 +9,11 @@ updated: 2026-11-30
 
 Status: **revision 2, approved by hades on 2026-11-30**, with the fonts included in the
 package, on the condition that the golden pattern is authored first. It is built under
-[documents.md](documents.md), which also covers Excel and Word, by
+[documents.md](documents-plan.md), which also covers Excel and Word, by
 [the documents pattern](../patterns/documents.md).
 
 **Corrected by the code survey of 2026-11-30** ([documents-research.md](2026-11-30-documents-research.md));
-where this spec and [documents.md](documents.md) differ, documents.md holds:
+where this spec and [documents.md](documents-plan.md) differ, documents.md holds:
 - Paths: `platform/contracts/src/documents/`, `engine/documents` (never `crates/`, which
   `naming.layer-folders` refuses), `broker/documents/`, `adapter/documents_tools.rs`,
   `machines/documents/{mod.rs, mcp.rs}`.

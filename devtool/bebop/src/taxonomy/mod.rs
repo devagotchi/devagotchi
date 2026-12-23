@@ -46,6 +46,9 @@ pub struct Taxonomy {
     /// Folders (from the repository root) kept as they are: a template or data a document uses.
     #[serde(default)]
     pub verbatim: Vec<String>,
+    /// The domain template `bebop new domain` copies, kept as it is (as `verbatim` is).
+    #[serde(default)]
+    pub template: Option<String>,
     /// The word a decision's `areas` uses to say it governs every category.
     pub every: String,
     /// The standard sub-folders, in the order a card lists them.
@@ -71,9 +74,9 @@ pub struct Kind {
     /// The statuses a document in it may have; empty when its documents need no front matter.
     #[serde(default)]
     pub statuses: Vec<String>,
-    /// The `kind` values a document in it may say.
+    /// The `type` values a document in it may say.
     #[serde(default)]
-    pub kinds: Vec<String>,
+    pub types: Vec<String>,
     /// Its documents are numbered records, `NNNN-<kebab-case>.md`, each number used once in
     /// the whole root.
     #[serde(default)]
@@ -161,7 +164,7 @@ impl Taxonomy {
             problems.push("categories and kinds: each needs at least one".to_owned());
         }
         for kind in &self.kinds {
-            if !kind.numbered && kind.statuses.is_empty() != kind.kinds.is_empty() {
+            if !kind.numbered && kind.statuses.is_empty() != kind.types.is_empty() {
                 problems.push(format!(
                     "kinds.{}: statuses and kinds come together (both, or neither)",
                     kind.folder
@@ -205,7 +208,10 @@ impl Taxonomy {
 
     /// The path is a verbatim folder or below one.
     pub fn is_verbatim(&self, path: &str) -> bool {
-        self.verbatim.iter().any(|v| within(path, v))
+        self.verbatim
+            .iter()
+            .chain(&self.template)
+            .any(|v| within(path, v))
     }
 
     /// The path is a folder of the root that keeps its own shape, or below one.

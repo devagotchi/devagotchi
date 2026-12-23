@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: product
-kind: work-order
+category: product
+type: work-order
 updated: 2026-12-06
 superseded-by: .ai/product/plans/program.md
 ---
@@ -48,7 +48,7 @@ tailored commercial signup offering free tier and more".
 
 1. **The standalone edition**, free, self-hosted from GitHub: one environment with its owner
    and local users, without multiple customer tenants (operator clarification, 2026-11-20;
-   [editions](../plans/editions.md#current-clarification-2026-11-20), free-edition R4).
+   [editions](../../commercial/plans/editions.md#current-clarification-2026-11-20), free-edition R4).
    [Release readiness](../../deployment/archive/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20) adds branch
    integration, the self-hosted Docker test deployment and local-user acceptance. Done when
    these rows and that acceptance are done:
@@ -192,9 +192,9 @@ Only after Phase 9 is proven: the cloud edition ([cloud-edition](../../commercia
 ## Decided by the operator, 2026-11-18
 
 Historical record: the one-account/no-local-user restriction below is superseded by the
-2026-11-20 clarification in [editions](../plans/editions.md#current-clarification-2026-11-20).
+2026-11-20 clarification in [editions](../../commercial/plans/editions.md#current-clarification-2026-11-20).
 
-Recorded in [editions](../plans/editions.md), and placed where the work lands:
+Recorded in [editions](../../commercial/plans/editions.md), and placed where the work lands:
 
 - Three builds under FSL-1.1-ALv2: the Shippin build (commercial, multi-tenant, today's
   multi-tenant `main` its basis), the standalone GitHub release (free, one user, no managing of
@@ -241,7 +241,7 @@ Recorded in [editions](../plans/editions.md), and placed where the work lands:
    tier, the starter tier accepting single points of failure with quick recovery, backups and
    virtualization. The plugin's dynamic components are its first consumer; Postgres stays for
    the multi-tenant builds. Whether the standalone release uses an embedded engine is undecided
-   until a test port proves it ([editions](../plans/editions.md)).
+   until a test port proves it ([editions](../../commercial/plans/editions.md)).
 9. **Managed deployments and ADR 0003**: the 2026-11-18 decision says managed deployments offer
    multi-tenancy; ADR 0003 describes a paid instance as running no tenancy code. Proposed: a
    managed instance runs the multi-tenant build when its customer wants accounts of its own.

@@ -1,6 +1,6 @@
 ---
 status: proposed
-areas: [every]
+categories: [every]
 decides: Every document in `.ai/` lives at `.ai/<category>/<kind>/`, with the categories, kinds and code units written once as data in `.ai/taxonomy.toml`, which bebop reads.
 date: 2026-12-23
 ---

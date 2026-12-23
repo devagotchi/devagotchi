@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [ui]
+categories: [ui]
 decides: Every control answers a hand, and delight (quests, milestones, celebrations) is earned and rationed.
 date: 2026-12-22
 ---

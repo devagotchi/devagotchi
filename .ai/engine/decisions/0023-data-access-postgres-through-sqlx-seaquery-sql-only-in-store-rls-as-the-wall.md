@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [every]
+categories: [every]
 decides: Data goes through sqlx and the one Postgres store, new queries in SeaQuery, SQL only in `store.rs`, with row-level security as the wall.
 date: 2026-12-22
 ---

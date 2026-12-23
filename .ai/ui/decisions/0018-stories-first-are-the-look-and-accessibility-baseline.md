@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [ui]
+categories: [ui]
 decides: Every state is a story, and the stories run in CI as the look and accessibility baseline.
 date: 2026-12-22
 ---

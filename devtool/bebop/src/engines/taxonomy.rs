@@ -73,8 +73,12 @@ pub fn run(tree: &Tree, scope: &Scope, file: &str) -> Result<Vec<Finding>, Strin
         .filter(|dir| dir.starts_with(&inside))
         .filter(|dir| !taxonomy.is_own_shape(dir))
     {
-        let verbatim_inside =
-            taxonomy.is_verbatim(dir) && !taxonomy.verbatim.iter().any(|v| v == dir);
+        let verbatim_inside = taxonomy.is_verbatim(dir)
+            && !taxonomy
+                .verbatim
+                .iter()
+                .chain(&taxonomy.template)
+                .any(|v| v == dir);
         if verbatim_inside {
             continue;
         }

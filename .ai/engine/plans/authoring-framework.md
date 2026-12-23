@@ -1,7 +1,7 @@
 ---
 status: active
-area: engine
-kind: plan
+category: engine
+type: plan
 updated: 2026-12-21
 ---
 
@@ -47,7 +47,7 @@ written. So the shape drifts and is fixed after the fact.
 
 ## The framework
 
-1. **The template: the shape, once, as files.** `.ai/engine/patterns/domain-template/` holds a domain
+1. **The template: the shape, once, as files.** `.ai/engine/contracts/domain-template/` holds a domain
    as a new one starts: `mod.rs` (the front door with its four sections), `model.rs`,
    `store.rs`, `service.rs`, `http.rs` (`ENDPOINTS` and `routes()`), `mcp.rs`, `cli.rs`,
    `web/mod.rs`, `tests/mod.rs`, each with the one paragraph that says what goes in it and what
@@ -85,7 +85,7 @@ written. So the shape drifts and is fixed after the fact.
 
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
-| F1 | The template folder (`.ai/engine/patterns/domain-template/`); the engine `required_text`; `shape.front-door`, proposed, with its examples and its seeded baseline | none | `bebop rule test shape.front-door`: bad flagged, good clean; the baseline lists the 9 domains without all four sections, and no wiring folder | done: #369 (PR), landed with #372 |
+| F1 | The template folder (`.ai/engine/contracts/domain-template/`); the engine `required_text`; `shape.front-door`, proposed, with its examples and its seeded baseline | none | `bebop rule test shape.front-door`: bad flagged, good clean; the baseline lists the 9 domains without all four sections, and no wiring folder | done: #369 (PR), landed with #372 |
 | F1b | The four sections written for those 9 domains (agenticff, client_catalog, config, kernel, knowledge, login, offers, site, workflows), each true of its code, and the baseline tightened to zero; then the operator's word to enforce the rule | F1 | an empty baseline | done: #370 (PR), landed with #372: all nine written, `workflows`' logic moved to `service.rs` so its `mod.rs` is a front door; the baseline is empty. Enforcing the rule waits on the operator |
 | F2 | `bebop map` and `docs/map.md`, with `--check` in CI | F1 | the map lists every domain with its files, endpoints, tools, tables, pages and counts | done: #371 (PR), landed with #372: `bebop map [--check]`, `devtool/bebop/src/map/`, `docs/map.md`, held current by `the_map_is_current` |
 | F3 | `bebop new domain <name> --prefix <p>`: the template's files, the `mod` line, the prefix in rule 8 and its test, the map | F1, F2 | a scaffolded test domain builds, passes bebop and appears in the map | done: #372 |

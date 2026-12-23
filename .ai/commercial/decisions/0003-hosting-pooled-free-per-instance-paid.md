@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [commercial]
+categories: [commercial]
 decides: Every hosted customer, free or paid, is a tenant in a pooled cell; a dedicated cell or instance is a paid option and a move keeps the address; managed customers keep their own instance; staff enter a space only by the customer's grant.
 ---
 
@@ -43,7 +43,7 @@ repository and the parts of this core it relies on. It changes no self-hosted be
 3. **One product.** Pooled cells and instances run the same core release, and the panel
    tests a release on a staging cell and a staging instance before moving anything to it.
    Nothing hosted gets a fork or a patch the self-hoster lacks
-   ([editions](../../product/plans/editions.md), rules 1 and 2).
+   ([editions](../plans/editions.md), rules 1 and 2).
 4. **A free tenant upgrades by moving.** Going from a cell to an instance is an export of
    that tenant's rows into a new instance's database, done by the panel. Machines reconnect
    to the new host name.

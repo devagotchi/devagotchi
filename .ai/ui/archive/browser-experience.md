@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: ui
-kind: plan
+category: ui
+type: plan
 updated: 2026-11-29
 superseded-by: .ai/ui/plans/components.md
 ---

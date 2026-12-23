@@ -18,6 +18,6 @@ Governs: [`ui`](../../ui).
 
 ## Archive
 
-- [archive/](archive/README.md): 2 files. Done, superseded and stale documents.
+- [archive/](archive/README.md): 1 file. Done, superseded and stale documents.
 
 <!-- bebop:generated end -->

@@ -17,14 +17,14 @@ folder = "plans"
 title = "plans"
 holds = "Plans being worked"
 statuses = ["proposed", "active"]
-kinds = ["plan", "work-order"]
+types = ["plan", "work-order"]
 
 [[kinds]]
 folder = "research"
 title = "research"
 holds = "Research, named by its date"
 statuses = ["proposed", "active"]
-kinds = ["research"]
+types = ["research"]
 dated = true
 
 [[kinds]]
@@ -32,7 +32,7 @@ folder = "archive"
 title = "archive"
 holds = "Done, superseded and stale documents"
 statuses = ["done", "superseded", "stale"]
-kinds = ["plan", "research"]
+types = ["plan", "research"]
 keeps_dates = true
 nested = true
 

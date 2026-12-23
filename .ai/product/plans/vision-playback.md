@@ -1,7 +1,7 @@
 ---
 status: proposed
-area: product
-kind: plan
+category: product
+type: plan
 updated: 2026-12-23
 ---
 
@@ -61,7 +61,7 @@ In your words:
 | You and your staff | a service you run, measure and grow from its own screens, on a browser or a phone |
 | Clients who want it run for them, and enterprises | a managed instance on our servers or theirs, or the whole product under their brand |
 
-**The editions** ([editions](editions.md), [ADR 0003](../../commercial/decisions/0003-hosting-pooled-free-per-instance-paid.md),
+**The editions** ([editions](../../commercial/plans/editions.md), [ADR 0003](../../commercial/decisions/0003-hosting-pooled-free-per-instance-paid.md),
 [ADR 0007](../../commercial/decisions/0007-core-and-enterprise-boundary.md)):
 
 | Edition | What it is | Who runs it | Code | Stands today |
@@ -105,7 +105,7 @@ discussed and needs to be properly organized and interwoven"; the whole list, wi
   decisions 3 and 6. The suite around the service (lazy provisioning, the shippin.ai devspace and
   community, free tiers as starters, fuqn): the same plan, "The suite around the service".
 - The three markets (indie and solo, small and medium business, enterprise) and AgenticFF's basic
-  flow in the self-hosted release: [editions](editions.md).
+  flow in the self-hosted release: [editions](../../commercial/plans/editions.md).
 - Porta, the AI gateway, and Vaultix offered from Devagotchi:
   [connections](../../connections/plans/connections-gateway.md) X11 and X12.
 - Two kinds of plugin, and the plugin's SQLite copy: [plugins](../../clients/plans/plugins.md).
@@ -189,7 +189,7 @@ dedicated place as an option.
 ### 2.5 A self-hoster
 
 The journey: the README's one line → the claim (2.1, steps 3 and 4) → their app, machines, plugins,
-phone and AgenticFF's basic flow ([editions](editions.md)) → one anonymous report a day reaches
+phone and AgenticFF's basic flow ([editions](../../commercial/plans/editions.md)) → one anonymous report a day reaches
 devagotchi.com (built: `ops/telemetry`, `docs/telemetry.md`) and shows on your Installs (62; in flight on `observability`) → updates on their
 channel (93) → "Talk to an expert" or "Manage my instance" (59). Proven today by
 `tests/first_connect.py` (install line, claim, an AI client connecting, the token numbers). Missing:

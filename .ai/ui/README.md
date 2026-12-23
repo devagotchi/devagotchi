@@ -2,6 +2,15 @@
 
 The rules every screen follows are [ui.md](patterns/ui.md) (U1 to U23) and the UI decisions 0012 to 0019 below.
 
+- **Owns:** every screen of Devagotchi (the hub's pages, the website and the desktop inspector
+  as each converts) and ColdLight, its design system: the tokens, primitives, blocks, templates
+  and patterns, their stories, their tests and the catalog. A domain's own screens, in
+  `ui/src/routes/(app)/<domain>/`, are also its category's (the taxonomy names them).
+- **Depends on:** the engine's JSON interfaces only, through `ui/src/api/` (U2). Nothing in the
+  Rust workspace depends on it.
+- **Intake:** components from other projects come in only by being rewritten here to ui.md;
+  nothing is shared until its reuse is confirmed.
+
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
 Holds: The app and the phone: ColdLight, the shells, the screens, the server-drawn pages still in Rust and the knowledge shown beside them.
@@ -36,7 +45,7 @@ Recorded in other categories, and governing this one too:
 ## Plans
 
 - [Components first: one shell, one component set, every screen built from them](plans/components.md): plan, active, updated 2026-12-21
-- [Knowledge beside the product: Terms, KnowledgeDrops and DidYouKnow](plans/knowledge.md): plan, active, updated 2026-12-04
+- [Knowledge beside the product: Terms, KnowledgeDrops and DidYouKnow](plans/knowledge-beside-the-screens.md): plan, active, updated 2026-12-04
 - [Launch: the Devagotchi look, claim in the UI, machines through the plugin, the chat overlay](plans/launch-ui.md): plan, active, updated 2026-12-19
 - [The phone: the tailored mobile experience](plans/mobile-experience.md): plan, active, updated 2026-12-22
 
@@ -53,6 +62,6 @@ Recorded in other categories, and governing this one too:
 
 ## Archive
 
-- [archive/](archive/README.md): 7 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
+- [archive/](archive/README.md): 6 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
 
 <!-- bebop:generated end -->

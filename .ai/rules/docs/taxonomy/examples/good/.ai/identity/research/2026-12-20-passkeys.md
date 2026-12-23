@@ -1,7 +1,7 @@
 ---
 status: active
-area: identity
-kind: research
+category: identity
+type: research
 updated: 2026-12-20
 ---
 

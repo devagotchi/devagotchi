@@ -6,7 +6,7 @@
 account, email, initialized board, network service nor model subscription. Repository
 [adapters](adapters.md) invoke it with native JSON stdin. The canonical event type lives
 in `platform/contracts/src/lib.rs`; `devagotchi ai schema` generates
-[capture-event.schema.json](capture-event.schema.json). `ai check` detects schema,
+[capture-event.schema.json](../contracts/capture-event.schema.json). `ai check` detects schema,
 stage and default-policy drift. Runtime validation enforces sizes/consent beyond schema.
 
 Capture starts **off**. Merely pulling this repository never opts an operator into
@@ -128,4 +128,4 @@ Maintain three distinct layers:
 Every runtime export has `training_eligible: false` and `redaction: not_performed`.
 Nothing in this implementation automatically converts records into training examples.
 No provider-specific fine-tuning service or universal license to reuse code/chats is assumed.
-Use [evaluation definitions](evaluations.json) before making any data-quality claims.
+Use [evaluation definitions](../contracts/evaluations.json) before making any data-quality claims.

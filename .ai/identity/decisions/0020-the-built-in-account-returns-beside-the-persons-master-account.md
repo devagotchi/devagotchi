@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [identity, commercial, deployment, ui, product]
+categories: [identity, commercial, deployment, ui, product]
 decides: The built-in account returns beside the person's own master account, with a one-hour single-use claim link and invite codes, and a commercial install starts with sign-ups closed.
 date: 2026-12-22
 amended: 2026-12-23

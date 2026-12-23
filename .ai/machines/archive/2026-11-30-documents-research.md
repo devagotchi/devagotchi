@@ -1,13 +1,13 @@
 ---
 status: done
-area: machines
-kind: research
+category: machines
+type: research
 updated: 2026-12-01
 ---
 
 # Documents: research notes (2026-11-30)
 
-The evidence behind [documents.md](documents.md). Three passes: what the code requires, what
+The evidence behind [documents.md](documents-plan.md). Three passes: what the code requires, what
 the libraries can do, and what Desktop Commander and the operator's Go bridge actually do.
 Versions, licenses and MSRVs were checked with `cargo info` on 2026-11-30; every other claim
 carries its source. Where a claim could not be verified, it says so.

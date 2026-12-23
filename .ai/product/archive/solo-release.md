@@ -1,7 +1,7 @@
 ---
 status: done
-area: product
-kind: work-order
+category: product
+type: work-order
 updated: 2026-12-04
 ---
 
@@ -21,7 +21,7 @@ updated: 2026-12-04
 
 | Batch | Items | Plan rows |
 |---|---|---|
-| B1 | Fonts embedded in the binary; our installers on the release, one line per OS everywhere, cargo-dist's installers retired | [documents.md](../../machines/archive/documents.md) DOC1c, [free-edition.md](free-edition.md) D8 |
+| B1 | Fonts embedded in the binary; our installers on the release, one line per OS everywhere, cargo-dist's installers retired | [documents.md](../../machines/archive/documents-plan.md) DOC1c, [free-edition.md](free-edition.md) D8 |
 | B2 | macOS engine: the POSIX core split, the macOS provider (kqueue exit, `proc_listpids`, `F_GETPATH`), terminal sessions, the bounded child with a `phys_footprint` watchdog, documents on macOS | [macos.md](../../machines/archive/macos.md) MAC1 to MAC4 |
 | B3 | macOS delivery: the LaunchAgent installer and updater, the hub's `/add` and `/join` for Darwin, `*-apple-darwin` release targets with ad-hoc signing, macOS in the install check and e2e matrix | [macos.md](../../machines/archive/macos.md) MAC5 to MAC8 |
 | B4 | Token economy, engine: measure every call and the tool list (TOK1), one payload per answer (TOK2, approved 2026-12-02 with this plan), a lean tool list under a ratchet (TOK3), concise defaults (TOK4), images sized to their cost (TOK5) | [token-economy.md](../../clients/archive/token-economy.md) TOK1 to TOK5 |

@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: ops
-kind: plan
+category: ops
+type: plan
 updated: 2026-11-29
 ---
 
@@ -14,7 +14,7 @@ updated: 2026-11-29
 - Branch / baseline: `increment-126/hub-settings`, stacked on `increment-125/api-keys`
 - Objective: a person running a hub never edits a file or environment variable to configure it.
 - Non-goals: moving code to the private repository, which does not exist yet.
-- Canonical architecture / related plan: [editions](../../product/plans/editions.md)
+- Canonical architecture / related plan: [editions](../../commercial/plans/editions.md)
 
 ## Milestones and tasks
 

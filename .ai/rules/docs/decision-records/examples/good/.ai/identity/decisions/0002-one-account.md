@@ -1,6 +1,6 @@
 ---
 status: proposed
-areas: [identity, ui]
+categories: [identity, ui]
 decides: A person has one account.
 ---
 

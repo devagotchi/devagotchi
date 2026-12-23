@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [deployment, commercial, product]
+categories: [deployment, commercial, product]
 decides: Provisioning is a resumable job of idempotent steps, run through the cell's own hub and the server's own broker, never by hand.
 date: 2026-12-23
 ---

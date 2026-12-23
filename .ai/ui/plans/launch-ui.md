@@ -1,7 +1,7 @@
 ---
 status: active
-area: ui
-kind: plan
+category: ui
+type: plan
 updated: 2026-12-19
 ---
 
@@ -127,7 +127,7 @@ The chain was checked in code: a claim teaches the hub its owner, and a hosted h
 - whether anyone may sign up;
 - its claim page, only while it is claimable.
 
-Nothing about anyone on it. The connect skill reads it first and guides each person by it. The editions doc sets out how each edition is claimed and run | `engine/hub/src/site/web/discovery.rs`, `plugins/devagotchi/skills/connect/`, `.ai/product/plans/editions.md` | done |
+Nothing about anyone on it. The connect skill reads it first and guides each person by it. The editions doc sets out how each edition is claimed and run | `engine/hub/src/site/web/discovery.rs`, `plugins/devagotchi/skills/connect/`, `.ai/commercial/plans/editions.md` | done |
 | L22 | **CI on the operator's CI server** (operator, 2026-12-15: "[it] is the CI server for now", to see results on the home base server sooner). Measured before:
 - a pull request's checks took about 45 minutes, set by the Windows e2e legs (32 to 45 minutes);
 - merge to the home base server took 2 to 2.5 hours: the Release took 98 minutes, most of it the macOS builds (54 to 68 minutes), then the cloud image and follow-core.

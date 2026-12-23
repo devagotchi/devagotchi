@@ -1,7 +1,7 @@
 ---
 status: done
-area: deployment
-kind: plan
+category: security
+type: plan
 updated: 2026-12-10
 ---
 

@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [ui, identity]
+categories: [ui, identity]
 decides: The screens are one app.
 ---
 

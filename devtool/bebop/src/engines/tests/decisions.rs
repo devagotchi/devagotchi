@@ -1,5 +1,5 @@
 //! `decision_records`: a decision in a category's `decisions/` is named `NNNN-<kebab-case>.md`
-//! with a number no other category uses, and says its status, its areas (categories, or
+//! with a number no other category uses, and says its status, the categories it governs (or
 //! `every`) and the one sentence it decides.
 
 use super::*;
@@ -30,8 +30,9 @@ fn problems(files: &[(&str, &str)]) -> Vec<(String, String)> {
 
 #[test]
 fn numbered_decisions_in_their_categories_keep_the_rule() {
-    let good = decision("status: accepted\nareas: [identity, engine]\ndecides: One account.");
-    let every = decision("status: proposed\nareas: [every]\ndecides: Every change is audited.");
+    let good = decision("status: accepted\ncategories: [identity, engine]\ndecides: One account.");
+    let every =
+        decision("status: proposed\ncategories: [every]\ndecides: Every change is audited.");
     let found = problems(&[
         (".ai/identity/decisions/0001-one-account.md", &good),
         (".ai/engine/decisions/0002-every-change-audited.md", &every),
@@ -45,18 +46,18 @@ fn numbered_decisions_in_their_categories_keep_the_rule() {
 
 #[test]
 fn a_number_is_used_once_in_every_category_and_each_field_is_checked() {
-    let good = decision("status: accepted\nareas: [identity]\ndecides: One account.");
+    let good = decision("status: accepted\ncategories: [identity]\ndecides: One account.");
     let found = problems(&[
         (".ai/identity/decisions/0001-one-account.md", &good),
         (".ai/engine/decisions/0001-two-under-one-number.md", &good),
         (".ai/engine/decisions/adr-9.md", "# no front matter\n"),
         (
             ".ai/engine/decisions/0003-unknown.md",
-            &decision("status: maybe\nareas: [hub-identity]"),
+            &decision("status: maybe\ncategories: [hub-identity]"),
         ),
         (
             ".ai/engine/decisions/0004-not-a-list.md",
-            &decision("status: accepted\nareas: identity\ndecides: A list is needed."),
+            &decision("status: accepted\ncategories: identity\ndecides: A list is needed."),
         ),
     ]);
     let problem = |file: &str| {
@@ -85,12 +86,12 @@ fn a_number_is_used_once_in_every_category_and_each_field_is_checked() {
     assert!(unknown.contains("`decides` is missing"), "{unknown}");
     assert!(
         unknown.contains(
-            "`hub-identity` in `areas` is not a category: name one of engine, every, identity"
+            "`hub-identity` in `categories` is not a category: name one of engine, every, identity"
         ),
         "{unknown}"
     );
     assert!(
         problem(".ai/engine/decisions/0004-not-a-list.md")
-            .contains("`areas: identity` is not a list of categories")
+            .contains("`categories: identity` is not a list of categories")
     );
 }

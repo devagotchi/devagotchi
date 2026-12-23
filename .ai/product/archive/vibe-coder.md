@@ -1,7 +1,7 @@
 ---
 status: stale
-area: product
-kind: plan
+category: product
+type: plan
 updated: 2026-11-29
 ---
 

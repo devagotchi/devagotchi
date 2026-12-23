@@ -1,7 +1,7 @@
 ---
 status: active
-area: commercial
-kind: plan
+category: commercial
+type: plan
 updated: 2026-12-23
 ---
 
@@ -14,9 +14,9 @@ updated: 2026-12-23
 - Branch / baseline: C1 and C2 in this repository; C3 onwards in the private repository
 - Objective: the hosted, paid service is built in a private repository that uses this core
   unchanged, pinned to a release, and moves forward by bumping the pin.
-- Non-goals: moving any self-hosting feature out of the core ([editions](../../product/plans/editions.md),
+- Non-goals: moving any self-hosting feature out of the core ([editions](editions.md),
   rule 1); a fork (rule 2).
-- Canonical architecture / related plan: [editions](../../product/plans/editions.md), [roadmap](../../product/plans/roadmap.md),
+- Canonical architecture / related plan: [editions](editions.md), [roadmap](../../product/plans/roadmap.md),
   [factory board plan](../../agenticff/archive/agenticff-factory-board-plan.md) ("After this plan").
 
 ## Decided by the provisioning decisions (2026-12-23)
@@ -356,7 +356,7 @@ His statements:
 
 - **The suite's names.** "devagotchi gets built as shippin.to and devagotchi and wardenmesh for
   the indie/solo the enterprise the small/med business" (2026-11-18). `shippin.to` is the later
-  suffix of decision 3. The three markets are in [editions](../../product/plans/editions.md).
+  suffix of decision 3. The three markets are in [editions](editions.md).
 - **Lazy provisioning.** "the commercial cloud is authored so on demand/lazy provisioning so
   until they take advantage of vaultix, and the others it stays dormant" (2026-11-15). For the
   suite's apps this is activation (ADR 0006 point 3: an app is provisioned only when the person

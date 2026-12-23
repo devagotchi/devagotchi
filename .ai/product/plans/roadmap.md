@@ -1,7 +1,7 @@
 ---
 status: active
-area: product
-kind: work-order
+category: product
+type: work-order
 updated: 2026-12-12
 ---
 
@@ -65,7 +65,7 @@ Plans: [desktop-commander-parity](../../machines/archive/desktop-commander-parit
 
 ### Documents: PDF, Excel and Word
 
-`engine/documents` (the bounded child, the font pack). Plans: [documents](../../machines/archive/documents.md),
+`engine/documents` (the bounded child, the font pack). Plans: [documents](../../machines/archive/documents-plan.md),
 [write-pdf](../../machines/archive/write-pdf.md).
 
 | Capability | Builds | State and evidence | Next |
@@ -165,7 +165,7 @@ Plan: [connections-gateway](../../connections/plans/connections-gateway.md).
 
 ### Knowledge and the kernel
 
-`engine/kernel`, `engine/hub/src/kernel`, `knowledge`. Plans: [kernel](../../engine/archive/kernel.md), [knowledge](../../ui/plans/knowledge.md).
+`engine/kernel`, `engine/hub/src/kernel`, `knowledge`. Plans: [kernel](../../engine/archive/kernel.md), [knowledge](../../ui/plans/knowledge-beside-the-screens.md).
 
 | Capability | Builds | State and evidence | Next |
 |---|---|---|---|

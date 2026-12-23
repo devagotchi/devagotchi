@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: engine
-kind: plan
+category: engine
+type: plan
 updated: 2026-11-29
 superseded-by: .ai/product/plans/program.md
 ---
@@ -25,7 +25,7 @@ superseded-by: .ai/product/plans/program.md
 - File-by-file map: [structure-cleanup-map](2026-11-29-structure-cleanup-map.md), every Rust file, where it
   goes, which step takes it there and the one job it owns.
 - Canonical architecture / related plan: [patterns](../patterns/shared-rules.md),
-  [agenticff-module](../../agenticff/archive/agenticff-module.md), [connectors](../../clients/archive/connectors.md)
+  [agenticff-module](../../agenticff/archive/agenticff-module.md), [connectors](../../clients/archive/connectors-plan.md)
 
 ## Measured baseline (main d4166f8, 2026-11-13)
 

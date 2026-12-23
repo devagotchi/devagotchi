@@ -1,7 +1,7 @@
 //! `front_matter`: every document in a sub-folder whose kind has statuses (plans, research and
 //! the archive, as the repository's `taxonomy.toml` names them; ADR 0009 point 4, ADR 0034,
 //! proposed 2026-12-23) starts with front matter (`---` … `---`) that says what it is: `status`
-//! (one of its sub-folder's), `area` (the category it sits in), `kind` (one of its sub-folder's)
+//! (one of its sub-folder's), `category` (the category it sits in), `type` (one of its sub-folder's)
 //! and `updated` (`YYYY-MM-DD`); a `superseded-by` names a path in the tree, from its root.
 //! Cards (`README.md`), files that are not Markdown and verbatim folders are left alone. One
 //! finding per document, naming every problem with its fix.
@@ -32,22 +32,28 @@ pub fn run(tree: &Tree, scope: &Scope, file: &str) -> Result<Vec<Finding>, Strin
             found.push(
                 Finding::new(path)
                     .with("problem", problems.join("; "))
-                    .with("area", place.category)
+                    .with("category", place.category)
                     .with("statuses", kind.statuses.join(", "))
-                    .with("kinds", kind.kinds.join(", ")),
+                    .with("types", kind.types.join(", ")),
             );
         }
     }
     Ok(found)
 }
 
-fn problems(tree: &Tree, taxonomy: &Taxonomy, text: &str, kind: &Kind, area: &str) -> Vec<String> {
+fn problems(
+    tree: &Tree,
+    taxonomy: &Taxonomy,
+    text: &str,
+    kind: &Kind,
+    category: &str,
+) -> Vec<String> {
     let Some(fields) = markdown::front_matter(text) else {
         return vec![format!(
             "it has no front matter: start it with a line `---`, then `status: <{}>`, \
-             `area: {area}`, `kind: <{}>`, `updated: <YYYY-MM-DD>`, and a line `---`",
+             `category: {category}`, `type: <{}>`, `updated: <YYYY-MM-DD>`, and a line `---`",
             kind.statuses.join(" | "),
-            kind.kinds.join(" | ")
+            kind.types.join(" | ")
         )];
     };
     let mut problems = Vec::new();
@@ -61,8 +67,8 @@ fn problems(tree: &Tree, taxonomy: &Taxonomy, text: &str, kind: &Kind, area: &st
         }
     };
     let status = need("status", format!("<{}>", kind.statuses.join(" | ")));
-    let named = need("area", area.to_owned());
-    let said = need("kind", format!("<{}>", kind.kinds.join(" | ")));
+    let named = need("category", category.to_owned());
+    let said = need("type", format!("<{}>", kind.types.join(" | ")));
     let updated = need("updated", "<YYYY-MM-DD>".to_owned());
     if let Some(status) = status
         && !kind.statuses.iter().any(|s| s == status)
@@ -74,7 +80,7 @@ fn problems(tree: &Tree, taxonomy: &Taxonomy, text: &str, kind: &Kind, area: &st
         problems.push(match home {
             Some(home) => format!(
                 "`status: {status}` is not a status in `{}/` ({}): a document that is {status} \
-                 belongs in `{}/{area}/{}/` (`git mv` it there), or set the status it has",
+                 belongs in `{}/{category}/{}/` (`git mv` it there), or set the status it has",
                 kind.folder,
                 kind.statuses.join(", "),
                 taxonomy.root,
@@ -88,22 +94,22 @@ fn problems(tree: &Tree, taxonomy: &Taxonomy, text: &str, kind: &Kind, area: &st
         });
     }
     if let Some(named) = named
-        && named != area
+        && named != category
     {
         problems.push(format!(
-            "`area: {named}` is not the category it sits in: write `area: {area}`, or move it \
+            "`category: {named}` is not the category it sits in: write `category: {category}`, or move it \
              to `{}/{named}/{}/`",
             taxonomy.root, kind.folder
         ));
     }
     if let Some(said) = said
-        && !kind.kinds.iter().any(|k| k == said)
+        && !kind.types.iter().any(|k| k == said)
     {
         problems.push(format!(
-            "`kind: {said}` is not a kind `{}/` holds: set the one of {} that says what it is, \
-             or move it to the sub-folder that holds its kind",
+            "`type: {said}` is not a type `{}/` holds: set the one of {} that says what it is, \
+             or move it to the sub-folder that holds its type",
             kind.folder,
-            kind.kinds.join(", ")
+            kind.types.join(", ")
         ));
     }
     if let Some(updated) = updated

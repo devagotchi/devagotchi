@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [ui]
+categories: [ui]
 decides: Visual families and backdrops are chosen per section as token data, with contrast checked in every scheme.
 date: 2026-12-22
 ---

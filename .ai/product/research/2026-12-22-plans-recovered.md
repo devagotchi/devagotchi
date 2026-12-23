@@ -1,7 +1,7 @@
 ---
 status: active
-area: product
-kind: research
+category: product
+type: research
 updated: 2026-12-22
 ---
 
@@ -36,7 +36,7 @@ updated: 2026-12-22
    shippin.ai devspace and its community, Shippin's free tiers as starters, and fuqn. It now has
    one: cloud-edition, "The suite around the service".
 5. **The three markets** (indie and solo, small and medium business, enterprise) are now in
-   [editions](../plans/editions.md), "Who each is for".
+   [editions](../../commercial/plans/editions.md), "Who each is for".
 6. **AgenticFF's basic flow in the self-hosted release** is now in editions, with the choice of
    what stays out left to the operator.
 7. **Porta, the AI gateway, with Bifrost in its place today,** was one line in the playback. It is

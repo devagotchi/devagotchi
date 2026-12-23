@@ -1,7 +1,7 @@
 ---
 status: active
-area: product
-kind: research
+category: product
+type: research
 updated: 2026-12-23
 ---
 

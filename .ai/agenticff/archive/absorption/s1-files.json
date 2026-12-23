@@ -1860,7 +1860,7 @@
         "platform/contracts/src/interactive.rs"
       ],
       "evidence": [
-        ".ai/agenticff/archive/absorption/a04-access.md",
+        ".ai/archive/agenticff/absorption/a04-access.md",
         "Explicit process heartbeat now uses original admission renewal with current credentials, exact proc.heartbeat policy and task generation. Nine new focused tests, the 146-test required-PostgreSQL access regression, 17 native remote tests, router/contract and repository checks passed locally. See a04-access.md for exact limits. Operator stop, other capabilities and source closure/main delivery remain open."
       ]
     },
@@ -1976,7 +1976,7 @@
         "platform/contracts/src/grants/risk.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/agenticff/archive/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/archive/agenticff/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
       ]
     },
     {
@@ -1992,7 +1992,7 @@
         "platform/contracts/src/grants/item.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/agenticff/archive/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/archive/agenticff/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
       ]
     },
     {
@@ -2008,7 +2008,7 @@
         "platform/contracts/src/grants/mod.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/agenticff/archive/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/archive/agenticff/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
       ]
     },
     {
@@ -2023,7 +2023,7 @@
         "platform/contracts/src/grants/tests.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/agenticff/archive/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/archive/agenticff/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
       ]
     },
     {
@@ -2753,7 +2753,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/01-data-model.md",
+      "path": "docs/devagotchi/01-data-model.md",
       "change": "A",
       "blob": "93d6c0f9efbf55145f4c50ebf0b6dc6c3850baf5",
       "mode": "100644",
@@ -2764,7 +2764,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/02-bridge.md",
+      "path": "docs/devagotchi/02-bridge.md",
       "change": "A",
       "blob": "0ea1d7a97881c3f688a80821c82c50dc871829d0",
       "mode": "100644",
@@ -2775,7 +2775,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/03-bridge-protocol.md",
+      "path": "docs/devagotchi/03-bridge-protocol.md",
       "change": "A",
       "blob": "60718e150f9240b4663e2a6b28a3d28bbd76dcfb",
       "mode": "100644",
@@ -2786,7 +2786,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/04-access-flow.md",
+      "path": "docs/devagotchi/04-access-flow.md",
       "change": "A",
       "blob": "1dcc8844049227d2131782ab4d392efab3af4ba4",
       "mode": "100644",
@@ -2797,7 +2797,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/05-subscriptions.md",
+      "path": "docs/devagotchi/05-subscriptions.md",
       "change": "A",
       "blob": "c8c915266fe7758f5da63739659f35f3fe14a5fa",
       "mode": "100644",
@@ -2808,7 +2808,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/06-mcp-tools.md",
+      "path": "docs/devagotchi/06-mcp-tools.md",
       "change": "A",
       "blob": "366f6bde1264b13a05e63ba95bcc3ff3c6a02b9b",
       "mode": "100644",
@@ -2819,7 +2819,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/07-ui.md",
+      "path": "docs/devagotchi/07-ui.md",
       "change": "A",
       "blob": "7a3934bc7f126eda71a8f7b907349b563cb1440c",
       "mode": "100644",
@@ -2830,7 +2830,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/08-threat-model.md",
+      "path": "docs/devagotchi/08-threat-model.md",
       "change": "A",
       "blob": "45314c7c3725c21b94da9d4b1674aadf57a9bca0",
       "mode": "100644",
@@ -2841,7 +2841,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/09-phases.md",
+      "path": "docs/devagotchi/09-phases.md",
       "change": "A",
       "blob": "46f166bdf081f45cdbdc15b289833099788d2530",
       "mode": "100644",
@@ -2852,7 +2852,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/10-decisions.md",
+      "path": "docs/devagotchi/10-decisions.md",
       "change": "A",
       "blob": "157961a3a7b9bec26c22d5c64d4aca2a40cc34a8",
       "mode": "100644",
@@ -2863,7 +2863,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/11-gui-control.md",
+      "path": "docs/devagotchi/11-gui-control.md",
       "change": "A",
       "blob": "261f301fc0aed1e13ade1d12527565bf81ce3a4c",
       "mode": "100644",
@@ -2874,7 +2874,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/12-guides.md",
+      "path": "docs/devagotchi/12-guides.md",
       "change": "A",
       "blob": "90598b722858917fe002e3e538ec332d34020225",
       "mode": "100644",
@@ -2885,7 +2885,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/13-docker-setup.md",
+      "path": "docs/devagotchi/13-docker-setup.md",
       "change": "A",
       "blob": "50054e720e3df921d512748e048017d27e3b8e43",
       "mode": "100644",
@@ -2896,7 +2896,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/14-policy-and-review.md",
+      "path": "docs/devagotchi/14-policy-and-review.md",
       "change": "A",
       "blob": "f88b52e274786cef1d3a161e4d6fc12b00c0b9cf",
       "mode": "100644",
@@ -2907,7 +2907,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/15-live-ops.md",
+      "path": "docs/devagotchi/15-live-ops.md",
       "change": "A",
       "blob": "fcfc88c72cd108d7c8c9f9480f4dc01b0343ab12",
       "mode": "100644",
@@ -2918,7 +2918,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/16-dc-parity.md",
+      "path": "docs/devagotchi/16-dc-parity.md",
       "change": "A",
       "blob": "d7ab20f6c25da72b20b808f1e212ba46e7463b96",
       "mode": "100644",
@@ -2929,7 +2929,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/17-standalone-release.md",
+      "path": "docs/devagotchi/17-standalone-release.md",
       "change": "A",
       "blob": "5b70bf795cf7e0253be056f332270ff4eaef0cf9",
       "mode": "100644",
@@ -2940,7 +2940,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/18-public-product-research.md",
+      "path": "docs/devagotchi/18-public-product-research.md",
       "change": "A",
       "blob": "8070fd1779e1e1346d04e905d2a3151d293d5f49",
       "mode": "100644",
@@ -2951,7 +2951,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/19-public-product-spec.md",
+      "path": "docs/devagotchi/19-public-product-spec.md",
       "change": "A",
       "blob": "2a7216037943a08a9dec24111ffca449b6e9ea40",
       "mode": "100644",
@@ -2962,7 +2962,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/20-env-setup.md",
+      "path": "docs/devagotchi/20-env-setup.md",
       "change": "A",
       "blob": "1d09c467f48285024f1e2cf3dc2d25556b005095",
       "mode": "100644",
@@ -2973,7 +2973,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/21-a2ui.md",
+      "path": "docs/devagotchi/21-a2ui.md",
       "change": "A",
       "blob": "f04b577554f368f12e82eb7c5513c367c2eab045",
       "mode": "100644",
@@ -2984,7 +2984,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/22-website.md",
+      "path": "docs/devagotchi/22-website.md",
       "change": "A",
       "blob": "a4bc46ece7fa765f0c83df3be14a9fab1ed45960",
       "mode": "100644",
@@ -2995,7 +2995,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/23-chatmaton-research.md",
+      "path": "docs/devagotchi/23-chatmaton-research.md",
       "change": "A",
       "blob": "143eb619ca31ab0bd1e34ff74c3fe4459330b7c3",
       "mode": "100644",
@@ -3006,7 +3006,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/24-chatmaton-spec.md",
+      "path": "docs/devagotchi/24-chatmaton-spec.md",
       "change": "A",
       "blob": "b3e6061520fccfea1d71ee40c2036ba34fae7b70",
       "mode": "100644",
@@ -3017,7 +3017,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/25-dc-lessons.md",
+      "path": "docs/devagotchi/25-dc-lessons.md",
       "change": "A",
       "blob": "8db3eaffea0182cb22d02ea68ea20bba77355aa6",
       "mode": "100644",
@@ -3028,7 +3028,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/26-connectivity.md",
+      "path": "docs/devagotchi/26-connectivity.md",
       "change": "A",
       "blob": "f11e4cc7ff04ef14d483178e1d72d67e6fe872c8",
       "mode": "100644",
@@ -3039,7 +3039,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/27-gap-tracking.md",
+      "path": "docs/devagotchi/27-gap-tracking.md",
       "change": "A",
       "blob": "ef620f10c6870e81449062dff894176448ac09a3",
       "mode": "100644",
@@ -3050,7 +3050,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/28-public-gaps-and-phases.md",
+      "path": "docs/devagotchi/28-public-gaps-and-phases.md",
       "change": "A",
       "blob": "9569d222c5c8fbc3a386740dbeeaf39777ea3845",
       "mode": "100644",
@@ -3061,7 +3061,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/29-provider-matrix.md",
+      "path": "docs/devagotchi/29-provider-matrix.md",
       "change": "A",
       "blob": "4c1d5dbd64eb6d9a9548ce4465bfb4ee73c6675d",
       "mode": "100644",
@@ -3072,7 +3072,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/30-cost-tracking.md",
+      "path": "docs/devagotchi/30-cost-tracking.md",
       "change": "A",
       "blob": "82d851bcc29885899837522a4a4d592388551757",
       "mode": "100644",
@@ -3083,7 +3083,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/31-installed-awareness.md",
+      "path": "docs/devagotchi/31-installed-awareness.md",
       "change": "A",
       "blob": "7f804f64e379bc27f07d33199325b05e23fabb2e",
       "mode": "100644",
@@ -3094,7 +3094,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/32-provider-local-state.md",
+      "path": "docs/devagotchi/32-provider-local-state.md",
       "change": "A",
       "blob": "4eb186bac663593ab7867b473c5df81a8b64c929",
       "mode": "100644",
@@ -3105,7 +3105,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/33-cost-data-and-ui.md",
+      "path": "docs/devagotchi/33-cost-data-and-ui.md",
       "change": "A",
       "blob": "7525102a3c926cb260d6b8d4fc33d7924350c652",
       "mode": "100644",
@@ -3116,7 +3116,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/34-provider-schema.md",
+      "path": "docs/devagotchi/34-provider-schema.md",
       "change": "A",
       "blob": "a74bceed2f252c0f7e562a532e159afacae56388",
       "mode": "100644",
@@ -3127,7 +3127,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/35-tenant-defaults.md",
+      "path": "docs/devagotchi/35-tenant-defaults.md",
       "change": "A",
       "blob": "058806580a2c5822b64db8234a8e3fa2b7ff23b7",
       "mode": "100644",
@@ -3138,7 +3138,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/36-vaultix.md",
+      "path": "docs/devagotchi/36-vaultix.md",
       "change": "A",
       "blob": "81a296d77ae435e31a11a3bebf80440bb543d05a",
       "mode": "100644",
@@ -3149,7 +3149,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/37-subscription-sign-in.md",
+      "path": "docs/devagotchi/37-subscription-sign-in.md",
       "change": "A",
       "blob": "410e0cd6216bdf6235889ebd5091ec463ca48747",
       "mode": "100644",
@@ -3160,7 +3160,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/38-action-feed-learning.md",
+      "path": "docs/devagotchi/38-action-feed-learning.md",
       "change": "A",
       "blob": "b5d0786c5969b76fb566d917bc814080ab1f028d",
       "mode": "100644",
@@ -3171,7 +3171,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/adr/0001-track-gaps-as-tasks-and-adrs.md",
+      "path": "docs/devagotchi/adr/0001-track-gaps-as-tasks-and-adrs.md",
       "change": "A",
       "blob": "e94e8fc71e14a005e26fbc8aa480a6d2278418e1",
       "mode": "100644",
@@ -3182,7 +3182,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/adr/0002-provider-schema-and-adapters.md",
+      "path": "docs/devagotchi/adr/0002-provider-schema-and-adapters.md",
       "change": "A",
       "blob": "a0d7d682a43e21bfac61858602291ead2643c0ae",
       "mode": "100644",
@@ -3382,7 +3382,7 @@
         "engine/hub/src/agenticff/tests/cli_retries.rs"
       ],
       "evidence": [
-        "Pinned source retry/key and cached-fence behavior compared; local CLI preparation and PostgreSQL/MCP retry adapters authored. Evidence and remaining source parity are in .ai/agenticff/archive/absorption/a03-review.md and a03-cli-retries.md. No main delivery or source closure."
+        "Pinned source retry/key and cached-fence behavior compared; local CLI preparation and PostgreSQL/MCP retry adapters authored. Evidence and remaining source parity are in .ai/archive/agenticff/absorption/a03-review.md and a03-cli-retries.md. No main delivery or source closure."
       ]
     },
     {
@@ -3398,7 +3398,7 @@
         "agenticff/src/cli/requests/mod.rs"
       ],
       "evidence": [
-        "Pinned source retry/key and cached-fence behavior compared; local CLI preparation and PostgreSQL/MCP retry adapters authored. Evidence and remaining source parity are in .ai/agenticff/archive/absorption/a03-review.md and a03-cli-retries.md. No main delivery or source closure."
+        "Pinned source retry/key and cached-fence behavior compared; local CLI preparation and PostgreSQL/MCP retry adapters authored. Evidence and remaining source parity are in .ai/archive/agenticff/absorption/a03-review.md and a03-cli-retries.md. No main delivery or source closure."
       ]
     },
     {
@@ -3426,7 +3426,7 @@
         "agenticff/src/cli/tests/retries.rs"
       ],
       "evidence": [
-        "Pinned source retry/key and cached-fence behavior compared; local CLI preparation and PostgreSQL/MCP retry adapters authored. Evidence and remaining source parity are in .ai/agenticff/archive/absorption/a03-review.md and a03-cli-retries.md. No main delivery or source closure."
+        "Pinned source retry/key and cached-fence behavior compared; local CLI preparation and PostgreSQL/MCP retry adapters authored. Evidence and remaining source parity are in .ai/archive/agenticff/absorption/a03-review.md and a03-cli-retries.md. No main delivery or source closure."
       ]
     },
     {
@@ -3443,7 +3443,7 @@
         "agenticff/src/cli/claims.rs"
       ],
       "evidence": [
-        "Pinned source retry/key and cached-fence behavior compared; local CLI preparation and PostgreSQL/MCP retry adapters authored. Evidence and remaining source parity are in .ai/agenticff/archive/absorption/a03-review.md and a03-cli-retries.md. No main delivery or source closure."
+        "Pinned source retry/key and cached-fence behavior compared; local CLI preparation and PostgreSQL/MCP retry adapters authored. Evidence and remaining source parity are in .ai/archive/agenticff/absorption/a03-review.md and a03-cli-retries.md. No main delivery or source closure."
       ]
     },
     {
@@ -3625,7 +3625,7 @@
         "engine/hub/src/identity/accounts/agents/tests.rs"
       ],
       "evidence": [
-        "Pinned source read and partial implementation/tests: .ai/agenticff/archive/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure."
+        "Pinned source read and partial implementation/tests: .ai/archive/agenticff/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure."
       ]
     },
     {
@@ -3802,10 +3802,10 @@
         "engine/hub/src/mcp/tools/access_caller.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/agenticff/archive/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery.",
-        "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/agenticff/archive/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
-        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/agenticff/archive/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery.",
-        "2026-11-21 ordinary MCP operation_start partial port: canonical preparation, ordered/paged grant selection, original retry affinity and post-wait credential refresh before durable admission. Six new focused tests and 106 existing access regressions passed with required PostgreSQL; exact logs, layout correction and remaining run/file/process/native gaps are recorded in .ai/agenticff/archive/absorption/a04-access.md. No complete source closure or main delivery.",
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/archive/agenticff/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery.",
+        "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/archive/agenticff/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
+        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/archive/agenticff/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery.",
+        "2026-11-21 ordinary MCP operation_start partial port: canonical preparation, ordered/paged grant selection, original retry affinity and post-wait credential refresh before durable admission. Six new focused tests and 106 existing access regressions passed with required PostgreSQL; exact logs, layout correction and remaining run/file/process/native gaps are recorded in .ai/archive/agenticff/absorption/a04-access.md. No complete source closure or main delivery.",
         "Task/credential-aware start selection is locally validated: original task generation and current policy before/after broker preparation; project-limited keys filter candidates; retries retain original grants. Nine selection tests including 101-candidate paging, damaged identity and database failure pass within the 137-test required-PostgreSQL access regression. See a04-access.md. Source remains partial; no push, PR, main merge or deletion."
       ]
     },
@@ -3828,9 +3828,9 @@
         "engine/hub/src/machines/access/observation_tests.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/agenticff/archive/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery.",
-        "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/agenticff/archive/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
-        "Partial control/resume/observation domain: pause and GUI stop atomically interrupt admission identities; live risky-grant alerts and continue/revoke/pause acknowledgments; current observation companionship at request and admission. Required-PostgreSQL local slices passed 83 machine and 56 expanded access tests. See .ai/agenticff/archive/absorption/a04-access.md for logs and remaining browser/runtime/broker/native integration. No source closure or main delivery."
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/archive/agenticff/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery.",
+        "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/archive/agenticff/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
+        "Partial control/resume/observation domain: pause and GUI stop atomically interrupt admission identities; live risky-grant alerts and continue/revoke/pause acknowledgments; current observation companionship at request and admission. Required-PostgreSQL local slices passed 83 machine and 56 expanded access tests. See .ai/archive/agenticff/absorption/a04-access.md for logs and remaining browser/runtime/broker/native integration. No source closure or main delivery."
       ]
     },
     {
@@ -3850,8 +3850,8 @@
         "engine/hub/src/agenticff/http/tests/access_decisions.rs"
       ],
       "evidence": [
-        "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/agenticff/archive/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
-        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/agenticff/archive/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
+        "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/archive/agenticff/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
+        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/archive/agenticff/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
       ]
     },
     {
@@ -3906,7 +3906,7 @@
       ],
       "evidence": [
         "Partial access surface unit: scoped paginated request/grant history and group lookup; long polls reverify credentials; human HTTP policy/revoke/resume/control adapters compose domain CAS and receipts. Machine generation preconditions refuse replacement enrollments; key machine/account/principal limits are preserved. Final required-PostgreSQL access_ slice: 66 passed, zero failed/ignored, target/absorption-access-surfaces.log. See a04-access.md for source display enrichment, request/decision adapters, MCP/browser, configured/shared-machine and broker/native obligations still open. No source closure or main delivery.",
-        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/agenticff/archive/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
+        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/archive/agenticff/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
       ]
     },
     {
@@ -3928,7 +3928,7 @@
       ],
       "evidence": [
         "Bounded pending expiry and grant reaping use current identity, original task lease and enrollment, live policy, durable ending outbox, and completion-aware once exhaustion. Six AgenticFF and 45 hub focused tests passed in target/absorption-access-reaping.log. Runtime scheduling, broker delivery, guide reaping and native lifecycle integration remain open; no source closure.",
-        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/agenticff/archive/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
+        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/archive/agenticff/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
       ]
     },
     {
@@ -3950,9 +3950,9 @@
         "engine/hub/src/agenticff/http/tests/access_requests.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/agenticff/archive/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery.",
-        "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/agenticff/archive/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
-        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/agenticff/archive/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/archive/agenticff/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery.",
+        "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/archive/agenticff/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
+        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/archive/agenticff/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
       ]
     },
     {
@@ -3971,7 +3971,7 @@
         "engine/hub/src/agenticff/http/access_admin.rs"
       ],
       "evidence": [
-        "Partial control/resume/observation domain: pause and GUI stop atomically interrupt admission identities; live risky-grant alerts and continue/revoke/pause acknowledgments; current observation companionship at request and admission. Required-PostgreSQL local slices passed 83 machine and 56 expanded access tests. See .ai/agenticff/archive/absorption/a04-access.md for logs and remaining browser/runtime/broker/native integration. No source closure or main delivery.",
+        "Partial control/resume/observation domain: pause and GUI stop atomically interrupt admission identities; live risky-grant alerts and continue/revoke/pause acknowledgments; current observation companionship at request and admission. Required-PostgreSQL local slices passed 83 machine and 56 expanded access tests. See .ai/archive/agenticff/absorption/a04-access.md for logs and remaining browser/runtime/broker/native integration. No source closure or main delivery.",
         "Partial access surface unit: scoped paginated request/grant history and group lookup; long polls reverify credentials; human HTTP policy/revoke/resume/control adapters compose domain CAS and receipts. Machine generation preconditions refuse replacement enrollments; key machine/account/principal limits are preserved. Final required-PostgreSQL access_ slice: 66 passed, zero failed/ignored, target/absorption-access-surfaces.log. See a04-access.md for source display enrichment, request/decision adapters, MCP/browser, configured/shared-machine and broker/native obligations still open. No source closure or main delivery."
       ]
     },
@@ -3989,7 +3989,7 @@
         "engine/hub/src/agenticff/http/access_admin.rs"
       ],
       "evidence": [
-        "Partial control/resume/observation domain: pause and GUI stop atomically interrupt admission identities; live risky-grant alerts and continue/revoke/pause acknowledgments; current observation companionship at request and admission. Required-PostgreSQL local slices passed 83 machine and 56 expanded access tests. See .ai/agenticff/archive/absorption/a04-access.md for logs and remaining browser/runtime/broker/native integration. No source closure or main delivery.",
+        "Partial control/resume/observation domain: pause and GUI stop atomically interrupt admission identities; live risky-grant alerts and continue/revoke/pause acknowledgments; current observation companionship at request and admission. Required-PostgreSQL local slices passed 83 machine and 56 expanded access tests. See .ai/archive/agenticff/absorption/a04-access.md for logs and remaining browser/runtime/broker/native integration. No source closure or main delivery.",
         "Partial access surface unit: scoped paginated request/grant history and group lookup; long polls reverify credentials; human HTTP policy/revoke/resume/control adapters compose domain CAS and receipts. Machine generation preconditions refuse replacement enrollments; key machine/account/principal limits are preserved. Final required-PostgreSQL access_ slice: 66 passed, zero failed/ignored, target/absorption-access-surfaces.log. See a04-access.md for source display enrichment, request/decision adapters, MCP/browser, configured/shared-machine and broker/native obligations still open. No source closure or main delivery."
       ]
     },
@@ -4008,7 +4008,7 @@
         "engine/hub/src/machines/access/notification_tests.rs"
       ],
       "evidence": [
-        "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/agenticff/archive/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery."
+        "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/archive/agenticff/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery."
       ]
     },
     {
@@ -4026,7 +4026,7 @@
         "engine/hub/src/agenticff/http/access_admin.rs"
       ],
       "evidence": [
-        "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/agenticff/archive/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
+        "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/archive/agenticff/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
         "Partial access surface unit: scoped paginated request/grant history and group lookup; long polls reverify credentials; human HTTP policy/revoke/resume/control adapters compose domain CAS and receipts. Machine generation preconditions refuse replacement enrollments; key machine/account/principal limits are preserved. Final required-PostgreSQL access_ slice: 66 passed, zero failed/ignored, target/absorption-access-surfaces.log. See a04-access.md for source display enrichment, request/decision adapters, MCP/browser, configured/shared-machine and broker/native obligations still open. No source closure or main delivery."
       ]
     },
@@ -4287,7 +4287,7 @@
         "engine/hub/src/catalog/tests.rs"
       ],
       "evidence": [
-        "Partial A05 catalog storage/API/browser mapping; see .ai/agenticff/archive/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
+        "Partial A05 catalog storage/API/browser mapping; see .ai/archive/agenticff/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
       ]
     },
     {
@@ -4304,7 +4304,7 @@
         "engine/hub/migrations/0039_catalogs.sql"
       ],
       "evidence": [
-        "Partial A05 catalog storage/API/browser mapping; see .ai/agenticff/archive/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
+        "Partial A05 catalog storage/API/browser mapping; see .ai/archive/agenticff/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
       ]
     },
     {
@@ -4320,7 +4320,7 @@
         "engine/hub/src/catalog/tests.rs"
       ],
       "evidence": [
-        "Partial A05 catalog storage/API/browser mapping; see .ai/agenticff/archive/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
+        "Partial A05 catalog storage/API/browser mapping; see .ai/archive/agenticff/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
       ]
     },
     {
@@ -4338,7 +4338,7 @@
         "engine/hub/src/catalog/types/connections.rs"
       ],
       "evidence": [
-        "Partial A05 catalog storage/API/browser mapping; see .ai/agenticff/archive/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
+        "Partial A05 catalog storage/API/browser mapping; see .ai/archive/agenticff/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
       ]
     },
     {
@@ -4497,7 +4497,7 @@
         "engine/hub/src/catalog/tests.rs"
       ],
       "evidence": [
-        "Partial A05 catalog storage/API/browser mapping; see .ai/agenticff/archive/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
+        "Partial A05 catalog storage/API/browser mapping; see .ai/archive/agenticff/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
       ]
     },
     {
@@ -4590,7 +4590,7 @@
       ],
       "evidence": [
         "Partial access surface unit: scoped paginated request/grant history and group lookup; long polls reverify credentials; human HTTP policy/revoke/resume/control adapters compose domain CAS and receipts. Machine generation preconditions refuse replacement enrollments; key machine/account/principal limits are preserved. Final required-PostgreSQL access_ slice: 66 passed, zero failed/ignored, target/absorption-access-surfaces.log. See a04-access.md for source display enrichment, request/decision adapters, MCP/browser, configured/shared-machine and broker/native obligations still open. No source closure or main delivery.",
-        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/agenticff/archive/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
+        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/archive/agenticff/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
       ]
     },
     {
@@ -4651,7 +4651,7 @@
         "engine/hub/src/agenticff/http/tests/catalog_access.rs"
       ],
       "evidence": [
-        "Partial A05 catalog storage/API/browser mapping; see .ai/agenticff/archive/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
+        "Partial A05 catalog storage/API/browser mapping; see .ai/archive/agenticff/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
       ]
     },
     {
@@ -4714,7 +4714,7 @@
         "engine/hub/src/agenticff/http/tests/access_mcp.rs"
       ],
       "evidence": [
-        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/agenticff/archive/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
+        "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/archive/agenticff/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
       ]
     },
     {
@@ -4759,7 +4759,7 @@
         "engine/hub/src/mcp/tools/access_caller.rs"
       ],
       "evidence": [
-        "2026-11-21 ordinary MCP operation_start partial port: canonical preparation, ordered/paged grant selection, original retry affinity and post-wait credential refresh before durable admission. Six new focused tests and 106 existing access regressions passed with required PostgreSQL; exact logs, layout correction and remaining run/file/process/native gaps are recorded in .ai/agenticff/archive/absorption/a04-access.md. No complete source closure or main delivery.",
+        "2026-11-21 ordinary MCP operation_start partial port: canonical preparation, ordered/paged grant selection, original retry affinity and post-wait credential refresh before durable admission. Six new focused tests and 106 existing access regressions passed with required PostgreSQL; exact logs, layout correction and remaining run/file/process/native gaps are recorded in .ai/archive/agenticff/absorption/a04-access.md. No complete source closure or main delivery.",
         "Task/credential-aware start selection is locally validated: original task generation and current policy before/after broker preparation; project-limited keys filter candidates; retries retain original grants. Nine selection tests including 101-candidate paging, damaged identity and database failure pass within the 137-test required-PostgreSQL access regression. See a04-access.md. Source remains partial; no push, PR, main merge or deletion."
       ]
     },
@@ -4803,7 +4803,7 @@
         "platform/contracts/src/interactive.rs"
       ],
       "evidence": [
-        ".ai/agenticff/archive/absorption/a04-access.md",
+        ".ai/archive/agenticff/absorption/a04-access.md",
         "Explicit process heartbeat now uses original admission renewal with current credentials, exact proc.heartbeat policy and task generation. Nine new focused tests, the 146-test required-PostgreSQL access regression, 17 native remote tests, router/contract and repository checks passed locally. See a04-access.md for exact limits. Operator stop, other capabilities and source closure/main delivery remain open."
       ]
     },
@@ -5086,10 +5086,10 @@
         "engine/hub/src/agenticff/http/tests/project_races.rs"
       ],
       "evidence": [
-        "Additional local principal/credential/roster and policy HTTP authoring: .ai/agenticff/archive/absorption/a03-principals.md. Remaining behaviors and main delivery stay open.",
-        "Independent workflow creation and configuration HTTP authoring: .ai/agenticff/archive/absorption/a03-configuration.md. Project CRUD, aggregate configuration and main delivery remain open.",
-        "Project lifecycle authoring and 30 focused PostgreSQL checks: .ai/agenticff/archive/absorption/a03-projects.md. Aggregate/source edge review and main delivery remain open.",
-        "Additional source-backed authoring and local PostgreSQL evidence: .ai/agenticff/archive/absorption/a03-aggregate.md. Full source review and main delivery remain open."
+        "Additional local principal/credential/roster and policy HTTP authoring: .ai/archive/agenticff/absorption/a03-principals.md. Remaining behaviors and main delivery stay open.",
+        "Independent workflow creation and configuration HTTP authoring: .ai/archive/agenticff/absorption/a03-configuration.md. Project CRUD, aggregate configuration and main delivery remain open.",
+        "Project lifecycle authoring and 30 focused PostgreSQL checks: .ai/archive/agenticff/absorption/a03-projects.md. Aggregate/source edge review and main delivery remain open.",
+        "Additional source-backed authoring and local PostgreSQL evidence: .ai/archive/agenticff/absorption/a03-aggregate.md. Full source review and main delivery remain open."
       ]
     },
     {
@@ -5107,7 +5107,7 @@
         "engine/hub/src/agenticff/http/tests/stream.rs"
       ],
       "evidence": [
-        "Pinned source read; authenticated task/lease HTTP adapters and board-scoped event pages/verification authored, with six focused real HTTP checks. Source mapping, migration details and remaining administrative/SSE/protocol work: .ai/agenticff/archive/absorption/a03-http.md, a03-review.md and docs/agenticff-http.md. No main delivery or source closure.",
+        "Pinned source read; authenticated task/lease HTTP adapters and board-scoped event pages/verification authored, with six focused real HTTP checks. Source mapping, migration details and remaining administrative/SSE/protocol work: .ai/archive/agenticff/absorption/a03-http.md, a03-review.md and docs/agenticff-http.md. No main delivery or source closure.",
         "2026-11-21: A03 reconnect/protocol unit; a03-review.md records 11 real-PostgreSQL HTTP tests, including 102-event resume/live, key/session/profile revocation and current connector output. Remaining stream acceptance and delivery keep this row open."
       ]
     },
@@ -5176,7 +5176,7 @@
         "engine/hub/src/serve/mod.rs"
       ],
       "evidence": [
-        "Pinned source read; authenticated task/lease HTTP adapters and board-scoped event pages/verification authored, with six focused real HTTP checks. Source mapping, migration details and remaining administrative/SSE/protocol work: .ai/agenticff/archive/absorption/a03-http.md, a03-review.md and docs/agenticff-http.md. No main delivery or source closure."
+        "Pinned source read; authenticated task/lease HTTP adapters and board-scoped event pages/verification authored, with six focused real HTTP checks. Source mapping, migration details and remaining administrative/SSE/protocol work: .ai/archive/agenticff/absorption/a03-http.md, a03-review.md and docs/agenticff-http.md. No main delivery or source closure."
       ]
     },
     {
@@ -5228,7 +5228,7 @@
         "engine/hub/src/agenticff/http/tests/workflow.rs"
       ],
       "evidence": [
-        "Pinned source read; authenticated task/lease HTTP adapters and board-scoped event pages/verification authored, with six focused real HTTP checks. Source mapping, migration details and remaining administrative/SSE/protocol work: .ai/agenticff/archive/absorption/a03-http.md, a03-review.md and docs/agenticff-http.md. No main delivery or source closure."
+        "Pinned source read; authenticated task/lease HTTP adapters and board-scoped event pages/verification authored, with six focused real HTTP checks. Source mapping, migration details and remaining administrative/SSE/protocol work: .ai/archive/agenticff/absorption/a03-http.md, a03-review.md and docs/agenticff-http.md. No main delivery or source closure."
       ]
     },
     {
@@ -5273,7 +5273,7 @@
         "engine/hub/src/mcp/tools/access_caller.rs"
       ],
       "evidence": [
-        "2026-11-21 ordinary MCP operation_start partial port: canonical preparation, ordered/paged grant selection, original retry affinity and post-wait credential refresh before durable admission. Six new focused tests and 106 existing access regressions passed with required PostgreSQL; exact logs, layout correction and remaining run/file/process/native gaps are recorded in .ai/agenticff/archive/absorption/a04-access.md. No complete source closure or main delivery.",
+        "2026-11-21 ordinary MCP operation_start partial port: canonical preparation, ordered/paged grant selection, original retry affinity and post-wait credential refresh before durable admission. Six new focused tests and 106 existing access regressions passed with required PostgreSQL; exact logs, layout correction and remaining run/file/process/native gaps are recorded in .ai/archive/agenticff/absorption/a04-access.md. No complete source closure or main delivery.",
         "Task/credential-aware start selection is locally validated: original task generation and current policy before/after broker preparation; project-limited keys filter candidates; retries retain original grants. Nine selection tests including 101-candidate paging, damaged identity and database failure pass within the 137-test required-PostgreSQL access regression. See a04-access.md. Source remains partial; no push, PR, main merge or deletion."
       ]
     },
@@ -5306,7 +5306,7 @@
         "platform/contracts/src/interactive.rs"
       ],
       "evidence": [
-        ".ai/agenticff/archive/absorption/a04-access.md",
+        ".ai/archive/agenticff/absorption/a04-access.md",
         "Explicit process heartbeat now uses original admission renewal with current credentials, exact proc.heartbeat policy and task generation. Nine new focused tests, the 146-test required-PostgreSQL access regression, 17 native remote tests, router/contract and repository checks passed locally. See a04-access.md for exact limits. Operator stop, other capabilities and source closure/main delivery remain open."
       ]
     },
@@ -5328,7 +5328,7 @@
         "engine/hub/src/machines/devices/access.rs"
       ],
       "evidence": [
-        "Partial control/resume/observation domain: pause and GUI stop atomically interrupt admission identities; live risky-grant alerts and continue/revoke/pause acknowledgments; current observation companionship at request and admission. Required-PostgreSQL local slices passed 83 machine and 56 expanded access tests. See .ai/agenticff/archive/absorption/a04-access.md for logs and remaining browser/runtime/broker/native integration. No source closure or main delivery.",
+        "Partial control/resume/observation domain: pause and GUI stop atomically interrupt admission identities; live risky-grant alerts and continue/revoke/pause acknowledgments; current observation companionship at request and admission. Required-PostgreSQL local slices passed 83 machine and 56 expanded access tests. See .ai/archive/agenticff/absorption/a04-access.md for logs and remaining browser/runtime/broker/native integration. No source closure or main delivery.",
         "Partial access surface unit: scoped paginated request/grant history and group lookup; long polls reverify credentials; human HTTP policy/revoke/resume/control adapters compose domain CAS and receipts. Machine generation preconditions refuse replacement enrollments; key machine/account/principal limits are preserved. Final required-PostgreSQL access_ slice: 66 passed, zero failed/ignored, target/absorption-access-surfaces.log. See a04-access.md for source display enrichment, request/decision adapters, MCP/browser, configured/shared-machine and broker/native obligations still open. No source closure or main delivery."
       ]
     },
@@ -5382,7 +5382,7 @@
         "agenticff/src/hosted/updates.rs"
       ],
       "evidence": [
-        "Pinned source read; PostgreSQL receipt engine and initial board/MCP adapters authored. Focused evidence and outstanding operations are in .ai/agenticff/archive/absorption/a03-review.md. No main delivery or source closure."
+        "Pinned source read; PostgreSQL receipt engine and initial board/MCP adapters authored. Focused evidence and outstanding operations are in .ai/archive/agenticff/absorption/a03-review.md. No main delivery or source closure."
       ]
     },
     {
@@ -5453,7 +5453,7 @@
         "agenticff/src/policy/tests.rs"
       ],
       "evidence": [
-        "Complete pure evaluator port and local policy tests: .ai/agenticff/archive/absorption/a02-review.md. Stable rule-id explanations replace editable-name explanations; selectors, wildcard actions, default deny and tied deny are tested. Not merged; broader source-operation integration remains open."
+        "Complete pure evaluator port and local policy tests: .ai/archive/agenticff/absorption/a02-review.md. Stable rule-id explanations replace editable-name explanations; selectors, wildcard actions, default deny and tied deny are tested. Not merged; broader source-operation integration remains open."
       ]
     },
     {
@@ -5469,7 +5469,7 @@
         "agenticff/src/tests/policy_enforcement.rs"
       ],
       "evidence": [
-        "Complete pure evaluator port and local policy tests: .ai/agenticff/archive/absorption/a02-review.md. Stable rule-id explanations replace editable-name explanations; selectors, wildcard actions, default deny and tied deny are tested. Not merged; broader source-operation integration remains open."
+        "Complete pure evaluator port and local policy tests: .ai/archive/agenticff/absorption/a02-review.md. Stable rule-id explanations replace editable-name explanations; selectors, wildcard actions, default deny and tied deny are tested. Not merged; broader source-operation integration remains open."
       ]
     },
     {
@@ -5617,7 +5617,7 @@
         "agenticff/src/workflow.rs"
       ],
       "evidence": [
-        "Local comparison and source-backed changes: .ai/agenticff/archive/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
+        "Local comparison and source-backed changes: .ai/archive/agenticff/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
       ]
     },
     {
@@ -6152,7 +6152,7 @@
         "engine/hub/src/agenticff/http/tests/catalog.rs"
       ],
       "evidence": [
-        "Partial A05 catalog storage/API/browser mapping; see .ai/agenticff/archive/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
+        "Partial A05 catalog storage/API/browser mapping; see .ai/archive/agenticff/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
       ]
     },
     {
@@ -6201,11 +6201,11 @@
         "agenticff/migrations/0007_project_lifecycle.sql"
       ],
       "evidence": [
-        "Source comparison and partial authoring: .ai/agenticff/archive/absorption/a02-review.md. Whole-file replay, human administration, surface and concurrency requirements remain open; no main delivery.",
-        "Additional local configuration/account receipt and browser authoring: .ai/agenticff/archive/absorption/a03-review.md. Remaining source semantics, surface mapping and main delivery stay open.",
-        "Additional local principal/credential/roster and policy HTTP authoring: .ai/agenticff/archive/absorption/a03-principals.md. Remaining behaviors and main delivery stay open.",
-        "Independent workflow creation and configuration HTTP authoring: .ai/agenticff/archive/absorption/a03-configuration.md. Project CRUD, aggregate configuration and main delivery remain open.",
-        "Project lifecycle authoring and 30 focused PostgreSQL checks: .ai/agenticff/archive/absorption/a03-projects.md. Aggregate/source edge review and main delivery remain open."
+        "Source comparison and partial authoring: .ai/archive/agenticff/absorption/a02-review.md. Whole-file replay, human administration, surface and concurrency requirements remain open; no main delivery.",
+        "Additional local configuration/account receipt and browser authoring: .ai/archive/agenticff/absorption/a03-review.md. Remaining source semantics, surface mapping and main delivery stay open.",
+        "Additional local principal/credential/roster and policy HTTP authoring: .ai/archive/agenticff/absorption/a03-principals.md. Remaining behaviors and main delivery stay open.",
+        "Independent workflow creation and configuration HTTP authoring: .ai/archive/agenticff/absorption/a03-configuration.md. Project CRUD, aggregate configuration and main delivery remain open.",
+        "Project lifecycle authoring and 30 focused PostgreSQL checks: .ai/archive/agenticff/absorption/a03-projects.md. Aggregate/source edge review and main delivery remain open."
       ]
     },
     {
@@ -6232,11 +6232,11 @@
         "engine/hub/src/agenticff/mcp/boards.rs"
       ],
       "evidence": [
-        "Local comparison and source-backed changes: .ai/agenticff/archive/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open.",
-        "Additional local configuration/account receipt and browser authoring: .ai/agenticff/archive/absorption/a03-review.md. Remaining source semantics, surface mapping and main delivery stay open.",
-        "Additional local principal/credential/roster and policy HTTP authoring: .ai/agenticff/archive/absorption/a03-principals.md. Remaining behaviors and main delivery stay open.",
-        "Independent workflow creation and configuration HTTP authoring: .ai/agenticff/archive/absorption/a03-configuration.md. Project CRUD, aggregate configuration and main delivery remain open.",
-        "Project lifecycle authoring and 30 focused PostgreSQL checks: .ai/agenticff/archive/absorption/a03-projects.md. Aggregate/source edge review and main delivery remain open."
+        "Local comparison and source-backed changes: .ai/archive/agenticff/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open.",
+        "Additional local configuration/account receipt and browser authoring: .ai/archive/agenticff/absorption/a03-review.md. Remaining source semantics, surface mapping and main delivery stay open.",
+        "Additional local principal/credential/roster and policy HTTP authoring: .ai/archive/agenticff/absorption/a03-principals.md. Remaining behaviors and main delivery stay open.",
+        "Independent workflow creation and configuration HTTP authoring: .ai/archive/agenticff/absorption/a03-configuration.md. Project CRUD, aggregate configuration and main delivery remain open.",
+        "Project lifecycle authoring and 30 focused PostgreSQL checks: .ai/archive/agenticff/absorption/a03-projects.md. Aggregate/source edge review and main delivery remain open."
       ]
     },
     {
@@ -6257,8 +6257,8 @@
         "engine/hub/src/agenticff/http/principals/mod.rs"
       ],
       "evidence": [
-        "Source comparison and partial authoring: .ai/agenticff/archive/absorption/a02-review.md. Whole-file replay, human administration, surface and concurrency requirements remain open; no main delivery.",
-        "Additional local principal/credential/roster and policy HTTP authoring: .ai/agenticff/archive/absorption/a03-principals.md. Remaining behaviors and main delivery stay open."
+        "Source comparison and partial authoring: .ai/archive/agenticff/absorption/a02-review.md. Whole-file replay, human administration, surface and concurrency requirements remain open; no main delivery.",
+        "Additional local principal/credential/roster and policy HTTP authoring: .ai/archive/agenticff/absorption/a03-principals.md. Remaining behaviors and main delivery stay open."
       ]
     },
     {
@@ -6283,7 +6283,7 @@
         "engine/hub/src/agenticff/http/tests/selection.rs"
       ],
       "evidence": [
-        "Additional source-backed authoring and local PostgreSQL evidence: .ai/agenticff/archive/absorption/a01-selection.md. Full source review and main delivery remain open."
+        "Additional source-backed authoring and local PostgreSQL evidence: .ai/archive/agenticff/absorption/a01-selection.md. Full source review and main delivery remain open."
       ]
     },
     {
@@ -6299,7 +6299,7 @@
         "agenticff/src/hosted/policy.rs"
       ],
       "evidence": [
-        "Source comparison and partial authoring: .ai/agenticff/archive/absorption/a02-review.md. Whole-file replay, human administration, surface and concurrency requirements remain open; no main delivery."
+        "Source comparison and partial authoring: .ai/archive/agenticff/absorption/a02-review.md. Whole-file replay, human administration, surface and concurrency requirements remain open; no main delivery."
       ]
     },
     {
@@ -6328,7 +6328,7 @@
         "engine/hub/src/agenticff/mcp/tests/held_updates.rs"
       ],
       "evidence": [
-        "Local comparison and source-backed changes: .ai/agenticff/archive/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
+        "Local comparison and source-backed changes: .ai/archive/agenticff/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
       ]
     },
     {
@@ -6379,7 +6379,7 @@
         "agenticff/src/tests/runtime_settings.rs"
       ],
       "evidence": [
-        "Local comparison and source-backed changes: .ai/agenticff/archive/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
+        "Local comparison and source-backed changes: .ai/archive/agenticff/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
       ]
     },
     {
@@ -6408,7 +6408,7 @@
         "agenticff/src/tests/runtime_settings.rs"
       ],
       "evidence": [
-        "Local comparison and source-backed changes: .ai/agenticff/archive/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
+        "Local comparison and source-backed changes: .ai/archive/agenticff/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
       ]
     },
     {
@@ -6428,7 +6428,7 @@
         "engine/hub/src/agenticff/mcp/tools/leases.rs"
       ],
       "evidence": [
-        "Local comparison and source-backed changes: .ai/agenticff/archive/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open.",
+        "Local comparison and source-backed changes: .ai/archive/agenticff/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open.",
         "Pinned source read and lease receipt adapters authored; six board receipt and fourteen MCP checks passed, see a03-review.md. REST/CLI/event request identity and source closure remain open."
       ]
     },
@@ -6450,9 +6450,9 @@
         "engine/hub/src/identity/accounts/api_keys/managed.rs"
       ],
       "evidence": [
-        "Pinned source read and partial implementation/tests: .ai/agenticff/archive/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure.",
-        "Additional local configuration/account receipt and browser authoring: .ai/agenticff/archive/absorption/a03-review.md. Remaining source semantics, surface mapping and main delivery stay open.",
-        "Additional local principal/credential/roster and policy HTTP authoring: .ai/agenticff/archive/absorption/a03-principals.md. Remaining behaviors and main delivery stay open."
+        "Pinned source read and partial implementation/tests: .ai/archive/agenticff/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure.",
+        "Additional local configuration/account receipt and browser authoring: .ai/archive/agenticff/absorption/a03-review.md. Remaining source semantics, surface mapping and main delivery stay open.",
+        "Additional local principal/credential/roster and policy HTTP authoring: .ai/archive/agenticff/absorption/a03-principals.md. Remaining behaviors and main delivery stay open."
       ]
     },
     {
@@ -6472,7 +6472,7 @@
         "engine/hub/src/agenticff/mcp/tests/mod.rs"
       ],
       "evidence": [
-        "Additional source-backed authoring and local PostgreSQL evidence: .ai/agenticff/archive/absorption/a01-selection.md. Full source review and main delivery remain open."
+        "Additional source-backed authoring and local PostgreSQL evidence: .ai/archive/agenticff/absorption/a01-selection.md. Full source review and main delivery remain open."
       ]
     },
     {
@@ -6513,7 +6513,7 @@
         "agenticff/src/tests/mutation_receipts.rs"
       ],
       "evidence": [
-        "Pinned source read; PostgreSQL receipt engine and initial board/MCP adapters authored. Focused evidence and outstanding operations are in .ai/agenticff/archive/absorption/a03-review.md. No main delivery or source closure."
+        "Pinned source read; PostgreSQL receipt engine and initial board/MCP adapters authored. Focused evidence and outstanding operations are in .ai/archive/agenticff/absorption/a03-review.md. No main delivery or source closure."
       ]
     },
     {
@@ -6530,7 +6530,7 @@
         "agenticff/src/tests/search.rs"
       ],
       "evidence": [
-        "Additional source-backed authoring and local PostgreSQL evidence: .ai/agenticff/archive/absorption/a01-selection.md. Full source review and main delivery remain open."
+        "Additional source-backed authoring and local PostgreSQL evidence: .ai/archive/agenticff/absorption/a01-selection.md. Full source review and main delivery remain open."
       ]
     },
     {
@@ -6557,7 +6557,7 @@
         "agenticff/src/lease.rs"
       ],
       "evidence": [
-        "Local comparison and source-backed changes: .ai/agenticff/archive/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
+        "Local comparison and source-backed changes: .ai/archive/agenticff/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
       ]
     },
     {
@@ -8273,7 +8273,7 @@
         "engine/hub/src/identity/web/agents/render.rs"
       ],
       "evidence": [
-        "Pinned source read and partial implementation/tests: .ai/agenticff/archive/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure."
+        "Pinned source read and partial implementation/tests: .ai/archive/agenticff/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure."
       ]
     },
     {
@@ -8289,7 +8289,7 @@
         "engine/hub/src/identity/web/agents/tests/acceptance.rs"
       ],
       "evidence": [
-        "Pinned source read and partial implementation/tests: .ai/agenticff/archive/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure."
+        "Pinned source read and partial implementation/tests: .ai/archive/agenticff/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure."
       ]
     },
     {
@@ -8414,7 +8414,7 @@
         "engine/hub/src/identity/web/agents/configuration.rs"
       ],
       "evidence": [
-        "Pinned source read and partial implementation/tests: .ai/agenticff/archive/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure."
+        "Pinned source read and partial implementation/tests: .ai/archive/agenticff/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure."
       ]
     },
     {
@@ -8462,7 +8462,7 @@
         "engine/hub/src/identity/web/agents/configuration.rs"
       ],
       "evidence": [
-        "Pinned source read and partial implementation/tests: .ai/agenticff/archive/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure."
+        "Pinned source read and partial implementation/tests: .ai/archive/agenticff/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure."
       ]
     },
     {
@@ -8533,7 +8533,7 @@
         "engine/hub/src/identity/web/tests/keys.rs"
       ],
       "evidence": [
-        "Pinned source read and partial implementation/tests: .ai/agenticff/archive/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure."
+        "Pinned source read and partial implementation/tests: .ai/archive/agenticff/absorption/a02-review.md. Outstanding source-specific behavior and final acceptance are listed there; no main delivery or source closure."
       ]
     },
     {
@@ -8603,7 +8603,7 @@
         "engine/hub/src/catalog/web/render.rs"
       ],
       "evidence": [
-        "Partial A05 catalog storage/API/browser mapping; see .ai/agenticff/archive/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
+        "Partial A05 catalog storage/API/browser mapping; see .ai/archive/agenticff/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
       ]
     },
     {
@@ -8620,7 +8620,7 @@
         "engine/hub/src/agenticff/http/tests/catalog_access.rs"
       ],
       "evidence": [
-        "Partial A05 catalog storage/API/browser mapping; see .ai/agenticff/archive/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
+        "Partial A05 catalog storage/API/browser mapping; see .ai/archive/agenticff/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
       ]
     },
     {
@@ -8866,7 +8866,7 @@
         "engine/hub/site/default/content/messages.json"
       ],
       "evidence": [
-        "Partial A05 catalog storage/API/browser mapping; see .ai/agenticff/archive/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
+        "Partial A05 catalog storage/API/browser mapping; see .ai/archive/agenticff/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
       ]
     },
     {

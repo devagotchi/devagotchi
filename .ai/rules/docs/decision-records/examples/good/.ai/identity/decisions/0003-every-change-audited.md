@@ -1,6 +1,6 @@
 ---
 status: superseded
-areas: [every]
+categories: [every]
 decides: Every change is audited.
 ---
 

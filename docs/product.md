@@ -177,7 +177,7 @@ milestone M1.
 4. **Enterprise white label**, later: ordered on devagotchi.com and set up on the client's
    infrastructure under their brand.
 
-The line between core and the hosted edition's code is [editions](../.ai/product/plans/editions.md).
+The line between core and the hosted edition's code is [editions](../.ai/commercial/plans/editions.md).
 
 ## Where it runs
 
@@ -528,7 +528,7 @@ when this page was written.
 | Every decision, by number, and the categories' cards | [.ai/README.md](../.ai/README.md) |
 | Every document, its status and its home (2026-12-23) | [.ai/inventory.md](../.ai/inventory.md) |
 | The milestones' demos, the people and their journeys | [the vision playback](../.ai/product/plans/vision-playback.md) |
-| Core and the hosted edition's code | [editions](../.ai/product/plans/editions.md) |
+| Core and the hosted edition's code | [editions](../.ai/commercial/plans/editions.md) |
 | The hosted edition's plan | [cloud edition](../.ai/commercial/plans/cloud-edition.md) |
 | How every agent works in alpha | [.ai/README.md](../.ai/README.md), [AGENTS.md](../AGENTS.md), [the operator rules](../.ai/operator-rules.md) |
 | How code is written | [the shared rules](../.ai/engine/patterns/shared-rules.md) and each category's `patterns/` |

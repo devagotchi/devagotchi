@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [every]
+categories: [every]
 decides: Each domain owns its configuration and registers its live settings; `config/` only loads.
 date: 2026-12-22
 ---

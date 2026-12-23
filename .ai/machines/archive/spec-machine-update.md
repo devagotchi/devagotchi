@@ -1,7 +1,7 @@
 ---
 status: done
-area: machines
-kind: plan
+category: machines
+type: plan
 updated: 2026-12-03
 ---
 

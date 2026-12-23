@@ -1,7 +1,7 @@
 ---
 status: active
-area: engine
-kind: plan
+category: engine
+type: plan
 updated: 2026-12-15
 ---
 

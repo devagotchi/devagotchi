@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [ui]
+categories: [ui]
 decides: One UI fabric: tokens, recipes, components, sections, templates and pages, each with one home, and a page only places what the fabric gives it.
 date: 2026-12-22
 ---

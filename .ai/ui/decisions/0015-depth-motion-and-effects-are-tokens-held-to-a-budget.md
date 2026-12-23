@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [ui]
+categories: [ui]
 decides: Depth, motion and effects are tokens, chosen by an effects tier and held to a budget per page.
 date: 2026-12-22
 ---

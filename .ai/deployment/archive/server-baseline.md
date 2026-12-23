@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: deployment
-kind: plan
+category: deployment
+type: plan
 updated: 2026-11-29
 superseded-by: .ai/deployment/plans/ai-operated-deployment.md
 ---

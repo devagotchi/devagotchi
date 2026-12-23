@@ -1,7 +1,7 @@
 ---
 status: done
-area: agenticff
-kind: history
+category: agenticff
+type: history
 updated: 2026-11-29
 ---
 

@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [deployment, product]
+categories: [deployment, product]
 decides: devagotchi.com follows `main` until the operator moves it, and its update channel is chosen on a screen.
 date: 2026-12-21
 ---

@@ -73,5 +73,5 @@ Build/test commands do not change the operator's capture consent.
   action/observation/state as prior art for evidence, not permission to collect secrets.
 
 Schema generation: run `devagotchi ai schema` and write its UTF-8 stdout to
-`.ai/process/patterns/capture-event.schema.json`; `devagotchi ai check` detects drift.
+`.ai/process/contracts/capture-event.schema.json`; `devagotchi ai check` detects drift.
 Do not hand-edit schema or translate Rust contracts independently in provider stubs.

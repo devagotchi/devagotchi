@@ -1,7 +1,7 @@
 ---
 status: done
-area: identity
-kind: plan
+category: identity
+type: plan
 updated: 2026-12-04
 ---
 
@@ -16,7 +16,7 @@ updated: 2026-12-04
 - Non-goals: keys on the REST API (one exception since connections gateway X3: a key that names
   connections calls them at `POST /api/v1/connections/call`); organisation-owned keys; the
   network layer, planned separately.
-- Canonical architecture / related plan: [connectors](../../clients/archive/connectors.md)
+- Canonical architecture / related plan: [connectors](../../clients/archive/connectors-plan.md)
 
 ## Milestones and tasks
 

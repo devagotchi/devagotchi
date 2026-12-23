@@ -26,9 +26,11 @@ files = [
 # Folders of `.ai/` that keep their own shape: bebop's rules, one folder per rule, checked by
 # bebop's rule loader and each rule's examples.
 own_shape = ["rules"]
-# A template copied by `bebop new domain`, kept as it is.
-verbatim = [".ai/engine/patterns/domain-template"]
-# The word a decision's `areas` uses for "every category".
+# The domain template `bebop new domain` copies; kept as it is, like the folders in `verbatim`.
+template = ".ai/engine/contracts/domain-template"
+# Other folders kept as they are.
+verbatim = []
+# The word a decision's `categories` uses for "every category".
 every = "every"
 # The code folders each of which belongs to one category (or is split among the categories that
 # name folders inside it, as the hub crate is among its domains).
@@ -44,6 +46,15 @@ units = [
   "ui",
   "deploy",
   "plugins",
+  "tests",
+  "scripts",
+  "schemas",
+  "config",
+  "audit",
+  "verification",
+  ".claude-plugin",
+  ".codex",
+  ".agents",
 ]
 
 [[kinds]]
@@ -58,14 +69,14 @@ folder = "plans"
 title = "plans"
 holds = "Plans and work orders being worked: how a POA&M row gets done"
 statuses = ["proposed", "active"]
-kinds = ["plan", "work-order", "decision"]
+types = ["plan", "work-order", "decision"]
 
 [[kinds]]
 folder = "research"
 title = "research"
 holds = "Research notes and audits, named by the date they were made: `YYYY-MM-DD-<subject>.md`"
 statuses = ["proposed", "active"]
-kinds = ["research"]
+types = ["research"]
 dated = true
 
 [[kinds]]
@@ -74,18 +85,23 @@ title = "patterns"
 holds = "How this kind of code or work is done here, today; changed with the code"
 
 [[kinds]]
+folder = "contracts"
+title = "contracts"
+holds = "Data that code or a check reads, kept as it is: schemas, evaluation sets and templates"
+
+[[kinds]]
 folder = "archive"
 title = "archive"
 holds = "Done, superseded and stale documents, kept as history; read one only when a live document points there"
 statuses = ["done", "superseded", "stale"]
-kinds = ["plan", "research", "work-order", "history", "decision", "process", "reference"]
+types = ["plan", "research", "work-order", "history", "decision", "process", "reference"]
 keeps_dates = true
 nested = true
 
 [[categories]]
 name = "product"
 title = "Product"
-holds = "What is being built and in what order: the operator's goals, the editions, the base camp devagotchi.com as a whole, the roadmap and the launch list"
+holds = "What is being built, for whom and in what order: the operator's goals, the base camp devagotchi.com as a whole, the roadmap and the launch list. The editions' code and boundary are commercial's"
 code = ["docs/product.md", "docs/platform.md"]
 
 [[categories]]
@@ -104,7 +120,7 @@ code = [
 [[categories]]
 name = "deployment"
 title = "Deployment"
-holds = "Installing a hub, keeping it updated, its addresses and names, hosting, regions, provisioning and the release"
+holds = "Installing a hub, keeping it updated, its addresses and names, hosting, the release, and the fleet: regions, servers, cells, placement, the edge and provisioning. What a dedicated place costs is commercial's"
 code = [
   "deploy",
   "engine/hub/src/hosts",
@@ -112,13 +128,18 @@ code = [
   "engine/hub/src/updates",
   "engine/hub/src/serve",
   "runtime/devagotchi",
-  ".github",
+  "scripts",
+  ".github/workflows/release.yml",
+  ".github/workflows/image.yml",
+  ".github/workflows/install-check.yml",
+  ".github/workflows/live.yml",
+  ".github/workflows/closed.yml",
 ]
 
 [[categories]]
 name = "ops"
 title = "Ops"
-holds = "Running the service: Cloud Admin and its staff screens, measurement, diagnostics, feature flags, settings, the operator's providers and feedback"
+holds = "Running the service: Cloud Admin and its staff screens, measurement, diagnostics, feature flags, settings, the operator's providers and feedback. Who may open a staff screen is identity's"
 code = [
   "engine/hub/src/ops",
   "engine/hub/src/flags",
@@ -128,12 +149,14 @@ code = [
   "engine/providers",
   "platform/diagnostics",
   "ui/src/routes/(cloud)",
+  "ui/src/routes/(app)/ops",
+  "ui/src/routes/(app)/feedback",
 ]
 
 [[categories]]
 name = "identity"
 title = "Identity"
-holds = "Who people are and what they may do: accounts, sign-in, the claim, sessions, roles and permissions"
+holds = "Who people are and what they may do: accounts, sign-in, the claim, sessions, roles and permissions (for every screen, Cloud Admin's too)"
 code = [
   "engine/hub/src/identity",
   "engine/hub/src/authz",
@@ -143,7 +166,7 @@ code = [
 [[categories]]
 name = "commercial"
 title = "Commercial"
-holds = "The hosted edition's business: tenancy, plans, billing, entitlements and what the hosted edition adds to the core"
+holds = "The hosted edition: the editions and the boundary between core and the commercial repository, tenancy, plans, billing, entitlements and the control plane"
 code = ["engine/hub/src/tenancy", "engine/hub/src/extensions.rs"]
 
 [[categories]]
@@ -162,6 +185,7 @@ code = [
   "platform/contracts",
   "platform/store",
   "devtool",
+  "schemas",
 ]
 
 [[categories]]
@@ -178,6 +202,8 @@ code = [
   "runtime/link",
   "runtime/root-helper",
   "apps/desktop",
+  "config",
+  "ui/src/routes/(app)/machines",
 ]
 
 [[categories]]
@@ -191,13 +217,17 @@ code = [
   "engine/connectors",
   "interfaces/mcp",
   "plugins",
+  ".claude-plugin",
+  ".codex",
+  ".agents",
+  "ui/src/routes/(app)/notify",
 ]
 
 [[categories]]
 name = "connections"
 title = "Connections"
 holds = "Outside services a customer's agents and apps reach through the hub: the connections gateway, keys kept in a vault, the AI gateway"
-code = ["engine/hub/src/connections"]
+code = ["engine/hub/src/connections", "ui/src/routes/(app)/connections"]
 
 [[categories]]
 name = "ui"
@@ -209,7 +239,36 @@ code = ["ui", "engine/hub/src/web", "engine/hub/src/knowledge"]
 name = "agenticff"
 title = "AgenticFF"
 holds = "The Agentic Factory Flow: the board agents share, tickets, notes, handoffs, approvals and what an AI asks of its person"
-code = ["agenticff", "engine/hub/src/agenticff", "engine/hub/src/input"]
+code = [
+  "agenticff",
+  "engine/hub/src/agenticff",
+  "engine/hub/src/input",
+  "ui/src/routes/(app)/agenticff",
+  "ui/src/routes/(app)/input",
+]
+
+[[categories]]
+name = "testing"
+title = "Testing"
+holds = "How the product is proven: the end-to-end scripts, CI and the nightly matrix, the audits and their recorded results"
+code = [
+  "tests",
+  "audit",
+  "verification",
+  ".github/workflows/ci.yml",
+  ".github/workflows/ui.yml",
+]
+
+[[categories]]
+name = "security"
+title = "Security"
+holds = "What keeps the product and its users safe: the security baseline, the dependency policy, how to report a vulnerability and the security workflow"
+code = [
+  "SECURITY.md",
+  "deny.toml",
+  "docs/security-baseline.md",
+  ".github/workflows/security.yml",
+]
 
 [[categories]]
 name = "process"

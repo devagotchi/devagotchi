@@ -4,7 +4,7 @@
 
 Holds: How AI clients and people reach the hub: the MCP surfaces, the client catalog, the plugins and notifications.
 
-Governs: [`engine/hub/src/mcp`](../../engine/hub/src/mcp), [`engine/hub/src/client_catalog`](../../engine/hub/src/client_catalog), [`engine/hub/src/notify`](../../engine/hub/src/notify), [`engine/connectors`](../../engine/connectors), [`interfaces/mcp`](../../interfaces/mcp), [`plugins`](../../plugins).
+Governs: [`engine/hub/src/mcp`](../../engine/hub/src/mcp), [`engine/hub/src/client_catalog`](../../engine/hub/src/client_catalog), [`engine/hub/src/notify`](../../engine/hub/src/notify), [`engine/connectors`](../../engine/connectors), [`interfaces/mcp`](../../interfaces/mcp), [`plugins`](../../plugins), [`.claude-plugin`](../../.claude-plugin), [`.codex`](../../.codex), [`.agents`](../../.agents), `ui/src/routes/(app)/notify`.
 
 ## Decisions
 
@@ -31,11 +31,11 @@ Recorded in other categories, and governing this one too:
 
 ## Archive
 
-- [archive/](archive/README.md): 4 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
+- [archive/](archive/README.md): 3 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
 
 <!-- bebop:generated end -->
 
 ## Decided in plans, not yet as a decision record
 
 - [Plugins](plans/plugins.md), "Risks and approved decisions": two kinds of plugin, the plugin's local copy, the marketplaces.
-- [Editions](../product/plans/editions.md), "How the plugin tells them apart".
+- [Editions](../commercial/plans/editions.md), "How the plugin tells them apart".

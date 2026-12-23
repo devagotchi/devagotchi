@@ -4,7 +4,7 @@ The hosted edition's own code lives in the commercial repository; what of it is 
 
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
-Holds: The hosted edition's business: tenancy, plans, billing, entitlements and what the hosted edition adds to the core.
+Holds: The hosted edition: the editions and the boundary between core and the commercial repository, tenancy, plans, billing, entitlements and the control plane.
 
 Governs: [`engine/hub/src/tenancy`](../../engine/hub/src/tenancy), [`engine/hub/src/extensions.rs`](../../engine/hub/src/extensions.rs).
 
@@ -36,11 +36,12 @@ Recorded in other categories, and governing this one too:
 
 - [Billing: payment providers connected from the console, subscriptions that move plans](plans/billing.md): plan, active, updated 2026-12-11
 - [The cloud edition: a private repository with this one as a submodule](plans/cloud-edition.md): plan, active, updated 2026-12-23
+- [Editions: what is core and what is cloud](plans/editions.md): decision, active, updated 2026-12-23
 - [Tenancy to the cloud repository: ADR 0007 M2, slice by slice](plans/tenancy-to-cloud.md): plan, active, updated 2026-12-21
 
 ## Archive
 
-- [archive/](archive/README.md): 5 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
+- [archive/](archive/README.md): 4 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
 
 <!-- bebop:generated end -->
 

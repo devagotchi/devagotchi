@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [deployment, commercial, machines, product]
+categories: [deployment, commercial, machines, product]
 decides: Regions, servers and cells are data the operator enters in Cloud Admin, and every server joins the fleet as a machine.
 date: 2026-12-23
 ---

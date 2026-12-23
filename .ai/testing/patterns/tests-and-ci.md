@@ -1,21 +1,21 @@
 # Pattern: tests and CI
 
-> ALPHA = PRE-RELEASE. Read [../README.md](../../README.md) and [README.md](shared-rules.md) first.
+> ALPHA = PRE-RELEASE. Read [../README.md](../../README.md) and [README.md](../../engine/patterns/shared-rules.md) first.
 > This pattern describes how tests are written and what CI runs now. It is not a release gate.
 
 A test proves one claim or fails. It never passes without running. This file says how
 Devagotchi is tested, what each CI workflow runs, and on what cadence. Follow it for every new
 test, fixture, probe and workflow step.
 
-The shared rules in [README.md](shared-rules.md) apply and are not repeated here. This pattern builds
+The shared rules in [README.md](../../engine/patterns/shared-rules.md) apply and are not repeated here. This pattern builds
 most on:
 
-- [G9](shared-rules.md) (time: tests never sleep for a condition),
-- [G10](shared-rules.md) (where tests live, and inline `mod tests` in a leaf file),
-- [G11](shared-rules.md) (comments and docs state what is true, YAML included),
-- [G12](shared-rules.md) (every rule has a check; baselines only shrink; CI never sets a write
+- [G9](../../engine/patterns/shared-rules.md) (time: tests never sleep for a condition),
+- [G10](../../engine/patterns/shared-rules.md) (where tests live, and inline `mod tests` in a leaf file),
+- [G11](../../engine/patterns/shared-rules.md) (comments and docs state what is true, YAML included),
+- [G12](../../engine/patterns/shared-rules.md) (every rule has a check; baselines only shrink; CI never sets a write
   variable),
-- [G13](shared-rules.md) (sentence names, the store fixture shape, `or_skip!`, the REQUIRE flags,
+- [G13](../../engine/patterns/shared-rules.md) (sentence names, the store fixture shape, `or_skip!`, the REQUIRE flags,
   `rdeps(devagotchi-store)`, no retries).
 
 Product context: one person self-hosts a hub on Linux, joins Windows and Linux machines,

@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [deployment, commercial, product]
+categories: [deployment, commercial, product]
 decides: A customer chooses the region, the service assigns the cell, nothing runs until it is used, and a move keeps the address.
 date: 2026-12-23
 ---

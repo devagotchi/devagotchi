@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [every]
+categories: [every]
 decides: One name, one shape and one refusal per act, from the engine to the UI and the AI, over one live channel.
 date: 2026-12-22
 ---

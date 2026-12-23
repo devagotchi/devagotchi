@@ -1,7 +1,7 @@
 ---
 status: proposed
-area: process
-kind: research
+category: process
+type: research
 updated: 2026-12-21
 ---
 

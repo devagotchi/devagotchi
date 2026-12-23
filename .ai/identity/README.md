@@ -2,7 +2,7 @@
 
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
-Holds: Who people are and what they may do: accounts, sign-in, the claim, sessions, roles and permissions.
+Holds: Who people are and what they may do: accounts, sign-in, the claim, sessions, roles and permissions (for every screen, Cloud Admin's too).
 
 Governs: [`engine/hub/src/identity`](../../engine/hub/src/identity), [`engine/hub/src/authz`](../../engine/hub/src/authz), [`engine/hub/src/login`](../../engine/hub/src/login).
 
@@ -37,6 +37,6 @@ Recorded in other categories, and governing this one too:
 
 ## Archive
 
-- [archive/](archive/README.md): 8 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
+- [archive/](archive/README.md): 7 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
 
 <!-- bebop:generated end -->

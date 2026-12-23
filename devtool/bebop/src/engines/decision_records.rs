@@ -2,7 +2,7 @@
 //! (ADR 0034, proposed 2026-12-23). Every file in a numbered sub-folder of the taxonomy
 //! (`<root>/<category>/decisions/`, as `taxonomy.toml` names it) other than its card is named
 //! `NNNN-<kebab-case>.md`, its four-digit number used by no other record in any category, and
-//! its front matter holds `status` (one of its kind's), `areas: [<category>, …]` (the
+//! its front matter holds `status` (one of its kind's), `categories: [<category>, …]` (the
 //! categories it governs, or the taxonomy's word for every one) and `decides` (the one sentence
 //! it decides, which the cards show). One finding per record.
 
@@ -77,7 +77,7 @@ pub fn run(tree: &Tree, scope: &Scope, file: &str) -> Result<Vec<Finding>, Strin
             found.push(
                 Finding::new(path)
                     .with("problem", problems.join("; "))
-                    .with("areas", listed.clone()),
+                    .with("categories", listed.clone()),
             );
         }
     }
@@ -89,7 +89,7 @@ fn front_matter(text: &str, kind: &Kind, valid: &BTreeSet<String>, listed: &str)
     let Some(fields) = markdown::front_matter(text) else {
         return vec![format!(
             "it has no front matter: start it with a line `---`, then `status: <{statuses}>`, \
-             `areas: [<category>, …]`, `decides: <the one sentence it decides>` and a line `---`"
+             `categories: [<category>, …]`, `decides: <the one sentence it decides>` and a line `---`"
         )];
     };
     let mut problems = Vec::new();
@@ -110,9 +110,9 @@ fn front_matter(text: &str, kind: &Kind, valid: &BTreeSet<String>, listed: &str)
                 .to_owned(),
         );
     }
-    match fields.get("areas").map(String::as_str) {
+    match fields.get("categories").map(String::as_str) {
         None | Some("") => problems.push(
-            "`areas` is missing: add `areas: [<category>, …]`, the categories it governs"
+            "`categories` is missing: add `categories: [<category>, …]`, the categories it governs"
                 .to_owned(),
         ),
         Some(value) => {
@@ -129,12 +129,12 @@ fn front_matter(text: &str, kind: &Kind, valid: &BTreeSet<String>, listed: &str)
                 .unwrap_or_default();
             if names.is_empty() {
                 problems.push(format!(
-                    "`areas: {value}` is not a list of categories: write `areas: [<category>, …]`"
+                    "`categories: {value}` is not a list of categories: write `categories: [<category>, …]`"
                 ));
             }
             for name in names.into_iter().filter(|name| !valid.contains(*name)) {
                 problems.push(format!(
-                    "`{name}` in `areas` is not a category: name one of {listed}"
+                    "`{name}` in `categories` is not a category: name one of {listed}"
                 ));
             }
         }

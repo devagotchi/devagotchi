@@ -2,7 +2,7 @@ id = "docs.front-matter"
 category = "docs"
 statement = """
 Every plan, research note, work order and archived document says what it is in its front \
-matter: `status`, `area` (its category), `kind` and `updated`, and `superseded-by` when one \
+matter: `status`, `category`, `type` and `updated`, and `superseded-by` when one \
 replaces it. A document in a category's `plans/` or `research/` is proposed or active; one in \
 its `archive/` is done, superseded or stale; each sub-folder takes only its kinds."""
 why = """
@@ -34,7 +34,7 @@ taxonomy = ".ai/taxonomy.toml"
 [guidance]
 expected = """
 `{file}` starts with front matter (a line `---`, its fields, a line `---`) holding `status` (one of \
-{statuses}), `area: {area}`, `kind` (one of {kinds}) and `updated` (YYYY-MM-DD), and a \
+{statuses}), `category: {category}`, `type` (one of {types}) and `updated` (YYYY-MM-DD), and a \
 `superseded-by` that names a path from the repository root."""
 fix = """
 In `{file}`: {problem}. Copy the front matter of .ai/process/patterns/plan-template.md when in doubt."""

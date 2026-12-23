@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [engine]
+categories: [engine]
 decides: An optional cache, Dragonfly by default, is off unless configured and is never the record.
 ---
 

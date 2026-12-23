@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: product
-kind: work-order
+category: product
+type: work-order
 updated: 2026-12-10
 superseded-by: .ai/product/archive/standalone-build.md
 ---
@@ -11,7 +11,7 @@ superseded-by: .ai/product/archive/standalone-build.md
 **Scope correction, operator 2026-11-20:** this is one environment with local users, not
 one account. The filename and increment history are retained. References below to the
 one-user edition describe the earlier baseline; the current boundary is
-[editions](../plans/editions.md#current-clarification-2026-11-20). Local account management
+[editions](../../commercial/plans/editions.md#current-clarification-2026-11-20). Local account management
 and permissions remain in self-hosted; customer tenancy remains out. Increment 225's removal
 of commercial tenant surfaces must not be used to exclude local-user management. Acceptance
 is tracked in [release readiness](../../deployment/archive/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).
@@ -91,7 +91,7 @@ there is no `connection_call`.
 - **The app's update notice (241) stays in M4**, but its banner on Home is the same text as
   270's line, so the browser, the phone and the plugins say one thing.
 
-Based on `main` f1b48e8, which is also what the live hub runs (`/healthz` downloads.version `main-f1b48e8`). I read `.ai/README.md`, `.ai/product/plans/editions.md`, `.ai/engine/patterns/layout.md` and `runtime/devagotchi/tests/layout/oversize.txt`. The six verified maps are the evidence base. I checked the phase 0 blockers again myself; my findings are below.
+Based on `main` f1b48e8, which is also what the live hub runs (`/healthz` downloads.version `main-f1b48e8`). I read `.ai/README.md`, `.ai/commercial/plans/editions.md`, `.ai/engine/patterns/layout.md` and `runtime/devagotchi/tests/layout/oversize.txt`. The six verified maps are the evidence base. I checked the phase 0 blockers again myself; my findings are below.
 
 ## Phase 0 blockers, checked again
 

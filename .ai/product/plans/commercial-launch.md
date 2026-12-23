@@ -1,7 +1,7 @@
 ---
 status: active
-area: product
-kind: work-order
+category: product
+type: work-order
 updated: 2026-12-22
 ---
 

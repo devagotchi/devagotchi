@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [deployment, commercial, product]
+categories: [deployment, commercial, product]
 decides: A client's own hub is made by the same job and runbook, tagged, listed with its health, version and claim, and updated from Cloud Admin.
 date: 2026-12-23
 ---
@@ -20,7 +20,7 @@ numbers them.
 
 ## Context and problem statement
 
-- The operator, 2026-12-19 ([editions](../../product/plans/editions.md)): "the solo/founder and then
+- The operator, 2026-12-19 ([editions](../../commercial/plans/editions.md)): "the solo/founder and then
   the commercially hosted enterprise version … allow those solo founder enthusiast to contact an
   expert or manage their own instance". And on 2026-12-23, that he never saw devagotchi.com "truly
   tailored to work with AI deployments".

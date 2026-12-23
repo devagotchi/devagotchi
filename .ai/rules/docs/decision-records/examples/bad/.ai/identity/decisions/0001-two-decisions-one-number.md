@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [identity]
+categories: [identity]
 decides: A second record under the first one's number.
 ---
 

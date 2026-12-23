@@ -1,7 +1,7 @@
 ---
 status: stale
-area: identity
-kind: reference
+category: identity
+type: reference
 updated: 2026-11-30
 ---
 

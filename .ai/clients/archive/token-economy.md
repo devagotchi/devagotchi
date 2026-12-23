@@ -1,7 +1,7 @@
 ---
 status: done
-area: clients
-kind: plan
+category: clients
+type: plan
 updated: 2026-12-03
 ---
 
@@ -17,7 +17,7 @@ updated: 2026-12-03
   without losing what the model needs, and show it in a devtools page.
 - Non-goals: calling a provider's API to count tokens (the broker and `mcp` make no network
   requests); per-client tuning beyond what clients document; billing.
-- Related: [documents.md](../../machines/archive/documents.md) (DOC7 is `read_file` on documents), the MCP tool
+- Related: [documents.md](../../machines/archive/documents-plan.md) (DOC7 is `read_file` on documents), the MCP tool
   pattern ([mcp-tools.md](../patterns/mcp-tools.md)), the typed UI API ([api.md](../../engine/patterns/api.md)).
 
 ## What was found (2026-12-01)

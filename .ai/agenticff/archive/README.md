@@ -4,7 +4,7 @@
 
 Up: [AgenticFF](../README.md). Holds: Done, superseded and stale documents, kept as history; read one only when a live document points there.
 
-- [absorption/](absorption/README.md): a folder of 26 files
+- [absorption/](absorption/README.md): a folder of 25 files
 - [Complete preserved-source absorption before the self-hosted prerelease](absorb-preserved-sources.md): work-order, superseded, updated 2026-12-04
 - [AgenticFF benchmark plan](agenticff-benchmark-plan.md): plan, stale, updated 2026-11-29
 - [AgenticFF as its own crate, on your Postgres and your ClickHouse](agenticff-crate.md): plan, stale, updated 2026-11-29

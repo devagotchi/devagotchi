@@ -2,7 +2,7 @@ id = "docs.decision-records"
 category = "docs"
 statement = """
 One decision log, kept by category: `.ai/<category>/decisions/NNNN-<what-was-decided>.md`, \
-numbered once across every category and never reused, each with `status`, the `areas` it \
+numbered once across every category and never reused, each with `status`, the `categories` it \
 governs (categories, or `every`) and the one sentence it `decides` in its front matter. The \
 front matter is routing: it may change in an accepted record, as the targets of its links may when \
 files move; the words under it do not, and a change of decision is a new record."""
@@ -33,7 +33,7 @@ taxonomy = ".ai/taxonomy.toml"
 [guidance]
 expected = """
 `{file}` is a decision record named `NNNN-<kebab-case>.md` with a number of its own and front \
-matter holding `status`, `areas: [..]` (each one of {areas}) and `decides`."""
+matter holding `status`, `categories: [..]` (each one of {categories}) and `decides`."""
 fix = """
 `{file}`: {problem}. A decision that replaces another gets a new number, and the old one's \
 status says `superseded`."""

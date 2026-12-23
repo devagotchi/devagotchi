@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: engine
-kind: research
+category: engine
+type: research
 updated: 2026-11-29
 ---
 

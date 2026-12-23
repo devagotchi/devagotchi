@@ -1,7 +1,7 @@
 ---
 status: active
-area: machines
-kind: research
+category: machines
+type: research
 updated: 2026-11-29
 ---
 

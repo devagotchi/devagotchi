@@ -16,10 +16,10 @@ fn check() -> Check {
 fn taxonomy() -> String {
     format!(
         "{SMALL}\n[[kinds]]\nfolder = \"research\"\ntitle = \"research\"\nholds = \"Research\"\n\
-         statuses = [\"proposed\", \"active\"]\nkinds = [\"research\"]\ndated = true\n\n\
+         statuses = [\"proposed\", \"active\"]\ntypes = [\"research\"]\ndated = true\n\n\
          [[kinds]]\nfolder = \"patterns\"\ntitle = \"patterns\"\nholds = \"How\"\n\n\
          [[kinds]]\nfolder = \"archive\"\ntitle = \"archive\"\nholds = \"History\"\n\
-         statuses = [\"done\"]\nkinds = [\"plan\"]\nkeeps_dates = true\nnested = true\n"
+         statuses = [\"done\"]\ntypes = [\"plan\"]\nkeeps_dates = true\nnested = true\n"
     )
 }
 

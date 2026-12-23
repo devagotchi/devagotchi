@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [ops, commercial, identity, ui, product]
+categories: [ops, commercial, identity, ui, product]
 decides: The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan.
 date: 2026-12-23
 ---

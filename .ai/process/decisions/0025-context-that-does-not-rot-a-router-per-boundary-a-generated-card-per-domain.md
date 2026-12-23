@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [every]
+categories: [every]
 decides: Context that does not rot: one home per kind of document, a router per boundary, a generated card per domain, one home per fact and one reading order.
 amended-by: "0034 (proposed)"
 date: 2026-12-22

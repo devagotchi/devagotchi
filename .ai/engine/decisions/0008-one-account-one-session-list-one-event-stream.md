@@ -1,6 +1,6 @@
 ---
 status: proposed
-areas: [engine]
+categories: [engine]
 decides: One account has one list of its sessions and one stream of what happened, and every surface is a view of them.
 ---
 

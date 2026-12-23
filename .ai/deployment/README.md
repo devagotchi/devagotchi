@@ -4,9 +4,9 @@ An AI sets a server up from [deploy/SETUP.md](../../deploy/SETUP.md) (its steps 
 
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
-Holds: Installing a hub, keeping it updated, its addresses and names, hosting, regions, provisioning and the release.
+Holds: Installing a hub, keeping it updated, its addresses and names, hosting, the release, and the fleet: regions, servers, cells, placement, the edge and provisioning. What a dedicated place costs is commercial's.
 
-Governs: [`deploy`](../../deploy), [`engine/hub/src/hosts`](../../engine/hub/src/hosts), [`engine/hub/src/dns`](../../engine/hub/src/dns), [`engine/hub/src/updates`](../../engine/hub/src/updates), [`engine/hub/src/serve`](../../engine/hub/src/serve), [`runtime/devagotchi`](../../runtime/devagotchi), [`.github`](../../.github).
+Governs: [`deploy`](../../deploy), [`engine/hub/src/hosts`](../../engine/hub/src/hosts), [`engine/hub/src/dns`](../../engine/hub/src/dns), [`engine/hub/src/updates`](../../engine/hub/src/updates), [`engine/hub/src/serve`](../../engine/hub/src/serve), [`runtime/devagotchi`](../../runtime/devagotchi), [`scripts`](../../scripts), [`.github/workflows/release.yml`](../../.github/workflows/release.yml), [`.github/workflows/image.yml`](../../.github/workflows/image.yml), [`.github/workflows/install-check.yml`](../../.github/workflows/install-check.yml), [`.github/workflows/live.yml`](../../.github/workflows/live.yml), [`.github/workflows/closed.yml`](../../.github/workflows/closed.yml).
 
 ## Decisions
 
@@ -36,6 +36,6 @@ Recorded in other categories, and governing this one too:
 
 ## Archive
 
-- [archive/](archive/README.md): 10 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
+- [archive/](archive/README.md): 8 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
 
 <!-- bebop:generated end -->

@@ -6,7 +6,7 @@ How code is written here starts with [the shared rules](patterns/shared-rules.md
 
 Holds: The shared plumbing: layers and domains, configuration, data, typed contracts, the event stream, the kernel and the devtools that hold the code to its shape.
 
-Governs: [`engine/hub/src/api`](../../engine/hub/src/api), [`engine/hub/src/cli`](../../engine/hub/src/cli), [`engine/hub/src/config`](../../engine/hub/src/config), [`engine/hub/src/events`](../../engine/hub/src/events), [`engine/hub/src/kernel`](../../engine/hub/src/kernel), [`engine/hub/src/store`](../../engine/hub/src/store), [`engine/hub/src/tests`](../../engine/hub/src/tests), [`engine/kernel`](../../engine/kernel), [`platform/contracts`](../../platform/contracts), [`platform/store`](../../platform/store), [`devtool`](../../devtool).
+Governs: [`engine/hub/src/api`](../../engine/hub/src/api), [`engine/hub/src/cli`](../../engine/hub/src/cli), [`engine/hub/src/config`](../../engine/hub/src/config), [`engine/hub/src/events`](../../engine/hub/src/events), [`engine/hub/src/kernel`](../../engine/hub/src/kernel), [`engine/hub/src/store`](../../engine/hub/src/store), [`engine/hub/src/tests`](../../engine/hub/src/tests), [`engine/kernel`](../../engine/kernel), [`platform/contracts`](../../platform/contracts), [`platform/store`](../../platform/store), [`devtool`](../../devtool), [`schemas`](../../schemas).
 
 ## Decisions
 
@@ -35,15 +35,17 @@ Recorded in other categories, and governing this one too:
 
 ## Patterns
 
-- [domain-template/](patterns/domain-template/README.md): a folder of 10 files
 - [Pattern: a typed API, from Rust to the dumb UI](patterns/api.md)
 - [Pattern: one boundary, one home](patterns/layout.md)
 - [Pattern: persistence (Postgres through `devagotchi-store`)](patterns/persistence.md)
-- [Patterns](patterns/shared-rules.md)
-- [Pattern: tests and CI](patterns/tests-and-ci.md)
+- [Shared rules, and the index of every pattern](patterns/shared-rules.md)
+
+## Contracts
+
+- [domain-template/](contracts/domain-template/README.md): a folder of 9 files
 
 ## Archive
 
-- [archive/](archive/README.md): 5 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
+- [archive/](archive/README.md): 4 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
 
 <!-- bebop:generated end -->

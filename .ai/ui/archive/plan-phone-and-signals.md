@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: ui
-kind: plan
+category: ui
+type: plan
 updated: 2026-11-24
 superseded-by: .ai/ui/plans/mobile-experience.md
 ---

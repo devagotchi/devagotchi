@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: ui
-kind: history
+category: ui
+type: history
 updated: 2026-12-21
 superseded-by: .ai/ui/README.md
 ---

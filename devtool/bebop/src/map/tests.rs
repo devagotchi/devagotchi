@@ -104,11 +104,11 @@ fn the_map_writes_every_card_of_the_taxonomy_its_rule_names() {
         ),
         (
             ".ai/identity/plans/sign-in.md",
-            "---\nstatus: proposed\narea: identity\nkind: plan\nupdated: 2026-12-19\n---\n\n# Sign-in\n",
+            "---\nstatus: proposed\ncategory: identity\ntype: plan\nupdated: 2026-12-19\n---\n\n# Sign-in\n",
         ),
         (
             ".ai/identity/decisions/0001-one-account.md",
-            "---\nstatus: accepted\nareas: [identity, engine]\ndecides: One account.\n---\n\n# ADR 0001: one account\n",
+            "---\nstatus: accepted\ncategories: [identity, engine]\ndecides: One account.\n---\n\n# ADR 0001: one account\n",
         ),
         (
             ".ai/README.md",

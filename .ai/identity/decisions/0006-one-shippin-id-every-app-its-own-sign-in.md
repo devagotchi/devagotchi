@@ -1,6 +1,6 @@
 ---
 status: proposed
-areas: [identity]
+categories: [identity]
 decides: Nomen is the suite's one identity, and every app keeps its own sign-in in three postures, with identities for AIs.
 ---
 
@@ -187,7 +187,7 @@ Each posture, walked through today's code:
   stay: in the managed posture, signing in on a tenant's address goes through the Shippin ID.
 - [The identity plan](../plans/identity.md) holds the tasks, I1 to I9, and the Nomen
   dependencies, N1 to N3.
-- [The editions](../../product/plans/editions.md) name the identity boundary, and the identity
+- [The editions](../../commercial/plans/editions.md) name the identity boundary, and the identity
   pattern gains the three postures.
 
 ## Open question for the operator

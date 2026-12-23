@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: process
-kind: history
+category: process
+type: history
 updated: 2026-11-19
 superseded-by: .ai/process/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md
 ---
@@ -45,7 +45,7 @@ release tags and links to retiring documents. A FIX list for those files may be 
 | `.ai/product/archive/product-and-platform-plan.md` | Calls itself the owner of product scope and phase order (L23); D01 to D25; G0 to G5 | October 2026 plan; superseded on platforms, distribution, storage and order (X1 to X5) |
 | `.ai/product/archive/implementation-and-release-plan.md` | "Canonical release plan" (AGENTS L17, plans/README L23); R1 to R3, P00 to P12 | Superseded (X2 to X6) |
 | `.ai/agenticff/archive/agenticff-issue-lifecycle-and-wardenmesh-plan.md` | Initial product strategy, WardenMesh fork | Superseded by the release plan, which is itself superseded |
-| `.ai/product/plans/editions.md` | Core, multi-tenant and cloud; three builds; licence; "what Devagotchi is for" (L74-80) | Current; one stale line (L64-66) |
+| `.ai/commercial/plans/editions.md` | Core, multi-tenant and cloud; three builds; licence; "what Devagotchi is for" (L74-80) | Current; one stale line (L64-66) |
 | `.ai/product/archive/path.md` | Order of phases 0 to 9; what "done" means; standalone edition scope (L28-58) | Current on order; status column read at ea50352 |
 | `.ai/product/archive/one-user-edition.md` | Increments 208 to 270 in the operator's 2026-11-18 order; platform default (L902) | Current |
 | `.ai/product/archive/standalone-build.md` | The order across path, one-user, rewrite B5/B6, the S8 moves, P10 and D1 to D7 (waves W0 to W10); the hub's and the other crates' target trees; naming rules N1 to N12 | Added 2026-11-20 at 726af4e; current |
@@ -63,7 +63,7 @@ release tags and links to retiring documents. A FIX list for those files may be 
 | Path | Lines | What it claims to be | Verdict | Detail |
 |---|---|---|---|---|
 | `README.md` | 327 | Front page: install, status, components, tools, build, licence | FIX | L5: "Windows, macOS, and Linux are required targets" -> the release builds Linux and Windows on x86_64 and aarch64 (`dist-workspace.toml:13`); the hub runs on Linux (X1). L7: "The macOS provider is still required before a cross-platform release" -> remove. L5, L98-99, L327: the Sites URL, "Site version 3" and "devagotchi.net ... pending DNS" are October receipts not checked here; move them to `verification/README.md`. L106 (the "architecture and growth plan") and L120 (the "master plan") link `.ai/product/archive/product-and-platform-plan.md` -> `docs/product.md`. L133: store is "Postgres ... or SQLite" -> Postgres only (`platform/store/Cargo.toml` has no SQLite dependency; ADR 0005). L152: "The account (D22)" -> D22 is superseded by D25; drop the tag. L17-22: "the operator re-cuts v0.1.0" conflicts with one-user-edition decision 1 (X10). L170 ("bundled SQLite") is true: `engine/machine-engine` and `engine/kernel` link `rusqlite`. So the test increment 211 plans (`readme_truth.rs`: "README.md has no `SQLite`") would fail on L170 as written. |
-| `AGENTS.md` | 74 | Canonical agent instructions | FIX | L17: "implementation plan" links `.ai/product/archive/implementation-and-release-plan.md` -> `docs/product.md` and `.ai/product/archive/path.md`. L36: "private WardenMesh deployment code" -> the private repository is `devagotchi/devagotchi-cloud` (`.ai/product/plans/editions.md:9`). L39: "Contracts belong in `platform/contracts/src/lib.rs`" -> family modules (`platform/contracts/src/files.rs`, `search.rs`, `system.rs`, `web.rs`, `history.rs`, `interactive.rs`, `ai.rs`) re-exported from lib.rs (patterns C11, B0 text). L65: product decisions link -> `docs/product.md`; its performance budgets link -> `.ai/agenticff/archive/agenticff-benchmark-plan.md` (after the fold). |
+| `AGENTS.md` | 74 | Canonical agent instructions | FIX | L17: "implementation plan" links `.ai/product/archive/implementation-and-release-plan.md` -> `docs/product.md` and `.ai/product/archive/path.md`. L36: "private WardenMesh deployment code" -> the private repository is `devagotchi/devagotchi-cloud` (`.ai/commercial/plans/editions.md:9`). L39: "Contracts belong in `platform/contracts/src/lib.rs`" -> family modules (`platform/contracts/src/files.rs`, `search.rs`, `system.rs`, `web.rs`, `history.rs`, `interactive.rs`, `ai.rs`) re-exported from lib.rs (patterns C11, B0 text). L65: product decisions link -> `docs/product.md`; its performance budgets link -> `.ai/agenticff/archive/agenticff-benchmark-plan.md` (after the fold). |
 | `CLAUDE.md` | 9 | Claude discovery adapter | KEEP | Subject: Claude discovery. |
 | `SECURITY.md` | 30 | Reporting and scope | FIX | L14-15: "only explicitly granted executables run; the workspace is the jail" holds only under `exec_policy` `granted`. Under `account`, which `devagotchi start` writes on first run (`runtime/devagotchi/src/start.rs`, `"exec_policy": "account"`; README L58-63), the broker runs what the OS account can. State both. |
 | `CHANGELOG.md` | 1592 | Release notes | FIX | Subject: release history. L230 heading "prepared for v0.1.0-alpha.1" and L239 "pin `--tag v0.1.0-alpha.1`": that tag was never cut (`.ai/deployment/archive/v0.1-release-readiness.md:32`; CHANGELOG L12 says so too). |
@@ -86,7 +86,7 @@ release tags and links to retiring documents. A FIX list for those files may be 
 | `.ai/process/patterns/capture.md` | 131 | DG-CAPTURE-1 | FIX | L5: "a native command in the existing hub library" -> `engine/kernel` (`engine/kernel/src/capture/mod.rs`). L8: event type "in `platform/contracts/src/lib.rs`" -> `platform/contracts/src/ai.rs`. |
 | `.ai/process/research/2026-11-10-cross-project-training-standard.md` | 232 | Research and roadmap for training data | KEEP | Subject: training-data standard. It says itself it is not implemented. |
 | `.ai/machines/research/2026-12-05-desktop-commander-gaps.md` | 122 | Tool-by-tool gap list | KEEP | Subject: Desktop Commander parity. L12 links the plan `.ai/machines/archive/desktop-commander-parity-plan.md`, which folds into it. |
-| `.ai/product/plans/editions.md` | 92 | Core, multi-tenant, cloud; licence; the 2026-11-18 decisions | FIX | Subject: editions and licence. L64-66: "Until R4 lands, `/admin` shows a People section even on a single-owner hub" -> increment 225 hides it on a one-user hub (`engine/hub/src/settings/web/admin.rs:216-217`, CHANGELOG L99-109); R4 (tenancy out of the binary) is still open. L74-80 ("What Devagotchi is for") moves to `docs/product.md` and is linked from here. |
+| `.ai/commercial/plans/editions.md` | 92 | Core, multi-tenant, cloud; licence; the 2026-11-18 decisions | FIX | Subject: editions and licence. L64-66: "Until R4 lands, `/admin` shows a People section even on a single-owner hub" -> increment 225 hides it on a one-user hub (`engine/hub/src/settings/web/admin.rs:216-217`, CHANGELOG L99-109); R4 (tenancy out of the binary) is still open. L74-80 ("What Devagotchi is for") moves to `docs/product.md` and is linked from here. |
 | `.ai/process/patterns/lifecycle.md` | 45 | DG-LIFECYCLE-1 | FIX | L38: "release gates" links `.ai/product/archive/implementation-and-release-plan.md` -> `.ai/product/archive/path.md` ("What done means"). |
 | `.ai/machines/patterns/retry-lifecycle.md` | 93 | DG-RETRY-1 | KEEP | Subject: broker retry identity. |
 | `.ai/engine/patterns/shared-rules.md` | 18 | Provider-neutral patterns | FIX | Replaced in B0 by the README in the patterns index. L17 links `.ai/product/archive/product-and-platform-plan.md` -> `docs/product.md`; the new README's G14.6 has the same link and needs the same change. |
@@ -165,7 +165,7 @@ release tags and links to retiring documents. A FIX list for those files may be 
 | `plan-phone-and-signals.md` | 112 | Phone app and signals plan, 2026-11-06 | RETIRE | P1 built (mobile-experience L28), P3 built (`docs/signals.md`). Dead paths L20, L23, L50, L79. |
 | `plan/hub-auth-and-identity.md` | 296 | Hub auth plan (banner: superseded) | RETIRE | Superseded (L3-6); twelve dead paths. |
 | `product-and-platform-plan.md` | 548 | Architecture master: scope, decisions, phases | RETIRE | Replaced by `docs/product.md`. False today: L7 and D01 (L261) Windows/macOS/Linux required; §3 (L37-46) cites `src/execution.rs` and other dead paths; D21 (L281) "hosted by default"; D23 (L283) and L330 "live boards still use SQLite"; §15 (L532-538) `crates/broker`, `crates/core`, `hub/src/board/`, `hub/src/audit.rs` are dead; L544 said which of the operator's hosts was which, and was wrong (removed). Move: the live rulings D03 (one broker), D20 (one binary), D24 (link routes), D25 (built-in sign-in) and §14 decisions 1-8 into `docs/product.md` (a line each) or ADRs; §14 design detail into `docs/auth.md`. Cited by audit JSON: move to `docs/history/`. |
-| `security-baseline.md` | 111 | Checklist every increment clears | FIX | Subject: security baseline. L4-7: "shippin.cloud on Gold first, DevPulse" and "§11a of the planning document" -> the editions in `.ai/product/plans/editions.md`; plan link -> `docs/product.md`. L17: `engine/hub/src/auth.rs` -> `engine/hub/src/identity/auth.rs`. L33: "org boards under `org-<id>/` (0700)" -> boards are tenant-scoped Postgres rows. L50: `migrations/postgres/0007_tenant_rls.sql` -> `engine/hub/migrations/0007_tenant_rls.sql`. |
+| `security-baseline.md` | 111 | Checklist every increment clears | FIX | Subject: security baseline. L4-7: "shippin.cloud on Gold first, DevPulse" and "§11a of the planning document" -> the editions in `.ai/commercial/plans/editions.md`; plan link -> `docs/product.md`. L17: `engine/hub/src/auth.rs` -> `engine/hub/src/identity/auth.rs`. L33: "org boards under `org-<id>/` (0700)" -> boards are tenant-scoped Postgres rows. L50: `migrations/postgres/0007_tenant_rls.sql` -> `engine/hub/migrations/0007_tenant_rls.sql`. |
 | `signals.md` | 127 | Signal contract v1 | KEEP | Subject: signals. |
 | `spec-first-connect.md` | 213 | First-connect spec, approved 2026-11-04 | RETIRE | Executed. Dead path L34. free-edition L20 "keeps" it: point that line to `docs/auth.md` and the CHANGELOG instead. `tests/first_connect_browser.py:2` also names it. |
 | `spec-machine-update.md` | 112 | Machine update spec, approved 2026-11-05 | RETIRE | Executed (`machine_update`, path.md 2.3). Dead paths L15, L80, L85. Code and scripts name it in their headers: `engine/hub/src/config/machines.rs:2`, `engine/hub/src/machines/update.rs:2`, `runtime/link/src/update/handoff.rs`, `runtime/link/src/update/mod.rs`, `runtime/link/src/update/update-windows.ps1`, `deny.toml:75`, `deploy/linux/ci-install-check.sh:365`, `deploy/linux/install-devagotchi.sh:203`, `:699`, `deploy/windows/ci-install-check.ps1:240`, `tests/e2e.py:298`, `tests/machine_update_probe.py:2`. Repoint them (G11) before deleting, or keep it as `docs/history/`. |
@@ -269,7 +269,7 @@ means the code and the plans do not settle it.
 | Subject | Canonical document |
 |---|---|
 | Product, platforms, order summary | `docs/product.md` |
-| Editions, builds, licence | `.ai/product/plans/editions.md` |
+| Editions, builds, licence | `.ai/commercial/plans/editions.md` |
 | Phase order and what "done" means | `.ai/product/archive/path.md` |
 | One-user edition increments | `.ai/product/archive/one-user-edition.md` |
 | Agent instructions and AI contracts | `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.ai/README.md`, `.ai/process/patterns/workflow.md`, `.ai/process/patterns/lifecycle.md`, `capture.md`, `adapters.md`, `retry-lifecycle.md`, `cross-project-training-standard.md` |
@@ -294,7 +294,7 @@ means the code and the plans do not settle it.
 
 | From | Into |
 |---|---|
-| `.ai/clients/archive/connectors.md` | `.ai/clients/patterns/connectors.md`, `engine/connectors/README.md` |
+| `.ai/clients/archive/connectors-plan.md` | `.ai/clients/patterns/connectors.md`, `engine/connectors/README.md` |
 | `.ai/machines/archive/desktop-commander-parity-plan.md` | `.ai/machines/research/2026-12-05-desktop-commander-gaps.md`, one-user increments 212-224 |
 | `.ai/product/plans/roadmap.md` | `cloud-edition.md` (gate, D1-D5); plans/README (track list) |
 | `.ai/deployment/archive/v0.1-release-readiness.md` | factory F22 (M5); docs/product.md (tag decision) |

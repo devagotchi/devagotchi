@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: commercial
-kind: plan
+category: commercial
+type: plan
 updated: 2026-12-12
 superseded-by: .ai/commercial/plans/tenancy-to-cloud.md
 ---

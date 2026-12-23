@@ -1,7 +1,7 @@
 ---
 status: active
-area: commercial
-kind: plan
+category: commercial
+type: plan
 updated: 2026-12-11
 ---
 

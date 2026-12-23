@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: product
-kind: work-order
+category: product
+type: work-order
 updated: 2026-11-09
 superseded-by: .ai/poam.md
 ---

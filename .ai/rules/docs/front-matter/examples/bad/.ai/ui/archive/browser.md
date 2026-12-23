@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: identity
-kind: plan
+category: identity
+type: plan
 updated: yesterday
 superseded-by: .ai/ui/plans/gone.md
 ---

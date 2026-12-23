@@ -23,7 +23,7 @@ folder = "plans"
 title = "plans"
 holds = "Plans"
 statuses = ["proposed", "active"]
-kinds = ["plan"]
+types = ["plan"]
 
 [[categories]]
 name = "identity"
@@ -108,7 +108,7 @@ fn a_taxonomy_that_names_a_folder_twice_or_not_in_kebab_case_is_refused() {
         problem.contains("`Engine` is not a kebab-case"),
         "{problem}"
     );
-    let half = SMALL.replace("kinds = [\"plan\"]", "");
+    let half = SMALL.replace("types = [\"plan\"]", "");
     let problem = Taxonomy::parse("t.toml", &half).unwrap_err();
     assert!(
         problem.contains("statuses and kinds come together"),

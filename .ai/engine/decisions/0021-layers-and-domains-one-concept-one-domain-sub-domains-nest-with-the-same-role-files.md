@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [every]
+categories: [every]
 decides: Layers say what each may use, one concept lives in one domain, and sub-domains nest with the same role files.
 amended-by: "0034 (proposed)"
 date: 2026-12-22
@@ -16,7 +16,7 @@ and the AI, [0025](../../process/decisions/0025-context-that-does-not-rot-a-rout
 what agents read. Answers [the organization audit](../research/2026-12-22-organization-audit.md)
 findings 4, 5, 7, 9 and 14. Builds on [layout](../patterns/layout.md) rules 0 to 8,
 [the program](../../product/plans/program.md) §2 and §5 (N1 to N5, agreed 2026-11-25),
-[the domain template](../patterns/domain-template/README.md), G1 and G10 of
+[the domain template](../contracts/domain-template/README.md), G1 and G10 of
 [the shared rules](../patterns/shared-rules.md), and [ADR 0007](../../commercial/decisions/0007-core-and-enterprise-boundary.md).
 
 ## Context and problem statement

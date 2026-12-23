@@ -1,7 +1,7 @@
 ---
 status: stale
-area: agenticff
-kind: plan
+category: agenticff
+type: plan
 updated: 2026-11-29
 ---
 

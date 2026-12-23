@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [ui]
+categories: [ui]
 decides: One phone shell: the portal to every service and AI, with the assistant as one surface.
 date: 2026-12-22
 ---

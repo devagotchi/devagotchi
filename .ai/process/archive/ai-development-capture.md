@@ -1,7 +1,7 @@
 ---
 status: done
-area: process
-kind: plan
+category: process
+type: plan
 updated: 2026-11-10
 ---
 

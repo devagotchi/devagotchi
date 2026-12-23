@@ -1,7 +1,7 @@
 ---
 status: active
-area: ops
-kind: plan
+category: ops
+type: plan
 updated: 2026-12-22
 ---
 

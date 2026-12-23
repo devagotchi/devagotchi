@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: agenticff
-kind: research
+category: agenticff
+type: research
 updated: 2026-12-04
 ---
 

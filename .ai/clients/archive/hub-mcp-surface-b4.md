@@ -1,7 +1,7 @@
 ---
 status: done
-area: clients
-kind: plan
+category: clients
+type: plan
 updated: 2026-11-29
 ---
 

@@ -1,7 +1,7 @@
 ---
 status: proposed
-area: product
-kind: plan
+category: product
+type: plan
 updated: 2026-12-23
 ---
 
@@ -65,7 +65,7 @@ the space once the customer connects them.
 | AgenticFF | boards, tickets, `approval_request`, notes between agents (`engine/hub/src/agenticff/`, the `agenticff` submodule) | built; in the app only partly (item 46) |
 | A machine reaching its own localhost | `read_url` (`engine/machine-engine/src/broker/system/web.rs`): GET only | built; nothing posts to a local model |
 | Installing an AI's command line on a machine | `ai_cli_install` (`engine/hub/src/machines/clis/`), asked of the person first | built |
-| **Earlier work, not absorbed** | the operator's local clone of the Go agent-hub (main `3cdc8e2`, on no remote): `modules/gateway` (`f345454`: routes with ordered fallbacks, virtual keys with allowed routes, a requests-per-minute and a dollar budget, refusal before dispatch, a usage log) and `modules/providers/subs` (kinds `api_key` and `cli_login`; a `cli_login` holds no credential and is bound to one machine and one agent); its design `.ai/agenticff/archive/05-subscriptions.md`, `24-chatmaton-spec.md` (rooms, room modes, roles, routines and approvals as data), `37-subscription-sign-in.md`, `39d-p1-chat-page.md` (one room, three CLI seats, streamed) | the absorption ledger in [docs/devagotchi](../../agenticff/archive/preserved-design-coverage.md) sends "Chat page, rooms, routines" to Chatmaton's own repository; item 84 lists the gateway as never absorbed |
+| **Earlier work, not absorbed** | the operator's local clone of the Go agent-hub (main `3cdc8e2`, on no remote): `modules/gateway` (`f345454`: routes with ordered fallbacks, virtual keys with allowed routes, a requests-per-minute and a dollar budget, refusal before dispatch, a usage log) and `modules/providers/subs` (kinds `api_key` and `cli_login`; a `cli_login` holds no credential and is bound to one machine and one agent); its design `docs/devagotchi/05-subscriptions.md`, `24-chatmaton-spec.md` (rooms, room modes, roles, routines and approvals as data), `37-subscription-sign-in.md`, `39d-p1-chat-page.md` (one room, three CLI seats, streamed) | the absorption ledger in [docs/devagotchi](../../agenticff/archive/preserved-design-coverage.md) sends "Chat page, rooms, routines" to Chatmaton's own repository; item 84 lists the gateway as never absorbed |
 | Chatmaton | the Chatmaton repository (the operator's own checkout, last commit `d3523e9`, 2026-09-24): a terminal chat engine over the customer's own CLI seats for Shippin. `docs/08-provider-access-and-billing.md`: every session records its access class (`api_key` or `subscription_oauth`), and the first use of a key is acknowledged; `00-charter.md`: "We are not in the inference business" | a separate product; its rules are the ones this plan keeps (D15) |
 
 ## What the industry does (each read 2026-12-21 on the vendor's own pages; Sources at the end)

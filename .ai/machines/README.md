@@ -2,11 +2,15 @@
 
 Desktop Commander is the yardstick: everything it does, through the person's own hub, on Windows, Linux and macOS.
 
+There is no live plan here today: the earlier plans are done and archived, and the work left is
+in [the POA&M](../poam.md) (rows 61 and 80 among them). A new plan starts when a row needs one,
+from [the template](../process/patterns/plan-template.md).
+
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
 Holds: The person's machines and their tools: the broker, the link, joining, documents, root steps, workflows and the desktop inspector (Desktop Commander parity).
 
-Governs: [`engine/hub/src/machines`](../../engine/hub/src/machines), [`engine/hub/src/workflows`](../../engine/hub/src/workflows), [`engine/hub/src/catalog`](../../engine/hub/src/catalog), [`engine/machine-engine`](../../engine/machine-engine), [`engine/documents`](../../engine/documents), [`platform/ipc`](../../platform/ipc), [`runtime/link`](../../runtime/link), [`runtime/root-helper`](../../runtime/root-helper), [`apps/desktop`](../../apps/desktop).
+Governs: [`engine/hub/src/machines`](../../engine/hub/src/machines), [`engine/hub/src/workflows`](../../engine/hub/src/workflows), [`engine/hub/src/catalog`](../../engine/hub/src/catalog), [`engine/machine-engine`](../../engine/machine-engine), [`engine/documents`](../../engine/documents), [`platform/ipc`](../../platform/ipc), [`runtime/link`](../../runtime/link), [`runtime/root-helper`](../../runtime/root-helper), [`apps/desktop`](../../apps/desktop), [`config`](../../config), `ui/src/routes/(app)/machines`.
 
 ## Decisions
 
@@ -38,7 +42,7 @@ Recorded in other categories, and governing this one too:
 
 ## Archive
 
-- [archive/](archive/README.md): 14 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
+- [archive/](archive/README.md): 13 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
 
 <!-- bebop:generated end -->
 

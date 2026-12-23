@@ -1,7 +1,7 @@
 ---
 status: stale
-area: deployment
-kind: plan
+category: deployment
+type: plan
 updated: 2026-11-24
 ---
 
@@ -19,7 +19,7 @@ updated: 2026-11-24
   it runs (which cloud, or a server of the operator's own), shown on its page and to AI
   clients; the private cloud repository's console lists customers and managed deployments
   with that provenance.
-- Non-goals: any commercial code in this repository ([editions](../../product/plans/editions.md));
+- Non-goals: any commercial code in this repository ([editions](../../commercial/plans/editions.md));
   changing app.devagotchi.com, the test hub, which keeps following `:main` (its `.env` pins
   `DEVAGOTCHI_TRACK` explicitly).
 - Canonical architecture / related plan: [cloud edition](../../commercial/plans/cloud-edition.md) (C2, C3),

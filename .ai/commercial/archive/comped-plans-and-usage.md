@@ -1,7 +1,7 @@
 ---
 status: done
-area: commercial
-kind: plan
+category: commercial
+type: plan
 updated: 2026-12-09
 ---
 
@@ -23,7 +23,7 @@ updated: 2026-12-09
   C18 below); metering machine connection time and storage (the next metering task); any
   call's arguments or output in usage (never: counts, bytes and time only).
 - Canonical architecture / related plan: [cloud edition](../plans/cloud-edition.md) C4, C16, C18;
-  [editions](../../product/plans/editions.md): tenant plans and `/operator` are the tenancy domain's
+  [editions](../plans/editions.md): tenant plans and `/operator` are the tenancy domain's
   (this repository); billing and cost are the cloud's.
 
 ## How real products do it, and what this builds

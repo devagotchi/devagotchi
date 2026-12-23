@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [agenticff]
+categories: [agenticff]
 decides: Hosted boards are kept in Postgres, and their statistics in ClickHouse.
 ---
 

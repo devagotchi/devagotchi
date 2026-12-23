@@ -1,7 +1,7 @@
 ---
 status: done
-area: identity
-kind: history
+category: identity
+type: history
 updated: 2026-11-29
 ---
 

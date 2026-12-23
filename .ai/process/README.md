@@ -28,15 +28,18 @@ Recorded in other categories, and governing this one too:
 ## Patterns
 
 - [DG-ADAPTER-1: harness capability matrix](patterns/adapters.md)
-- [capture-event.schema.json](patterns/capture-event.schema.json): data
 - [DG-CAPTURE-1: private capture and evidence](patterns/capture.md)
-- [evaluations.json](patterns/evaluations.json): data
 - [DG-LIFECYCLE-1: lifecycle contract](patterns/lifecycle.md)
-- [<What this plan makes true, in a sentence>](patterns/plan-template.md)
+- [Plan template: <what this plan makes true, in a sentence>](patterns/plan-template.md)
 - [DG-DELIVERY-1: plan, implement, verify, deliver](patterns/workflow.md)
+
+## Contracts
+
+- [capture-event.schema.json](contracts/capture-event.schema.json): data
+- [evaluations.json](contracts/evaluations.json): data
 
 ## Archive
 
-- [archive/](archive/README.md): 4 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
+- [archive/](archive/README.md): 3 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
 
 <!-- bebop:generated end -->

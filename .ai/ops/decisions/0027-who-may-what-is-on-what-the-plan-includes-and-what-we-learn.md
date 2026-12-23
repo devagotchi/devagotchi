@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [identity, ops, commercial, ui, product]
+categories: [identity, ops, commercial, ui, product]
 decides: Roles say who may, flags whether something is on, and the plan what is included, all decided in the engine; product analytics are pseudonymous.
 date: 2026-12-22
 ---

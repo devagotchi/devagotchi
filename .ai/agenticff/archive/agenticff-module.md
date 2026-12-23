@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: agenticff
-kind: plan
+category: agenticff
+type: plan
 updated: 2026-11-29
 superseded-by: .ai/agenticff/archive/agenticff-crate.md
 ---

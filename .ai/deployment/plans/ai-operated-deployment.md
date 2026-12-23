@@ -1,7 +1,7 @@
 ---
 status: active
-area: deployment
-kind: plan
+category: deployment
+type: plan
 updated: 2026-12-19
 ---
 

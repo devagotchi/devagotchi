@@ -4,7 +4,7 @@ The one description of what is being built, its goals in the operator's words an
 
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
-Holds: What is being built and in what order: the operator's goals, the editions, the base camp devagotchi.com as a whole, the roadmap and the launch list.
+Holds: What is being built, for whom and in what order: the operator's goals, the base camp devagotchi.com as a whole, the roadmap and the launch list. The editions' code and boundary are commercial's.
 
 Governs: [`docs/product.md`](../../docs/product.md), [`docs/platform.md`](../../docs/platform.md).
 
@@ -37,7 +37,6 @@ Recorded in other categories, and governing this one too:
 
 - [The chat space: each customer's people and their AIs, frontier and local, in channels the service provides and channels they make](plans/chat-space.md): plan, proposed, updated 2026-12-23
 - [Devagotchi as a commercial product: the whole list](plans/commercial-launch.md): work-order, active, updated 2026-12-22
-- [Editions: what is core and what is cloud](plans/editions.md): decision, active, updated 2026-12-23
 - [The program: one structure, the operator's code absorbed into it, then the UI](plans/program.md): work-order, active, updated 2026-12-04
 - [Roadmap: the platform by domain, across its three builds](plans/roadmap.md): work-order, active, updated 2026-12-12
 - [Vision playback: your product, its people and the order to finish it, for you to correct](plans/vision-playback.md): plan, proposed, updated 2026-12-23
@@ -50,10 +49,10 @@ Recorded in other categories, and governing this one too:
 
 ## Archive
 
-- [archive/](archive/README.md): 13 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
+- [archive/](archive/README.md): 12 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
 
 <!-- bebop:generated end -->
 
 ## Decided in plans, not yet as a decision record
 
-- [Editions](plans/editions.md): what is core and what is the hosted edition's (kind: decision, before the ADRs).
+- [Editions](../commercial/plans/editions.md): what is core and what is the hosted edition's (kind: decision, before the ADRs).

@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: identity
-kind: plan
+category: identity
+type: plan
 updated: 2026-11-24
 superseded-by: .ai/identity/plans/identity.md
 ---

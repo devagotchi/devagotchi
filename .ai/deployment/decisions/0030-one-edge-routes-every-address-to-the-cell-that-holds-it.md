@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [deployment, commercial, identity, product]
+categories: [deployment, commercial, identity, product]
 decides: One edge routes every address to the cell that holds it, so a move changes no address.
 date: 2026-12-23
 ---

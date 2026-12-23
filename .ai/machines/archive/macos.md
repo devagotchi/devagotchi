@@ -1,7 +1,7 @@
 ---
 status: done
-area: machines
-kind: plan
+category: machines
+type: plan
 updated: 2026-12-03
 ---
 
@@ -17,7 +17,7 @@ updated: 2026-12-03
   (only needed for browser downloads; MAC7 decided against them, below); running before anyone logs in (that
   needs a root LaunchDaemon, as linger needs root on Linux).
 - Related: [desktop-commander-parity.md](desktop-commander-parity-plan.md),
-  [free-edition.md](../../product/archive/free-edition.md) D2 (one line, no sudo), [documents.md](documents.md).
+  [free-edition.md](../../product/archive/free-edition.md) D2 (one line, no sudo), [documents.md](documents-plan.md).
 
 ## What was found (main at 0d53769)
 

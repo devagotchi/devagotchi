@@ -4,9 +4,9 @@ Cloud Admin is the operator's and staff's console: its screens are under `ui/src
 
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
-Holds: Running the service: Cloud Admin and its staff screens, measurement, diagnostics, feature flags, settings, the operator's providers and feedback.
+Holds: Running the service: Cloud Admin and its staff screens, measurement, diagnostics, feature flags, settings, the operator's providers and feedback. Who may open a staff screen is identity's.
 
-Governs: [`engine/hub/src/ops`](../../engine/hub/src/ops), [`engine/hub/src/flags`](../../engine/hub/src/flags), [`engine/hub/src/settings`](../../engine/hub/src/settings), [`engine/hub/src/feedback`](../../engine/hub/src/feedback), [`engine/hub/src/providers`](../../engine/hub/src/providers), [`engine/providers`](../../engine/providers), [`platform/diagnostics`](../../platform/diagnostics), `ui/src/routes/(cloud)`.
+Governs: [`engine/hub/src/ops`](../../engine/hub/src/ops), [`engine/hub/src/flags`](../../engine/hub/src/flags), [`engine/hub/src/settings`](../../engine/hub/src/settings), [`engine/hub/src/feedback`](../../engine/hub/src/feedback), [`engine/hub/src/providers`](../../engine/hub/src/providers), [`engine/providers`](../../engine/providers), [`platform/diagnostics`](../../platform/diagnostics), `ui/src/routes/(cloud)`, `ui/src/routes/(app)/ops`, `ui/src/routes/(app)/feedback`.
 
 ## Decisions
 
@@ -39,7 +39,7 @@ Recorded in other categories, and governing this one too:
 
 ## Archive
 
-- [archive/](archive/README.md): 7 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
+- [archive/](archive/README.md): 6 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
 
 <!-- bebop:generated end -->
 

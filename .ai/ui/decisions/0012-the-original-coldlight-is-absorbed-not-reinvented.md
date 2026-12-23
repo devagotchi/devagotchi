@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [ui]
+categories: [ui]
 decides: The operator's original ColdLight is absorbed into Devagotchi's, layer by layer, in four batches, not re-invented.
 date: 2026-12-22
 ---

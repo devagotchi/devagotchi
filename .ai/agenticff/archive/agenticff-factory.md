@@ -1,7 +1,7 @@
 ---
 status: stale
-area: agenticff
-kind: plan
+category: agenticff
+type: plan
 updated: 2026-11-29
 ---
 
@@ -171,7 +171,7 @@ packaging work of 2026-10-25). Each capability is either already in Rust or a mi
 | Grant cache that denies after a failed refresh, exact grant version (`3ca781f`, `bridge/runner/grant.go`) | free edition D7, built on AgenticFF's standing approvals (`agenticff/src/approval.rs:41-75`) |
 | Hub-wide machine lists (G-30) | closed for a multi-tenant hub: `engine/hub/src/tenancy/machines.rs:1-7` |
 | The agent guide as `connection_contract` tool, `devagotchi://agent-guide` resource and `devagotchi_connectivity` prompt (`3ca781f`, `bridge/agentguide`) | [plugins](../../clients/plans/plugins.md) G10 |
-| Hosted resource attachment: a person's own endpoint bound to a workspace, a hostname is not a grant, no silent paid fallback (`3ca781f`, `.ai/agenticff/archive/26-connectivity.md`) | [connections](../../connections/plans/connections-gateway.md) X10 and its risks |
+| Hosted resource attachment: a person's own endpoint bound to a workspace, a hostname is not a grant, no silent paid fallback (`3ca781f`, `docs/devagotchi/26-connectivity.md`) | [connections](../../connections/plans/connections-gateway.md) X10 and its risks |
 | The devspace as a client of the person's hub; provider sign-in by device code in the person's own browser and key; no credential volume shared (`34b15b9`, `016883d`) | connections X9; [cloud edition](../../commercial/plans/cloud-edition.md) C10 |
 | Hosted single-owner OIDC: PKCE, one-use state and nonce, endpoints pinned to the issuer origin with no redirects, RS256 against JWKS, `azp` and `iat` checks (`085b588`, `server/internal/browserauth/`) | PKCE, state, nonce, `iss`, `aud`, `exp` in Rust (`engine/hub/src/identity/web/providers.rs:1-18`, `:422-435`, `:573-620`); the token exchange and discovery follow no redirects (`:116`, `:161`). Missing: `azp`, `iat`, endpoint pinning, and the bearer verifier's redirects and JWKS origin: free edition D1b |
 | Hashed server-side sessions in `__Host-` cookies (`085b588`) | in Rust: `engine/hub/src/identity/accounts/sessions/mod.rs:10-12` |

@@ -1,7 +1,7 @@
 ---
 status: active
-area: engine
-kind: research
+category: engine
+type: research
 updated: 2026-12-22
 ---
 

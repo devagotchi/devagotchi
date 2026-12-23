@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: product
-kind: history
+category: product
+type: history
 updated: 2026-11-09
 superseded-by: docs/product.md
 ---

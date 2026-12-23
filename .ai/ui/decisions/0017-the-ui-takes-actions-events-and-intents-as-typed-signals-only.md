@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [ui]
+categories: [ui]
 decides: The UI and the engine exchange three typed signals only: actions, events and intents.
 date: 2026-12-22
 ---

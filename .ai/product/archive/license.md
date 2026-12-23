@@ -1,7 +1,7 @@
 ---
 status: done
-area: product
-kind: plan
+category: product
+type: plan
 updated: 2026-11-29
 ---
 
@@ -14,7 +14,7 @@ updated: 2026-11-29
 - Branch / baseline: `increment-127/license`, from `main` at `688b35f`
 - Objective: anyone can lawfully self-host the alpha, and pull it with no login.
 - Non-goals: the private cloud repository (its home is the operator's choice).
-- Canonical architecture / related plan: [editions](../plans/editions.md)
+- Canonical architecture / related plan: [editions](../../commercial/plans/editions.md)
 
 ## Milestones and tasks
 

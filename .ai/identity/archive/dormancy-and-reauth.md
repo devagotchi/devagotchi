@@ -1,7 +1,7 @@
 ---
 status: stale
-area: identity
-kind: plan
+category: identity
+type: plan
 updated: 2026-11-16
 ---
 

@@ -1,7 +1,7 @@
 ---
 status: stale
-area: machines
-kind: plan
+category: machines
+type: plan
 updated: 2026-11-29
 ---
 

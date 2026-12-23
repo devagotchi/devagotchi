@@ -4,7 +4,7 @@
 //!
 //! - A category's card says what the category holds and the code it governs (each path a link),
 //!   then, kind by kind, what it holds: its decisions (and the decisions recorded in other
-//!   categories that name it in their `areas`, or name every category), its plans, research and
+//!   categories that name it in their `categories`, or name every category), its plans, research and
 //!   patterns, each a line, and the way into its archive.
 //! - A sub-folder's card (and a nested folder's) lists every file in it, one line each: a
 //!   decision with its status and the one sentence it decides (`decides` in its front matter), a
@@ -42,8 +42,8 @@ struct Decision {
     decides: String,
     /// The category whose folder holds it.
     home: String,
-    /// The categories its `areas` names (every category for the taxonomy's `every`).
-    areas: Vec<String>,
+    /// The categories its `categories` names (every category for the taxonomy's `every`).
+    governs: Vec<String>,
 }
 
 /// The first line of a block this module writes into a new card.
@@ -67,14 +67,14 @@ fn decisions(tree: &Tree, taxonomy: &Taxonomy) -> Result<Vec<Decision>, String> 
                 let text = markdown::lf(&tree.read(path)?);
                 let fields = markdown::front_matter(&text).unwrap_or_default();
                 let field = |key: &str| fields.get(key).cloned().unwrap_or_default();
-                let named = field("areas");
-                let mut areas: Vec<String> = named
+                let named = field("categories");
+                let mut governs: Vec<String> = named
                     .split(|c: char| !(c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'))
                     .filter(|word| !word.is_empty())
                     .map(str::to_owned)
                     .collect();
-                if areas.contains(&taxonomy.every) {
-                    areas = taxonomy.categories.iter().map(|c| c.name.clone()).collect();
+                if governs.contains(&taxonomy.every) {
+                    governs = taxonomy.categories.iter().map(|c| c.name.clone()).collect();
                 }
                 found.push(Decision {
                     path: path.to_owned(),
@@ -83,7 +83,7 @@ fn decisions(tree: &Tree, taxonomy: &Taxonomy) -> Result<Vec<Decision>, String> 
                     status: field("status"),
                     decides: field("decides"),
                     home: category.name.clone(),
-                    areas,
+                    governs,
                 });
             }
         }
@@ -143,7 +143,7 @@ fn file_line(tree: &Tree, path: &str, kind: Option<&Kind>) -> Result<String, Str
         ),
         Some(kind) if !kind.statuses.is_empty() => format!(
             "- [{title}]({name}): {}, {}, updated {}",
-            field("kind"),
+            field("type"),
             field("status"),
             field("updated")
         ),
@@ -156,7 +156,10 @@ fn listing(tree: &Tree, folder: &str, kind: Option<&Kind>) -> Result<Vec<String>
     let mut lines = Vec::new();
     for dir in tree.child_dirs(folder) {
         let name = tree::name(dir);
-        let count = tree.files_under(dir).count();
+        let count = tree
+            .files_under(dir)
+            .filter(|p| tree::name(p) != "README.md")
+            .count();
         let target = if tree.is_file(&Taxonomy::card(dir)) {
             format!("{name}/README.md")
         } else {
@@ -264,7 +267,7 @@ fn category_card(
             let own: Vec<&Decision> = decisions.iter().filter(|d| d.home == name).collect();
             let elsewhere: Vec<&Decision> = decisions
                 .iter()
-                .filter(|d| d.home != name && d.areas.iter().any(|a| a == name))
+                .filter(|d| d.home != name && d.governs.iter().any(|a| a == name))
                 .collect();
             body.extend([
                 String::new(),
@@ -295,7 +298,10 @@ fn category_card(
             String::new(),
         ]);
         if kind.nested {
-            let count = tree.files_under(&kind_folder).count();
+            let count = tree
+                .files_under(&kind_folder)
+                .filter(|p| tree::name(p) != "README.md")
+                .count();
             body.push(format!(
                 "- [{}/]({}/README.md): {}. {}.",
                 kind.folder,

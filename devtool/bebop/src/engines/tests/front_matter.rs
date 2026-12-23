@@ -1,6 +1,6 @@
 //! `front_matter`: a document in a sub-folder with statuses (plans, research, the archive, as
-//! the taxonomy names them) says what it is: a status of its sub-folder, its category as its
-//! area, a kind its sub-folder holds, a date and a `superseded-by` that leads somewhere; cards,
+//! the taxonomy names them) says what it is: a status of its sub-folder, the category it sits
+//! in, a type its sub-folder holds, a date and a `superseded-by` that leads somewhere; cards,
 //! numbered records and pattern pages are left alone; each problem is named with its fix.
 
 use super::*;
@@ -10,10 +10,10 @@ use crate::taxonomy::tests::SMALL;
 fn taxonomy() -> String {
     format!(
         "{SMALL}\n[[kinds]]\nfolder = \"research\"\ntitle = \"research\"\nholds = \"Research\"\n\
-         statuses = [\"proposed\", \"active\"]\nkinds = [\"research\"]\ndated = true\n\n\
+         statuses = [\"proposed\", \"active\"]\ntypes = [\"research\"]\ndated = true\n\n\
          [[kinds]]\nfolder = \"patterns\"\ntitle = \"patterns\"\nholds = \"How\"\n\n\
          [[kinds]]\nfolder = \"archive\"\ntitle = \"archive\"\nholds = \"History\"\n\
-         statuses = [\"done\", \"superseded\", \"stale\"]\nkinds = [\"plan\", \"research\", \"history\"]\n\
+         statuses = [\"done\", \"superseded\", \"stale\"]\ntypes = [\"plan\", \"research\", \"history\"]\n\
          nested = true\n"
     )
 }
@@ -45,12 +45,12 @@ fn problems(files: &[(&str, &str)]) -> Vec<(String, String)> {
 
 #[test]
 fn documents_that_say_what_they_are_keep_the_rule() {
-    let live = doc("status: active\narea: identity\nkind: plan\nupdated: 2026-12-20");
+    let live = doc("status: active\ncategory: identity\ntype: plan\nupdated: 2026-12-20");
     let replaced = doc(
-        "status: superseded\narea: identity\nkind: plan\nupdated: 2026-12-11\nsuperseded-by: .ai/identity/plans/sign-in.md",
+        "status: superseded\ncategory: identity\ntype: plan\nupdated: 2026-12-11\nsuperseded-by: .ai/identity/plans/sign-in.md",
     );
-    let deep = doc("status: done\narea: identity\nkind: history\nupdated: 2026-12-04");
-    let research = doc("status: proposed\narea: engine\nkind: research\nupdated: 2026-12-19");
+    let deep = doc("status: done\ncategory: identity\ntype: history\nupdated: 2026-12-04");
+    let research = doc("status: proposed\ncategory: engine\ntype: research\nupdated: 2026-12-19");
     let crlf = live.replace('\n', "\r\n");
     let found = problems(&[
         (".ai/identity/plans/sign-in.md", &live),
@@ -80,17 +80,17 @@ fn each_problem_is_named_with_where_the_document_belongs() {
         (".ai/identity/plans/bare.md", "# No front matter\n"),
         (
             ".ai/identity/plans/home.md",
-            &doc("status: done\narea: identity\nkind: plan\nupdated: 2026-12-11"),
+            &doc("status: done\ncategory: identity\ntype: plan\nupdated: 2026-12-11"),
         ),
         (
             ".ai/identity/archive/browser.md",
             &doc(
-                "status: superseded\narea: engine\nkind: plan\nupdated: yesterday\nsuperseded-by: .ai/identity/plans/gone.md",
+                "status: superseded\ncategory: engine\ntype: plan\nupdated: yesterday\nsuperseded-by: .ai/identity/plans/gone.md",
             ),
         ),
         (
             ".ai/engine/research/2026-12-19-maps.md",
-            &doc("status: active\narea: engine\nkind: plan\nupdated: 2026-12-19"),
+            &doc("status: active\ncategory: engine\ntype: plan\nupdated: 2026-12-19"),
         ),
         (".ai/identity/plans/half.md", &doc("status: active")),
     ]);
@@ -102,7 +102,7 @@ fn each_problem_is_named_with_where_the_document_belongs() {
             .unwrap_or_default()
     };
     assert!(problem(".ai/identity/plans/bare.md").starts_with("it has no front matter"));
-    assert!(problem(".ai/identity/plans/bare.md").contains("`area: identity`"));
+    assert!(problem(".ai/identity/plans/bare.md").contains("`category: identity`"));
     assert!(
         problem(".ai/identity/plans/home.md")
             .contains("belongs in `.ai/identity/archive/` (`git mv` it there)"),
@@ -110,7 +110,7 @@ fn each_problem_is_named_with_where_the_document_belongs() {
     );
     let browser = problem(".ai/identity/archive/browser.md");
     assert!(
-        browser.contains("`area: engine` is not the category it sits in"),
+        browser.contains("`category: engine` is not the category it sits in"),
         "{browser}"
     );
     assert!(
@@ -123,14 +123,14 @@ fn each_problem_is_named_with_where_the_document_belongs() {
     );
     assert!(
         problem(".ai/engine/research/2026-12-19-maps.md")
-            .contains("`kind: plan` is not a kind `research/` holds"),
+            .contains("`type: plan` is not a type `research/` holds"),
         "{found:?}"
     );
     let half = problem(".ai/identity/plans/half.md");
     assert!(
-        half.contains("`area` is missing: add `area: identity`"),
+        half.contains("`category` is missing: add `category: identity`"),
         "{half}"
     );
-    assert!(half.contains("`kind` is missing"), "{half}");
+    assert!(half.contains("`type` is missing"), "{half}");
     assert!(half.contains("`updated` is missing"), "{half}");
 }

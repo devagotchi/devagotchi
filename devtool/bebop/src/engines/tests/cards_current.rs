@@ -29,17 +29,17 @@ fn files() -> Vec<(&'static str, String)> {
         (".ai/engine/README.md", card("Engine")),
         (
             ".ai/identity/plans/sign-in.md",
-            "---\nstatus: active\narea: identity\nkind: plan\nupdated: 2026-12-20\n---\n\n# Sign-in\n"
+            "---\nstatus: active\ncategory: identity\ntype: plan\nupdated: 2026-12-20\n---\n\n# Sign-in\n"
                 .to_owned(),
         ),
         (
             ".ai/identity/decisions/0002-one-account.md",
-            "---\nstatus: accepted\nareas: [identity]\ndecides: A person has one account.\n---\n\n# ADR 0002: one account\n"
+            "---\nstatus: accepted\ncategories: [identity]\ndecides: A person has one account.\n---\n\n# ADR 0002: one account\n"
                 .to_owned(),
         ),
         (
             ".ai/engine/decisions/0001-one-store.md",
-            "---\nstatus: proposed\nareas: [every]\ndecides: Data goes through one store.\n---\n\n# ADR 0001: one store\n"
+            "---\nstatus: proposed\ncategories: [every]\ndecides: Data goes through one store.\n---\n\n# ADR 0001: one store\n"
                 .to_owned(),
         ),
         ("engine/hub/src/identity/mod.rs", "//! Identity.\n".to_owned()),

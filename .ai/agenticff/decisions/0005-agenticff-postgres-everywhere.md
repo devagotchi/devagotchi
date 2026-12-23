@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [agenticff]
+categories: [agenticff]
 decides: AgenticFF runs on Postgres everywhere, as a library, a binary or a container.
 ---
 

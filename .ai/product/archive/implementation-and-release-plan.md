@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: product
-kind: work-order
+category: product
+type: work-order
 updated: 2026-12-21
 superseded-by: .ai/poam.md
 ---
@@ -20,7 +20,7 @@ Delivery decision (clarified 2026-11-20): first integrate branch work into `main
 the GitHub self-hosted / indie release: one environment with its owner and local users,
 without multiple customer tenants. Test that edition in Docker during development. Then
 build the separate optimized commercial public offering with a free tier. The current
-repository boundary is [editions](../plans/editions.md), which records the private
+repository boundary is [editions](../../commercial/plans/editions.md), which records the private
 `devagotchi/devagotchi-cloud` repository; the older claim here that it did not exist is stale.
 The current acceptance and integration receipt is
 [release readiness](../../deployment/archive/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).

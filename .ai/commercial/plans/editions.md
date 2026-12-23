@@ -1,7 +1,7 @@
 ---
 status: active
-area: product
-kind: decision
+category: commercial
+type: decision
 updated: 2026-12-23
 ---
 
@@ -111,7 +111,7 @@ Decided by the operator on 2026-11-14, and recorded so this repository does not 
 
 - The free edition is one developer's hub on their own VM. Multi-tenancy (`tenancy.mode multi`,
   `/operator`, plan limits) stays in this repository but as its own crate, outside the default
-  build ([free edition plan](../archive/free-edition.md), R4).
+  build ([free edition plan](../../product/archive/free-edition.md), R4).
 - The commercial cloud is a marketing site and a hosted service at devagotchi.com, with a free
   tier. Its repository is `devagotchi/devagotchi-cloud` (private, made 2026-11-14); none of its
   deployment belongs in this repository.
@@ -122,7 +122,7 @@ Decided by the operator on 2026-11-14, and recorded so this repository does not 
   fills in an issuer. A hub with no issuer shows no Shippin button, so Google still needs the
   owner's own client until an issuer is set. Signing in with no client registered at all is
   S0 (Nomen accepts Client ID Metadata Documents). That change is in Nomen, not this
-  repository, and has not landed ([free edition plan](../archive/free-edition.md)).
+  repository, and has not landed ([free edition plan](../../product/archive/free-edition.md)).
 - Billing, when the cloud repository has code, is Stripe. Plugin submission comes later.
 - A self-hosted install names its own hub. No hostname or address is a default in code,
   scripts, or examples.

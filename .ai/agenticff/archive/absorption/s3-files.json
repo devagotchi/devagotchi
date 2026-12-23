@@ -348,7 +348,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/08-threat-model.md",
+      "path": "docs/devagotchi/08-threat-model.md",
       "change": "M",
       "blob": "c8c7313e5c432c6079bf24b753d92efb103862bc",
       "mode": "100644",
@@ -359,7 +359,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/26-connectivity.md",
+      "path": "docs/devagotchi/26-connectivity.md",
       "change": "M",
       "blob": "f916dc128ef924017a81027ecbd5a915a9d30c29",
       "mode": "100644",
@@ -370,7 +370,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/27-gap-tracking.md",
+      "path": "docs/devagotchi/27-gap-tracking.md",
       "change": "M",
       "blob": "e3dedd4ee65c4db72437256014fc8029a1709b89",
       "mode": "100644",
@@ -381,7 +381,7 @@
       "evidence": []
     },
     {
-      "path": ".ai/agenticff/archive/39c-architecture-on-gold.md",
+      "path": "docs/devagotchi/39c-architecture-on-gold.md",
       "change": "M",
       "blob": "fb732941bc732bf868aaf8aa226161295793bc6b",
       "mode": "100644",

@@ -1,7 +1,7 @@
 ---
 status: done
-area: ui
-kind: plan
+category: ui
+type: plan
 updated: 2026-11-29
 ---
 

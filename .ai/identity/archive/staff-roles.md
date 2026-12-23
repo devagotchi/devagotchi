@@ -1,7 +1,7 @@
 ---
 status: done
-area: identity
-kind: plan
+category: identity
+type: plan
 updated: 2026-12-10
 ---
 

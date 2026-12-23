@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: agenticff
-kind: work-order
+category: agenticff
+type: work-order
 updated: 2026-11-29
 superseded-by: .ai/product/plans/program.md
 ---
@@ -196,7 +196,7 @@ separate repository. Preserve proposals and their ownership without calling them
 |---|---|---|
 | `.gitignore`, `.gitleaksignore` | Compare current root ignores and scanner configuration. Retain precise generated/private-state exclusions; inspect each suppression against its actual non-secret fixture. | `git check-ignore` representative outputs; no broad credential suppression; clean public artifact inspection. |
 | Deleted `.goreleaser.yaml`, `.release-please-manifest.json`, `release-please-config.json`, `deploy/docker/{bridge,hub-server}.Dockerfile` | Record intentional retirement of Go-only delivery, map useful packaging behavior to current Rust workflows/deploy files. Do not delete current Rust release files by name. | Source previous blobs plus current artifact commands and license/public configuration coverage. |
-| `docs/devagotchi-spec.md`, `.ai/agenticff/archive/27-gap-tracking.md`, `39-chatmaton-gold-build-plan.md` | Reconcile current design index and accepted release decisions; preserve unfinished requirements explicitly. | Every changed requirement has owner/status; no historical completion claim treated as current proof. |
+| `docs/devagotchi-spec.md`, `docs/devagotchi/27-gap-tracking.md`, `39-chatmaton-gold-build-plan.md` | Reconcile current design index and accepted release decisions; preserve unfinished requirements explicitly. | Every changed requirement has owner/status; no historical completion claim treated as current proof. |
 | `39a-research-app-shells.md`, `39b-research-offline-sync.md`, `39c-architecture-on-gold.md` | Preserve research with dated status; map public hub interfaces to existing owners, keep private Gold configuration outside public runtime. | Links resolve; source recommendation remains a proposal unless accepted elsewhere. |
 | `39d-p1-chat-page.md`, `39e-p2-approvals-audit-pwa.md`, `39f-p3-assignment-stats.md`, `39g-p4-p5-shells-update-sync.md` | Record chat ownership and exact hub requirements (approval signatures, notification/privacy, updates, sync conflict/authority). Existing hub `notify`, PWA, update and AgenticFF owners are comparison targets. Implement any independently accepted missing hub requirement; do not manufacture all planned Go/Tauri files as source runtime parity. | Requirement-by-requirement status, current target/evidence or canonical ownership decision. Docs-only ownership is not runtime implementation. |
 

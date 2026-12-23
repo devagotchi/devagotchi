@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [deployment, identity, commercial, ui, product]
+categories: [deployment, identity, commercial, ui, product]
 decides: Every part answers under its path on every name and on the IP; names are aliases.
 date: 2026-12-21
 ---

@@ -1,7 +1,7 @@
 ---
 status: proposed
-area: engine
-kind: plan
+category: engine
+type: plan
 updated: 2026-10-17
 ---
 

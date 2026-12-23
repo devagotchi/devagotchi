@@ -1,7 +1,7 @@
 ---
 status: superseded
-area: product
-kind: plan
+category: product
+type: plan
 updated: 2026-12-21
 superseded-by: docs/product.md
 ---
