@@ -35,6 +35,8 @@ pub(crate) async fn run(
     let board_store =
         store::open_with(&url, schema.as_deref(), &config.extensions.migrations).await?;
     let config = Arc::new(config);
+    // Whether something is on (`crate::flags`, ADR 0027), before anything asks (who may sign up).
+    config.flags().serve(board_store.clone(), &url).await?;
     // The running hub follows its site directory: a change is served without a restart,
     // and one that does not check out is refused while the site it had stays.
     if let Some(dir) = &config.site.dir {
@@ -102,7 +104,7 @@ pub(crate) async fn run(
         crate::settings::web::mail::apply_saved(hub).await?;
     }
     if let Some(accounts) = &accounts {
-        crate::settings::store::at_start(&config, accounts).await?;
+        crate::settings::service::at_start(&config, accounts).await?;
         crate::tenancy::plans::store::apply_saved(&config, accounts).await?;
     }
     // A one-owner hub whose config names neither its owner nor its operators may be claimed

@@ -61,6 +61,7 @@ pub const MACHINES_ADD: Endpoint = Endpoint {
         effect: Effect::Write,
         anchor: "machines.add.submit",
     }),
+    gate: None,
 };
 
 /// `machines_ready_get`: where the person's machine is, by the name they gave it.
@@ -79,6 +80,7 @@ pub const MACHINES_READY_GET: Endpoint = Endpoint {
     ai: Ai::Later(
         "agenticff-factory-flow.md F3b: an AI may ask where a new machine is; no tool reads its readiness yet",
     ),
+    gate: None,
 };
 
 /// `machines_list`: the person's machines and where each is now. The same answer as the MCP
@@ -100,6 +102,7 @@ pub const MACHINES_LIST: Endpoint = Endpoint {
         effect: Effect::Read,
         anchor: "machines.home.list",
     }),
+    gate: None,
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
@@ -126,6 +129,7 @@ pub const MACHINES_WAITING_GET: Endpoint = Endpoint {
     ai: Ai::PersonOnly(
         "a machine joins a person's account only when that person approves the code it shows",
     ),
+    gate: None,
 };
 
 /// `machines_approve`: approve a machine asking to join, with the code it shows. Only a name
@@ -147,6 +151,7 @@ pub const MACHINES_APPROVE: Endpoint = Endpoint {
     ai: Ai::PersonOnly(
         "a machine joins a person's account only when that person approves the code it shows",
     ),
+    gate: None,
 };
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.

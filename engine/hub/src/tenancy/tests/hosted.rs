@@ -111,6 +111,8 @@ async fn hosted_as(
     };
     // As `run` wires them, with what the owner saved on /admin over the file.
     let store = store::open(&store_url).await.unwrap();
+    // The flags on the hub's store, as `run` opens them, so a test turns one as staff do.
+    config.flags().attach(store.clone()).await.unwrap();
     let accounts = Arc::new(identity::configured_accounts(store, &config).await.unwrap());
     crate::settings::store::apply_saved(&config, &accounts)
         .await
@@ -251,6 +253,20 @@ pub(crate) fn query_param(url: &str, key: &str) -> Option<String> {
 }
 
 impl Hosted {
+    /// Who may sign up here from now on: the flag `tenancy.sign_up` set to `word` for everyone
+    /// (`invite_only`, `waiting_list`, `open`), as Cloud Admin › Sign-ups sets it.
+    pub(crate) async fn sign_up(&self, word: &str) {
+        let rules = [crate::flags::model::Rule {
+            when: Vec::new(),
+            value: crate::flags::model::Value::Text(word.into()),
+        }];
+        self.config
+            .flags()
+            .set("server", crate::tenancy::access::model::SIGN_UP.key, &rules)
+            .await
+            .unwrap();
+    }
+
     pub(crate) async fn get(&self, path: &str, cookie: Option<&str>) -> reqwest::Response {
         let mut request = self.http.get(format!("{}{path}", self.url));
         if let Some(cookie) = cookie {

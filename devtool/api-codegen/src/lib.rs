@@ -4,7 +4,10 @@
 //! (from its `http::ENDPOINTS`), carrying how an AI may call it and, for an endpoint that is
 //! also an MCP tool, who fills each field of its input (`ai.rs`). The UI calls an endpoint
 //! with `call()` (`ui/src/api/call.ts`). Nothing here is written by hand on the UI's side.
-//! Its tests also hold each such endpoint to the tool the hub serves (`tools.rs`).
+//! Its tests also hold each such endpoint to the tool the hub serves (`tools.rs`). Beside the
+//! domains' files, `gates.ts`: the gates' refusal codes as the contracts declare them
+//! (`devagotchi_contracts::GateRefusal`, ADR 0027), so a page tells a gate's refusal from a
+//! failure without a literal of its own.
 
 mod ai;
 mod domains;
@@ -15,7 +18,7 @@ mod tools;
 
 use std::path::{Path, PathBuf};
 
-use devagotchi_contracts::Endpoint;
+use devagotchi_contracts::{Endpoint, GateRefusal};
 
 pub use domains::{Registry, Schemas};
 
@@ -92,8 +95,16 @@ fn endpoint(endpoint: &Endpoint, types: &str, schemas: &Schemas) -> Result<Strin
         .collect::<Vec<_>>()
         .join(", ");
     let camel = camel(endpoint.name);
+    // The gates after its permission, when it is behind one (ADR 0027 point 1).
+    let gates: String = [
+        ("flag", endpoint.flag()),
+        ("entitlement", endpoint.entitlement()),
+    ]
+    .into_iter()
+    .filter_map(|(field, key)| key.map(|key| format!("  {field}: \"{key}\",\n")))
+    .collect();
     let mut text = format!(
-        "/** `{method} {path}` */\nexport const {camel}: Endpoint<{input}, {output}> = {{\n  name: \"{name}\",\n  method: \"{method}\",\n  path: \"{path}\",\n  refusals: [{refusals}],\n  ai: {ai},\n}};\n",
+        "/** `{method} {path}` */\nexport const {camel}: Endpoint<{input}, {output}> = {{\n  name: \"{name}\",\n  method: \"{method}\",\n  path: \"{path}\",\n  refusals: [{refusals}],\n  ai: {ai},\n{gates}}};\n",
         method = endpoint.method.as_str(),
         path = endpoint.path,
         output = endpoint.output,
@@ -108,7 +119,10 @@ fn endpoint(endpoint: &Endpoint, types: &str, schemas: &Schemas) -> Result<Strin
 
 /// Every file this generator writes, as it should read now.
 pub fn generate() -> Result<Vec<Generated>, String> {
-    let mut files = Vec::new();
+    let mut files = vec![Generated {
+        path: PathBuf::from(format!("{OUT_DIR}/gates.ts")),
+        text: gates(HEADER),
+    }];
     for (domain, endpoints) in devagotchi_hub::api::domains() {
         let registry = domains::registry(domain)?;
         files.push(Generated {
@@ -117,6 +131,32 @@ pub fn generate() -> Result<Vec<Generated>, String> {
         });
     }
     Ok(files)
+}
+
+/// The gates' refusal codes (`GateRefusal`), each a constant with what it means, and the list.
+pub fn gates(header: &str) -> String {
+    let mut text = format!(
+        "{header}\n\n// The gates' refusals (ADR 0027 point 1), as the engine declares them once \
+(`GateRefusal`): an endpoint behind a flag or an entitlement answers one of these after its \
+permission's, and a page shows it as a plain state, not as a failure.\n\n"
+    );
+    let mut names = Vec::new();
+    for refusal in GateRefusal::ALL {
+        let name = refusal.code().to_ascii_uppercase();
+        text.push_str(&format!(
+            "/** {} HTTP {}. */\nexport const {name} = \"{}\";\n",
+            refusal.meaning(),
+            refusal.status(),
+            refusal.code()
+        ));
+        names.push(name);
+    }
+    text.push_str(&format!(
+        "\n/** Every gate's refusal code. */\nexport const GATE_CODES = [{}] as const;\n\n\
+/** A gate's refusal code. */\nexport type GateCode = (typeof GATE_CODES)[number];\n",
+        names.join(", ")
+    ));
+    text
 }
 
 /// One domain's client file: `header`, the import of `call.ts`, the TypeScript of the types

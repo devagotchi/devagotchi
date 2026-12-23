@@ -55,6 +55,7 @@ pub const IDENTITY_APPS_LIST: Endpoint = Endpoint {
     ai: Ai::PersonOnly(
         "account security: the apps that may act for the person are theirs alone to review",
     ),
+    gate: None,
 };
 
 /// `identity_app_scopes_set`: one connection's switches from now on.
@@ -66,6 +67,7 @@ pub const IDENTITY_APP_SCOPES_SET: Endpoint = Endpoint {
     output: "AppChanged",
     refusals: REFUSALS,
     ai: Ai::PersonOnly("account security: an AI never changes what AI apps may do"),
+    gate: None,
 };
 
 /// `identity_app_end`: end one connection's session now; its app must connect again.
@@ -77,6 +79,7 @@ pub const IDENTITY_APP_END: Endpoint = Endpoint {
     output: "AppChanged",
     refusals: REFUSALS,
     ai: Ai::PersonOnly("account security: only the person ends an AI app's session"),
+    gate: None,
 };
 
 fn answer(body: impl serde::Serialize) -> Response {

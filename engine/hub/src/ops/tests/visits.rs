@@ -256,14 +256,14 @@ async fn a_hub_that_does_not_count_keeps_nothing_and_says_so() {
 async fn each_milestone_is_written_once_where_it_happens() {
     for store in stores().await {
         let hub = or_skip!(hosted_with(store.as_deref(), |dir, _| {
-            let mut site: Value =
+            let site: Value =
                 serde_json::from_str(include_str!("../../../site/default/site.json")).unwrap();
-            site["early_access"] = json!({ "mode": "early_access" });
             let path = dir.join("site");
             std::fs::create_dir_all(&path).unwrap();
             std::fs::write(path.join("site.json"), site.to_string()).unwrap();
             json!({ "site": { "dir": path.to_string_lossy() }, "operators": ["github:42"] })
         }));
+        hub.sign_up("waiting_list").await;
         milestones_once(hub).await;
     }
 }

@@ -11,7 +11,7 @@ import {
 } from "../../../api/generated/tenancy.ts";
 import AddressView from "./AddressView.svelte";
 import { content } from "./content.ts";
-import { done, free, inTheWay, invalidDomain, open, pending, signIn, unavailable } from "./fixtures.ts";
+import { done, free, inTheWay, invalidDomain, notYet, open, pending, signIn, unavailable } from "./fixtures.ts";
 
 describe("AddressView", () => {
   it("says it is loading", () => {
@@ -49,6 +49,13 @@ describe("AddressView", () => {
     expect(plans).toHaveLength(2);
     await userEvent.click(plans[1] as HTMLElement);
     expect(onnext).toHaveBeenCalledWith("/pricing");
+  });
+
+  it("says plainly when a domain of one's own is not available here yet, with no form", () => {
+    render(AddressView, { view: { kind: "ready", address: notYet } });
+    expect(screen.getByText(content.domains.notAvailable)).toBeTruthy();
+    expect(screen.queryByLabelText(content.domains.label)).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("adds a domain and takes a username from their forms", async () => {

@@ -5,8 +5,10 @@
 //! apart. Once it ends the tenant is on the site's default plan, read that way when its plan
 //! is read, with nothing to run. A billing system (the cloud) sets `paid`.
 
-use devagotchi_contracts::{BridgeError, BridgeResult};
+use devagotchi_contracts::{BridgeError, BridgeResult, Edition};
 use serde::Deserialize;
+
+use crate::flags::model::{Context, Declared, Fixed, Flag, Kind, Value, Where};
 
 /// How a tenant holds its plan.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -202,14 +204,53 @@ impl GrantCopy {
     }
 }
 
+/// Who may sign up, the hub's first ops flag (ADR 0027 point 1; `crate::flags`): one of its
+/// four words, changed in Cloud Admin › Sign-ups (`tenancy_sign_up_set`, `service:manage`) or by
+/// `flags_set` (`settings:manage`), both through settings' one save path and on the chain. What it
+/// ships with: nobody on a self-hosted hub (its owner adds people); anyone at once in a
+/// development or CI build, where the tests and the local loop make accounts; and only with an
+/// invite on the hosted service's own builds, so a fresh commercial install starts invite only
+/// (ADR 0020). An install may start it otherwise with `DEVAGOTCHI_HUB_SIGN_UP_START`
+/// (`crate::settings::service::seed_sign_up`), kept once as staff's rule.
+pub const SIGN_UP: Flag = Flag {
+    key: "tenancy.sign_up",
+    kind: Kind::Ops,
+    default: Fixed::Text(Admission::InviteOnly.value()),
+    rules: &[
+        Declared {
+            when: &[Where::Edition(Edition::SelfHosted)],
+            value: Fixed::Text(Admission::Nobody.value()),
+        },
+        Declared {
+            when: &[Where::Channel("dev")],
+            value: Fixed::Text(Admission::Open.value()),
+        },
+        Declared {
+            when: &[Where::Channel("ci")],
+            value: Fixed::Text(Admission::Open.value()),
+        },
+    ],
+    label: "Who may sign up: nobody, only with an invite, anyone onto the waiting list, or anyone at once.",
+    off: "Sign-ups are closed on this hub.",
+    ui: true,
+    values: &[
+        Admission::Nobody.value(),
+        Admission::InviteOnly.value(),
+        Admission::WaitingList.value(),
+        Admission::Open.value(),
+    ],
+};
+
+/// The flags tenancy's access declares (`crate::flags`).
+pub const FLAGS: &[Flag] = &[SIGN_UP];
+
 /// Who may sign up here now: the one decision (ADR 0020) that the engine's own refusal
 /// (`begin_in`), the sign-in page's Sign-up tab (`identity::web::sign_in`), the app's sign-up
 /// page (`identity_sign_up_get`), the landing's calls to action (`site::web::landing`) and the
 /// service card (`/.well-known/devagotchi.json`) all read, so none of them offers a sign-up the
 /// engine then refuses. It is the edition (a hub that takes no strangers has no sign-up: its
-/// owner adds people) and the sign-up rule in force (`tenancy.sign_up`, saved in Cloud Admin
-/// over the site file's, `config::live::sign_up_of`). ADR 0027's sign-up flag is to keep the rule
-/// in place of the setting; it replaces where the rule is kept, and every reader stays.
+/// owner adds people) and the flag [`SIGN_UP`], evaluated for the hub (no caller: whoever signs
+/// up is nobody yet).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Admission {
     /// Nobody: the hub takes no strangers (a one-owner hub; its owner adds people).
@@ -224,30 +265,72 @@ pub enum Admission {
 }
 
 impl Admission {
-    /// This hub's now: its edition and the sign-up rule in force.
+    pub const ALL: [Admission; 4] = [
+        Admission::Nobody,
+        Admission::InviteOnly,
+        Admission::WaitingList,
+        Admission::Open,
+    ];
+
+    /// This hub's now: its edition and the sign-up flag for it.
     pub fn of(config: &crate::config::HubConfig) -> Self {
-        Self::from_parts(config.hosting().takes_strangers(), config.sign_up())
+        Self::from_flag(
+            config.hosting().takes_strangers(),
+            config.flags(),
+            crate::ops::telemetry::service::edition(config),
+        )
     }
 
-    /// From whether the hub takes strangers and the rule in force.
-    pub fn from_parts(takes_strangers: bool, rule: crate::site::SignUp) -> Self {
-        match (takes_strangers, rule) {
-            (false, _) => Self::Nobody,
-            (true, crate::site::SignUp::Closed) => Self::InviteOnly,
-            (true, crate::site::SignUp::EarlyAccess) => Self::WaitingList,
-            (true, crate::site::SignUp::Open) => Self::Open,
+    /// From whether the hub takes strangers and the flag `flags` answer for a hub of `edition`.
+    pub fn from_flag(
+        takes_strangers: bool,
+        flags: &crate::flags::service::Flags,
+        edition: Edition,
+    ) -> Self {
+        if !takes_strangers {
+            return Self::Nobody;
+        }
+        let context = Context::hub(
+            edition,
+            crate::ops::diagnostics::BUILD,
+            crate::ops::diagnostics::channel(),
+        );
+        match flags.get(SIGN_UP.key, &context).value {
+            Value::Text(word) => Self::from_value(&word).unwrap_or(Self::InviteOnly),
+            Value::Bool(_) => Self::InviteOnly,
         }
     }
 
-    /// The word the app's sign-up page, the service card and the landing's words read: `none`,
-    /// or the rule's own (`closed`, `early_access`, `open`).
+    /// The flag's word for it: `nobody`, `invite_only`, `waiting_list`, `open`.
+    pub const fn value(self) -> &'static str {
+        match self {
+            Self::Nobody => "nobody",
+            Self::InviteOnly => "invite_only",
+            Self::WaitingList => "waiting_list",
+            Self::Open => "open",
+        }
+    }
+
+    /// The one the flag's word `value` names.
+    pub fn from_value(value: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|each| each.value() == value)
+    }
+
+    /// The word the app's pages and the service card read (`identity_sign_up_get`'s `mode`, the
+    /// console's `sign_up`, `/.well-known/devagotchi.json`): `none`, `closed`, `early_access` or
+    /// `open`, as they said it before the flag.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Nobody => "none",
-            Self::InviteOnly => crate::site::SignUp::Closed.as_str(),
-            Self::WaitingList => crate::site::SignUp::EarlyAccess.as_str(),
-            Self::Open => crate::site::SignUp::Open.as_str(),
+            Self::InviteOnly => "closed",
+            Self::WaitingList => "early_access",
+            Self::Open => "open",
         }
+    }
+
+    /// The one a page's word names (`as_str`): what Cloud Admin › Sign-ups sends.
+    pub fn from_word(word: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|each| each.as_str() == word)
     }
 
     /// Whether a sign-up can succeed here, with an invite where that is the only way.

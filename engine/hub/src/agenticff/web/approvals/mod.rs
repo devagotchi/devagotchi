@@ -118,7 +118,10 @@ pub async fn list(
             return unavailable();
         }
     };
-    let key = state.hub.push.as_ref().map(|p| p.public_key.clone());
+    // "Notify this phone" only while phone notifications are on for this person (`notify.push`).
+    let key = (state.hub.push.as_ref())
+        .filter(|_| crate::flags::http::on(&state, crate::notify::model::PUSH.key, Some(&subject)))
+        .map(|p| p.public_key.clone());
     let flash = Flash {
         done: shown.done.as_deref(),
         test: shown.test.as_deref(),
@@ -256,6 +259,11 @@ pub async fn test(State(state): State<AppState>, headers: HeaderMap) -> Response
         Who::Unavailable => return unavailable(),
         Who::NotSetUp => return not_set_up(),
     };
+    // No test while phone notifications are off for this person (`notify.push`): as a hub
+    // without push, back to the page, which offers none.
+    if !crate::flags::http::on(&state, crate::notify::model::PUSH.key, Some(&subject)) {
+        return see_other("/approvals", &[]);
+    }
     match send_test(&state, &subject).await {
         Ok(_) => see_other("/approvals?test=sent", &[]),
         Err(NotTested::Waiting(refused)) => waiting_page(&refused),

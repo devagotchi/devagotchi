@@ -222,6 +222,10 @@ pub struct HubConfig {
     /// The settings the file or the environment set, which the page shows but leaves.
     #[serde(skip)]
     pinned: Pinned,
+    /// Whether something is on (`crate::flags`), shared by every holder of this config: what the
+    /// code declares at parse, the rules staff set once the hub opens them on its store (`serve`).
+    #[serde(skip)]
+    flags: Arc<crate::flags::service::Flags>,
 }
 
 impl HubConfig {
@@ -336,12 +340,12 @@ impl HubConfig {
         Ok(())
     }
 
-    /// The `/admin` settings in force now (`config/live.rs`).
-    /// Who gets in now: the operator's choice (Postgres, the console) over the site's own.
-    pub fn sign_up(&self) -> crate::site::SignUp {
-        live::sign_up_of(&self.live().sign_up, &self.site())
+    /// The hub's flags (`crate::flags`): the one evaluator every part asks.
+    pub fn flags(&self) -> &Arc<crate::flags::service::Flags> {
+        &self.flags
     }
 
+    /// The `/admin` settings in force now (`config/live.rs`).
     pub fn live(&self) -> LiveSettings {
         self.live.get()
     }

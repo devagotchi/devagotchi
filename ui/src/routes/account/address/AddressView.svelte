@@ -197,7 +197,12 @@
       </Card>
     {/if}
 
-    {#if address.domains.state !== "not_offered"}
+    {#if address.domains.state === "not_available"}
+      <!-- The engine says it is not finished for this hub yet (its flag): said plainly, nothing to fill in. -->
+      <Card title={content.domains.title} description={content.domains.intro}>
+        <Notice tone="info" title={content.domains.notAvailable}>{content.domains.notAvailableBody}</Notice>
+      </Card>
+    {:else if address.domains.state !== "not_offered"}
       <Card title={content.domains.title} description={content.domains.intro}>
         {#if address.domains.state === "paid"}
           <Notice tone="info" title={content.domains.title}>

@@ -36,6 +36,7 @@ pub const ASKS_LIST: Endpoint = Endpoint {
     ai: Ai::PersonOnly(
         "what waits for the person is answered by the person, never by an AI for them",
     ),
+    gate: None,
 };
 
 fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {

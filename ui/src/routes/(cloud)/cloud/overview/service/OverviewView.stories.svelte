@@ -52,6 +52,14 @@
   <OverviewView view={{ kind: "shown", console: asStaff, usage }} {nav} />
 </Story>
 
+<Story name="As Support without the usage" asChild>
+  <OverviewView view={{ kind: "shown", console, service: readyService, dns: dnsRight }} {nav} />
+</Story>
+
+<Story name="With the usage alone" asChild>
+  <OverviewView view={{ kind: "shown", usage, service: readyService, dns: dnsRight }} {nav} />
+</Story>
+
 <Story name="No customers yet" asChild>
   <OverviewView view={{ kind: "shown", console: empty, usage: unmetered }} {nav} />
 </Story>

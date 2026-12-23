@@ -34,6 +34,7 @@ pub const EVENTS_LIST: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: Ai::Later("sessions-and-events.md E4: the plugin reads the stream through events_since"),
+    gate: None,
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

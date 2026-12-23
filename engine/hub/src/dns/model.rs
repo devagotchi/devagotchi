@@ -8,6 +8,20 @@ use std::net::{Ipv4Addr, Ipv6Addr};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::flags::model::{Flag, release};
+
+/// The DNS adapters not yet run against their vendor (every one but Cloudflare's,
+/// `zone::TRIED`), off on the hosted service until each is: such a provider is read and set as
+/// one the hub has no adapter for, its records listed to set by hand (`not_supported`).
+pub const UNTRIED_ADAPTERS: Flag = release(
+    "dns.untried_adapters",
+    "Reading and setting DNS records at a provider the hub has not yet been run against (every DNS provider but Cloudflare).",
+    "Setting this provider's records from here is not available yet: set them by hand, as listed.",
+);
+
+/// The flags DNS declares (`crate::flags`).
+pub const FLAGS: &[Flag] = &[UNTRIED_ADAPTERS];
+
 /// Where Cloud Admin shows the service's DNS, where every refusal leads.
 pub const DNS_PATH: &str = "/cloud/settings/dns";
 

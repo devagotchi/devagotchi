@@ -24,6 +24,7 @@ pub const TENANCY_SERVICE_GET: Endpoint = Endpoint {
     output: "ServiceAnswer",
     refusals: &["not_found", "not_from_this_hub", "not_permitted"],
     ai: Ai::PersonOnly("the service's setup and health: its staff, signed in"),
+    gate: None,
 };
 
 /// [`TENANCY_SERVICE_GET`].
@@ -65,8 +66,14 @@ pub async fn tenancy_service_get(State(state): State<AppState>, headers: HeaderM
             .get("configured")
             .and_then(serde_json::Value::as_bool)
             .unwrap_or(false),
-        sign_up: config.sign_up().as_str().into(),
-        sign_up_chosen: !config.live().sign_up.is_empty(),
+        sign_up: crate::tenancy::access::Admission::of(config)
+            .as_str()
+            .into(),
+        // Chosen once staff set the flag's rule (Sign-ups), not left as it ships.
+        sign_up_chosen: config
+            .flags()
+            .stored(crate::tenancy::access::model::SIGN_UP.key)
+            .is_some(),
         plans: cell.get().info.plans.len() as u32,
         plans_saved: cell.plans_saved(),
         operators: config.operators.len() as u32 + held(Role::Operator),

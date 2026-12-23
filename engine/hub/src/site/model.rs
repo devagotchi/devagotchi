@@ -1227,7 +1227,7 @@ pub struct OperatorCopy {
     /// The page's title and heading; on the operator's account page, the way here (inline).
     pub title: String,
     pub account_link: String,
-    /// What sign-up is now, by `early_access.mode`, and how to change it (inline markup).
+    /// What sign-up is now, by the flag `tenancy.sign_up`, and how to change it (inline markup).
     pub status_open: String,
     pub status_early_access: String,
     pub status_closed: String,

@@ -53,6 +53,7 @@ pub const HOSTS_LIST: Endpoint = Endpoint {
     output: "HostsAnswer",
     refusals: SEEN,
     ai: OPERATOR,
+    gate: None,
 };
 
 /// `hosts_add`: a name or an address on the list, with its part.
@@ -76,6 +77,7 @@ pub const HOSTS_ADD: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: OPERATOR,
+    gate: None,
 };
 
 /// `hosts_check`: check a name now.
@@ -95,6 +97,7 @@ pub const HOSTS_CHECK: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: OPERATOR,
+    gate: None,
 };
 
 /// `hosts_remove`: a name Cloud Admin added, off the list.
@@ -116,6 +119,7 @@ pub const HOSTS_REMOVE: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: OPERATOR,
+    gate: None,
 };
 
 /// Every endpoint of the service's names, for the API's list and its generated client.

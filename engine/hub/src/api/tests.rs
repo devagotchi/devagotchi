@@ -53,6 +53,47 @@ fn every_endpoint_follows_the_pattern() {
     assert!(!names.is_empty());
 }
 
+/// ADR 0027 point 1: an endpoint behind a flag names a boolean flag a domain declares and lists
+/// the refusal that flag's kind answers; one behind an entitlement lists `not_in_plan` and
+/// `plan_limit`.
+#[test]
+fn every_gate_an_endpoint_declares_is_one_the_hub_has_and_its_refusal_is_listed() {
+    use crate::flags::model::{FlagType, Kind, find};
+    use devagotchi_contracts::GateRefusal;
+    for endpoint in endpoints() {
+        if let Some(key) = endpoint.flag() {
+            let flag = find(key)
+                .unwrap_or_else(|| panic!("{}: no domain declares the flag {key}", endpoint.name));
+            assert_eq!(
+                flag.flag_type(),
+                FlagType::Boolean,
+                "{}: a gate's flag is on or off",
+                endpoint.name
+            );
+            let refusal = match flag.kind {
+                Kind::Release { .. } => GateRefusal::NotAvailable,
+                Kind::Ops => GateRefusal::TurnedOff,
+            };
+            assert!(
+                endpoint.refusals.contains(&refusal.code()),
+                "{}: behind {key}, it lists {}",
+                endpoint.name,
+                refusal.code()
+            );
+        }
+        if endpoint.entitlement().is_some() {
+            for refusal in [GateRefusal::NotInPlan, GateRefusal::PlanLimit] {
+                assert!(
+                    endpoint.refusals.contains(&refusal.code()),
+                    "{}: behind an entitlement, it lists {}",
+                    endpoint.name,
+                    refusal.code()
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn every_domain_is_named_once_in_snake_case() {
     let mut seen = BTreeSet::new();
@@ -212,6 +253,7 @@ const STAND_IN: Endpoint = Endpoint {
     output: "FixtureAdded",
     refusals: &[],
     ai: Ai::Tool(FACET),
+    gate: None,
 };
 
 #[test]

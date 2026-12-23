@@ -236,6 +236,13 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<content_editor::ContentPreview>()
                 .register::<content_editor::VideoProps>())
         }
+        "flags" => {
+            use devagotchi_hub::api::models::flags;
+            Ok(Registry::default()
+                .register::<flags::FlagsAnswer>()
+                .register::<flags::FlagSet>()
+                .register::<flags::FlagChanged>())
+        }
         "events" => {
             use devagotchi_hub::api::models::events;
             Ok(Registry::default()

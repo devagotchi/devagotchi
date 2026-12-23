@@ -7,6 +7,30 @@ use devagotchi_contracts::BridgeError;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::flags::model::{Flag, release};
+
+/// A space's own domain (C15), off on the hosted service until it is run against a real domain,
+/// its DNS and its certificate (POA&M 44, 97): the domain endpoints answer `not_available`, and
+/// the address page's domains say `not_available`.
+pub const OWN_DOMAINS: Flag = release(
+    "tenancy.own_domains",
+    "A space's own domain: adding one, checking its records, setting them through the space's DNS connection.",
+    "A domain of your own is not available on this hub yet.",
+);
+
+/// The flags tenancy declares (`crate::flags`).
+pub const FLAGS: &[Flag] = &[OWN_DOMAINS];
+
+/// What is on for the person on the address page (`crate::flags`), as its handlers read it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Switched {
+    /// `tenancy.own_domains`.
+    pub own_domains: bool,
+    /// `dns.untried_adapters`: their DNS connection sets the records through an adapter the hub
+    /// has not yet been run against.
+    pub untried_adapters: bool,
+}
+
 /// The address page, where every refusal leads.
 pub const ADDRESS_PATH: &str = "/account/address";
 /// The name, under a domain, of the TXT record that proves the domain is the space's.
@@ -67,6 +91,8 @@ pub enum AddressKind {
 pub enum OfferState {
     /// This hub does not give it.
     NotOffered,
+    /// The hub gives it, and it is not finished for this hub yet (its release flag is off).
+    NotAvailable,
     /// The space's plan does not include it: `plans` says where the plans are.
     Paid,
     /// The space may take it.

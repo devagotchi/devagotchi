@@ -53,6 +53,7 @@ pub const INPUT_GET: Endpoint = Endpoint {
     ai: Ai::PersonOnly(
         "a secret: the page where the person answers what an AI asked, signed in as the account it asked for; the AI hands over its link and never reads it",
     ),
+    gate: None,
 };
 
 /// `input_submit`: the person's answers, a secret straight to the sealed store.
@@ -82,6 +83,7 @@ pub const INPUT_SUBMIT: Endpoint = Endpoint {
     ai: Ai::PersonOnly(
         "a secret: only the person answers, signed in as the account the request was made for; a secret typed here goes to the sealed store, never to an AI",
     ),
+    gate: None,
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

@@ -46,6 +46,7 @@ pub const UPDATES_GET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: OPERATOR,
+    gate: None,
 };
 
 /// `updates_set`: the channel, and whether updates are held.
@@ -67,6 +68,7 @@ pub const UPDATES_SET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: OPERATOR,
+    gate: None,
 };
 
 /// `updates_act`: update now, roll back, or back up now.
@@ -88,6 +90,7 @@ pub const UPDATES_ACT: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: OPERATOR,
+    gate: None,
 };
 
 /// Every updates endpoint, for the API's list and its generated client.

@@ -55,6 +55,7 @@ pub const OPS_TOKENS_GET: Endpoint = Endpoint {
     ai: Ai::Later(
         "agenticff-factory-flow.md F3b: an AI may read what the person's calls cost; no tool does yet",
     ),
+    gate: None,
 };
 
 /// `ops_tool_lists_get`: what each surface's tool list and instructions cost an AI.
@@ -68,6 +69,7 @@ pub const OPS_TOOL_LISTS_GET: Endpoint = Endpoint {
     ai: Ai::Later(
         "agenticff-factory-flow.md F3b: an AI may read what each tool list costs; no tool does yet",
     ),
+    gate: None,
 };
 
 /// `ops_call_get`: one of the person's calls, while this hub keeps it.
@@ -88,6 +90,7 @@ pub const OPS_CALL_GET: Endpoint = Endpoint {
     ai: Ai::Later(
         "agenticff-factory-flow.md F3b: an AI may read one of the person's calls; no tool does yet",
     ),
+    gate: None,
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

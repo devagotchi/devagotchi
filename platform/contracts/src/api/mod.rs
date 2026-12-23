@@ -9,13 +9,19 @@
 //! An action an AI calls without what only the person can give answers [`NeedsInput`], and
 //! the AI sees a secret the person set only as [`SecretSet`] (`needs.rs`):
 //! `.ai/areas/hub-agenticff/agenticff-factory-flow.md` §3.
+//!
+//! An endpoint behind a feature flag or an entitlement says so ([`Endpoint::gate`], read as
+//! [`Endpoint::flag`] and [`Endpoint::entitlement`]; ADR 0027 point 1), and answers that gate's
+//! refusal ([`GateRefusal`], in `gate.rs`) after its permission's.
 
 mod ai;
 mod fields;
+mod gate;
 mod needs;
 
 pub use ai::{Ai, AiFacet, Effect};
 pub use fields::{FIELD_CLASS_KEY, FieldClass, FieldClassError, field_classes};
+pub use gate::{Gate, GateRefusal};
 pub use needs::{NEEDS_INPUT, Need, NeedClass, NeedsInput, SecretSet};
 
 /// An HTTP method an endpoint answers.
@@ -57,9 +63,31 @@ pub struct Endpoint {
     pub refusals: &'static [&'static str],
     /// How an AI may call it: as the MCP tool it also is, only a person, or not yet.
     pub ai: Ai,
+    /// The gates after its permission: the feature flag it is behind and the entitlement it
+    /// needs ([`Gate`]). `None`: neither, as most endpoints are.
+    pub gate: Option<Gate>,
 }
 
 impl Endpoint {
+    /// The feature flag it is behind (`<domain>.<name>`, declared by the domain that owns it):
+    /// off for the caller, it answers `not_available` (a release flag) or `turned_off` (an ops
+    /// flag), after its permission's answer.
+    pub const fn flag(&self) -> Option<&'static str> {
+        match self.gate {
+            Some(gate) => gate.flag,
+            None => None,
+        }
+    }
+
+    /// What a plan or edition must include for it (an entitlement's key): not included, it
+    /// answers `not_in_plan`; all used, `plan_limit`.
+    pub const fn entitlement(&self) -> Option<&'static str> {
+        match self.gate {
+            Some(gate) => gate.entitlement,
+            None => None,
+        }
+    }
+
     /// The name its audit line carries: its tool's when it is also an MCP tool, so the
     /// person's button and the AI's tool write the same line; its own name otherwise.
     pub const fn audit_name(&self) -> &'static str {

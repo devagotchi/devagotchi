@@ -34,6 +34,7 @@ pub const OPS_DEV_STATS_GET: Endpoint = Endpoint {
     ai: Ai::Later(
         "agenticff-factory-flow.md F3b: an AI may read whether dev stats are on; no tool does yet",
     ),
+    gate: None,
 };
 
 /// `ops_dev_stats_set`.
@@ -47,6 +48,7 @@ pub const OPS_DEV_STATS_SET: Endpoint = Endpoint {
     ai: Ai::Later(
         "agenticff-factory-flow.md F3b: an AI may switch dev stats on to trace a problem; no tool does yet",
     ),
+    gate: None,
 };
 
 /// `ops_diagnostics_export`.
@@ -67,6 +69,7 @@ pub const OPS_DIAGNOSTICS_EXPORT: Endpoint = Endpoint {
     ai: Ai::Later(
         "agenticff-factory-flow.md F3b: an AI may make a bundle for `diagnostics_get`, without the browser's buffer; no tool does yet",
     ),
+    gate: None,
 };
 
 /// The person's dev stats, and the hub's build, as `now` finds them.

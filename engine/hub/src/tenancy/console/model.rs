@@ -74,8 +74,8 @@ pub struct AdmitIn {
     pub plan: Option<String>,
 }
 
-/// `POST /api/v1/tenancy/sign-up`: who gets in, `open` (at once) or `early_access` (when an
-/// operator lets them in). Kept in Postgres (`hub_settings`, `tenancy.sign_up`).
+/// `POST /api/v1/tenancy/sign-up`: who gets in, `open` (at once), `early_access` (when an operator
+/// lets them in) or `closed` (only with an invite). Kept as the flag `tenancy.sign_up`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]

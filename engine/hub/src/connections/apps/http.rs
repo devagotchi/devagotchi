@@ -49,6 +49,7 @@ pub const CONNECTIONS_CALL: Endpoint = Endpoint {
     ai: Ai::Later(
         "agenticff-factory-flow.md F3b: `connection_call` makes the same call with the same `CallIn`, but this one is an app's, by its key, and audited with the key; F3 joins an endpoint to its tool",
     ),
+    gate: None,
 };
 
 /// The bearer token of `Authorization: Bearer <token>`, if the request carries one.

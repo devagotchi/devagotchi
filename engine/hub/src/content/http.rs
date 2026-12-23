@@ -83,6 +83,7 @@ pub(crate) const fn endpoint(
         output,
         refusals,
         ai: LATER,
+        gate: None,
     }
 }
 

@@ -43,6 +43,7 @@ export const content = {
     not_found: "Only the people who run this hub see its numbers",
     not_from_this_hub: "Only from this hub's own pages",
     not_permitted: "Your role does not include the service's measurements",
+    not_available: "Not available yet",
     invalid_request: "That range is not offered",
     issuer_unavailable: "The hub could not reach its store",
   } as Record<string, string>,

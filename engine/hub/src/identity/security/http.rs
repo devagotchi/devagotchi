@@ -51,6 +51,7 @@ pub const IDENTITY_SECURITY_GET: Endpoint = Endpoint {
     output: "SecurityAnswer",
     refusals: REFUSALS,
     ai: AI,
+    gate: None,
 };
 
 /// `identity_session_end`.
@@ -69,6 +70,7 @@ pub const IDENTITY_SESSION_END: Endpoint = Endpoint {
         "session_not_found",
     ],
     ai: AI,
+    gate: None,
 };
 
 /// `identity_sessions_end_others`.
@@ -80,6 +82,7 @@ pub const IDENTITY_SESSIONS_END_OTHERS: Endpoint = Endpoint {
     output: "SecurityAnswer",
     refusals: REFUSALS,
     ai: AI,
+    gate: None,
 };
 
 /// `identity_password_change`.
@@ -102,6 +105,7 @@ pub const IDENTITY_PASSWORD_CHANGE: Endpoint = Endpoint {
         "email_taken",
     ],
     ai: AI,
+    gate: None,
 };
 
 pub(crate) fn routes() -> Router<AppState> {

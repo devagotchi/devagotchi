@@ -45,6 +45,7 @@ pub const FEEDBACK_GET: Endpoint = Endpoint {
         effect: Effect::Read,
         anchor: "feedback.page.open",
     }),
+    gate: None,
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

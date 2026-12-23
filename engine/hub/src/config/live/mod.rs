@@ -38,15 +38,6 @@ pub struct LiveSettings {
     pub retention_days: u32,
     /// Where feedback goes (`crate::feedback`); empty: the site's issues.
     pub feedback_address: String,
-    /// Who gets in (`tenancy.sign_up`): `open`, `early_access`, `closed`, or empty for the
-    /// site's own setting ([`sign_up_of`]).
-    pub sign_up: String,
-}
-
-/// Who gets in, with the operator's choice saved as `saved` (`tenancy.sign_up`) over the
-/// site's own.
-pub fn sign_up_of(saved: &str, site: &crate::site::Site) -> crate::site::SignUp {
-    crate::site::SignUp::parse(saved).unwrap_or_else(|| site.sign_up())
 }
 
 impl LiveSettings {
@@ -76,7 +67,6 @@ impl LiveSettings {
             link_ttl_secs: workflows.link_ttl_secs,
             retention_days: analytics.retention_days,
             feedback_address: String::new(),
-            sign_up: String::new(),
         }
     }
 
@@ -93,7 +83,6 @@ impl LiveSettings {
             "workflows.link_ttl_secs" => Value::Number(self.link_ttl_secs as i64),
             "analytics.retention_days" => Value::Number(self.retention_days.into()),
             "feedback.address" => Value::Text(self.feedback_address.clone()),
-            "tenancy.sign_up" => Value::Text(self.sign_up.clone()),
             _ => return None,
         })
     }
@@ -106,7 +95,6 @@ impl LiveSettings {
             ("tenancy.anonymous_connect", Value::Switch(on)) => self.anonymous_connect = on,
             ("machines.auto_update", Value::Switch(on)) => self.auto_update = on,
             ("feedback.address", Value::Text(text)) => self.feedback_address = text,
-            ("tenancy.sign_up", Value::Text(text)) => self.sign_up = text,
             ("workflows.link_ttl_secs", Value::Number(n)) if n > 0 => self.link_ttl_secs = n as u64,
             (key, Value::Number(n)) => {
                 let Some(n) = as_u32(n) else { return false };

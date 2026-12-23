@@ -1,7 +1,7 @@
-//! Who is let in, and on which plan (increment 63). A hosted hub (`tenancy.mode multi`)
-//! reads both from its site (`site.json`): `early_access.mode` says whether a new tenant is
-//! let in at once (`open`) or waits for an operator (`early_access`), and `plans` what each
-//! tenant may hold (`site/plans.rs`). Each tenant's row in `tenancy_access` (migration
+//! Who is let in, and on which plan (increment 63). On a hosted hub (`tenancy.mode multi`) the
+//! flag `tenancy.sign_up` ([`Admission`], `model::SIGN_UP`) says whether a new tenant is let in at
+//! once (`open`), waits for an operator (`waiting_list`), needs an invite (`invite_only`) or cannot
+//! sign up (`nobody`), and the site's `plans` what each tenant may hold (`site/plans.rs`). Each tenant's row in `tenancy_access` (migration
 //! 0008) keeps its state and its plan; the row is the tenant's own, under row-level
 //! security like the rest.
 //!
@@ -33,11 +33,7 @@ pub use model::{Admission, Basis, Grant, GrantCopy};
 
 use crate::identity::accounts::*;
 use crate::store::{Failed, Lookup, secs, transaction, unsecs};
-use crate::{
-    machines::now_secs,
-    ops::analytics::funnel,
-    site::{SignUp, Site},
-};
+use crate::{machines::now_secs, ops::analytics::funnel, site::Site};
 
 pub const ADMITTED: &str = "admitted";
 pub const WAITING: &str = "waiting";
@@ -253,14 +249,15 @@ impl Accounts {
         self.site.get()
     }
 
-    /// Who gets in now: the operator's choice (Postgres, the console) over the site's own.
-    pub(crate) fn sign_up(&self) -> SignUp {
-        crate::config::live::sign_up_of(&self.live.get().sign_up, &self.site())
-    }
-
-    /// Who may sign up here now ([`Admission`]): what every page that offers a sign-up reads.
+    /// Who may sign up here now ([`Admission`], the flag `tenancy.sign_up`): what every page that
+    /// offers a sign-up reads.
     pub(crate) fn admission(&self) -> Admission {
-        Admission::from_parts(self.tenancy.multi(), self.sign_up())
+        let edition = if self.tenancy.multi() {
+            devagotchi_contracts::Edition::Hosted
+        } else {
+            devagotchi_contracts::Edition::SelfHosted
+        };
+        Admission::from_flag(self.tenancy.multi(), &self.flags, edition)
     }
 
     /// Who hears that tenants were let in (set once, when the hub starts with mail).
@@ -355,7 +352,7 @@ impl Accounts {
             }
         };
         let mut admitted = None;
-        if access.waiting && (home || self.sign_up() == SignUp::Open) {
+        if access.waiting && (home || self.admission() == Admission::Open) {
             let by = if home { HOME } else { OPEN_SIGN_UP };
             admitted = Some(self.admit_in(connection, &tenant, by, None, now).await?);
             access = read_in(connection, &tenant)

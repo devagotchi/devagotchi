@@ -103,7 +103,10 @@ fn deps(world: &World) -> Deps<'_> {
     Deps {
         dns: &world.hub.hub.dns,
         config: &world.hub.config,
-        providers: world.providers(),
+        reach: crate::dns::service::Reach {
+            providers: world.providers(),
+            untried: true,
+        },
         accounts: &world.hub.accounts,
     }
 }
@@ -182,7 +185,10 @@ async fn dns_fix_prints_its_plan_and_changes_nothing_until_yes_is_typed() {
         &mut out,
         &world.hub.hub.dns,
         &world.hub.config,
-        world.providers(),
+        crate::dns::service::Reach {
+            providers: world.providers(),
+            untried: true,
+        },
     )
     .await
     .unwrap();
@@ -235,7 +241,10 @@ async fn providers_connect_reads_the_token_from_stdin_and_prints_only_its_hint()
     let answer = crate::dns::service::answer(
         &world.hub.hub.dns,
         &world.hub.config,
-        world.providers(),
+        crate::dns::service::Reach {
+            providers: world.providers(),
+            untried: true,
+        },
         true,
     )
     .await

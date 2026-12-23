@@ -90,9 +90,6 @@
     }
   ],
   "services": [],
-  "early_access": {
-    "mode": "open"
-  },
   "offers": {
     "enabled": true,
     "brand": "Shippin Network",

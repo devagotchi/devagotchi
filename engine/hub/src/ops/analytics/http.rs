@@ -2,7 +2,8 @@
 //! ops' `routes()`:
 //!
 //! - [`OPS_INSIGHTS_GET`]: the operator's analytics report over 7, 30 or 90 days, as Cloud
-//!   Admin's Insights draws it. The hub's staff read it; totals only, never one visitor.
+//!   Admin's Insights draws it. The hub's staff read it; totals only, never one visitor. Behind
+//!   the release flag `analytics.dashboards` (`model::DASHBOARDS`): off, `not_available`.
 
 use axum::{
     Json, Router,
@@ -11,7 +12,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, Endpoint, Gate, HttpMethod};
 
 use super::report::{self, Counted, RANGES, Report};
 use crate::AppState;
@@ -33,10 +34,12 @@ pub const OPS_INSIGHTS_GET: Endpoint = Endpoint {
         "not_found",
         "not_from_this_hub",
         "not_permitted",
+        "not_available",
         "invalid_request",
         "issuer_unavailable",
     ],
     ai: Ai::PersonOnly("the service's numbers are for the people who run it, in Cloud Admin"),
+    gate: Some(Gate::flag(super::model::DASHBOARDS.key)),
 };
 
 fn count(value: i64) -> u32 {
@@ -120,13 +123,17 @@ pub async fn ops_insights_get(
     headers: HeaderMap,
     query: Result<Query<InsightsQuery>, QueryRejection>,
 ) -> Response {
-    if let Err(refusal) = crate::authz::http::allowed(
+    let me = match crate::authz::http::allowed(
         &state,
         &headers,
         crate::authz::model::Permission::InsightsRead,
     )
     .await
     {
+        Ok(me) => me,
+        Err(refusal) => return refusal,
+    };
+    if let Some(refusal) = crate::flags::http::gate(&state, &OPS_INSIGHTS_GET, Some(&me)) {
         return refusal;
     }
     let Ok(Query(query)) = query else {

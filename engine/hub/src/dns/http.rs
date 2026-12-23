@@ -62,6 +62,7 @@ pub const DNS_GET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: OPERATOR,
+    gate: None,
 };
 
 /// `dns_fix`: set the service's records at the DNS provider in use.
@@ -88,6 +89,7 @@ pub const DNS_FIX: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: OPERATOR,
+    gate: None,
 };
 
 /// Every DNS endpoint, for the API's list and its generated client.
@@ -272,17 +274,21 @@ impl Watch {
 
 /// [`DNS_FIX`] watched: the fix runs on its own task (a page that leaves does not stop it half
 /// way), and its steps stream to the page as they are taken.
-fn watched(state: AppState, by: String, input: DnsFix) -> Response {
+fn watched(state: AppState, by: String, untried: bool, input: DnsFix) -> Response {
     let (steps_to, steps) = mpsc::unbounded_channel();
     let (done_to, done) = oneshot::channel();
     tokio::spawn(async move {
         let result = match (state.hub.providers.clone(), state.passkeys.clone()) {
             (Some(providers), Some(hub)) => {
                 let steps = Steps::watched(steps_to);
+                let reach = service::Reach {
+                    providers: &providers,
+                    untried,
+                };
                 service::fix(
                     &state.hub.dns,
                     &state.hub.config,
-                    &providers,
+                    reach,
                     hub.accounts(),
                     &by,
                     &input,
@@ -309,16 +315,26 @@ fn watched(state: AppState, by: String, input: DnsFix) -> Response {
         .into_response()
 }
 
+/// Whether the DNS adapters not yet run against their vendor open for `me`
+/// (`dns.untried_adapters`).
+fn untried(state: &AppState, me: &crate::identity::Subject) -> bool {
+    crate::flags::http::on(state, super::model::UNTRIED_ADAPTERS.key, Some(me))
+}
+
 /// [`DNS_GET`].
 async fn dns_get(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    let (_, can_change) = match person(&state, &headers, false).await {
+    let (me, can_change) = match person(&state, &headers, false).await {
         Ok(person) => person,
         Err(refusal) => return refusal,
     };
     let Some(providers) = state.hub.providers.clone() else {
         return not_found();
     };
-    match service::answer(&state.hub.dns, &state.hub.config, &providers, can_change).await {
+    let reach = service::Reach {
+        providers: &providers,
+        untried: untried(&state, &me),
+    };
+    match service::answer(&state.hub.dns, &state.hub.config, reach, can_change).await {
         Ok(answer) => answer_with(answer),
         Err(why) => refusal(why),
     }
@@ -350,13 +366,18 @@ async fn dns_fix(
     let (Some(providers), Some(hub)) = (state.hub.providers.clone(), state.passkeys.clone()) else {
         return not_found();
     };
+    let untried = untried(&state, &me);
     if watching(&headers) {
-        return watched(state, me.id, input);
+        return watched(state, me.id, untried, input);
     }
+    let reach = service::Reach {
+        providers: &providers,
+        untried,
+    };
     match service::fix(
         &state.hub.dns,
         &state.hub.config,
-        &providers,
+        reach,
         hub.accounts(),
         &me.id,
         &input,

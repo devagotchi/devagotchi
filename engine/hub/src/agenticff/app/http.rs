@@ -65,6 +65,7 @@ pub const AGENTICFF_BOARDS_LIST: Endpoint = Endpoint {
     output: "BoardsAnswer",
     refusals: READ,
     ai: OWN,
+    gate: None,
 };
 
 /// `agenticff_board_get`: one board's tickets and the agents at work on it.
@@ -82,6 +83,7 @@ pub const AGENTICFF_BOARD_GET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: OWN,
+    gate: None,
 };
 
 /// `agenticff_ticket_get`: one ticket's whole story.
@@ -100,6 +102,7 @@ pub const AGENTICFF_TICKET_GET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: OWN,
+    gate: None,
 };
 
 /// `agenticff_ticket_note`: the person's note on a ticket.
@@ -120,6 +123,7 @@ pub const AGENTICFF_TICKET_NOTE: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: OWN,
+    gate: None,
 };
 
 /// `agenticff_ticket_change`: the person closing a ticket or opening it again.
@@ -143,6 +147,7 @@ pub const AGENTICFF_TICKET_CHANGE: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: OWN,
+    gate: None,
 };
 
 /// Every endpoint of the app's AgenticFF, for the API's list and its generated client.

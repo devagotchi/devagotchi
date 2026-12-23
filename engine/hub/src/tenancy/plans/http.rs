@@ -29,6 +29,7 @@ pub const TENANCY_PLANS_GET: Endpoint = Endpoint {
     output: "PlansAnswer",
     refusals: &["not_found", "not_from_this_hub", "not_permitted"],
     ai: Ai::PersonOnly(PLANS_ONLY),
+    gate: None,
 };
 
 /// `tenancy_plans_set`: the whole list, in order. `plans:manage` only.
@@ -46,6 +47,7 @@ pub const TENANCY_PLANS_SET: Endpoint = Endpoint {
         "invalid_grant",
     ],
     ai: Ai::PersonOnly(PLANS_ONLY),
+    gate: None,
 };
 
 fn answer(state: &AppState, can_change: bool) -> Response {

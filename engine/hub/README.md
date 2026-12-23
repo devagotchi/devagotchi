@@ -293,8 +293,9 @@ machine quota; for `usernames`, one). A card does not list a limit of `0`.
 `"default": true` marks the plan a new tenant starts on (else the first). A plan's `price` is
 text, never computed; there is no billing. `content/landing.json` `plans.limits` says how each
 limit reads, there and in the hub's refusals. The built-in site ships the Free plan only (D21)
-with the Plans section off. `early_access.mode` is `open` or `early_access` (its note and
-button then show under the plans): see "Early access and plans" below. `links.plans`, when
+with the Plans section off. `early_access`'s note and button show under the plans while new
+people wait or need an invite; who may sign up is the hub's flag, not the site's: see "Early
+access and plans" below. `links.plans`, when
 given, is where a refusal points for the plans; otherwise the landing page's `/#plans`.
 
 **Assets** are served from the hub at `/assets/<name>?v=<hash>`, the first 16 hex digits of
@@ -658,9 +659,11 @@ gets an account and a tenant (`t-<uuid>`) of their own, made on the spot:
   organisation's) is held to the same list, and an email is never a name: a sign-in that gives
   no name leaves the account "Your account" until its person names it (migration 0054 renamed
   the accounts an email named).
-- **Early access and plans** (`tenancy/access/`, `tenancy/gate.rs`). The site's
-  `early_access.mode` decides whether a new tenant is let in at once (`open`) or waits
-  (`early_access`). A waiting tenant's account is made and secured exactly as above, and its
+- **Early access and plans** (`tenancy/access/`, `tenancy/gate.rs`). The ops flag
+  `tenancy.sign_up` (`tenancy::access::Admission`, ADR 0027) decides whether a new tenant is let
+  in at once (`open`), waits (`waiting_list`), needs an invite (`invite_only`, how the hosted
+  service's builds start) or cannot sign up (`nobody`, a self-hosted hub); Cloud Admin ›
+  Sign-ups sets it. A waiting tenant's account is made and secured exactly as above, and its
   AI connects and asks `whoami` (`access: waiting`, `waiting_since`, `access_note`); every
   other tool answers with the site's one message (`content/messages.json` `access.waiting`:
   since when, that an email comes when they are in, their account page) instead of acting,
@@ -668,7 +671,7 @@ gets an account and a tenant (`t-<uuid>`) of their own, made on the spot:
   same. An operator lets people in on `/operator` (below); each admission and
   plan change is on the tenant's chain and the home tenant's, the operator as actor, and a
   tenant with a verified email gets the "you're in" email when `auth.email` can send it.
-  Switching `early_access` to `open` lets each waiting tenant in on its next request
+  Switching the waiting list to `open` lets each waiting tenant in on its next request
   (`open sign-up`); switching back never puts anyone back. The home tenant, and every tenant
   from before early access, is in. Each tenant has a plan id (`tenancy_access`, migration
   0008, under row-level security like its other rows); a plan the site no longer lists reads
@@ -676,9 +679,8 @@ gets an account and a tenant (`t-<uuid>`) of their own, made on the spot:
   limit is refused with `plan_limit`, naming the plan, the limit and the count and pointing
   to the plans.
 - **The operator page** (`/operator`, `web/operator.rs`): served only to the hub's owner,
-  signed in, on a hosted hub; anyone else gets the 404 an unknown path gets. It says what
-  `early_access.mode` is and how to change it (edit `site.json`, then
-  `hub-up.sh --site DIR --site-only`; the mode is never a switch on the page). The waiting
+  signed in, on a hosted hub; anyone else gets the 404 an unknown path gets. It says who may
+  sign up now and where to change it (Cloud Admin › Sign-ups; never a switch on this page). The waiting
   list shows each tenant's joining, sign-ins, whether it is secured, the AI app that made it
   and its last activity: check any number, pick each one's plan on its row, and one button
   lets them in. The list of those let in shows each one's plan (changed on its row), its use

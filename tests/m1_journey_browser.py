@@ -282,7 +282,7 @@ class Bare:
             "brokers": [],
             "grants": [],
         }))
-        self.env = {**os.environ, "DEVAGOTCHI_HUB_SIGN_UP_START": "closed",
+        self.env = {**os.environ, "DEVAGOTCHI_HUB_SIGN_UP_START": "invite_only",
                     "DEVAGOTCHI_HUB_TENANCY": "", "DEVAGOTCHI_HUB_OPERATORS": "",
                     "DEVAGOTCHI_HUB_TENANCY_DOMAINS": ""}
         self.hub = serve(devagotchi, self.state, self.config, self.work / "hub.log", self.env)

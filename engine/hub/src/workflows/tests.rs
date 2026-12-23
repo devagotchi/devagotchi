@@ -1277,11 +1277,10 @@ async fn a_plans_machine_limit_is_said_plainly_to_the_ai_and_on_the_page() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_waiting_tenant_gets_the_early_access_message() {
     let hub = or_skip!(hosted_with(None, |dir, _| {
-        let site = site_dir(dir, |value| {
-            value["early_access"] = json!({ "mode": "early_access" })
-        });
+        let site = site_dir(dir, |_| {});
         json!({ "downloads": dist(dir).to_string_lossy(), "site": { "dir": site.to_string_lossy() } })
     }));
+    hub.sign_up("waiting_list").await;
     let mut person = hub.first_connect("Claude").await;
     let whoami = structured(&hub, &mut person, "whoami", json!({})).await;
     let expected = json!({ "code": "early_access", "message": whoami["access_note"] });
@@ -1305,11 +1304,6 @@ async fn a_neutral_sites_workflow_pages_name_only_that_site() {
     let hub = or_skip!(hosted_with(None, move |dir, _| {
         let site = dir.join("neutral");
         crate::site::tests::copy(&neutral, &site);
-        let path = site.join("site.json");
-        let mut value: Value =
-            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        value["early_access"] = json!({ "mode": "open" });
-        std::fs::write(&path, value.to_string()).unwrap();
         json!({ "downloads": dist(dir).to_string_lossy(), "site": { "dir": site.to_string_lossy() } })
     }));
     let mut person = hub.first_connect("Claude").await;

@@ -100,6 +100,7 @@ pub(crate) async fn configured_accounts(
         .with_tokens(config.token_config())
         .with_tenancy(config.tenancy.clone(), config.operators.clone())
         .with_live(config.live_handle())
+        .with_flags(config.flags().clone())
         .with_site(config.site_cell(), &config.public_url)
         .with_analytics(config.hosting().counts_for_operator())
         .with_extensions(config.extensions.clone());

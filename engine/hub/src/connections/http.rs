@@ -56,6 +56,7 @@ pub const CONNECTIONS_LIST: Endpoint = Endpoint {
     ai: Ai::Later(
         "agenticff-factory-flow.md F3b: the `connections` tool lists the same connections in another shape (`ConnectionsView`); F3 joins an endpoint to its tool",
     ),
+    gate: None,
 };
 
 /// `connections_add`: connect a service, its key checked first. The same action as the MCP
@@ -96,6 +97,7 @@ pub const CONNECTIONS_ADD: Endpoint = Endpoint {
         effect: Effect::Write,
         anchor: "connections.add.submit",
     }),
+    gate: None,
 };
 
 /// `connections_remove`: end a connection.
@@ -114,6 +116,7 @@ pub const CONNECTIONS_REMOVE: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: Ai::Later("agenticff-factory-flow.md F3b: an AI may end a connection; no tool does yet"),
+    gate: None,
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

@@ -263,6 +263,8 @@ export type InvitesAnswer = {
 export type OfferState = 
 /**  This hub does not give it. */
 "not_offered" | 
+/**  The hub gives it, and it is not finished for this hub yet (its release flag is off). */
+"not_available" | 
 /**  The space's plan does not include it: `plans` says where the plans are. */
 "paid" | 
 /**  The space may take it. */
@@ -400,8 +402,8 @@ export type SignInOffered = {
 };
 
 /**
- *  `POST /api/v1/tenancy/sign-up`: who gets in, `open` (at once) or `early_access` (when an
- *  operator lets them in). Kept in Postgres (`hub_settings`, `tenancy.sign_up`).
+ *  `POST /api/v1/tenancy/sign-up`: who gets in, `open` (at once), `early_access` (when an operator
+ *  lets them in) or `closed` (only with an invite). Kept as the flag `tenancy.sign_up`.
  */
 export type SignUpSet = {
 	mode: string,
@@ -593,32 +595,36 @@ export const tenancyDomainAdd: Endpoint<DomainAdd, AddressChanged> = {
   name: "tenancy_domain_add",
   method: "POST",
   path: "/api/v1/tenancy/address/domains",
-  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_is_the_service", "domain_is_an_address", "domain_added", "domain_waiting", "plan_limit", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_available", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_is_the_service", "domain_is_an_address", "domain_added", "domain_waiting", "plan_limit", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the space's own address and its DNS: its person chooses them, signed in on its page" },
+  flag: "tenancy.own_domains",
 };
 /** `POST /api/v1/tenancy/address/domains/check` */
 export const tenancyDomainCheck: Endpoint<DomainNamed, AddressChanged> = {
   name: "tenancy_domain_check",
   method: "POST",
   path: "/api/v1/tenancy/address/domains/check",
-  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_available", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "issuer_unavailable"],
   ai: { kind: "later", why: "poam.md 97: an AI may read and check its person's own address and domain; no tool does yet" },
+  flag: "tenancy.own_domains",
 };
 /** `POST /api/v1/tenancy/address/domains/set` */
 export const tenancyDomainSet: Endpoint<DomainSet, AddressChanged> = {
   name: "tenancy_domain_set",
   method: "POST",
   path: "/api/v1/tenancy/address/domains/set",
-  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "connection_not_found", "connection_key", "dns_not_supported", "dns_no_zone", "dns_refused", "dns_failed", "records_in_the_way", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_available", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "connection_not_found", "connection_key", "dns_not_supported", "dns_no_zone", "dns_refused", "dns_failed", "records_in_the_way", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the space's own address and its DNS: its person chooses them, signed in on its page" },
+  flag: "tenancy.own_domains",
 };
 /** `POST /api/v1/tenancy/address/domains/remove` */
 export const tenancyDomainRemove: Endpoint<DomainNamed, AddressChanged> = {
   name: "tenancy_domain_remove",
   method: "POST",
   path: "/api/v1/tenancy/address/domains/remove",
-  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_available", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the space's own address and its DNS: its person chooses them, signed in on its page" },
+  flag: "tenancy.own_domains",
 };
 /** `GET /api/v1/tenancy/invites` */
 export const tenancyInvitesList: Endpoint<void, InvitesAnswer> = {

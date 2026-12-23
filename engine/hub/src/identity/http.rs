@@ -57,6 +57,7 @@ pub const IDENTITY_CONSENT_GET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: Ai::PersonOnly("consent: only the person lets an AI app act for them"),
+    gate: None,
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
@@ -99,6 +100,7 @@ pub const IDENTITY_SESSION_GET: Endpoint = Endpoint {
     output: "SessionAnswer",
     refusals: &[],
     ai: Ai::PersonOnly("sign-in: it says who the browser itself is signed in as"),
+    gate: None,
 };
 
 /// [`IDENTITY_SESSION_GET`]. Signed out is an answer, not a refusal: the shell shows sign-in.
@@ -280,6 +282,7 @@ pub const IDENTITY_MOVE_GUEST_PREVIEW: Endpoint = Endpoint {
     output: "MoveGuestPreview",
     refusals: MOVE_REFUSALS,
     ai: Ai::PersonOnly("sign-in: it shows the move the browser's own sign-in proved"),
+    gate: None,
 };
 
 /// `identity_move_guest_confirm`: move it, with an answer for every clash, in one transaction;
@@ -295,6 +298,7 @@ pub const IDENTITY_MOVE_GUEST_CONFIRM: Endpoint = Endpoint {
     ai: Ai::PersonOnly(
         "sign-in: it moves the guest into the account the browser's own sign-in proved",
     ),
+    gate: None,
 };
 
 /// What the move answers with, each with its `next` ([`move_refused`]).

@@ -89,6 +89,13 @@ pub async fn subscribe(
     if !state.hub.may_approve(&subject) {
         return plain(StatusCode::FORBIDDEN, "not_a_person");
     }
+    // As `notify_push_subscribe`: behind `notify.push`.
+    if !crate::flags::http::on(&state, super::model::PUSH.key, Some(&subject)) {
+        return plain(
+            StatusCode::NOT_FOUND,
+            devagotchi_contracts::GateRefusal::NotAvailable.code(),
+        );
+    }
     match save(&state, &subject.id, &sub).await {
         Ok(()) => (StatusCode::NO_CONTENT, ()).into_response(),
         Err(response) => response,

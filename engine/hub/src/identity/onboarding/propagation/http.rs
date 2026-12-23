@@ -36,6 +36,7 @@ pub const IDENTITY_PROPAGATION_GET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: AI,
+    gate: None,
 };
 
 /// `identity_propagation_set`.
@@ -54,6 +55,7 @@ pub const IDENTITY_PROPAGATION_SET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: AI,
+    gate: None,
 };
 
 /// The signed-in person, or the refusal.

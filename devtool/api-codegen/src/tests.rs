@@ -13,9 +13,48 @@ fn the_generated_client_is_the_one_the_rust_makes() {
     );
 }
 
+/// The gates' refusal codes are generated once, beside the domains' files, as the contracts declare
+/// them (ADR 0027 point 1); a gated endpoint's constant carries its flag.
+#[test]
+fn the_gates_codes_are_the_contracts_and_a_gated_endpoint_says_its_flag() {
+    let files = generate().unwrap();
+    let gates = files
+        .iter()
+        .find(|file| file.path.ends_with("gates.ts"))
+        .expect("gates.ts");
+    assert!(gates.text.starts_with(HEADER));
+    for refusal in devagotchi_contracts::GateRefusal::ALL {
+        assert!(
+            gates.text.contains(&format!(
+                "export const {} = \"{}\";",
+                refusal.code().to_ascii_uppercase(),
+                refusal.code()
+            )),
+            "{}",
+            refusal.code()
+        );
+    }
+    for endpoint in devagotchi_hub::api::endpoints() {
+        let Some(flag) = endpoint.flag() else {
+            continue;
+        };
+        assert!(
+            files
+                .iter()
+                .any(|file| file.text.contains(&format!("  flag: \"{flag}\",\n"))),
+            "{} carries its flag",
+            endpoint.name
+        );
+    }
+}
+
 #[test]
 fn every_domain_has_one_file_with_every_endpoint_typed() {
-    let files = generate().unwrap();
+    let files: Vec<Generated> = generate()
+        .unwrap()
+        .into_iter()
+        .filter(|file| !file.path.ends_with("gates.ts"))
+        .collect();
     let domains = devagotchi_hub::api::domains();
     assert_eq!(files.len(), domains.len());
     for ((domain, endpoints), file) in domains.iter().zip(&files) {
@@ -80,6 +119,7 @@ const STAND_IN: Endpoint = Endpoint {
         effect: Effect::Write,
         anchor: "fixture.add.name",
     }),
+    gate: None,
 };
 
 fn fixture_schemas() -> Schemas {

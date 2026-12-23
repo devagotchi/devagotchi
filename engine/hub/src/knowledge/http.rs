@@ -23,6 +23,7 @@ pub const KNOWLEDGE_LIST: Endpoint = Endpoint {
     ai: Ai::Later(
         "agenticff-factory-flow.md F3b: an AI may read the site's knowledge; no tool lists it yet",
     ),
+    gate: None,
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

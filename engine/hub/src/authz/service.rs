@@ -106,6 +106,24 @@ impl Authz {
         })
     }
 
+    /// The roles `account` holds now, by id: what a flag's evaluation context names
+    /// (`crate::flags`).
+    pub fn roles_of(&self, account: &str) -> Vec<String> {
+        let now = now_secs();
+        self.held
+            .read()
+            .expect("authz lock")
+            .get(account)
+            .map(|grants| {
+                grants
+                    .iter()
+                    .filter(|(_, until)| until.is_none_or(|until| until > now))
+                    .map(|(role, _)| role.clone())
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
     /// `role`'s permissions, if there is such a role.
     pub fn permissions_of(&self, role: &str) -> Option<BTreeSet<Permission>> {
         self.roles.read().expect("authz lock").get(role).cloned()

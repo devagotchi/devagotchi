@@ -47,6 +47,8 @@ export const content = {
     title: "Your own domain",
     intro: "Use a domain you own, like example.com.",
     paid: "Your own domain comes with a paid plan.",
+    notAvailable: "Not available here yet",
+    notAvailableBody: "A domain of your own is still being finished for this service. Your addresses above work as they are.",
     full: (limit: number) =>
       limit === 1 ? "Your plan holds one domain, and it is in use." : `Your plan holds ${limit} domains, and they are in use.`,
     plans: "See the plans",
@@ -92,6 +94,7 @@ export const content = {
   } satisfies Record<RecordState, string>,
   offers: {
     not_offered: "",
+    not_available: "Not available yet",
     paid: "Comes with a paid plan",
     open: "",
     full: "All your plan holds",
@@ -102,6 +105,7 @@ export const content = {
     not_from_this_hub: { title: "Only this page changes your address", action: "Open this page again" },
     sign_in_required: { title: "Sign in to see your address", action: "Sign in" },
     no_addresses: { title: "Spaces here have no address of their own", action: "Go home" },
+    not_available: { title: "A domain of your own is not available here yet", action: "Go home" },
     issuer_unavailable: { title: "This could not be done just now", action: "Try again" },
     invalid_request: { title: "That was not understood", action: "Try again" },
     invalid_name: { title: "That username can't be yours" },

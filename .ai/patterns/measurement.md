@@ -57,9 +57,22 @@ B05, W01 to W15). Checked against the code on 2026-12-18.
 | **Evaluated in one place** (`flags::Flags::get(key, context)`), and given to the signed-in UI for its own context only | No flag read differently in two places |
 | **Tested both ways**: each flag has a test with it on and one with it off | Both branches stay working until the flag goes |
 
-Today: no flag mechanism exists. Hub settings (`hub_settings`, `/admin`) and deploy-time switches
-(`DEVAGOTCHI_HUB_ANALYTICS`, `DEVAGOTCHI_TELEMETRY`, `DEVAGOTCHI_LOG`) do part of the job without
-targeting, expiry or one evaluation path.
+How flags sit beside permissions and plans, and the refusal each gate answers, is
+[ADR 0027](../decisions/0027-who-may-what-is-on-what-the-plan-includes-and-what-we-learn.md)
+point 1. Built (F1, 0027-a and -b): the hub's `flags` domain (`engine/hub/src/flags/`): each flag
+declared by its owner's `model.rs` (`pub const FLAGS`), the rules staff set in `flags_rules`
+(changed only through settings' save path, `settings:manage`, `flags_set`; each change
+`flags.changed` on the home tenant's chain and announced on `devagotchi_flags_changed`, which every
+hub process listens to), one evaluator `Flags::get` answering OpenFeature's evaluation details, an
+endpoint's `flag` declared on its `Endpoint` and refused `not_available` or `turned_off` after its
+permission, and `flags::tests::release` failing a release flag past its last day. The flags and
+their defaults are listed in [docs/roles-and-permissions.md](../../docs/roles-and-permissions.md).
+The first ops flag is who may sign up, `tenancy.sign_up` (`nobody`, `invite_only`, `waiting_list`,
+`open`; read through `tenancy::access::Admission`), which replaced the setting of that key and the
+site file's `early_access.mode`. Not yet: the evaluation context's targeting key (the analytics
+id, 0027-d), the UI given its flags in the one answer (0027-c), Settings › Flags (F3), the
+diagnostic levels as ops flags (F2). Hub settings (`hub_settings`, `/admin`) and deploy-time
+switches (`DEVAGOTCHI_HUB_ANALYTICS`, `DEVAGOTCHI_TELEMETRY`, `DEVAGOTCHI_LOG`) still do the rest.
 
 ## The signals
 

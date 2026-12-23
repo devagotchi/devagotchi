@@ -5,6 +5,19 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::flags::model::{Flag, release};
+
+/// Phone notifications, off on the hosted service until a push is proven on a real phone
+/// (POA&M 14): the opt-in's endpoints answer `not_available`, and the app says so.
+pub const PUSH: Flag = release(
+    "notify.push",
+    "Phone notifications: turning them on for a device, and a test approval.",
+    "Phone notifications are not available on this hub yet. What waits for you is on Asks.",
+);
+
+/// The flags notify declares (`crate::flags`).
+pub const FLAGS: &[Flag] = &[PUSH];
+
 /// `GET /api/v1/notify/push`: what the person's browser needs to turn notifications on.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]

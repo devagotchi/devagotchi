@@ -47,8 +47,7 @@ fn copy(from: &Path, to: &Path) {
     }
 }
 
-fn early_access_with_plans(value: &mut Value) {
-    value["early_access"] = json!({ "mode": "early_access" });
+fn with_plans(value: &mut Value) {
     value["plans"] = json!([
         { "id": "free", "name": "Free", "price": "Free", "default": true,
           "limits": { "projects": 1, "machines": 2 } },
@@ -57,15 +56,18 @@ fn early_access_with_plans(value: &mut Value) {
     ]);
 }
 
+/// A hosted hub run by `github:42`, its site's two plans, new tenants on its waiting list.
 pub(crate) async fn hub_on(store: Option<&str>, base: Option<&'static Path>) -> Option<Hosted> {
-    hosted_with(store, move |dir, _| {
-        let site = site_dir(dir, base, early_access_with_plans);
+    let hub = hosted_with(store, move |dir, _| {
+        let site = site_dir(dir, base, with_plans);
         json!({
             "site": { "dir": site.to_string_lossy() },
             "operators": ["github:42"]
         })
     })
-    .await
+    .await?;
+    hub.sign_up("waiting_list").await;
+    Some(hub)
 }
 
 /// The operator signed in, as their browser's cookie.
@@ -162,7 +164,7 @@ async fn operator_page(hub: Hosted) {
     for expected in [
         "<h1>Operator</h1>",
         "Sign-up is <strong>early access</strong>",
-        "<code>hub-up.sh --site DIR --site-only</code>",
+        "choose who may sign up in Cloud Admin › Sign-ups",
         "Waiting to be let in (1)",
         &format!("<code>{tenant}</code>"),
         &format!("name=\"tenant\" value=\"{tenant}\""),

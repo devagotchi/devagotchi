@@ -6,38 +6,58 @@
 use serde_json::json;
 
 use super::{code, get, person, post};
-use crate::site::SignUp;
-use crate::tenancy::access::Admission;
+use crate::flags::model::{Rule, Value};
+use crate::flags::service::Flags;
+use crate::tenancy::access::{Admission, model::SIGN_UP};
 use crate::tenancy::tests::tenants::{Hosted, hosted_with};
+use devagotchi_contracts::Edition;
 
-#[test]
-fn a_hub_that_takes_no_strangers_has_no_sign_up_whatever_the_rule_says() {
-    for rule in [SignUp::Open, SignUp::EarlyAccess, SignUp::Closed] {
-        assert_eq!(Admission::from_parts(false, rule), Admission::Nobody);
+#[tokio::test]
+async fn a_hub_that_takes_no_strangers_has_no_sign_up_whatever_the_flag_says() {
+    let flags = Flags::default();
+    for edition in [Edition::Hosted, Edition::SelfHosted] {
+        assert_eq!(
+            Admission::from_flag(false, &flags, edition),
+            Admission::Nobody
+        );
     }
     assert_eq!(Admission::Nobody.as_str(), "none");
     assert!(!Admission::Nobody.takes_sign_ups());
 }
 
 #[test]
-fn closed_sign_ups_are_invite_only_and_the_others_take_anyone() {
-    let invite = Admission::from_parts(true, SignUp::Closed);
+fn invite_only_is_closed_to_the_pages_and_the_others_take_anyone() {
+    let invite = Admission::from_value("invite_only").unwrap();
     assert_eq!((invite, invite.as_str()), (Admission::InviteOnly, "closed"));
     assert!(invite.takes_sign_ups() && invite.needs_invite());
-    for (rule, admission) in [
-        (SignUp::EarlyAccess, Admission::WaitingList),
-        (SignUp::Open, Admission::Open),
+    for (value, word, admission) in [
+        ("waiting_list", "early_access", Admission::WaitingList),
+        ("open", "open", Admission::Open),
     ] {
-        let found = Admission::from_parts(true, rule);
-        assert_eq!((found, found.as_str()), (admission, rule.as_str()));
+        let found = Admission::from_value(value).unwrap();
+        assert_eq!((found, found.as_str()), (admission, word));
+        assert_eq!(Admission::from_word(word), Some(found));
         assert!(found.takes_sign_ups() && !found.needs_invite());
     }
+    assert_eq!(
+        Admission::from_value("closed"),
+        None,
+        "the flag's words only"
+    );
 }
 
-fn set_rule(hub: &Hosted, rule: &str) {
-    let mut live = hub.config.live();
-    live.sign_up = rule.into();
-    hub.config.live_handle().replace(live);
+/// Who may sign up, by the word the pages say it with (`Admission::as_str`): the flag set so.
+async fn set_rule(hub: &Hosted, word: &str) {
+    let rule = Admission::from_word(word).unwrap();
+    let rules = [Rule {
+        when: Vec::new(),
+        value: Value::Text(rule.value().into()),
+    }];
+    hub.config
+        .flags()
+        .set("server", SIGN_UP.key, &rules)
+        .await
+        .unwrap();
 }
 
 async fn page(hub: &Hosted, path: &str) -> (u16, String) {
@@ -58,7 +78,7 @@ async fn every_page_offers_a_sign_up_only_as_the_engine_takes_it() {
 
     // Invite only: "Have an invite?", which opens the app's page with its code field, on an AI
     // app's way back too; this page's own form refuses; the landing's buttons say the same.
-    set_rule(&hub, "closed");
+    set_rule(&hub, "closed").await;
     let (_, login) = page(&hub, "/auth/login").await;
     assert!(login.contains(">Have an invite?</a>"), "{login}");
     assert!(!login.contains(">Sign up</a>"), "{login}");
@@ -103,7 +123,7 @@ async fn every_page_offers_a_sign_up_only_as_the_engine_takes_it() {
     assert_eq!(card.body["sign_up"], "closed");
 
     // A waiting list: "Sign up" on this page's form; the landing asks to join the list.
-    set_rule(&hub, "early_access");
+    set_rule(&hub, "early_access").await;
     let (_, login) = page(&hub, "/auth/login").await;
     assert!(
         login.contains(">Sign up</a>") && !login.contains("Have an invite?"),
@@ -113,7 +133,7 @@ async fn every_page_offers_a_sign_up_only_as_the_engine_takes_it() {
     assert!(landing.contains(">Join the waiting list</a>"), "{landing}");
 
     // Open: "Sign up"; a sign-up alone is the app's page, one on an AI app's way back this form.
-    set_rule(&hub, "open");
+    set_rule(&hub, "open").await;
     let (_, login) = page(&hub, "/auth/login").await;
     assert!(login.contains(">Sign up</a>"), "{login}");
     let alone = hub.get("/auth/login?tab=up", None).await;
@@ -138,7 +158,7 @@ async fn every_page_offers_a_sign_up_only_as_the_engine_takes_it() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn an_invited_sign_up_goes_on_where_the_ai_apps_way_back_goes() {
     let hub = or_skip!(hosted_with(None, |_, _| json!({})));
-    set_rule(&hub, "open");
+    set_rule(&hub, "open").await;
     let back = "/oauth/authorize?client_id=c&state=s1";
     let made = post(
         &hub,

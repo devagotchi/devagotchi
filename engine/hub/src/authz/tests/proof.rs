@@ -10,10 +10,15 @@
 //! it (`invalid_request`, an answer, a refusal of its own); a refused caller is answered by the
 //! gate: signed out `401` (or sent to sign in), not on the staff `404 not_found`, staff without
 //! the permission `403 not_permitted`.
+//!
+//! The flagged endpoints are called both ways (ADR 0027 point 1): with their flags on (the test
+//! hub's build is a development one, where every release flag is on) as above, and with each flag
+//! turned off by staff's rule, when whoever the permission lets in is answered the flag's refusal
+//! and everyone else the permission's.
 
 use std::collections::BTreeSet;
 
-use devagotchi_contracts::{Endpoint, HttpMethod};
+use devagotchi_contracts::{Endpoint, GateRefusal, HttpMethod};
 use reqwest::header;
 use serde_json::{Value, json};
 
@@ -48,6 +53,18 @@ fn every_endpoint_has_a_decision_and_every_decision_an_endpoint() {
         gone.is_empty(),
         "the matrix names endpoints the hub does not serve: {gone:?}"
     );
+    // The gates after the permission: the matrix's decision is the endpoint's declaration.
+    for row in TABLE {
+        let endpoint = crate::api::endpoints()
+            .find(|endpoint| endpoint.name == row.endpoint)
+            .unwrap();
+        assert_eq!(
+            (endpoint.flag(), endpoint.entitlement()),
+            (row.flag, row.entitlement),
+            "{}: the matrix's flag and entitlement are not the ones its endpoint declares",
+            row.endpoint
+        );
+    }
 }
 
 #[test]
@@ -144,6 +161,25 @@ async fn call(hub: &Hosted, endpoint: &Endpoint, cookie: Option<&str>) -> (u16, 
     (status, code)
 }
 
+/// Each caller of the matrix, signed in as `hub` serves them.
+async fn callers(hub: &Hosted) -> Vec<(Caller, Option<String>)> {
+    let owner = operator_cookie(hub).await;
+    let mut cookies: Vec<(Caller, Option<String>)> = Vec::new();
+    for caller in Caller::all() {
+        let cookie = match caller {
+            Caller::SignedOut => None,
+            Caller::Customer => Some(person(hub, "customer@example.com", None).await.1),
+            Caller::Role(role) => {
+                let email = format!("{}@example.com", role.id);
+                Some(person(hub, &email, Some(role.id)).await.1)
+            }
+            Caller::Owner => Some(owner.clone()),
+        };
+        cookies.push((caller, cookie));
+    }
+    cookies
+}
+
 /// Whether an answer is the gate's refusal.
 fn refused(status: u16, code: &str) -> bool {
     status == 401
@@ -157,20 +193,7 @@ async fn the_hub_answers_every_endpoint_as_the_matrix_says_for_every_caller() {
     let Some(hub) = hub_on(None, None).await else {
         return;
     };
-    let owner = operator_cookie(&hub).await;
-    let mut cookies: Vec<(Caller, Option<String>)> = Vec::new();
-    for caller in Caller::all() {
-        let cookie = match caller {
-            Caller::SignedOut => None,
-            Caller::Customer => Some(person(&hub, "customer@example.com", None).await.1),
-            Caller::Role(role) => {
-                let email = format!("{}@example.com", role.id);
-                Some(person(&hub, &email, Some(role.id)).await.1)
-            }
-            Caller::Owner => Some(owner.clone()),
-        };
-        cookies.push((caller, cookie));
-    }
+    let cookies = callers(&hub).await;
     // What ends the caller's other sessions (the panel's among them) is called last, so every
     // other endpoint sees the caller as signed in.
     const ENDS_SESSIONS: &[&str] = &["identity_sessions_end_others", "identity_session_end"];
@@ -203,6 +226,80 @@ async fn the_hub_answers_every_endpoint_as_the_matrix_says_for_every_caller() {
         wrong.join("\n")
     );
     assert_eq!(calls, TABLE.len() * cookies.len());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn with_its_flag_off_a_flagged_endpoint_refuses_whoever_may_call_it_and_only_them() {
+    let Some(hub) = hub_on(None, None).await else {
+        return;
+    };
+    let cookies = callers(&hub).await;
+    let flagged: Vec<&super::matrix::Row> = TABLE.iter().filter(|row| row.flag.is_some()).collect();
+    assert!(!flagged.is_empty(), "no endpoint is behind a flag");
+    let keys: BTreeSet<&str> = flagged.iter().filter_map(|row| row.flag).collect();
+    let off = [crate::flags::model::Rule {
+        when: Vec::new(),
+        value: crate::flags::model::Value::Bool(false),
+    }];
+    for key in &keys {
+        hub.config.flags().set("server", key, &off).await.unwrap();
+    }
+    let mut wrong = Vec::new();
+    for (caller, cookie) in &cookies {
+        for row in &flagged {
+            let endpoint = crate::api::endpoints()
+                .find(|endpoint| endpoint.name == row.endpoint)
+                .unwrap();
+            let flag = crate::flags::model::find(row.flag.unwrap()).unwrap();
+            let gate = match flag.kind {
+                crate::flags::model::Kind::Release { .. } => GateRefusal::NotAvailable,
+                crate::flags::model::Kind::Ops => GateRefusal::TurnedOff,
+            };
+            let (status, code) = call(&hub, endpoint, cookie.as_deref()).await;
+            let fine = if caller.may(row.who) {
+                status == gate.status() && code == gate.code()
+            } else {
+                refused(status, &code)
+            };
+            if !fine {
+                wrong.push(format!(
+                    "{:<32} {:<11} expected {:<13} got {status} {code}",
+                    row.endpoint,
+                    caller.label(),
+                    if caller.may(row.who) {
+                        gate.code()
+                    } else {
+                        "refused"
+                    },
+                ));
+            }
+        }
+    }
+    // And on again: the flags back to what they ship with, the endpoints as the matrix says.
+    for key in &keys {
+        hub.config.flags().set("server", key, &[]).await.unwrap();
+    }
+    for (caller, cookie) in &cookies {
+        for row in &flagged {
+            let endpoint = crate::api::endpoints()
+                .find(|endpoint| endpoint.name == row.endpoint)
+                .unwrap();
+            let (status, code) = call(&hub, endpoint, cookie.as_deref()).await;
+            if refused(status, &code) == caller.may(row.who) || code == "not_available" {
+                wrong.push(format!(
+                    "{:<32} {:<11} on again, got {status} {code}",
+                    row.endpoint,
+                    caller.label()
+                ));
+            }
+        }
+    }
+    assert!(
+        wrong.is_empty(),
+        "{} flagged calls disagree with the matrix:\n{}",
+        wrong.len(),
+        wrong.join("\n")
+    );
 }
 
 const OWNER: &str = "acct_oooooooooooooooooooooooooo";

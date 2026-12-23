@@ -48,6 +48,7 @@ pub const TENANCY_CONSOLE_GET: Endpoint = Endpoint {
     output: "ConsoleAnswer",
     refusals: CONSOLE_REFUSALS,
     ai: Ai::PersonOnly(STAFF_ONLY),
+    gate: None,
 };
 
 /// `tenancy_admit`: let waiting customers in, on a plan. An operator only.
@@ -59,6 +60,7 @@ pub const TENANCY_ADMIT: Endpoint = Endpoint {
     output: "ConsoleAnswer",
     refusals: CONSOLE_REFUSALS,
     ai: Ai::PersonOnly(STAFF_ONLY),
+    gate: None,
 };
 
 /// `tenancy_plan_set`: put a customer on a plan, standard, comped or paid. An operator only.
@@ -70,10 +72,11 @@ pub const TENANCY_PLAN_SET: Endpoint = Endpoint {
     output: "ConsoleAnswer",
     refusals: CONSOLE_REFUSALS,
     ai: Ai::PersonOnly(STAFF_ONLY),
+    gate: None,
 };
 
-/// `tenancy_sign_up_set`: who gets in, open or early access, saved in Postgres. An operator
-/// only.
+/// `tenancy_sign_up_set`: who gets in, open, early access or invite only: the flag
+/// `tenancy.sign_up`, through settings' save path. `service:manage`.
 pub const TENANCY_SIGN_UP_SET: Endpoint = Endpoint {
     name: "tenancy_sign_up_set",
     method: HttpMethod::Post,
@@ -82,6 +85,7 @@ pub const TENANCY_SIGN_UP_SET: Endpoint = Endpoint {
     output: "ConsoleAnswer",
     refusals: CONSOLE_REFUSALS,
     ai: Ai::PersonOnly(STAFF_ONLY),
+    gate: None,
 };
 
 /// `tenancy_role_link_make`: a one-time link that gives a staff role. An operator only.
@@ -93,6 +97,7 @@ pub const TENANCY_ROLE_LINK_MAKE: Endpoint = Endpoint {
     output: "RoleLinkMade",
     refusals: CONSOLE_REFUSALS,
     ai: Ai::PersonOnly(STAFF_ONLY),
+    gate: None,
 };
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
@@ -172,7 +177,9 @@ pub(crate) async fn console_of(
         .collect();
     Ok(ConsoleAnswer {
         can_change,
-        sign_up: state.hub.config.sign_up().as_str().into(),
+        sign_up: crate::tenancy::access::Admission::of(&state.hub.config)
+            .as_str()
+            .into(),
         customers,
         plans,
     })
@@ -236,21 +243,31 @@ pub async fn tenancy_sign_up_set(
         Ok(input) => input,
         Err(rejection) => return invalid(rejection),
     };
-    let Some(hub) = &state.passkeys else {
+    if state.passkeys.is_none() {
         return crate::web::routes::unavailable();
-    };
-    if crate::site::SignUp::parse(&input.mode).is_none() {
+    }
+    use crate::tenancy::access::{Admission, model::SIGN_UP};
+    let Some(rule) = Admission::from_word(&input.mode).filter(|rule| rule.takes_sign_ups()) else {
         return refused_by_store(&devagotchi_contracts::BridgeError::new(
             "invalid_grant",
             "who gets in is open, early_access or closed",
         ));
-    }
-    let accounts = hub.accounts();
-    let change = [("tenancy.sign_up".to_string(), input.mode)];
-    if let Err(error) = accounts.save_hub_settings(&me.id, &change).await {
-        return refused_by_store(&error);
-    }
-    if let Err(error) = crate::settings::store::apply_saved(&state.hub.config, accounts).await {
+    };
+    // The flag `tenancy.sign_up` for everyone, through settings' one save path (on the chain).
+    let rules = [crate::flags::model::Rule {
+        when: Vec::new(),
+        value: crate::flags::model::Value::Text(rule.value().into()),
+    }];
+    if let Err(refused) =
+        crate::settings::service::save_flag(&state, &me.id, SIGN_UP.key, &rules).await
+    {
+        let error = match refused {
+            crate::flags::service::Refused::Store(error) => error,
+            crate::flags::service::Refused::Unknown(why)
+            | crate::flags::service::Refused::Invalid(why) => {
+                devagotchi_contracts::BridgeError::new("invalid_grant", why)
+            }
+        };
         return refused_by_store(&error);
     }
     console(&state, &me).await

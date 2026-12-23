@@ -54,6 +54,7 @@ export const content = {
     not_from_this_hub: "Open this from the hub's own page",
     sign_in_required: "Sign in first",
     not_a_person: "Only your own account gets notifications",
+    not_available: "Not available yet",
     issuer_unavailable: "The hub could not answer just now",
     invalid_request: "The hub could not read what this browser sent",
     push_not_set_up: "This hub sends no notifications",

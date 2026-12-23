@@ -36,6 +36,19 @@ exemplar is the client catalog: `engine/connectors/src/model.rs` (`ConnectorsAns
 - A 64-bit integer does not cross to the UI as a number by accident: specta refuses it, and a
   field that is safe as one says so with `#[specta(type = specta_typescript::Number)]`.
 
+## Gates after the permission
+
+An endpoint behind a feature flag or an entitlement says so on its declaration (`flag:
+Some(<domain>::model::<FLAG>.key)`, `entitlement`; `None` otherwise; ADR 0027 point 1). Its
+handler checks the permission first, then the flag (`crate::flags::http::gate`, after the
+caller is known), so a caller who may not learns nothing of what is on. Off, it answers the
+gate's refusal declared once in `devagotchi_contracts::GateRefusal` (`not_available` 404 for a
+release flag, `turned_off` 503 for an ops flag; `not_in_plan` and `plan_limit` 403 for an
+entitlement), and lists it in its `refusals`. The access matrix (`authz/tests/matrix.rs`) carries
+the same flag and entitlement for review, and its proof calls each flagged endpoint with its flag
+off too. The UI tells a gate's refusal from a failure with `ui/src/api/gate.ts` (codes generated
+into `generated/gates.ts`) and shows it as a plain state in the engine's words.
+
 ## How an AI may call it
 
 Every `Endpoint` says, in its `ai` ([agenticff-factory-flow.md](../areas/hub-agenticff/agenticff-factory-flow.md) §3):

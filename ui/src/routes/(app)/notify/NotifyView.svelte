@@ -6,6 +6,7 @@
   import Button from "#coldlight/primitives/Button/Button.svelte";
   import Card from "#coldlight/primitives/Card/Card.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
+  import { gateOf } from "../../../api/gate.ts";
   import { content as t } from "./content.ts";
   import type { NotifyState } from "./state.ts";
   import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
@@ -35,6 +36,9 @@
 <PageShell title={t.title} summary={t.summary} {nav} helpLabel={t.how} {help} width="reading">
   {#if view.kind === "loading"}
     <p class="intro" role="status">{t.loading}</p>
+  {:else if view.kind === "refused" && gateOf(view.error)}
+    <!-- Not on for this person (a flag the engine keeps): said plainly, in the engine's words. -->
+    <Notice tone="info" title={t.refusals[view.error.code] ?? t.refusedTitle}>{view.error.message}</Notice>
   {:else if view.kind === "refused"}
     <Notice tone="danger" title={t.refusals[view.error.code] ?? t.refusedTitle} live>
       {view.error.message}

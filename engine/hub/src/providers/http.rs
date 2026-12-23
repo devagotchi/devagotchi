@@ -48,6 +48,7 @@ pub const PROVIDERS_LIST: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: LATER,
+    gate: None,
 };
 
 /// `providers_connect`: an account at a provider, checked by it before anything is kept.
@@ -71,6 +72,7 @@ pub const PROVIDERS_CONNECT: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: LATER,
+    gate: None,
 };
 
 /// `providers_check`: ask the provider again whether an account's credentials work.
@@ -91,6 +93,7 @@ pub const PROVIDERS_CHECK: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: LATER,
+    gate: None,
 };
 
 /// `providers_use`: the account its kind uses.
@@ -109,6 +112,7 @@ pub const PROVIDERS_USE: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: LATER,
+    gate: None,
 };
 
 /// `providers_disconnect`: forget an account and its sealed secrets.
@@ -127,6 +131,7 @@ pub const PROVIDERS_DISCONNECT: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: LATER,
+    gate: None,
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

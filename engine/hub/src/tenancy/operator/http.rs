@@ -40,6 +40,7 @@ pub const TENANCY_USAGE_GET: Endpoint = Endpoint {
     output: "UsageAnswer",
     refusals: REFUSALS,
     ai: Ai::Later("poam.md 91: the operator's AI may read usage; no tool does yet"),
+    gate: None,
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

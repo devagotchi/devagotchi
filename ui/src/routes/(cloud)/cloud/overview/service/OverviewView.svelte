@@ -1,4 +1,4 @@
-<!-- OverviewView: Overview's Summary, the service at a glance, for its staff. How far setup is (to the Setup page) and who waits (to the waiting list) first, then customers (in, waiting, on a paid plan, comped), AI calls and failures over 7, 30 or 90 days, how the service runs, the plan mix, the busiest tools across every customer, and the most active customers. -->
+<!-- OverviewView: Overview's Summary, the service at a glance, for its staff. How far setup is (to the Setup page) and who waits (to the waiting list) first, then customers (in, waiting, on a paid plan, comped), AI calls and failures over 7, 30 or 90 days, how the service runs, the plan mix, the busiest tools across every customer, and the most active customers. The customers' tiles are drawn only with the console's answer and the usage's only with the usage's: a role holding one of them sees that one (Support has no usage; the engine answers it). -->
 <script lang="ts">
   import Button from "#coldlight/primitives/Button/Button.svelte";
   import Card from "#coldlight/primitives/Card/Card.svelte";
@@ -40,30 +40,32 @@
 
   const t = content.overview;
   const shown = $derived(view.kind === "shown" ? view : undefined);
-  const customers = $derived(shown?.console.customers ?? []);
+  const console = $derived(shown?.console);
+  const usage = $derived(shown?.usage);
+  const customers = $derived(console?.customers ?? []);
   const waiting = $derived(customers.filter((row) => row.waiting).length);
   const paid = $derived(customers.filter((row) => row.basis === "paid").length);
   const comped = $derived(customers.filter((row) => row.basis === "comped").length);
-  const active = $derived(shown?.usage.tenants.filter((tenant) => tenant.totals.calls > 0).length ?? 0);
-  const defaultPlan = $derived(shown?.console.plans.find((plan) => plan.default)?.id);
+  const active = $derived(usage?.tenants.filter((tenant) => tenant.totals.calls > 0).length ?? 0);
+  const defaultPlan = $derived(console?.plans.find((plan) => plan.default)?.id);
   // Each plan the site offers, with how many customers are on it (a customer with none is on the default).
   const mix = $derived(
-    (shown?.console.plans ?? []).map((plan) => ({
+    (console?.plans ?? []).map((plan) => ({
       plan,
       count: customers.filter((row) => (row.plan ?? defaultPlan) === plan.id).length,
     })),
   );
   // How far setup is: the Setup page lists the steps.
   const setup = $derived(shown?.service ? setupProgress(setupSteps(shown.service, shown.dns, billing)) : undefined);
-  const top = $derived([...(shown?.usage.tenants ?? [])].sort((a, b) => b.totals.calls - a.totals.calls).slice(0, 5));
+  const top = $derived([...(usage?.tenants ?? [])].sort((a, b) => b.totals.calls - a.totals.calls).slice(0, 5));
 
   // The range shown, and the one picked: a new pick reads usage over it.
   let days = $state("30");
   $effect(() => {
-    if (shown) days = String(shown.usage.days);
+    if (usage) days = String(usage.days);
   });
   $effect(() => {
-    if (shown && days !== String(shown.usage.days)) onrange?.(Number(days));
+    if (usage && days !== String(usage.days)) onrange?.(Number(days));
   });
 </script>
 
@@ -72,11 +74,11 @@
 {/snippet}
 
 {#snippet range()}
-  {#if shown}
+  {#if usage}
     <Select
       label={t.range}
       width="fit"
-      options={shown.usage.ranges.map((each) => ({ value: String(each), label: t.rangeOption(each) }))}
+      options={usage.ranges.map((each) => ({ value: String(each), label: t.rangeOption(each) }))}
       bind:value={days}
     />
   {/if}
@@ -111,66 +113,80 @@
         {/snippet}
       </Notice>
     {/if}
-    {#if !shown.usage.metered}
+    {#if usage && !usage.metered}
       <Notice tone="info" title={t.notMetered} />
     {/if}
 
-    <Reveal step={2}>
-      <dl class="stats">
-        <div class="stat"><dt>{t.tiles.customers}</dt><dd><CountUp value={customers.length} /></dd></div>
-        <div class="stat"><dt>{t.tiles.waiting}</dt><dd><CountUp value={waiting} /></dd></div>
-        <div class="stat"><dt>{t.tiles.paid}</dt><dd><CountUp value={paid} /></dd></div>
-        <div class="stat"><dt>{t.tiles.comped}</dt><dd><CountUp value={comped} /></dd></div>
-        <div class="stat"><dt>{t.tiles.calls(shown.usage.days)}</dt><dd><CountUp value={shown.usage.total.calls} /></dd></div>
-        <div class="stat"><dt>{t.tiles.errors}</dt><dd><CountUp value={shown.usage.total.errors} /></dd></div>
-        <div class="stat"><dt>{t.tiles.active(shown.usage.days)}</dt><dd><CountUp value={active} /></dd></div>
-      </dl>
-    </Reveal>
+    {#if console || usage}
+      <Reveal step={2}>
+        <dl class="stats">
+          {#if console}
+            <div class="stat"><dt>{t.tiles.customers}</dt><dd><CountUp value={customers.length} /></dd></div>
+            <div class="stat"><dt>{t.tiles.waiting}</dt><dd><CountUp value={waiting} /></dd></div>
+            <div class="stat"><dt>{t.tiles.paid}</dt><dd><CountUp value={paid} /></dd></div>
+            <div class="stat"><dt>{t.tiles.comped}</dt><dd><CountUp value={comped} /></dd></div>
+          {/if}
+          {#if usage}
+            <div class="stat"><dt>{t.tiles.calls(usage.days)}</dt><dd><CountUp value={usage.total.calls} /></dd></div>
+            <div class="stat"><dt>{t.tiles.errors}</dt><dd><CountUp value={usage.total.errors} /></dd></div>
+            <div class="stat"><dt>{t.tiles.active(usage.days)}</dt><dd><CountUp value={active} /></dd></div>
+          {/if}
+        </dl>
+      </Reveal>
+    {/if}
 
     {#if shown.service}
       <Reveal step={3}><Health service={shown.service} /></Reveal>
       {#if builtin}<Reveal step={3}><Builtin {builtin} {now} /></Reveal>{/if}
     {/if}
 
-    <Reveal step={4}>
-      <div class="columns">
-        <Card title={t.plans.title} description={t.plans.description}>
-          <Donut
-            label={t.plans.title}
-            total={String(customers.length)}
-            parts={mix.map((each) => ({ label: each.plan.name, value: each.count, valueText: t.plans.count(each.count) }))}
-            size="large"
-          />
-        </Card>
-        <Card title={t.tools.title} description={t.tools.description}>
-          {#if shown.usage.tools.length === 0}
-            <p class="muted">{t.top.empty}</p>
-          {:else}
-            <BarChart
-              label={t.tools.title}
-              bars={shown.usage.tools.slice(0, 8).map((tool) => ({ label: tool.tool, value: tool.totals.calls, valueText: t.tools.calls(tool.totals.calls) }))}
-            />
+    {#if console || usage}
+      <Reveal step={4}>
+        <div class="columns">
+          {#if console}
+            <Card title={t.plans.title} description={t.plans.description}>
+              <Donut
+                label={t.plans.title}
+                total={String(customers.length)}
+                parts={mix.map((each) => ({ label: each.plan.name, value: each.count, valueText: t.plans.count(each.count) }))}
+                size="large"
+              />
+            </Card>
           {/if}
-        </Card>
-      </div>
-    </Reveal>
+          {#if usage}
+            <Card title={t.tools.title} description={t.tools.description}>
+              {#if usage.tools.length === 0}
+                <p class="muted">{t.top.empty}</p>
+              {:else}
+                <BarChart
+                  label={t.tools.title}
+                  bars={usage.tools.slice(0, 8).map((tool) => ({ label: tool.tool, value: tool.totals.calls, valueText: t.tools.calls(tool.totals.calls) }))}
+                />
+              {/if}
+            </Card>
+          {/if}
+        </div>
+      </Reveal>
+    {/if}
 
-    <Reveal step={5}>
-    <Card title={t.top.title}>
-      <List items={top} key={(tenant) => tenant.tenant} label={t.top.label} density="compact">
-        {#snippet item(tenant)}
-          <div class="tenant" data-tenant={tenant.tenant}>
-            <code class="id">{tenant.tenant}</code>
-            <span class="small">{shown.console.plans.find((plan) => plan.id === tenant.plan)?.name ?? tenant.plan} · {content.customers.basis[tenant.basis] ?? tenant.basis}</span>
-            <strong>{t.top.calls(tenant.totals.calls)}</strong>
-          </div>
-        {/snippet}
-        {#snippet empty()}
-          <p class="muted">{t.top.empty}</p>
-        {/snippet}
-      </List>
-    </Card>
-    </Reveal>
+    {#if usage}
+      <Reveal step={5}>
+      <Card title={t.top.title}>
+        <List items={top} key={(tenant) => tenant.tenant} label={t.top.label} density="compact">
+          {#snippet item(tenant)}
+            <div class="tenant" data-tenant={tenant.tenant}>
+              <code class="id">{tenant.tenant}</code>
+              <span class="small">{console?.plans.find((plan) => plan.id === tenant.plan)?.name ?? tenant.plan} · {content.customers.basis[tenant.basis] ?? tenant.basis}</span>
+              <strong>{t.top.calls(tenant.totals.calls)}</strong>
+            </div>
+          {/snippet}
+          {#snippet empty()}
+            <p class="muted">{t.top.empty}</p>
+          {/snippet}
+        </List>
+      </Card>
+      </Reveal>
+    {/if}
   {/if}
 </PageShell>
 

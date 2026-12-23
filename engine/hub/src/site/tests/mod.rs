@@ -233,12 +233,12 @@ fn a_neutral_site_names_nothing_of_the_built_in_one_anywhere() {
     }
     // And it is its own: its name, its operator, its links and its sign-in label.
     let ctx = Ctx::new(&site);
-    // A hub that takes strangers, on this site's own rule (early access: its note shows).
+    // A hub that takes strangers onto its waiting list (its note shows).
     let (title, page) = landing::render(
         &site,
         &ctx,
         Front::Nomen,
-        crate::tenancy::access::Admission::from_parts(true, site.sign_up()),
+        crate::tenancy::access::Admission::WaitingList,
         "https://hub.example.org",
         "https://hub.example.org/mcp",
     );
@@ -299,10 +299,9 @@ pub(crate) fn neutral_with(edit: impl FnOnce(&Path)) -> Site {
 
 #[test]
 fn plans_say_which_one_a_tenant_starts_on_and_what_each_holds() {
-    use super::{Cap, SignUp};
-    // The neutral site: two plans, none marked default, early access on.
+    use super::Cap;
+    // The neutral site: two plans, none marked default.
     let site = neutral();
-    assert_eq!(site.sign_up(), SignUp::EarlyAccess);
     assert_eq!(site.default_plan().unwrap().id, "free", "the first plan");
     let team = site.plan("team").unwrap();
     assert_eq!(team.cap("projects"), Cap::Unlimited);

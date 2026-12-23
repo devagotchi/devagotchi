@@ -199,6 +199,25 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   and sign-ins' outside calls, `devagotchi.ui.interaction`, the ClickHouse export's envelope
   (AgenticFF's repository), burn-rate alerts. Not run against a real collector or Grafana.
 
+- 2026-12-22: F1 built with ADR 0027's 0027-a and -b, on branch `flags`, not pushed. The hub's
+  `flags` domain (`engine/hub/src/flags/`, `flags_rules`, migration 0072): flags declared as data
+  by their owners (`notify.push`, `analytics.dashboards`, `tenancy.own_domains`,
+  `dns.untried_adapters`, release flags until 2027-01-31: off on the hosted service's `main` and
+  `release` builds, on in development and CI builds and on a self-hosted hub); rules staff set over
+  an evaluation context (account, tenant, role, plan, edition, host, channel), first match wins;
+  `Flags::get` from memory with OpenFeature's value, variant and reason, refreshed on
+  `devagotchi_flags_changed` (LISTEN/NOTIFY); changes only through settings' save path
+  (`settings::service::save_flag`, `settings:manage`, `flags_set`), `flags.changed` on the chain;
+  `flags_list` for staff. The gates' refusals declared once (`devagotchi_contracts::GateRefusal`:
+  `not_available` 404, `turned_off` 503, `not_in_plan` 403, `plan_limit` 403), `Endpoint` gained
+  `flag` and `entitlement`, the access matrix a flag and an entitlement column, proven both ways
+  (`authz::tests::proof`). The first ops flag: who may sign up, `tenancy.sign_up` (`nobody`,
+  `invite_only`, `waiting_list`, `open`; nobody on a self-hosted hub, invite only on the hosted
+  service's builds, open in development and CI), read through `tenancy::access::Admission`; the
+  setting of that key and the site's `early_access.mode` are gone, a chosen rule moved into the
+  flag by migration 0072, `DEVAGOTCHI_HUB_SIGN_UP_START` takes the flag's words. Not yet: F2, F3,
+  the targeting key (0027-d).
+
 ## Non-goals here
 
 A tenant connecting its own providers (the connections gateway keeps that); usage-based billing;

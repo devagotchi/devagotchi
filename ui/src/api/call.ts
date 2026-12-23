@@ -33,6 +33,10 @@ export interface Endpoint<Input, Output> {
   refusals: readonly string[];
   /** How an AI may call it. */
   ai: Ai;
+  /** The feature flag it is behind (`<domain>.<name>`): off, it answers a gate's refusal (`gates.ts`). */
+  flag?: string;
+  /** What a plan must include for it: not included or all used, a gate's refusal. */
+  entitlement?: string;
   /** Carries the types only; there is never a value here. */
   readonly __types?: { input: Input; output: Output };
 }

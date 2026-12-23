@@ -13,8 +13,16 @@
 //!   same `not_found` as an unknown path); staff without `p` are told which permission it needs.
 //! - `Key`: an app's server code with an API key that names the connection; a browser's session
 //!   is never a credential there, whoever it belongs to.
+//!
+//! Beside who may, each row says the gates after the permission (ADR 0027 point 1): the feature
+//! flag it is behind and the entitlement it needs, as its endpoint declares them
+//! (`Endpoint::flag`, `Endpoint::entitlement`). The proof holds the declarations to the rows, and
+//! calls every flagged endpoint with its flag off too: whoever the permission lets in is answered
+//! the flag's refusal (`not_available`, `turned_off`), everyone else the permission's.
 
 use crate::authz::model::{Area, BUILTIN, BuiltinRole, Permission};
+use crate::flags::model::{Context, Kind};
+use devagotchi_contracts::Edition;
 
 /// Who may call an endpoint.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,15 +36,38 @@ pub(super) enum Who {
 use Permission::*;
 use Who::{Account, Anyone, Key, Staff};
 
-/// One endpoint's decision.
+/// One endpoint's decision: who may call it, and the gates after that.
 pub(super) struct Row {
     pub endpoint: &'static str,
     pub who: Who,
+    /// The feature flag it is behind.
+    pub flag: Option<&'static str>,
+    /// The entitlement it needs (none yet: the `entitlements` domain is 0027-e).
+    pub entitlement: Option<&'static str>,
 }
 
 const fn row(endpoint: &'static str, who: Who) -> Row {
-    Row { endpoint, who }
+    Row {
+        endpoint,
+        who,
+        flag: None,
+        entitlement: None,
+    }
 }
+
+impl Row {
+    /// The same decision, behind the flag `key`.
+    const fn flag(self, key: &'static str) -> Row {
+        Row {
+            flag: Some(key),
+            ..self
+        }
+    }
+}
+
+const PUSH: &str = crate::notify::model::PUSH.key;
+const DASHBOARDS: &str = crate::ops::analytics::model::DASHBOARDS.key;
+const OWN_DOMAINS: &str = crate::tenancy::address::model::OWN_DOMAINS.key;
 
 /// Every typed endpoint (`crate::api::endpoints()`), by domain, and who may call it.
 pub(super) const TABLE: &[Row] = &[
@@ -81,7 +112,8 @@ pub(super) const TABLE: &[Row] = &[
     row("ops_tokens_get", Account),
     row("ops_tool_lists_get", Account),
     row("ops_call_get", Account),
-    row("ops_insights_get", Staff(InsightsRead)),
+    // Activity's dashboards: unfinished on the hosted service (POA&M 110).
+    row("ops_insights_get", Staff(InsightsRead)).flag(DASHBOARDS),
     // What the self-managed installs report, added up: the service's own figures (POA&M 62).
     row("ops_installs_get", Staff(ServiceRead)),
     // A new random install id for the daily report: who runs the hub's settings.
@@ -99,10 +131,11 @@ pub(super) const TABLE: &[Row] = &[
     row("connections_add", Account),
     row("connections_remove", Account),
     row("connections_call", Key),
-    row("notify_push_get", Account),
-    row("notify_push_subscribe", Account),
-    row("notify_push_unsubscribe", Account),
-    row("notify_push_test", Account),
+    // Phone notifications: unfinished on the hosted service (POA&M 14).
+    row("notify_push_get", Account).flag(PUSH),
+    row("notify_push_subscribe", Account).flag(PUSH),
+    row("notify_push_unsubscribe", Account).flag(PUSH),
+    row("notify_push_test", Account).flag(PUSH),
     row("agenticff_boards_list", Account),
     row("agenticff_board_get", Account),
     row("agenticff_ticket_get", Account),
@@ -118,13 +151,14 @@ pub(super) const TABLE: &[Row] = &[
     row("asks_list", Account),
     row("feedback_get", Account),
     row("events_list", Account),
-    // A customer's own address and domains.
+    // A customer's own address and domains; a domain of their own is unfinished on the hosted
+    // service (C15).
     row("tenancy_address_get", Account),
     row("tenancy_username_take", Account),
-    row("tenancy_domain_add", Account),
-    row("tenancy_domain_check", Account),
-    row("tenancy_domain_set", Account),
-    row("tenancy_domain_remove", Account),
+    row("tenancy_domain_add", Account).flag(OWN_DOMAINS),
+    row("tenancy_domain_check", Account).flag(OWN_DOMAINS),
+    row("tenancy_domain_set", Account).flag(OWN_DOMAINS),
+    row("tenancy_domain_remove", Account).flag(OWN_DOMAINS),
     // Cloud Admin: the service, by permission.
     row("providers_list", Staff(ProvidersRead)),
     row("providers_connect", Staff(ProvidersManage)),
@@ -173,6 +207,9 @@ pub(super) const TABLE: &[Row] = &[
     row("content_restore", Staff(ContentManage)),
     row("content_preview", Staff(ContentRead)),
     row("content_video_props", Staff(ContentRead)),
+    // The hub's feature flags: read as its settings are, changed as they are saved.
+    row("flags_list", Staff(ServiceRead)),
+    row("flags_set", Staff(SettingsManage)),
 ];
 
 /// One caller the proof calls every endpoint as.
@@ -266,22 +303,27 @@ by default, a time limit, the customer told, and every step audited.\n\n\
             out.push('\n');
         }
     }
+    out.push_str(&flags());
     let count = |wanted: fn(Who) -> bool| TABLE.iter().filter(|row| wanted(row.who)).count();
     out.push_str(&format!(
         "\n## Who may call each endpoint\n\n{} endpoints: {} answer anyone, {} any signed-in \
 account on its own things, {} staff by permission, {} an app's API key alone (no browser session, \
-so every caller below is refused).\n\n",
+so every caller below is refused). {} are behind a feature flag and {} need an entitlement: \
+whoever may call one is answered the gate's refusal while it is off or not included, and a \
+caller who may not is refused as before, so learns nothing of what is on.\n\n",
         TABLE.len(),
         count(|who| who == Anyone),
         count(|who| who == Account),
         count(|who| matches!(who, Staff(_))),
         count(|who| who == Key),
+        TABLE.iter().filter(|row| row.flag.is_some()).count(),
+        TABLE.iter().filter(|row| row.entitlement.is_some()).count(),
     ));
-    out.push_str("| Endpoint | Method and path | Needs |");
+    out.push_str("| Endpoint | Method and path | Needs | Flag | Entitlement |");
     for caller in &callers {
         out.push_str(&format!(" {} |", caller.label()));
     }
-    out.push_str("\n|---|---|---|");
+    out.push_str("\n|---|---|---|---|---|");
     out.push_str(&"---|".repeat(callers.len()));
     out.push('\n');
     for row in TABLE {
@@ -295,11 +337,59 @@ so every caller below is refused).\n\n",
             Staff(permission) => format!("`{}`", permission.as_str()),
             Key => "an API key".to_string(),
         };
-        out.push_str(&format!("| `{}` | {endpoint} | {needs} |", row.endpoint));
+        let flag = row.flag.map_or("—".to_string(), |key| format!("`{key}`"));
+        let entitlement = row
+            .entitlement
+            .map_or("—".to_string(), |key| format!("`{key}`"));
+        out.push_str(&format!(
+            "| `{}` | {endpoint} | {needs} | {flag} | {entitlement} |",
+            row.endpoint
+        ));
         for caller in &callers {
             out.push_str(&format!(" {} |", mark(caller.may(row.who))));
         }
         out.push('\n');
+    }
+    out
+}
+
+/// Every flag the hub declares: its kind, its last day, what it decides, and whether it is on by
+/// default where the hub runs, as the evaluator answers with no rule set by staff.
+fn flags() -> String {
+    let mut flags: Vec<_> = crate::flags::model::registry().collect();
+    flags.sort_by_key(|flag| flag.key);
+    let mut out = String::from(
+        "\n## Feature flags\n\nWhether something is on, beside who may (ADR 0027): each flag is \
+declared by the domain that owns it (`engine/hub/src/flags/`). A release flag hides unfinished \
+work from the hosted service's customers and fails a test after its last day; an ops flag is a \
+switch the service keeps. Staff with `settings:manage` set rules on top (`flags_set`), each \
+change on the audit chain. The columns say what each answers with no rule set (a switch on or \
+off, a flag of words its word): on the hosted service's own builds (`main`, `release`), on a \
+self-hosted hub, and in a development or CI build.\n\n| Flag | Kind | Last day | What it decides | Hosted | Self-hosted | Development and CI |\n\
+|---|---|---|---|---|---|---|\n",
+    );
+    // A switch says yes or no; a flag of words says its word.
+    let on = |flag: &crate::flags::model::Flag, edition: Edition, channel: &str| {
+        let context = Context::hub(edition, channel, channel);
+        let answer = crate::flags::service::evaluate(flag, &[], &context);
+        match answer.value {
+            crate::flags::model::Value::Bool(on) => mark(on).to_string(),
+            crate::flags::model::Value::Text(word) => format!("`{word}`"),
+        }
+    };
+    for flag in flags {
+        let (kind, last) = match flag.kind {
+            Kind::Release { remove_by } => ("release", remove_by),
+            Kind::Ops => ("ops", "—"),
+        };
+        out.push_str(&format!(
+            "| `{}` | {kind} | {last} | {} | {} | {} | {} |\n",
+            flag.key,
+            flag.label,
+            on(flag, Edition::Hosted, "main"),
+            on(flag, Edition::SelfHosted, "release"),
+            on(flag, Edition::Hosted, "dev"),
+        ));
     }
     out
 }

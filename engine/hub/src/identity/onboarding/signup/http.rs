@@ -31,6 +31,7 @@ pub const IDENTITY_SIGN_UP_GET: Endpoint = Endpoint {
     output: "SignUpAnswer",
     refusals: &["not_found", "not_from_this_hub"],
     ai: AI,
+    gate: None,
 };
 
 /// `identity_invite_check`.
@@ -47,6 +48,7 @@ pub const IDENTITY_INVITE_CHECK: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: AI,
+    gate: None,
 };
 
 /// `identity_sign_up`.
@@ -74,6 +76,7 @@ pub const IDENTITY_SIGN_UP: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: AI,
+    gate: None,
 };
 
 /// [`IDENTITY_SIGN_UP_GET`].

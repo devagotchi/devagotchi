@@ -73,6 +73,16 @@ describe("NotifyView", () => {
     expect(onretry).toHaveBeenCalledOnce();
   });
 
+  it("says plainly, in the hub's words, when notifications are not available here yet, with no retry", () => {
+    const words = "Phone notifications are not available on this hub yet. What waits for you is on Asks.";
+    render(NotifyView, { view: { kind: "refused", error: new ApiError("not_available", words, "Nothing to do.", 404) } });
+    expect(screen.getByText(content.refusals.not_available!)).toBeTruthy();
+    expect(screen.getByText(words)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: content.retry })).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(notifyPushGet.flag).toBe("notify.push");
+  });
+
   it("has words for every refusal its endpoints declare, and a place in the navigation", async () => {
     for (const endpoint of [notifyPushGet, notifyPushSubscribe, notifyPushUnsubscribe, notifyPushTest]) {
       for (const code of endpoint.refusals) expect(content.refusals[code], `${endpoint.name}: ${code}`).toBeTruthy();

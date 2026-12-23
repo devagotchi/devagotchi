@@ -224,7 +224,7 @@ fn http_with(
     };
     let declared = format!(
         "/// `{name}`: {} {path}.\n\
-pub const {constant}: Endpoint = Endpoint {{\n    name: \"{name}\",\n    method: HttpMethod::{method},\n    path: \"{path}\",\n    input: {input},\n    output: \"{answer}\",\n    refusals: &[],\n    ai: Ai::Later(\"{} {}: no MCP tool calls it yet\"),\n}};\n\n",
+pub const {constant}: Endpoint = Endpoint {{\n    name: \"{name}\",\n    method: HttpMethod::{method},\n    path: \"{path}\",\n    input: {input},\n    output: \"{answer}\",\n    refusals: &[],\n    ai: Ai::Later(\"{} {}: no MCP tool calls it yet\"),\n    gate: None,\n}};\n\n",
         method.to_ascii_uppercase(),
         wanted.plan,
         wanted.row,

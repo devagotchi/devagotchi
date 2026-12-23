@@ -14,8 +14,8 @@
 //!   it (changed on its row: standard, comped for a cohort until a day, or paid; increment
 //!   362, `tenancy/access/model.rs`), its use against the plan's limits, and when and by whom
 //!   it was let in. What everyone used is on `/operator/usage` (`ops/web/usage.rs`).
-//! - A status line says what `early_access.mode` is now and how to change it: in the site,
-//!   never here.
+//! - A status line says who may sign up now (`tenancy::access::Admission`, the flag
+//!   `tenancy.sign_up`) and where to change it: Cloud Admin › Sign-ups, never here.
 //! - Its analytics (`/operator/analytics`, `analytics.rs`) are a link away.
 //! - Server-rendered forms, no script; posts are taken only from this hub's own pages
 //!   (`same_origin`), like the approvals and machines pages. Every word is the site's
@@ -35,7 +35,7 @@ use crate::{
     AppState,
     authz::{http::can, model::Permission},
     identity::Subject,
-    site::{Cap, Ctx, Plan, SignUp, Site, model::LIMIT_KEYS},
+    site::{Cap, Ctx, Plan, Site, model::LIMIT_KEYS},
     tenancy::{
         access::{self, ADMITTED, WAITING},
         operator::TenantView,
@@ -113,10 +113,11 @@ pub async fn page(
     };
     let site = pages::site();
     let copy = &site.messages.operator;
-    let status = match state.hub.config.sign_up() {
-        SignUp::Open => &copy.status_open,
-        SignUp::EarlyAccess => &copy.status_early_access,
-        SignUp::Closed => &copy.status_closed,
+    let status = match crate::tenancy::access::Admission::of(&state.hub.config) {
+        crate::tenancy::access::Admission::Open => &copy.status_open,
+        crate::tenancy::access::Admission::WaitingList => &copy.status_early_access,
+        crate::tenancy::access::Admission::InviteOnly
+        | crate::tenancy::access::Admission::Nobody => &copy.status_closed,
     };
     let done = match (done.done.as_deref(), done.n) {
         (Some("admitted"), n) => Some(

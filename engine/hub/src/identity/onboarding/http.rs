@@ -60,6 +60,7 @@ pub const IDENTITY_CLAIM_GET: Endpoint = Endpoint {
     output: "ClaimAnswer",
     refusals: &["not_found", "not_from_this_hub", "issuer_unavailable"],
     ai: AI,
+    gate: None,
 };
 
 /// `identity_claim`.
@@ -81,6 +82,7 @@ pub const IDENTITY_CLAIM: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: AI,
+    gate: None,
 };
 
 /// `identity_master_make`.
@@ -109,6 +111,7 @@ pub const IDENTITY_MASTER_MAKE: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: AI,
+    gate: None,
 };
 
 /// `identity_builtin_get`: the built-in account and its last sign-ins. `service:read`.
@@ -122,6 +125,7 @@ pub const IDENTITY_BUILTIN_GET: Endpoint = Endpoint {
     ai: Ai::PersonOnly(
         "the hub's staff: the built-in account is watched by a person, in Cloud Admin",
     ),
+    gate: None,
 };
 
 /// The hub's sign-in, for a request from its own pages (`changing`: a post, which must carry the

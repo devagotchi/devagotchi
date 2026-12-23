@@ -537,9 +537,10 @@ DEVAGOTCHI_PG_EFFECTIVE_CACHE_SIZE=${cache}MB
 DEVAGOTCHI_IMAGE=${pinned:-$track}
 # The hub: one owner's or hosted, its operators, its sign-ins (install.sh's flags).
 DEVAGOTCHI_HUB_TENANCY=$tenancy
-# Who may sign up on a hosted hub until its operator chooses in Cloud Admin › Sign-ups: closed,
-# so only an invite code makes an account (ADR 0020). Saved once; the operator's choice wins.
-DEVAGOTCHI_HUB_SIGN_UP_START=$( [[ "$tenancy" == multi ]] && echo closed )
+# Who may sign up on a hosted hub until its operator chooses in Cloud Admin › Sign-ups (the flag
+# tenancy.sign_up): invite_only, so only an invite code makes an account (ADR 0020). Kept once as
+# the flag's rule; the operator's choice wins.
+DEVAGOTCHI_HUB_SIGN_UP_START=$( [[ "$tenancy" == multi ]] && echo invite_only )
 DEVAGOTCHI_HUB_OPERATORS=$operators
 DEVAGOTCHI_HUB_ANALYTICS=$analytics
 DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS=$analytics_days

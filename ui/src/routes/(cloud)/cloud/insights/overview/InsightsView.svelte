@@ -12,6 +12,7 @@
   import Sparkline from "#coldlight/primitives/Sparkline/Sparkline.svelte";
   import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
   import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
+  import { gateOf } from "../../../../../api/gate.ts";
   import { content as t } from "./content.ts";
   import type { InsightsState } from "./state.ts";
 
@@ -61,6 +62,12 @@
 
   {#if view.kind === "loading"}
     <p class="intro">{t.loading}</p>
+  {:else if view.kind === "refused" && gateOf(view.error)}
+    <!-- Not on for this hub yet (a flag the engine keeps): said plainly, in the engine's words. -->
+    <div class="off">
+      <Visual kind="empty" size="large" />
+      <Notice tone="info" title={t.refusals[view.error.code] ?? t.refusedTitle}>{view.error.message}</Notice>
+    </div>
   {:else if view.kind === "refused"}
     <Notice tone="danger" title={t.refusals[view.error.code] ?? t.refusedTitle} live>{view.error.message}</Notice>
   {:else if !view.answer.on}

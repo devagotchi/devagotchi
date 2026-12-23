@@ -112,10 +112,25 @@ pub(crate) fn run(command: DnsCommand) -> BridgeResult<()> {
             .map_err(|why| BridgeError::new("invalid_config", why))?;
         let providers = Providers::new(accounts.store().clone(), sealer)
             .map_err(|why| BridgeError::new("invalid_config", why))?;
+        // Whether the adapters not yet run against their vendor open here: the hub's own
+        // context, as `crate::flags` evaluates it for the operator on the server.
+        let flags = crate::flags::service::Flags::open(accounts.store().clone()).await?;
+        let untried = flags.on(
+            crate::dns::model::UNTRIED_ADAPTERS.key,
+            &crate::flags::model::Context::hub(
+                crate::ops::telemetry::service::edition(&config),
+                crate::ops::diagnostics::BUILD,
+                crate::ops::diagnostics::channel(),
+            ),
+        );
+        let reach = service::Reach {
+            providers: &providers,
+            untried,
+        };
         let stdin = std::io::stdin();
         let mut out = std::io::stdout();
         match command.act {
-            Act::Status => status(&mut out, &dns, &config, &providers).await,
+            Act::Status => status(&mut out, &dns, &config, reach).await,
             Act::Fix {
                 hosts,
                 replace,
@@ -124,7 +139,7 @@ pub(crate) fn run(command: DnsCommand) -> BridgeResult<()> {
                 let deps = Deps {
                     dns: &dns,
                     config: &config,
-                    providers: &providers,
+                    reach,
                     accounts: &accounts,
                 };
                 fix(
@@ -144,7 +159,7 @@ pub(crate) fn run(command: DnsCommand) -> BridgeResult<()> {
 pub(crate) struct Deps<'a> {
     pub(crate) dns: &'a Dns,
     pub(crate) config: &'a HubConfig,
-    pub(crate) providers: &'a Providers,
+    pub(crate) reach: service::Reach<'a>,
     pub(crate) accounts: &'a Accounts,
 }
 
@@ -161,9 +176,9 @@ pub(crate) async fn status(
     out: &mut impl Write,
     dns: &Dns,
     config: &HubConfig,
-    providers: &Providers,
+    reach: service::Reach<'_>,
 ) -> BridgeResult<()> {
-    let answer = service::answer(dns, config, providers, true)
+    let answer = service::answer(dns, config, reach, true)
         .await
         .map_err(refused)?;
     show(out, &answer).map_err(written)
@@ -179,7 +194,7 @@ pub(crate) async fn fix(
     yes: bool,
 ) -> BridgeResult<()> {
     let (hosts, replace) = service::selection(deps.config, &asked).map_err(refused)?;
-    let answer = service::answer(deps.dns, deps.config, deps.providers, true)
+    let answer = service::answer(deps.dns, deps.config, deps.reach, true)
         .await
         .map_err(refused)?;
     if answer.reading != DnsReading::Read {
@@ -237,7 +252,7 @@ pub(crate) async fn fix(
     let fixed = service::fix(
         deps.dns,
         deps.config,
-        deps.providers,
+        deps.reach,
         deps.accounts,
         BY,
         &asked,

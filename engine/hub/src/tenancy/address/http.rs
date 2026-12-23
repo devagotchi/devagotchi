@@ -5,7 +5,9 @@
 //! - [`TENANCY_ADDRESS_GET`]: where the space's AI apps connect, its username, its domains.
 //! - [`TENANCY_USERNAME_TAKE`]: a username, where the plan gives one (C13).
 //! - [`TENANCY_DOMAIN_ADD`], [`TENANCY_DOMAIN_CHECK`], [`TENANCY_DOMAIN_SET`],
-//!   [`TENANCY_DOMAIN_REMOVE`]: a domain of the space's own (C15).
+//!   [`TENANCY_DOMAIN_REMOVE`]: a domain of the space's own (C15), behind the release flag
+//!   `tenancy.own_domains` (`model::OWN_DOMAINS`): off, `not_available`, and the page's domains
+//!   say `not_available`.
 //!
 //! Who is asking comes from the browser's session, from this hub's own pages only; a change must
 //! carry this hub's origin. Each change is on the space's chain and in the audit.
@@ -17,10 +19,13 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use devagotchi_contracts::{Ai, BridgeError, BridgeResult, Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, BridgeError, BridgeResult, Endpoint, Gate, HttpMethod};
 use serde_json::json;
 
-use super::model::{ADDRESS_PATH, AddressChanged, DomainAdd, DomainNamed, DomainSet, UsernameTake};
+use super::model::{
+    ADDRESS_PATH, AddressChanged, DomainAdd, DomainNamed, DomainSet, OWN_DOMAINS, Switched,
+    UsernameTake,
+};
 use crate::AppState;
 use crate::identity::Subject;
 use crate::store::Store;
@@ -53,6 +58,7 @@ pub const TENANCY_ADDRESS_GET: Endpoint = Endpoint {
     output: "AddressAnswer",
     refusals: SEEN,
     ai: LATER,
+    gate: None,
 };
 
 /// `tenancy_username_take`: a username for the space's address.
@@ -78,12 +84,14 @@ pub const TENANCY_USERNAME_TAKE: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: PERSON,
+    gate: None,
 };
 
 const DOMAIN: &[&str] = &[
     "not_found",
     "not_from_this_hub",
     "sign_in_required",
+    "not_available",
     "no_addresses",
     "invalid_request",
     "invalid_domain",
@@ -103,6 +111,7 @@ pub const TENANCY_DOMAIN_ADD: Endpoint = Endpoint {
         "not_found",
         "not_from_this_hub",
         "sign_in_required",
+        "not_available",
         "no_addresses",
         "invalid_request",
         "invalid_domain",
@@ -115,6 +124,7 @@ pub const TENANCY_DOMAIN_ADD: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: PERSON,
+    gate: Some(Gate::flag(OWN_DOMAINS.key)),
 };
 
 /// `tenancy_domain_check`: ask DNS for the domain's records now; live when both check out.
@@ -126,6 +136,7 @@ pub const TENANCY_DOMAIN_CHECK: Endpoint = Endpoint {
     output: "AddressChanged",
     refusals: DOMAIN,
     ai: LATER,
+    gate: Some(Gate::flag(OWN_DOMAINS.key)),
 };
 
 /// `tenancy_domain_set`: set the records through the space's own DNS connection, then check.
@@ -139,6 +150,7 @@ pub const TENANCY_DOMAIN_SET: Endpoint = Endpoint {
         "not_found",
         "not_from_this_hub",
         "sign_in_required",
+        "not_available",
         "no_addresses",
         "invalid_request",
         "invalid_domain",
@@ -154,6 +166,7 @@ pub const TENANCY_DOMAIN_SET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: PERSON,
+    gate: Some(Gate::flag(OWN_DOMAINS.key)),
 };
 
 /// `tenancy_domain_remove`: the domain no longer opens the space.
@@ -165,6 +178,7 @@ pub const TENANCY_DOMAIN_REMOVE: Endpoint = Endpoint {
     output: "AddressChanged",
     refusals: DOMAIN,
     ai: PERSON,
+    gate: Some(Gate::flag(OWN_DOMAINS.key)),
 };
 
 fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
@@ -218,13 +232,14 @@ fn refused(state: &AppState, error: &BridgeError) -> Response {
     refuse(status, &error.code, &error.message, next)
 }
 
-/// The signed-in person and the store, asked from this hub's own pages only; a change
-/// (`changing`) must also carry this hub's origin.
+/// The signed-in person and the store, asked from this hub's own pages only; a change (a post)
+/// must also carry this hub's origin; `endpoint`'s flag on for them (`crate::flags::http::gate`).
 async fn person(
     state: &AppState,
     headers: &HeaderMap,
-    changing: bool,
+    endpoint: &Endpoint,
 ) -> Result<(Subject, Store), Box<Response>> {
+    let changing = endpoint.method != HttpMethod::Get;
     let not_here = || {
         refuse(
             StatusCode::NOT_FOUND,
@@ -252,7 +267,10 @@ async fn person(
     }
     match who(state, headers).await {
         Who::Person(subject) if subject.tenant.is_some() => {
-            Ok((subject, sign_in.accounts().store().clone()))
+            match crate::flags::http::gate(state, endpoint, Some(&subject)) {
+                Some(refused) => Err(Box::new(refused)),
+                None => Ok((subject, sign_in.accounts().store().clone())),
+            }
         }
         Who::SignedOut => Err(Box::new(refuse(
             StatusCode::UNAUTHORIZED,
@@ -262,6 +280,16 @@ async fn person(
         ))),
         Who::Unavailable => Err(Box::new(unavailable())),
         _ => Err(Box::new(not_here())),
+    }
+}
+
+/// What is on for `subject` on this page (`crate::flags`).
+fn switched(state: &AppState, subject: &Subject) -> Switched {
+    let on = |key| crate::flags::http::on(state, key, Some(subject));
+    let untried = crate::dns::model::UNTRIED_ADAPTERS.key;
+    Switched {
+        own_domains: on(OWN_DOMAINS.key),
+        untried_adapters: on(untried),
     }
 }
 
@@ -289,7 +317,11 @@ async fn changed(
         .recorded(subject, endpoint.name, &place, target, done)
         .await
     {
-        Ok(rmcp::Json(recorded)) => match state.hub.address(store, subject).await {
+        Ok(rmcp::Json(recorded)) => match state
+            .hub
+            .address(store, subject, switched(state, subject))
+            .await
+        {
             Ok(address) => (
                 [(header::CACHE_CONTROL, "no-store")],
                 Json(AddressChanged { recorded, address }),
@@ -303,11 +335,12 @@ async fn changed(
 
 /// [`TENANCY_ADDRESS_GET`].
 pub async fn tenancy_address_get(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    let (subject, store) = match person(&state, &headers, false).await {
+    let (subject, store) = match person(&state, &headers, &TENANCY_ADDRESS_GET).await {
         Ok(found) => found,
         Err(refusal) => return *refusal,
     };
-    match state.hub.address(&store, &subject).await {
+    let on = switched(&state, &subject);
+    match state.hub.address(&store, &subject, on).await {
         Ok(address) => ([(header::CACHE_CONTROL, "no-store")], Json(address)).into_response(),
         Err(error) => refused(&state, &error),
     }
@@ -319,7 +352,7 @@ pub async fn tenancy_username_take(
     headers: HeaderMap,
     input: Result<Json<UsernameTake>, JsonRejection>,
 ) -> Response {
-    let (subject, store) = match person(&state, &headers, true).await {
+    let (subject, store) = match person(&state, &headers, &TENANCY_USERNAME_TAKE).await {
         Ok(found) => found,
         Err(refusal) => return *refusal,
     };
@@ -341,7 +374,7 @@ pub async fn tenancy_domain_add(
     headers: HeaderMap,
     input: Result<Json<DomainAdd>, JsonRejection>,
 ) -> Response {
-    let (subject, store) = match person(&state, &headers, true).await {
+    let (subject, store) = match person(&state, &headers, &TENANCY_DOMAIN_ADD).await {
         Ok(found) => found,
         Err(refusal) => return *refusal,
     };
@@ -367,7 +400,7 @@ pub async fn tenancy_domain_check(
     headers: HeaderMap,
     input: Result<Json<DomainNamed>, JsonRejection>,
 ) -> Response {
-    let (subject, store) = match person(&state, &headers, true).await {
+    let (subject, store) = match person(&state, &headers, &TENANCY_DOMAIN_CHECK).await {
         Ok(found) => found,
         Err(refusal) => return *refusal,
     };
@@ -397,7 +430,7 @@ pub async fn tenancy_domain_set(
     headers: HeaderMap,
     input: Result<Json<DomainSet>, JsonRejection>,
 ) -> Response {
-    let (subject, store) = match person(&state, &headers, true).await {
+    let (subject, store) = match person(&state, &headers, &TENANCY_DOMAIN_SET).await {
         Ok(found) => found,
         Err(refusal) => return *refusal,
     };
@@ -405,7 +438,11 @@ pub async fn tenancy_domain_set(
         Ok(input) => input,
         Err(rejection) => return invalid(&rejection),
     };
-    let set = state.hub.domain_set(&store, &subject, &input).await;
+    let untried = switched(&state, &subject).untried_adapters;
+    let set = state
+        .hub
+        .domain_set(&store, &subject, &input, untried)
+        .await;
     changed(
         &state,
         &store,
@@ -423,7 +460,7 @@ pub async fn tenancy_domain_remove(
     headers: HeaderMap,
     input: Result<Json<DomainNamed>, JsonRejection>,
 ) -> Response {
-    let (subject, store) = match person(&state, &headers, true).await {
+    let (subject, store) = match person(&state, &headers, &TENANCY_DOMAIN_REMOVE).await {
         Ok(found) => found,
         Err(refusal) => return *refusal,
     };

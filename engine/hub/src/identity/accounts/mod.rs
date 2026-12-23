@@ -204,6 +204,9 @@ pub struct Accounts {
     pub(crate) operators: Vec<String>,
     /// The site early access and plans are read from (`access.rs`), as the hub serves it.
     pub(crate) site: std::sync::Arc<crate::site::SiteCell>,
+    /// The hub's flags (`crate::flags`), the config's: who may sign up is one
+    /// (`tenancy::access::Admission`).
+    pub(crate) flags: std::sync::Arc<crate::flags::service::Flags>,
     /// This hub's address, for the links its messages give.
     pub(crate) public_url: String,
     /// Who hears that tenants were let in (`access::Accounts::on_admitted`).
@@ -334,6 +337,7 @@ impl Accounts {
             live: crate::config::Live::default(),
             operators: Vec::new(),
             site: std::sync::Arc::new(crate::site::SiteCell::new(crate::site::builtin())),
+            flags: std::sync::Arc::default(),
             public_url: String::new(),
             announce: std::sync::OnceLock::new(),
             counting: false,
@@ -396,6 +400,12 @@ impl Accounts {
     /// These accounts reading the `/admin` settings through `live`, the config's handle.
     pub fn with_live(mut self, live: crate::config::Live) -> Self {
         self.live = live;
+        self
+    }
+
+    /// These accounts asking the config's flags (`crate::flags`).
+    pub fn with_flags(mut self, flags: std::sync::Arc<crate::flags::service::Flags>) -> Self {
+        self.flags = flags;
         self
     }
 

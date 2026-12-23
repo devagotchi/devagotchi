@@ -1,7 +1,7 @@
 // The states of Cloud Admin's console pages: reading, refused, or shown with what a change is doing,
 // what it recorded, or why it was refused.
 
-import type { ApiError } from "../../../api/call.ts";
+import { ApiError } from "../../../api/call.ts";
 import type { ConsoleAnswer, PlansAnswer, RoleLinkMade, ServiceAnswer, UsageAnswer } from "../../../api/generated/tenancy.ts";
 import type { DnsAnswer } from "../../../api/generated/dns.ts";
 import type { CheckResult, ProvidersAnswer } from "../../../api/generated/providers.ts";
@@ -24,15 +24,31 @@ export type ConsoleState =
 /** A `next` that is one of the hub's pages, rather than words to read. */
 export const isPage = (next: string | undefined): next is string => next !== undefined && next.startsWith("/");
 
+/** What the engine answered, or nothing when it refused this viewer's role (`not_permitted`): a
+ * tile of a page that reads several answers is shown by its own answer, so a role without one of
+ * them still opens the page. Any other refusal is the page's. */
+export async function permitted<T>(answer: Promise<T>): Promise<T | undefined> {
+  try {
+    return await answer;
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "not_permitted") return undefined;
+    throw error;
+  }
+}
+
 /** The overview: the console and what everyone used over a range of days, read together, with the
- * service's DNS for the setup guide's domain step (none when it could not be read). */
+ * service's DNS for the setup guide's domain step (none when it could not be read). The customers
+ * and the usage are each shown only when the viewer's role holds them (`customers:read`,
+ * `insights:read`): the engine's answer, not the page's own rule. */
 export type OverviewState =
   | { kind: "loading" }
   | { kind: "refused"; error: ApiError }
   | {
       kind: "shown";
-      console: ConsoleAnswer;
-      usage: UsageAnswer;
+      /** The customers, when the viewer may read them. */
+      console?: ConsoleAnswer;
+      /** What everyone used, when the viewer may read the service's measurements. */
+      usage?: UsageAnswer;
       /** What is set up and how it runs. */
       service?: ServiceAnswer;
       /** Where each of the service's hosts points at its DNS provider (`dns_get`). */

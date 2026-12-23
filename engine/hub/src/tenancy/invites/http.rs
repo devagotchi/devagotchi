@@ -44,6 +44,7 @@ pub const TENANCY_INVITES_LIST: Endpoint = Endpoint {
     output: "InvitesAnswer",
     refusals: REFUSALS,
     ai: STAFF_ONLY,
+    gate: None,
 };
 
 /// `tenancy_invite_make`: a new invite, single or multi use, live for some days, giving a plan or
@@ -56,6 +57,7 @@ pub const TENANCY_INVITE_MAKE: Endpoint = Endpoint {
     output: "InviteMade",
     refusals: REFUSALS,
     ai: STAFF_ONLY,
+    gate: None,
 };
 
 /// `tenancy_invite_revoke`: end an invite now; nobody signs up with it again.
@@ -67,6 +69,7 @@ pub const TENANCY_INVITE_REVOKE: Endpoint = Endpoint {
     output: "InvitesAnswer",
     refusals: REFUSALS,
     ai: STAFF_ONLY,
+    gate: None,
 };
 
 fn answer(body: impl serde::Serialize) -> Response {
@@ -125,7 +128,9 @@ async fn list_for(state: &AppState, me: &Subject) -> Result<InvitesAnswer, Bridg
     }
     Ok(InvitesAnswer {
         can_change: can(state, &me.id, Permission::InvitesManage),
-        sign_up: state.hub.config.sign_up().as_str().to_string(),
+        sign_up: crate::tenancy::access::Admission::of(&state.hub.config)
+            .as_str()
+            .to_string(),
         invites,
         plans: service::plans(&site),
     })

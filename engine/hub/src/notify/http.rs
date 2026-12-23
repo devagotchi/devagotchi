@@ -11,7 +11,8 @@
 //!   notification arrive and their answer come back.
 //!
 //! Who is asking comes from the browser's session, never from the request; a change comes only
-//! from this hub's own pages.
+//! from this hub's own pages. Each is behind the release flag `notify.push` (`model::PUSH`): off,
+//! a person who may call it is answered `not_available`.
 
 use axum::{
     Json, Router,
@@ -20,10 +21,10 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, Endpoint, Gate, HttpMethod};
 use serde_json::json;
 
-use super::model::{PushAnswer, PushSubscribe, PushTested, PushUnsubscribe};
+use super::model::{PUSH, PushAnswer, PushSubscribe, PushTested, PushUnsubscribe};
 use super::web::{NotKept, keep};
 use crate::AppState;
 use crate::agenticff::web::approvals::{NotTested, send_test};
@@ -47,9 +48,11 @@ pub const NOTIFY_PUSH_GET: Endpoint = Endpoint {
         "not_from_this_hub",
         "sign_in_required",
         "not_a_person",
+        "not_available",
         "issuer_unavailable",
     ],
     ai: OWN,
+    gate: Some(Gate::flag(PUSH.key)),
 };
 
 /// `notify_push_subscribe`: keep this browser's subscription for the person.
@@ -64,12 +67,14 @@ pub const NOTIFY_PUSH_SUBSCRIBE: Endpoint = Endpoint {
         "not_from_this_hub",
         "sign_in_required",
         "not_a_person",
+        "not_available",
         "invalid_request",
         "push_not_set_up",
         "bad_subscription",
         "issuer_unavailable",
     ],
     ai: OWN,
+    gate: Some(Gate::flag(PUSH.key)),
 };
 
 /// `notify_push_unsubscribe`: forget this browser's subscription; the person turned it off.
@@ -84,10 +89,12 @@ pub const NOTIFY_PUSH_UNSUBSCRIBE: Endpoint = Endpoint {
         "not_from_this_hub",
         "sign_in_required",
         "not_a_person",
+        "not_available",
         "invalid_request",
         "issuer_unavailable",
     ],
     ai: OWN,
+    gate: Some(Gate::flag(PUSH.key)),
 };
 
 /// `notify_push_test`: a test approval to the person's phones.
@@ -102,6 +109,7 @@ pub const NOTIFY_PUSH_TEST: Endpoint = Endpoint {
         "not_from_this_hub",
         "sign_in_required",
         "not_a_person",
+        "not_available",
         "early_access",
         "push_not_set_up",
         "no_board",
@@ -109,6 +117,7 @@ pub const NOTIFY_PUSH_TEST: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: OWN,
+    gate: Some(Gate::flag(PUSH.key)),
 };
 
 /// Every notify endpoint, for the API's list and its generated client.
@@ -151,12 +160,14 @@ fn unavailable() -> Response {
 }
 
 /// The person this browser is signed in to, asked from this hub's own pages only (a change must
-/// also carry this hub's origin), who gets approvals (`Hub::may_approve`).
+/// also carry this hub's origin), who gets approvals (`Hub::may_approve`), with `endpoint`'s flag
+/// on for them.
 async fn person(
     state: &AppState,
     headers: &HeaderMap,
-    changing: bool,
+    endpoint: &Endpoint,
 ) -> Result<Subject, Response> {
+    let changing = endpoint.method != HttpMethod::Get;
     let site = headers
         .get("sec-fetch-site")
         .and_then(|value| value.to_str().ok());
@@ -171,7 +182,12 @@ async fn person(
         ));
     }
     match who(state, headers).await {
-        Who::Person(subject) if state.hub.may_approve(&subject) => Ok(subject),
+        Who::Person(subject) if state.hub.may_approve(&subject) => {
+            match crate::flags::http::gate(state, endpoint, Some(&subject)) {
+                Some(refused) => Err(refused),
+                None => Ok(subject),
+            }
+        }
         Who::Person(_) => Err(refuse(
             StatusCode::FORBIDDEN,
             "not_a_person",
@@ -209,7 +225,7 @@ async fn answer_for(state: &AppState, subject: &Subject) -> PushAnswer {
 
 /// [`NOTIFY_PUSH_GET`].
 pub async fn push_get(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    match person(&state, &headers, false).await {
+    match person(&state, &headers, &NOTIFY_PUSH_GET).await {
         Ok(me) => answer(answer_for(&state, &me).await),
         Err(refused) => refused,
     }
@@ -221,7 +237,7 @@ pub async fn push_subscribe(
     headers: HeaderMap,
     input: Result<Json<PushSubscribe>, JsonRejection>,
 ) -> Response {
-    let me = match person(&state, &headers, true).await {
+    let me = match person(&state, &headers, &NOTIFY_PUSH_SUBSCRIBE).await {
         Ok(me) => me,
         Err(refused) => return refused,
     };
@@ -266,7 +282,7 @@ pub async fn push_unsubscribe(
     headers: HeaderMap,
     input: Result<Json<PushUnsubscribe>, JsonRejection>,
 ) -> Response {
-    let me = match person(&state, &headers, true).await {
+    let me = match person(&state, &headers, &NOTIFY_PUSH_UNSUBSCRIBE).await {
         Ok(me) => me,
         Err(refused) => return refused,
     };
@@ -292,7 +308,7 @@ pub async fn push_unsubscribe(
 
 /// [`NOTIFY_PUSH_TEST`].
 pub async fn push_test(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    let me = match person(&state, &headers, true).await {
+    let me = match person(&state, &headers, &NOTIFY_PUSH_TEST).await {
         Ok(me) => me,
         Err(refused) => return refused,
     };

@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { ApiError } from "../../../../../api/call.ts";
 import { opsInsightsGet } from "../../../../../api/generated/ops.ts";
 import { sections } from "../../../sections.ts";
 import InsightsView from "./InsightsView.svelte";
@@ -32,6 +33,15 @@ describe("InsightsView", () => {
     render(InsightsView, { view: { kind: "shown", answer: off }, days: 30 });
     expect(screen.getByText(content.off.title)).toBeTruthy();
     expect(screen.getByRole("link", { name: content.settings.label }).getAttribute("href")).toBe("/admin#visits");
+  });
+
+  it("says plainly, in the hub's words, when the dashboards are not available here yet", () => {
+    const words = "Activity's dashboards are not available on this hub yet.";
+    render(InsightsView, { view: { kind: "refused", error: new ApiError("not_available", words, "Nothing to do.", 404) }, days: 30 });
+    expect(screen.getByText(content.refusals.not_available!)).toBeTruthy();
+    expect(screen.getByText(words)).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(opsInsightsGet.flag).toBe("analytics.dashboards");
   });
 
   it("is Cloud Admin's Activity section, with words for every refusal its endpoint declares", () => {

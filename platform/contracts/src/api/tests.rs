@@ -57,6 +57,7 @@ fn a_tool_endpoint_is_audited_under_its_tool_name() {
             effect: Effect::Write,
             anchor: "machines.add.submit",
         }),
+        gate: None,
     };
     assert_eq!(endpoint.audit_name(), "machine_add");
     for ai in [Ai::PersonOnly("sign-in"), Ai::Later("plan.md F1: later")] {

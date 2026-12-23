@@ -282,11 +282,15 @@ fn support() -> BTreeSet<Permission> {
     .into()
 }
 
+/// Operations runs the service, who may sign up included (`service:manage`): it sees the customers
+/// (`customers:read`) so it opens Cloud Admin › Sign-ups, the one screen that sets that rule, and
+/// lets nobody in (`customers:manage` stays Admin's).
 fn operations() -> BTreeSet<Permission> {
     use Permission::*;
     [
         ServiceRead,
         ServiceManage,
+        CustomersRead,
         ProvidersRead,
         ProvidersManage,
         SettingsManage,
@@ -327,7 +331,7 @@ pub const BUILTIN: [BuiltinRole; 5] = [
     BuiltinRole {
         id: "operations",
         name: "Operations",
-        description: "Keeps the service running: its providers, settings and measurements.",
+        description: "Keeps the service running: its providers, settings, measurements and who may sign up.",
         permissions: operations,
     },
     BuiltinRole {

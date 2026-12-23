@@ -84,9 +84,9 @@ const builtin: RoleView[] = [
   {
     id: "operations",
     name: "Operations",
-    description: "Keeps the service running: its providers, settings and measurements.",
+    description: "Keeps the service running: its providers, settings, measurements and who may sign up.",
     builtin: true,
-    permissions: ["service:read", "service:manage", "settings:manage", "providers:read", "providers:manage", "insights:read", "audit:read"],
+    permissions: ["service:read", "service:manage", "customers:read", "settings:manage", "providers:read", "providers:manage", "insights:read", "audit:read"],
     holders: 0,
   },
   { id: "read-only", name: "Read-only", description: "Sees everything staff can see and changes nothing.", builtin: true, permissions: reads, holders: 2 },

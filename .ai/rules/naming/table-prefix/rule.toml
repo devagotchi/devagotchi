@@ -45,6 +45,7 @@ events = ["events_"]
 providers = ["providers_"]
 authz = ["authz_"]
 hosts = ["hosts_"]
+flags = ["flags_"]
 
 [guidance]
 expected = """

@@ -39,6 +39,7 @@ pub const OPS_TELEMETRY_INSTALL_RESET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: Ai::PersonOnly("the install's id is its owner's to replace, on the telemetry page"),
+    gate: None,
 };
 
 pub async fn ops_telemetry_install_reset(

@@ -95,7 +95,7 @@ impl Hub {
         count: usize,
     ) -> BridgeError {
         BridgeError::new(
-            "plan_limit",
+            devagotchi_contracts::GateRefusal::PlanLimit.code(),
             self.config
                 .site()
                 .limit_message(plan, key, most, count, &self.config.public_url),

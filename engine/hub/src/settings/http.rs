@@ -40,6 +40,7 @@ pub const SETTINGS_LIST: Endpoint = Endpoint {
     output: "SettingsAnswer",
     refusals: &["not_found", "not_from_this_hub"],
     ai: LATER,
+    gate: None,
 };
 
 /// `settings_save`: one group's values, all or none, in force at once.
@@ -59,6 +60,7 @@ pub const SETTINGS_SAVE: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: LATER,
+    gate: None,
 };
 
 /// Every settings endpoint, for the API's list and its generated client.

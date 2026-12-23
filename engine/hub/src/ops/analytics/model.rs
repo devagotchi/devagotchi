@@ -6,6 +6,19 @@
 
 use serde::Deserialize;
 
+use crate::flags::model::{Flag, release};
+
+/// Cloud Admin's Activity dashboards, off on the hosted service until they show real figures
+/// (POA&M 110): `ops_insights_get` answers `not_available`, and the page says so.
+pub const DASHBOARDS: Flag = release(
+    "analytics.dashboards",
+    "Cloud Admin's Activity dashboards: visitors, sign-ups and what customers use.",
+    "Activity's dashboards are not available on this hub yet.",
+);
+
+/// The flags analytics declares (`crate::flags`).
+pub const FLAGS: &[Flag] = &[DASHBOARDS];
+
 /// One tenant's use of one tool on one day, or what several calls of it came to.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Usage {

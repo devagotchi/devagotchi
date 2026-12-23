@@ -32,6 +32,10 @@
 <Story name="The hub sends none" args={{ nav, view: { kind: "shown", device: deviceOf(silentHub, "ready", undefined), key: null } }} />
 <Story name="Reading" args={{ nav, view: { kind: "loading" } }} />
 <Story
+  name="Not available yet"
+  args={{ nav, view: { kind: "refused", error: new ApiError("not_available", "Phone notifications are not available on this hub yet. What waits for you is on Asks.", "Nothing to do: it comes to this hub once it is finished.", 404) } }}
+/>
+<Story
   name="Could not read"
   args={{ nav, view: { kind: "refused", error: new ApiError("issuer_unavailable", "The hub could not reach its store just now. Nothing changed; try again.", "/home", 503) } }}
 />

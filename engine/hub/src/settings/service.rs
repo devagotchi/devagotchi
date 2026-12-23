@@ -1,5 +1,7 @@
 //! The hub's settings, read and saved: one path for `/admin`'s cards (`web::live`) and for the
-//! app's screen (`http`), so the two cannot disagree on what is valid or what a save does.
+//! app's screen (`http`), so the two cannot disagree on what is valid or what a save does. A
+//! feature flag's rules are saved here too ([`save_flag`]; ADR 0027 point 1), by whoever may
+//! save the settings, so every switch of the hub changes one way.
 
 use std::collections::HashMap;
 
@@ -116,4 +118,74 @@ pub(crate) async fn save_group(
         return Err(SaveRefused::Store);
     }
     Ok(changes.into_iter().map(|(key, _)| key).collect())
+}
+
+/// Keeps `rules` for the flag `key` as `person` (none: back to what its domain declares), the
+/// one way a flag changes: whoever saves the settings (`settings:manage`, `flags::http`'s gate),
+/// checked against the flag's type and bounds, on the home tenant's chain (`flags.changed`) and
+/// in force at once in every hub process (`crate::flags::service::Flags::set`). What the chain
+/// recorded.
+pub(crate) async fn save_flag(
+    state: &AppState,
+    person: &str,
+    key: &str,
+    rules: &[crate::flags::model::Rule],
+) -> Result<String, crate::flags::service::Refused> {
+    state.hub.config.flags().set(person, key, rules).await
+}
+
+/// At start: the sign-up rule an install starts with, kept once ([`SIGN_UP_START_ENV`],
+/// [`seed_sign_up`]), then the saved settings over the config file's
+/// (`super::store::apply_saved`). The flags are open on the store by then (`serve`).
+pub(crate) async fn at_start(
+    config: &crate::config::HubConfig,
+    accounts: &crate::identity::accounts::Accounts,
+) -> devagotchi_contracts::BridgeResult<crate::config::LiveSettings> {
+    let start = std::env::var(SIGN_UP_START_ENV).ok();
+    seed_sign_up(config, start.as_deref()).await?;
+    super::store::apply_saved(config, accounts).await
+}
+
+/// The variable an install names who may sign up on a new hosted hub with, when it is not what
+/// its build ships with (`tenancy::access::model::SIGN_UP`: invite only on the hosted service's
+/// own builds, anyone in a development or CI build): one of the flag's words, `invite_only`,
+/// `waiting_list` or `open`, kept once as staff's rule when none was set, changed in Cloud Admin ›
+/// Sign-ups after. Not a pin: the rule staff set wins from then on.
+pub const SIGN_UP_START_ENV: &str = "DEVAGOTCHI_HUB_SIGN_UP_START";
+
+/// Keep `start` as who may sign up (the flag `tenancy.sign_up` for everyone, by `install`, on the
+/// chain), when the hub hosts others, `start` names a rule, and no rule was set yet. Whether it
+/// kept it.
+pub(crate) async fn seed_sign_up(
+    config: &crate::config::HubConfig,
+    start: Option<&str>,
+) -> devagotchi_contracts::BridgeResult<bool> {
+    use crate::tenancy::access::{Admission, model::SIGN_UP};
+    let Some(start) = start.map(str::trim).filter(|start| !start.is_empty()) else {
+        return Ok(false);
+    };
+    let Some(rule) = Admission::from_value(start).filter(|rule| rule.takes_sign_ups()) else {
+        return Err(devagotchi_contracts::BridgeError::new(
+            "invalid_config",
+            format!("{SIGN_UP_START_ENV} is invite_only, waiting_list or open, not {start:?}"),
+        ));
+    };
+    if !config.hosting().is_hosted() || config.flags().stored(SIGN_UP.key).is_some() {
+        return Ok(false);
+    }
+    let rules = [crate::flags::model::Rule {
+        when: Vec::new(),
+        value: crate::flags::model::Value::Text(rule.value().into()),
+    }];
+    match config.flags().set("install", SIGN_UP.key, &rules).await {
+        Ok(_) => Ok(true),
+        Err(crate::flags::service::Refused::Store(error)) => Err(error),
+        Err(
+            crate::flags::service::Refused::Unknown(why)
+            | crate::flags::service::Refused::Invalid(why),
+        ) => Err(devagotchi_contracts::BridgeError::new(
+            "invalid_config",
+            why,
+        )),
+    }
 }

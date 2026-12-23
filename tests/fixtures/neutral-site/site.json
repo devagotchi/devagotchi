@@ -120,7 +120,6 @@
     }
   ],
   "early_access": {
-    "mode": "early_access",
     "note": "Sign-up opens in waves.",
     "cta": {
       "label": "Join the list",

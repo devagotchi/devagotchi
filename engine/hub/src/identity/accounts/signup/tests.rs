@@ -4,7 +4,7 @@
 
 use super::model::{AgeBand, Person};
 use super::*;
-use crate::config::{Live, TenancyConfig, TenancyMode};
+use crate::config::{TenancyConfig, TenancyMode};
 use crate::store::testing;
 use crate::tenancy::invites::model::{EarlyGrant, InviteMake};
 
@@ -46,10 +46,24 @@ async fn hosted(store: &testing::TestStore, rule: &str) -> (Accounts, tempfile::
             std::sync::Arc::new(crate::site::SiteCell::new(std::sync::Arc::new(site))),
             "http://127.0.0.1:1",
         );
-    let mut live = accounts.live.get();
-    live.sign_up = rule.into();
-    let accounts = accounts.with_live(Live::new(live));
-    (accounts, dir)
+    // Who may sign up: the flag, set by the word the pages say it with.
+    let flags = std::sync::Arc::new(
+        crate::flags::service::Flags::open(store.store.clone())
+            .await
+            .unwrap(),
+    );
+    let value = crate::tenancy::access::Admission::from_word(rule)
+        .unwrap()
+        .value();
+    let rules = [crate::flags::model::Rule {
+        when: Vec::new(),
+        value: crate::flags::model::Value::Text(value.into()),
+    }];
+    flags
+        .set("server", crate::tenancy::access::model::SIGN_UP.key, &rules)
+        .await
+        .unwrap();
+    (accounts.with_flags(flags), dir)
 }
 
 async fn invite(accounts: &Accounts, make: InviteMake) -> String {

@@ -28,7 +28,10 @@ async fn the_token_is_in_no_answer_refusal_audit_line_event_or_printout() {
         &mut printed,
         &world.hub.hub.dns,
         &world.hub.config,
-        world.providers(),
+        crate::dns::service::Reach {
+            providers: world.providers(),
+            untried: true,
+        },
     )
     .await
     .unwrap();

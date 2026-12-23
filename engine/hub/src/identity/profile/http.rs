@@ -46,6 +46,7 @@ pub const IDENTITY_PROFILE_GET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: AI,
+    gate: None,
 };
 
 /// `identity_username_check`.
@@ -63,6 +64,7 @@ pub const IDENTITY_USERNAME_CHECK: Endpoint = Endpoint {
         "invalid_request",
     ],
     ai: AI,
+    gate: None,
 };
 
 /// `identity_profile_set`.
@@ -86,6 +88,7 @@ pub const IDENTITY_PROFILE_SET: Endpoint = Endpoint {
         "too_young",
     ],
     ai: AI,
+    gate: None,
 };
 
 /// The signed-in person and the hub's sign-in, or the refusal.

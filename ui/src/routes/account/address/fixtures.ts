@@ -64,6 +64,12 @@ export const free: AddressAnswer = {
   domains: { ...base.domains, state: "paid", plans: "/pricing", limit: 0 },
 };
 
+/** A hub where a space's own domain is not finished yet (its release flag is off). */
+export const notYet: AddressAnswer = {
+  ...base,
+  domains: { ...base.domains, state: "not_available", limit: null },
+};
+
 /** A domain waiting, its last check said why, with a Cloudflare connection to set it. */
 export const pending: AddressAnswer = {
   ...base,

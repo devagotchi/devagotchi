@@ -38,7 +38,10 @@ impl Hub {
             let refusal = crate::site::Ctx::new(&site)
                 .with("plans", plans)
                 .plain(&site.messages.address.paid);
-            return Err(BridgeError::new("plan_limit", refusal));
+            return Err(BridgeError::new(
+                devagotchi_contracts::GateRefusal::PlanLimit.code(),
+                refusal,
+            ));
         }
         super::store::take_username(
             store,

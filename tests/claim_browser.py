@@ -2,7 +2,7 @@
 """The first accounts in a real browser (ADR 0020, POA&M 87 and 109), from a fresh hosted hub.
 
 Starts `devagotchi hub serve` as a fresh commercial install does: `auth.mode hub`, `tenancy.mode
-multi`, sign-ups starting closed (`DEVAGOTCHI_HUB_SIGN_UP_START=closed`), on http://localhost (a
+multi`, sign-ups starting invite only (`DEVAGOTCHI_HUB_SIGN_UP_START=invite_only`, the flag `tenancy.sign_up`), on http://localhost (a
 secure context) with an empty store, and the UI build the binary serves. Then:
 
 1. `devagotchi hub claim-link` prints the claim link (stdout) and, beside it, what an AI does with
@@ -253,7 +253,7 @@ def main() -> int:
         "brokers": [],
         "grants": [],
     }))
-    env = {**os.environ, "DEVAGOTCHI_HUB_SIGN_UP_START": "closed",
+    env = {**os.environ, "DEVAGOTCHI_HUB_SIGN_UP_START": "invite_only",
            "DEVAGOTCHI_HUB_TENANCY": "", "DEVAGOTCHI_HUB_OPERATORS": ""}
     hub = serve(args.devagotchi, state, config, work / "hub.log", env)
     try:

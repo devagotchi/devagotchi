@@ -5,14 +5,15 @@
 //! Cloudflare (or another vendor's), on the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`; CI
 //! sets it): the screen's answer, a fix (each create, update and replacement, nothing else
 //! touched, each change on the chain), its steps streamed as it runs, who may read and set, the
-//! token never answered, the command line, and the wildcard every space's address needs
-//! (`spaces`).
+//! token never answered, the command line, the wildcard every space's address needs (`spaces`),
+//! and the adapters not yet run against their vendor behind their flag (`flags`).
 
 mod address;
 mod answer;
 mod cli;
 mod conformance;
 mod fix;
+mod flags;
 mod limits;
 mod permissions;
 mod spaces;

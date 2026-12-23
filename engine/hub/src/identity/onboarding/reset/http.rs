@@ -35,6 +35,7 @@ pub const IDENTITY_PASSWORD_RESET_GET: Endpoint = Endpoint {
     output: "ResetAnswer",
     refusals: &["not_found", "not_from_this_hub"],
     ai: AI,
+    gate: None,
 };
 
 /// `identity_password_reset_ask`.
@@ -52,6 +53,7 @@ pub const IDENTITY_PASSWORD_RESET_ASK: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: AI,
+    gate: None,
 };
 
 /// `identity_password_reset`.
@@ -72,6 +74,7 @@ pub const IDENTITY_PASSWORD_RESET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: AI,
+    gate: None,
 };
 
 /// [`IDENTITY_PASSWORD_RESET_GET`].

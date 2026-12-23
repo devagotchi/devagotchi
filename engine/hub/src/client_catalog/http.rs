@@ -23,6 +23,7 @@ pub const CONNECTORS_LIST: Endpoint = Endpoint {
     ai: Ai::Later(
         "agenticff-factory-flow.md F3b: an AI may read how each client connects to this hub; no tool lists the catalog yet",
     ),
+    gate: None,
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

@@ -26,9 +26,8 @@ pub(crate) fn site_dir(
     site
 }
 
-fn early_access(value: &mut Value) {
-    value["early_access"] = json!({ "mode": "early_access" });
-}
+/// The default site as it is.
+fn as_is(_: &mut Value) {}
 
 /// Two plans: Free (2 machines, 1 project, the default as the first) and Pro.
 fn plans(value: &mut Value) {
@@ -54,13 +53,6 @@ async fn hub_with(store: Option<&str>, edit: fn(&mut Value)) -> Option<Hosted> {
     .await
 }
 
-/// Serve the site `edit` makes from now on, as the hub does when its site directory changes.
-fn serve_site(hub: &Hosted, name: &str, edit: impl FnOnce(&mut Value)) {
-    let dir = site_dir(hub.dir.path(), name, edit);
-    let site = crate::site::Site::load(&dir).unwrap();
-    hub.config.site_cell().set(std::sync::Arc::new(site));
-}
-
 async fn whoami(hub: &Hosted, person: &mut Person) -> Value {
     devagotchi_mcp::outputs::payload_of(&hub.call(person, "whoami", json!({})).await)
 }
@@ -77,7 +69,9 @@ async fn stores() -> Vec<Option<String>> {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_waiting_tenant_is_answered_not_served_until_an_operator_lets_it_in() {
     for store in stores().await {
-        waiting(or_skip!(hub_with(store.as_deref(), early_access))).await;
+        let hub = or_skip!(hub_with(store.as_deref(), as_is));
+        hub.sign_up("waiting_list").await;
+        waiting(hub).await;
     }
 }
 
@@ -201,14 +195,15 @@ async fn waiting(hub: Hosted) {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn opening_sign_up_lets_everyone_waiting_in_and_closing_it_puts_nobody_back() {
-    let hub = or_skip!(hub_with(None, early_access));
+    let hub = or_skip!(hub_with(None, as_is));
+    hub.sign_up("waiting_list").await;
     let mut early = hub.first_connect("Claude").await;
     assert_eq!(whoami(&hub, &mut early).await["access"], "waiting");
     let refusal = hub.call(&mut early, "machines", json!({})).await;
     assert!(refused(&refusal), "{refusal}");
 
-    // site.json says open now: the next call lets it in, as open sign-up.
-    serve_site(&hub, "open", |_| {});
+    // Sign-ups open now (the flag): the next call lets it in, as open sign-up.
+    hub.sign_up("open").await;
     let who = whoami(&hub, &mut early).await;
     assert_eq!(who["access"], "admitted", "{who}");
     let machines = hub.call(&mut early, "machines", json!({})).await;
@@ -234,7 +229,7 @@ async fn opening_sign_up_lets_everyone_waiting_in_and_closing_it_puts_nobody_bac
     assert_eq!(whoami(&hub, &mut open).await["access"], "admitted");
 
     // Early access again: nobody already in waits again; someone new does.
-    serve_site(&hub, "early", early_access);
+    hub.sign_up("waiting_list").await;
     assert_eq!(whoami(&hub, &mut early).await["access"], "admitted");
     assert_eq!(whoami(&hub, &mut open).await["access"], "admitted");
     let mut late = hub.first_connect("Gemini").await;
@@ -344,7 +339,7 @@ async fn a_tenant_let_in_hears_so_by_email_when_it_has_a_verified_address() {
     let mail = crate::notify::mail::stub::start("hub").await;
     let mail_url = mail.url.clone();
     let hub = or_skip!(hosted_with(None, |dir, _| {
-        let site = site_dir(dir, "site", early_access);
+        let site = site_dir(dir, "site", as_is);
         let password = dir.join("smtp-password");
         std::fs::write(&password, "mail-pass\n").unwrap();
         #[cfg(unix)]
@@ -358,6 +353,7 @@ async fn a_tenant_let_in_hears_so_by_email_when_it_has_a_verified_address() {
                                  "from": "Hub <hub@hub.test>" } }
         })
     }));
+    hub.sign_up("waiting_list").await;
     let providers = crate::identity::web::providers::Providers::from_config(&hub.config).unwrap();
     assert!(providers.email.get().is_some(), "a mail server");
     hub.accounts

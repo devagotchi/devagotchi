@@ -95,7 +95,7 @@ impl Accounts {
         if live >= most as usize {
             let site = self.site();
             return Err(BridgeError::new(
-                "plan_limit",
+                devagotchi_contracts::GateRefusal::PlanLimit.code(),
                 site.limit_message(&plan, "clients", most, live, &self.public_url),
             )
             .into());

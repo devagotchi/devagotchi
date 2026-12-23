@@ -64,6 +64,16 @@ impl Dns {
     }
 }
 
+/// How the hub reaches the DNS provider in use, for one caller: the hub's provider accounts, and
+/// whether the adapters not yet run against their vendor open for them (`dns.untried_adapters`;
+/// off, such a provider reads as one the hub has no adapter for, its records listed to set by
+/// hand).
+#[derive(Clone, Copy)]
+pub(crate) struct Reach<'a> {
+    pub(crate) providers: &'a Providers,
+    pub(crate) untried: bool,
+}
+
 /// Why something was refused.
 #[derive(Debug)]
 pub(crate) enum Refused {
@@ -208,10 +218,10 @@ fn reading_of(error: &ZoneError) -> DnsReading {
 pub(crate) async fn answer(
     dns: &Dns,
     config: &HubConfig,
-    providers: &Providers,
+    reach: Reach<'_>,
     can_change: bool,
 ) -> Result<DnsAnswer, Refused> {
-    Ok(read(dns, config, providers, can_change, &Steps::kept())
+    Ok(read(dns, config, reach, can_change, &Steps::kept())
         .await?
         .answer)
 }
@@ -219,7 +229,7 @@ pub(crate) async fn answer(
 async fn read(
     dns: &Dns,
     config: &HubConfig,
-    providers: &Providers,
+    reach: Reach<'_>,
     can_change: bool,
     steps: &Steps,
 ) -> Result<Reading, Refused> {
@@ -229,7 +239,11 @@ async fn read(
         .ipv4
         .map(|ipv4| plan::wanted(ipv4, address.ipv6))
         .unwrap_or_default();
-    let in_use = providers.in_use(Kind::Dns).await.map_err(Refused::Store)?;
+    let in_use = (reach.providers.in_use(Kind::Dns).await).map_err(Refused::Store)?;
+    // An adapter not yet run against its vendor opens only while its flag is on for the caller.
+    let opens = |provider: &devagotchi_providers::Provider| {
+        zone::supports(provider) && (reach.untried || zone::tried(provider))
+    };
     let mut answer = DnsAnswer {
         reading: DnsReading::Read,
         message: String::new(),
@@ -238,7 +252,7 @@ async fn read(
             provider: in_use.provider.id.clone(),
             provider_name: in_use.provider.name.clone(),
             label: in_use.account.label.clone(),
-            sets_records: zone::supports(in_use.provider),
+            sets_records: opens(in_use.provider),
         }),
         address: DnsAddress {
             ipv4: address.ipv4.map(|ip| ip.to_string()),
@@ -287,13 +301,26 @@ async fn read(
         );
         return stop(answer, DnsReading::NoProvider, message);
     };
-    let zone = match zone::open(in_use.provider, &in_use.credentials, dns.base().as_deref()) {
+    let opened = if opens(in_use.provider) {
+        zone::open(in_use.provider, &in_use.credentials, dns.base().as_deref())
+    } else {
+        Ok(None)
+    };
+    let zone = match opened {
         Ok(Some(zone)) => zone,
         Ok(None) => {
-            let message = format!(
-                "The hub cannot set {}'s records yet. Set each host's records there by hand, DNS only (not proxied), as listed.",
-                in_use.provider.name
-            );
+            // An adapter there is, not yet run against its vendor (`dns.untried_adapters` off).
+            let message = if zone::supports(in_use.provider) {
+                format!(
+                    "Setting {}'s records from here is not available on this hub yet. Set each host's records there by hand, DNS only (not proxied), as listed.",
+                    in_use.provider.name
+                )
+            } else {
+                format!(
+                    "The hub cannot set {}'s records yet. Set each host's records there by hand, DNS only (not proxied), as listed.",
+                    in_use.provider.name
+                )
+            };
             return stop(answer, DnsReading::NotSupported, message);
         }
         Err(error) => {
@@ -409,7 +436,7 @@ impl Ledger for Chain<'_> {
 pub(crate) async fn fix(
     dns: &Dns,
     config: &HubConfig,
-    providers: &Providers,
+    reach: Reach<'_>,
     accounts: &Accounts,
     by: &str,
     input: &DnsFix,
@@ -418,7 +445,7 @@ pub(crate) async fn fix(
     let (hosts, replace) = selection(config, input)?;
     let _one = dns.fixing.lock().await;
     let home = accounts.home_tenant().await.map_err(Refused::Store)?;
-    let reading = read(dns, config, providers, true, steps).await?;
+    let reading = read(dns, config, reach, true, steps).await?;
     let Some(ready) = reading.ready else {
         return Err(Refused::Unread(
             reading.answer.reading,
@@ -446,9 +473,7 @@ pub(crate) async fn fix(
             Stopped::Change(error, words) => Refused::Change(reading_of(&error), words),
             Stopped::Audit(words) => Refused::Audit(words),
         })?;
-    let answer = read(dns, config, providers, true, &Steps::kept())
-        .await?
-        .answer;
+    let answer = read(dns, config, reach, true, &Steps::kept()).await?.answer;
     steps.say(
         DnsStepKind::Check,
         None,

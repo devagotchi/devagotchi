@@ -41,6 +41,7 @@ pub const AGENTICFF_APPROVALS_LIST: Endpoint = Endpoint {
     output: "ApprovalsAnswer",
     refusals: READ,
     ai: DECIDES,
+    gate: None,
 };
 
 /// `agenticff_approval_decide`: yes, no, or yes always in this project.
@@ -64,6 +65,7 @@ pub const AGENTICFF_APPROVAL_DECIDE: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: DECIDES,
+    gate: None,
 };
 
 /// `agenticff_standing_revoke`: ending a step approved ahead of time.
@@ -84,6 +86,7 @@ pub const AGENTICFF_STANDING_REVOKE: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: DECIDES,
+    gate: None,
 };
 
 pub(in crate::agenticff::app) fn routes() -> Router<AppState> {

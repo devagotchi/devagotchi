@@ -1,4 +1,4 @@
-<!-- /cloud/overview/service: Overview's Summary, the service at a glance. Reads the console, what everyone used over a range of days, the service and its DNS through the generated client, together (OverviewView); the DNS only feeds how far setup is (the domain's step), so a DNS that cannot be read leaves that step to do rather than the page refused. A new range reads usage again. -->
+<!-- /cloud/overview/service: Overview's Summary, the service at a glance. Reads the console, what everyone used over a range of days, the service and its DNS through the generated client, together (OverviewView); the DNS only feeds how far setup is (the domain's step), so a DNS that cannot be read leaves that step to do rather than the page refused. The customers and the usage are each shown by the engine's own answer to this viewer (`permitted`): a role without one of them opens the page without that tile. A new range reads usage again. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { ApiError, call } from "../../../../../api/call.ts";
@@ -8,7 +8,7 @@
   import type { DomainMeta } from "../../../../(app)/domain.ts";
   import { pageNav } from "../../../../page-nav.ts";
   import { content } from "../../content.ts";
-  import type { OverviewState } from "../../state.ts";
+  import { permitted, type OverviewState } from "../../state.ts";
   import OverviewView from "./OverviewView.svelte";
 
   let view = $state<OverviewState>({ kind: "loading" });
@@ -29,8 +29,8 @@
   async function load(days?: number) {
     try {
       const [console, usage, service, dns] = await Promise.all([
-        call(tenancyConsoleGet, undefined),
-        call(tenancyUsageGet, { days: days ?? null }),
+        permitted(call(tenancyConsoleGet, undefined)),
+        permitted(call(tenancyUsageGet, { days: days ?? null })),
         call(tenancyServiceGet, undefined),
         readDns(days),
       ]);

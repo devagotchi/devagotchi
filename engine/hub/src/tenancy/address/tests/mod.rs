@@ -2,10 +2,11 @@
 //! (`rules`), the DNS lookup against a stand-in resolver (`dns`), adding, checking, making live,
 //! moving, replacing and removing a domain over HTTP on the test Postgres (`domains`), setting
 //! its records through the space's own DNS connection against a stand-in provider (`provider`),
-//! and signing in on it (`handoff`). No real DNS, DNS provider or certificate authority is called.
+//! signing in on it (`handoff`), and all of it behind its release flag (`flags`). No real DNS, DNS provider or certificate authority is called.
 
 mod dns;
 mod domains;
+mod flags;
 mod handoff;
 mod provider;
 mod rules;

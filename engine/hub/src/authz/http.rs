@@ -64,6 +64,7 @@ pub(super) const fn endpoint(
         output,
         refusals: REFUSALS,
         ai: PEOPLE,
+        gate: None,
     }
 }
 

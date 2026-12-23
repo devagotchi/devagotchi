@@ -14,7 +14,8 @@ use devagotchi_providers::{Kind, Provider};
 use super::lookup::service::Resolver;
 use super::model::{
     AddressAnswer, AddressKind, AddressRow, DnsConnection, DomainAdd, DomainRecord, DomainSet,
-    DomainView, DomainsOffer, OfferState, RecordState, UsernameOffer, domain_of, refusal, wanted,
+    DomainView, DomainsOffer, OfferState, RecordState, Switched, UsernameOffer, domain_of, refusal,
+    wanted,
 };
 use super::store::{self, Adding, Claim};
 use crate::{
@@ -129,10 +130,14 @@ impl Domains {
 }
 
 /// The DNS provider a connection to `service` reaches, when the hub can set its records with
-/// that connection's one key.
-fn dns_provider(service: &str) -> Option<&'static Provider> {
-    devagotchi_providers::find(Kind::Dns, service)
-        .filter(|provider| zone::supports(provider) && provider.credentials.len() == 1)
+/// that connection's one key: through an adapter run against its vendor, or any adapter while
+/// `dns.untried_adapters` is on (`untried`).
+fn dns_provider(service: &str, untried: bool) -> Option<&'static Provider> {
+    devagotchi_providers::find(Kind::Dns, service).filter(|provider| {
+        zone::supports(provider)
+            && (untried || zone::tried(provider))
+            && provider.credentials.len() == 1
+    })
 }
 
 fn not_offered() -> BridgeError {
@@ -203,6 +208,7 @@ impl Hub {
         &self,
         store: &Store,
         subject: &Subject,
+        on: Switched,
     ) -> BridgeResult<AddressAnswer> {
         let tenant = self.address_tenant(subject)?;
         let config = &self.config;
@@ -249,6 +255,7 @@ impl Hub {
         let plans = config.site().plans_url(&config.public_url);
         let (state, limit) = match (self.edge(), self.domain_cap(subject, claims.len())) {
             (Err(_), _) => (OfferState::NotOffered, None),
+            _ if !on.own_domains => (OfferState::NotAvailable, None),
             (Ok(_), Err(_)) => (OfferState::Paid, Some(0)),
             (Ok(_), Ok(Some(most))) if claims.len() >= most as usize => {
                 (OfferState::Full, Some(most))
@@ -267,7 +274,7 @@ impl Hub {
                 .await?
                 .into_iter()
                 .filter_map(|c| {
-                    dns_provider(&c.service).map(|provider| DnsConnection {
+                    dns_provider(&c.service, on.untried_adapters).map(|provider| DnsConnection {
                         name: c.name,
                         provider: provider.name.clone(),
                     })
@@ -327,7 +334,10 @@ impl Hub {
                 let plan = self.held_plan(subject);
                 Err(match (plan, most) {
                     (Some(plan), Some(most)) => self.plan_limit(&plan, "domains", most, held),
-                    _ => BridgeError::new("plan_limit", "Your plan holds no more domains."),
+                    _ => BridgeError::new(
+                        devagotchi_contracts::GateRefusal::PlanLimit.code(),
+                        "Your plan holds no more domains.",
+                    ),
                 })
             }
         }
@@ -376,6 +386,7 @@ impl Hub {
         store: &Store,
         subject: &Subject,
         input: &DomainSet,
+        untried: bool,
     ) -> BridgeResult<String> {
         let tenant = self.address_tenant(subject)?;
         let (ipv4, ipv6) = self.edge()?;
@@ -385,7 +396,7 @@ impl Hub {
             .ok_or_else(|| missing(&domain))?;
         let connections = self.connections.as_ref().ok_or_else(not_offered)?;
         let (service, key) = connections.secret_for(tenant, &input.connection).await?;
-        let provider = dns_provider(&service).ok_or_else(|| {
+        let provider = dns_provider(&service, untried).ok_or_else(|| {
             BridgeError::new(
                 "dns_not_supported",
                 format!("The hub cannot set records through {service} yet: set the two records there by hand."),

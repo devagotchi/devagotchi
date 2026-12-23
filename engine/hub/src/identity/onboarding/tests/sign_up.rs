@@ -55,9 +55,7 @@ async fn a_person_signs_up_with_every_field_and_the_age_their_plan_asks() {
     assert_eq!((taken.status, code(&taken)), (409, "username_taken"));
 
     // Closed: nobody new without an invite.
-    let mut live = hub.config.live();
-    live.sign_up = "closed".into();
-    hub.config.live_handle().replace(live);
+    hub.sign_up("invite_only").await;
     assert_eq!(
         get(&hub, "/api/v1/identity/sign-up", None).await.body["mode"],
         "closed"
@@ -76,9 +74,7 @@ async fn a_person_signs_up_with_every_field_and_the_age_their_plan_asks() {
 async fn an_invite_from_cloud_admin_lets_one_person_in_while_sign_ups_are_closed() {
     let hub = or_skip!(hub_on(None, None));
     let operator = operator_cookie(&hub).await;
-    let mut live = hub.config.live();
-    live.sign_up = "closed".into();
-    hub.config.live_handle().replace(live);
+    hub.sign_up("invite_only").await;
 
     let customer = post(
         &hub,

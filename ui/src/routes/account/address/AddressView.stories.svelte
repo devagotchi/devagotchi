@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import AddressView from "./AddressView.svelte";
-  import { done, free, inTheWay, invalidDomain, open, pending, signIn, unavailable } from "./fixtures.ts";
+  import { done, free, inTheWay, invalidDomain, notYet, open, pending, signIn, unavailable } from "./fixtures.ts";
 
   const { Story } = defineMeta({
     title: "Pages/Your address",
@@ -23,6 +23,10 @@
 
 <Story name="Free plan" asChild>
   <AddressView view={{ kind: "ready", address: free }} onnext={() => {}} />
+</Story>
+
+<Story name="Own domain not available yet" asChild>
+  <AddressView view={{ kind: "ready", address: notYet }} />
 </Story>
 
 <Story name="Add a domain" asChild>

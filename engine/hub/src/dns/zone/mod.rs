@@ -21,7 +21,8 @@
 //!
 //! # Serves
 //!
-//! [`open`], [`supports`] and the [`Zone`] they open, to `super::act` and `super::service`.
+//! [`open`], [`supports`], [`tried`] and the [`Zone`] they open, to `super::act` and
+//! `super::service`, and to a space's own domain (`crate::tenancy::address`).
 //!
 //! # Settings
 //!
@@ -104,6 +105,15 @@ fn adapter(provider: &Provider) -> Option<Open> {
 /// Whether the hub has an adapter for `provider`, so it can set its records itself.
 pub fn supports(provider: &Provider) -> bool {
     adapter(provider).is_some()
+}
+
+/// The adapters run against their vendor's own service, not only its stand-in: the rest open
+/// only while the release flag `dns.untried_adapters` is on for the caller (`super::model`).
+pub const TRIED: [&str; 1] = [cloudflare::ID];
+
+/// Whether `provider`'s adapter has been run against its vendor.
+pub fn tried(provider: &Provider) -> bool {
+    TRIED.contains(&provider.id.as_str())
 }
 
 /// `provider`'s zones with `credentials` (by the entry's credential ids); `None` when the hub

@@ -2,8 +2,9 @@
 """The operator page (`/operator`) in a real browser: an operator lets a waiting person in.
 
 Starts `devagotchi hub serve` as a hosted hub (`tenancy.mode multi`) on SQLite at
-http://localhost (a secure context, so WebAuthn works without TLS), with a site whose
-`early_access.mode` is `early_access` and two plans. Then:
+http://localhost (a secure context, so WebAuthn works without TLS), with sign-ups on a waiting
+list (`DEVAGOTCHI_HUB_SIGN_UP_START=waiting_list`, the flag `tenancy.sign_up`) and a site with two
+plans. Then:
 
 1. The operator signs in: `devagotchi hub owner` prints the owner's link, and Chromium makes
    the owner's passkey with the Chrome DevTools virtual authenticator.
@@ -27,6 +28,7 @@ import base64
 import hashlib
 import http.cookies
 import json
+import os
 import secrets
 import socket
 import subprocess
@@ -187,9 +189,8 @@ class Person:
 
 
 def site(work: Path) -> Path:
-    """The built-in site with early access on and two plans."""
+    """The built-in site with two plans."""
     value = json.loads((ROOT / "engine/hub/site/default/site.json").read_text())
-    value["early_access"] = {"mode": "early_access"}
     value["plans"] = [
         {"id": "free", "name": "Free", "price": "Free", "default": True,
          "limits": {"projects": 1, "machines": 2}},
@@ -233,6 +234,7 @@ def main() -> int:
         [args.devagotchi, "hub", "serve", "--state-dir", str(state), "--config", str(config)],
         stdout=subprocess.DEVNULL,
         stderr=open(work / "hub.log", "w"),
+        env={**os.environ, "DEVAGOTCHI_HUB_SIGN_UP_START": "waiting_list"},
     )
     try:
         wait_ready(url, hub, work / "hub.log")

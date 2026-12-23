@@ -22,9 +22,14 @@ fn proven(provider: &str, subject: &str, email: Option<&str>) -> Proven {
 
 #[tokio::test]
 async fn each_tenant_is_shown_with_its_sign_ins_its_maker_and_its_activity() {
-    // The neutral site has sign-up on early access.
     let cell = Arc::new(SiteCell::new(Arc::new(neutral())));
     for test in testing::stores().await {
+        // Sign-ups on the waiting list (the flag `tenancy.sign_up`).
+        let flags = Arc::new(
+            crate::flags::service::Flags::open(test.store.clone())
+                .await
+                .unwrap(),
+        );
         let accounts = Accounts::open(test.store.clone())
             .await
             .unwrap()
@@ -36,7 +41,16 @@ async fn each_tenant_is_shown_with_its_sign_ins_its_maker_and_its_activity() {
                 },
                 vec!["github:42".into()],
             )
-            .with_site(cell.clone(), "https://hub.example.org");
+            .with_site(cell.clone(), "https://hub.example.org")
+            .with_flags(flags.clone());
+        let rules = [crate::flags::model::Rule {
+            when: Vec::new(),
+            value: crate::flags::model::Value::Text("waiting_list".into()),
+        }];
+        flags
+            .set("server", crate::tenancy::access::model::SIGN_UP.key, &rules)
+            .await
+            .unwrap();
         let operator = accounts
             .sign_in_identity(&proven("github", "42", None))
             .await

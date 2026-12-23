@@ -32,6 +32,7 @@ pub const OPS_INSTALLS_GET: Endpoint = Endpoint {
     ai: Ai::PersonOnly(
         "what the installs report is for the people who run the service, in Cloud Admin",
     ),
+    gate: None,
 };
 
 pub async fn ops_installs_get(
