@@ -2,8 +2,8 @@
 //! `.ai/deployment/plans/ai-operated-deployment.md`, S1, S16 and S17) is held to its schema
 //! (`deploy/setup.schema.json`), to the installer and to its own rules (`plan`), every link it
 //! gives the operator to the provider catalog and the hub's own pages (`links`), each hub page to
-//! what its form takes (`pages`), and the VM made
-//! for it to what the install needs (`vm`).
+//! what its form takes (`pages`), the VM made
+//! for it to what the install needs (`vm`), and who the run signs in to the server as (`sign_in`).
 
 #[path = "../support/mod.rs"]
 mod support;
@@ -11,6 +11,7 @@ mod support;
 mod links;
 mod pages;
 mod plan;
+mod sign_in;
 mod vm;
 
 use serde_json::Value;

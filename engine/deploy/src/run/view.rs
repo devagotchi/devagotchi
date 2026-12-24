@@ -131,7 +131,12 @@ impl Run {
             kind: step.kind,
             state: run.state,
             only_when,
-            what: step.what.clone().or_else(|| step.operator_does.clone()),
+            // In the operator's words, with what the run knows filled in ({admin_user}: their name).
+            what: step
+                .what
+                .as_deref()
+                .or(step.operator_does.as_deref())
+                .map(|words| plan::command::fill_known(words, &self.inputs)),
             expect: step.expect.clone(),
             show_first: step.show_first,
             optional: step.optional,

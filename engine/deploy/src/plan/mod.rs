@@ -69,12 +69,45 @@ pub struct Input {
     /// Why no link helps with it.
     #[serde(default)]
     pub no_link: Option<String>,
+    /// The start of the line of a step's output that carries it (`login=`), when a step
+    /// `produces` it; else `<id>=`.
+    #[serde(default)]
+    pub line: Option<String>,
 }
 
 impl Input {
     /// Whether the AI may hand this input's value to the run.
     pub fn may_pass_through_the_ai(&self) -> bool {
         !self.secret && matches!(self.class, InputClass::Ask | InputClass::Derived)
+    }
+
+    /// Whether `value` is one this input takes: one of its `choices`, and its `pattern` matched;
+    /// else what it must be, in words.
+    pub fn takes(&self, value: &str) -> Result<(), String> {
+        if !self.choices.is_empty() && !self.choices.iter().any(|c| c == value) {
+            return Err(format!(
+                "{} is one of {}.",
+                self.id,
+                self.choices.join(", ")
+            ));
+        }
+        if let Some(pattern) = &self.pattern {
+            let rule = regex::Regex::new(pattern)
+                .map_err(|error| format!("{}'s pattern does not read: {error}", self.id))?;
+            if !rule.is_match(value) {
+                return Err(format!(
+                    "{} does not take {value:?}: {}",
+                    self.id,
+                    self.prompt.as_deref().unwrap_or("ask the operator again")
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    /// The start of the output line that carries it.
+    pub fn line(&self) -> String {
+        self.line.clone().unwrap_or_else(|| format!("{}=", self.id))
     }
 }
 
@@ -216,6 +249,15 @@ pub struct Step {
     /// The hub's own setup step that marks this one done (read from the hub; not used here yet).
     #[serde(default)]
     pub hub_setup: Option<String>,
+    /// The input naming the user this step signs in as over SSH, in place of `ssh_user`; once the
+    /// step is done, every later step signs in as that user too (the admin the run made, its
+    /// login proven).
+    #[serde(default)]
+    pub signs_in_as: Option<String>,
+    /// What the operator is told to do when the step fails, in place of the engine's general
+    /// words: what was and was not changed, and the way on.
+    #[serde(default)]
+    pub if_it_fails: Option<String>,
 }
 
 /// A page the plan links that belongs to no provider (`setup:<id>`).
@@ -277,8 +319,32 @@ impl Plan {
                 plan.schema
             )));
         }
+        for input in &plan.inputs {
+            if let Some(pattern) = &input.pattern {
+                regex::Regex::new(pattern).map_err(|error| {
+                    PlanError(format!(
+                        "input {:?}'s pattern does not read: {error}",
+                        input.id
+                    ))
+                })?;
+            }
+        }
         let mut seen = std::collections::BTreeSet::new();
         for step in &plan.steps {
+            for id in step.produces.iter().chain(&step.signs_in_as) {
+                if plan.input(id).is_none() {
+                    return Err(PlanError(format!(
+                        "step {:?} names {id:?}, which is no input of the plan",
+                        step.id
+                    )));
+                }
+            }
+            if step.signs_in_as.is_some() && step.place != Some(Where::Server) {
+                return Err(PlanError(format!(
+                    "step {:?} signs in as another user but runs no command on the server",
+                    step.id
+                )));
+            }
             if !seen.insert(step.id.as_str()) {
                 return Err(PlanError(format!(
                     "step {:?} is in the plan twice",
@@ -354,6 +420,14 @@ impl Plan {
 
     pub fn step(&self, id: &str) -> Option<&Step> {
         self.steps.iter().find(|step| step.id == id)
+    }
+
+    /// The step whose output gives input `id` (`produces`), when one does: the server's to say,
+    /// never the AI's.
+    pub fn produced_by(&self, id: &str) -> Option<&Step> {
+        self.steps
+            .iter()
+            .find(|step| step.produces.iter().any(|p| p == id))
     }
 }
 

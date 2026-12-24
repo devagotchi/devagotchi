@@ -177,6 +177,16 @@ impl Run {
                     "Leave it out. If the operator pasted it into the chat, tell them to make a new one: it is no longer secret.",
                 ));
             }
+            if let Some(from) = self.plan.produced_by(id) {
+                return Err(Refusal::new(
+                    "deploy_input_produced",
+                    format!(
+                        "{id} is the server's to say: step {:?} reads it from the server.",
+                        from.id
+                    ),
+                    "Leave it out; the step says it when it runs.",
+                ));
+            }
             let value = value.trim();
             if value.is_empty()
                 || value.chars().count() > model::MAX_INPUT_CHARS
@@ -191,11 +201,11 @@ impl Run {
                     "Ask the operator again.",
                 ));
             }
-            if !input.choices.is_empty() && !input.choices.iter().any(|c| c == value) {
+            if let Err(words) = input.takes(value) {
                 return Err(Refusal::new(
                     "deploy_input_invalid",
-                    format!("{id} is one of {}.", input.choices.join(", ")),
-                    "Ask the operator which.",
+                    words,
+                    "Tell the operator what it must be, and ask again.",
                 ));
             }
         }

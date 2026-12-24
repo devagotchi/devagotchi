@@ -47,11 +47,12 @@ pub fn ssh_config() -> Option<&'static str> {
     SSH_CONFIG.get().map(String::as_str)
 }
 
-/// Where an upload goes on the server: a folder of its own per attempt, so a step run again
-/// never copies into the last attempt's folder.
-pub fn upload_dir(run: &str, attempt: u32, folder: &str) -> String {
+/// Where an upload goes on the server: a folder of its own per step and attempt, so a step run
+/// again never copies into the last attempt's folder, and a step that signs in as another user
+/// (the admin the run made) never copies into one an earlier step made as root.
+pub fn upload_dir(run: &str, step: &str, attempt: u32, folder: &str) -> String {
     let name = folder.rsplit('/').next().unwrap_or(folder);
-    format!("/tmp/devagotchi-deploy-{run}-{attempt}/{name}")
+    format!("/tmp/devagotchi-deploy-{run}-{step}-{attempt}/{name}")
 }
 
 /// The label of the check that sudo on the server needs no password, before a step that runs as root.
@@ -279,7 +280,8 @@ fn at(
     }
 }
 
-/// The SSH user and server a step on the server needs.
+/// The SSH user and server a step on the server needs: `ssh_user`, or the user the step signs in
+/// as (`signs_in_as`).
 fn target<'a>(step: &Step, inputs: &'a BTreeMap<String, String>) -> Result<Target<'a>, PlanError> {
     let needed = |name: &str| {
         inputs.get(name).map(String::as_str).ok_or_else(|| {
@@ -289,10 +291,44 @@ fn target<'a>(step: &Step, inputs: &'a BTreeMap<String, String>) -> Result<Targe
             ))
         })
     };
+    let user = needed(step.signs_in_as.as_deref().unwrap_or("ssh_user"))?;
+    // One word for ssh: never an option (`-o…`), never a second host.
+    if user.is_empty() || user.starts_with('-') || user.contains(['@', ' ', '\'', '"']) {
+        return Err(PlanError(format!(
+            "step {:?} would sign in as {user:?}, which is no user name",
+            step.id
+        )));
+    }
     Ok(Target {
-        user: needed("ssh_user")?,
+        user,
         server: needed("server")?,
     })
+}
+
+/// `text` with each `{name}` the run knows filled in, and the rest left as they are: words for
+/// the operator, never a command.
+pub fn fill_known(text: &str, inputs: &BTreeMap<String, String>) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(open) = rest.find('{') {
+        out.push_str(&rest[..open]);
+        let after = &rest[open + 1..];
+        match after
+            .find('}')
+            .and_then(|close| inputs.get(&after[..close]).map(|v| (close, v)))
+        {
+            Some((close, value)) => {
+                out.push_str(value);
+                rest = &after[close + 1..];
+            }
+            None => {
+                out.push('{');
+                rest = after;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 /// The commands that do `step` for `edition`, in order: the upload when it has one (its folder made,
@@ -333,7 +369,7 @@ pub fn commands(
             ))
         })?;
         let target = target(step, inputs)?;
-        let remote = upload_dir(run, attempt, folder);
+        let remote = upload_dir(run, &step.id, attempt, folder);
         let parent = remote.rsplit_once('/').map_or("/tmp", |(parent, _)| parent);
         out.push(ssh(
             &target,

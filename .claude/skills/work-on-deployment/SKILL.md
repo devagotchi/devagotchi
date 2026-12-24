@@ -49,5 +49,5 @@ Recorded for every category:
 
 ## Plans
 
-- [AI-operated deployment: any AI, pointed at the repository, sets up the server with its operator](../../../.ai/deployment/plans/ai-operated-deployment.md): plan, active, updated 2026-12-23
+- [AI-operated deployment: any AI, pointed at the repository, sets up the server with its operator](../../../.ai/deployment/plans/ai-operated-deployment.md): plan, active, updated 2026-12-24
 - [Updates the operator controls from Cloud Admin: channels, history, rollback, backups, alerts](../../../.ai/deployment/plans/operator-controlled-updates.md): plan, active, updated 2026-12-23

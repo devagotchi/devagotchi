@@ -245,7 +245,10 @@ impl Run {
             return;
         }
         if !ok {
-            let (reason, next) = failure(&label, &ended, &output);
+            let (reason, mut next) = failure(&label, &ended, &output);
+            if ended != Ended::Cancelled {
+                next = way_on(&step, &self.inputs, next);
+            }
             return self.fail(index, now, reason, next);
         }
         match command::expected(&step, &self.inputs) {
@@ -258,37 +261,22 @@ impl Run {
                 );
             }
             Ok(Some(want)) if !output.contains(&want) => {
+                let next = way_on(&step, &self.inputs, "Read its output below and tell the operator, in its own words, what it says is missing. When that is fixed, press Try again.".to_string());
                 return self.fail(
                     index,
                     now,
                     format!("Its output does not say \"{want}\", which the plan expects of it."),
-                    "Read its output below and tell the operator, in its own words, what it says is missing. When that is fixed, press Try again.".to_string(),
+                    next,
                 );
             }
             Ok(_) => {}
         }
-        if step.produces.iter().any(|p| p == "claim_url") {
-            let outputs: Vec<String> = self.steps[index]
-                .commands
-                .iter()
-                .map(|c| c.scrubbed_output(&[]))
-                .collect();
-            let Some(link) = outputs.iter().rev().find_map(|o| claim_line(o)) else {
-                return self.fail(
-                    index,
-                    now,
-                    "It ended without printing its claim link (a line claim_url=…).".to_string(),
-                    "Read its output below. Running it again is safe: the installer keeps what it set. Press Try again, or stop the run.".to_string(),
-                );
-            };
-            self.claim_url = Some(link.clone());
-            self.inputs.insert("claim_url".to_string(), link);
-            self.event(
-                now,
-                Actor::Engine,
-                Some(id),
-                "The install printed your claim link".to_string(),
-            );
+        // Only a step's own command gives the run anything; an operator's step runs a check alone.
+        if step.run.is_some()
+            && let Err((reason, next)) = self.take_produced(index, now)
+        {
+            let next = way_on(&step, &self.inputs, next);
+            return self.fail(index, now, reason, next);
         }
         let entry = &mut self.steps[index];
         entry.ended_at = Some(now);
@@ -299,7 +287,87 @@ impl Run {
             Some(id),
             format!("\"{}\" is done", step.title),
         );
+        // The user this step signed in as is the run's from now on: the admin it proved.
+        if let Some(user) = step
+            .signs_in_as
+            .as_deref()
+            .and_then(|input| self.inputs.get(input))
+            .cloned()
+        {
+            self.inputs.insert("ssh_user".to_string(), user.clone());
+            self.event(
+                now,
+                Actor::Engine,
+                Some(id),
+                format!(
+                    "From now on every step signs in as {user}, with sudo -n where it needs root"
+                ),
+            );
+        }
         self.settle(now);
+    }
+
+    /// What step `index`'s output gives the run (`produces`): each input on its own line
+    /// (`login=root`), checked against what the input takes; the claim link also as the run's.
+    /// Else why not, and what to do.
+    fn take_produced(&mut self, index: usize, now: u64) -> Result<(), (String, String)> {
+        let step = self.plan.steps[index].clone();
+        let outputs: Vec<String> = self.steps[index]
+            .commands
+            .iter()
+            .map(|c| c.scrubbed_output(&[]))
+            .collect();
+        for id in &step.produces {
+            if id == "claim_url" {
+                let Some(link) = outputs.iter().rev().find_map(|o| claim_line(o)) else {
+                    return Err((
+                        "It ended without printing its claim link (a line claim_url=…).".to_string(),
+                        "Read its output below. Running it again is safe: the installer keeps what it set. Press Try again, or stop the run.".to_string(),
+                    ));
+                };
+                self.claim_url = Some(link.clone());
+                self.inputs.insert("claim_url".to_string(), link);
+                self.event(
+                    now,
+                    Actor::Engine,
+                    Some(&step.id),
+                    "The install printed your claim link".to_string(),
+                );
+                continue;
+            }
+            let Some(input) = self.plan.input(id).cloned() else {
+                continue;
+            };
+            let start = input.line();
+            let found = outputs.iter().rev().find_map(|o| {
+                o.lines()
+                    .rev()
+                    .find_map(|line| line.trim().strip_prefix(start.as_str()))
+                    .map(|value| value.trim().to_string())
+            });
+            let Some(value) = found.filter(|v| !v.is_empty()) else {
+                return Err((
+                    format!("It ended without saying {id} (a line {start}…)."),
+                    "Read its output below and tell the operator what it says. Press Try again, or stop the run.".to_string(),
+                ));
+            };
+            if let Err(words) = input.takes(&value) {
+                return Err((
+                    format!(
+                        "The server said {start}{value}, which the plan cannot follow: {words}"
+                    ),
+                    "Tell the operator what it says; the run waits for them.".to_string(),
+                ));
+            }
+            self.event(
+                now,
+                Actor::Engine,
+                Some(&step.id),
+                format!("The server says {id}: {value}"),
+            );
+            self.inputs.insert(id.clone(), value);
+        }
+        Ok(())
     }
 
     /// Step `index` failed, and with it the run, with why and what to do.
@@ -355,6 +423,19 @@ fn refused_now(step: &plan::Step, state: StepState, approved: bool) -> Option<Re
         )),
         _ => None,
     }
+}
+
+/// The way on after `step` failed: the plan's own words for it (`if_it_fails`), filled with what
+/// the run knows, else `general`.
+fn way_on(
+    step: &plan::Step,
+    inputs: &std::collections::BTreeMap<String, String>,
+    general: String,
+) -> String {
+    step.if_it_fails
+        .as_deref()
+        .map(|words| command::fill_known(words, inputs))
+        .unwrap_or(general)
 }
 
 /// The claim link the installer printed on a line of its own (`claim_url=<link>`, SETUP.md step 4).

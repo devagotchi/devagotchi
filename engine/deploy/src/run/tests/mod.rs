@@ -1,3 +1,5 @@
+mod sign_in;
+
 use std::{collections::BTreeMap, path::PathBuf, sync::Arc};
 
 use super::{

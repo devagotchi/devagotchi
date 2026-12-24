@@ -108,7 +108,7 @@ fn an_upload_as_root_copies_first_checks_sudo_and_runs_inside_the_copy() {
         );
     }
     assert!(verify.ends_with("| sha256sum -c -"), "{verify}");
-    let remote = command::upload_dir("r1", 2, "deploy/compose");
+    let remote = command::upload_dir("r1", "i", 2, "deploy/compose");
     assert_eq!(made[1].args.last().unwrap(), &format!("deploy@h:{remote}"));
     assert_eq!(
         made[4].args.last().unwrap(),
@@ -254,4 +254,55 @@ fn the_hub_is_the_claim_links_own_address() {
     );
     assert_eq!(links::hub_of("javascript:alert(1)"), None);
     assert_eq!(links::hub_of("https://user@evil.example/claim"), None);
+}
+
+#[test]
+fn a_pattern_the_engine_cannot_read_or_a_name_no_input_has_refuses_the_plan() {
+    let error = Plan::read(
+        r#"{"schema": "devagotchi.setup/v1", "inputs": [
+            {"id": "domain", "class": "ask", "pattern": "^(?=.{1,253}$)[a-z.]+$"}], "steps": []}"#,
+    )
+    .unwrap_err();
+    assert!(
+        error.0.contains("domain") && error.0.contains("pattern"),
+        "{error}"
+    );
+    let error = plan(
+        r#"{"id": "w", "kind": "ai", "title": "W", "where": "server", "run": "true", "produces": ["nobody"]}"#,
+    )
+    .unwrap_err();
+    assert!(error.0.contains("nobody"), "{error}");
+    let error = plan(
+        r#"{"id": "h", "kind": "ai", "title": "H", "where": "here", "run": "true", "signs_in_as": "ssh_user"}"#,
+    )
+    .unwrap_err();
+    assert!(error.0.contains("signs in as"), "{error}");
+}
+
+#[test]
+fn a_step_that_signs_in_as_another_input_runs_as_that_user_and_never_as_an_ssh_option() {
+    let plan = plan(
+        r#"{"id": "p", "kind": "ai", "title": "P", "where": "server", "signs_in_as": "domain", "run": "sudo -n true"}"#,
+    )
+    .unwrap();
+    let known = inputs(&[
+        ("server", "203.0.113.5"),
+        ("ssh_user", "root"),
+        ("domain", "alice"),
+    ]);
+    let made = command::commands(&plan.steps[0], None, &known, "r1", 1, None).unwrap();
+    assert_eq!(made.len(), 1);
+    assert_eq!(made[0].args[6], "alice@203.0.113.5");
+    let option = inputs(&[("server", "203.0.113.5"), ("domain", "-oProxyCommand=evil")]);
+    let error = command::commands(&plan.steps[0], None, &option, "r1", 1, None).unwrap_err();
+    assert!(error.0.contains("no user name"), "{error}");
+}
+
+#[test]
+fn words_for_the_operator_fill_what_the_run_knows_and_leave_the_rest() {
+    let known = inputs(&[("admin_user", "alice")]);
+    assert_eq!(
+        command::fill_known("Sign in as {admin_user} at {server} {", &known),
+        "Sign in as alice at {server} {"
+    );
 }

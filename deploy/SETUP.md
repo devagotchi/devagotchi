@@ -46,8 +46,12 @@ with no UI. The two are held together by `runtime/devagotchi/tests/setup_runbook
 |---|---|---|
 | `edition` | ask | "Is this the commercial service (the hosted product, from devagotchi-cloud) or a self-hosted hub for yourself?" |
 | `domain` | ask | "Which domain will the product launch on?" The public site is that domain; the app is `app.` under it. |
-| `server` | ask | "What is the server's IP address or host name?" It runs Debian or Ubuntu (the installer installs Docker on either) on x86_64 (the commercial image is x86_64 only today), with ports 22, 80 and 443 open. A VM made for this: [the cloud-init file](cloud-init.yaml) (below). |
-| `ssh_user` | ask | "Which user do I sign in to it as over SSH?" A VM made from the cloud-init file has `deploy`. |
+| `server` | ask | "What is the server's IP address or host name?" It runs Ubuntu 26.04 LTS (the one to choose: below), 24.04 LTS or 22.04 LTS, or Debian 13 or 12, on x86_64 (the commercial image is x86_64 only today), with ports 22, 80 and 443 open. A VM made for this: [the cloud-init file](cloud-init.yaml) (below). |
+| `ssh_user` | ask | "Which user do I sign in to it as over SSH? root is fine: then I make you an admin user of your own and close root's SSH login." A VM made from the cloud-init file has the admin it names (`admin` unless the operator changed it). |
+| `login` | derived | Never asked and never said by you: the server says it (step `server_login`, a `login=` line). `root`, `sudo` (sudo asks no password), `sudo_password` or `no_sudo`; the plan's steps branch on it ("Who I sign in as", below). |
+| `server_os` | derived | The server's system and version from its `/etc/os-release` (step `server_login`, an `os=` line), shown to the operator; the preflight refuses one that is not supported. |
+| `admin_user` | ask | Only when `login` is `root`: "What username should your own admin have?" Lowercase letters, digits, `-` and `_`, a letter first, at most 32, not `root`; the server's check refuses a name it already has. |
+| `admin_ssh` | ask | Only when `login` is `root`: "Which SSH key may sign in as your admin? Say `same` for the key I sign in to root with now, or paste one public key line." A public key is no secret; never ask for a private one. |
 | `owner_email` | ask | "What is your email address? If the claim link expires before you use it, the hub's claim page emails a fresh one there, and only there." The installer keeps it (`--owner-email`); Cloud Admin › Settings › Service shows it. Never shown on the claim page. |
 | `github_user` | ask | Commercial only: "Which GitHub account may read the commercial image?" The registry login (step `registry`) is made as it; the operator types its token themselves. |
 | `public_ip` | derived | The server's public IPv4 address: `server` when it is one; otherwise ask the operator for it (what DNS answers today is no proof, it may point elsewhere). The installer keeps it (`--ip`) and every host's record points there. A server with a public IPv6 address as well: add `--ipv6 <address>` to the install, and each host gets an AAAA record too. |
@@ -69,31 +73,69 @@ with no UI. The two are held together by `runtime/devagotchi/tests/setup_runbook
 ## A VM made for the AI
 
 When the operator makes a new VM for this (step `prepare_vm`), [`deploy/cloud-init.yaml`](cloud-init.yaml)
-makes a fresh Ubuntu 24.04 LTS VM ready for your install line, and nothing else: the SSH user
-`deploy` with the operator's public key and passwordless sudo, no password sign-in and no root
+makes a fresh Ubuntu VM ready for your install line, and nothing else: the operator's own admin
+user with their public key and sudo that asks no password, no password sign-in and no root
 sign-in, Docker Engine with its Compose plugin from Docker's own repository (as `install.sh`
 installs them), the firewall (ufw) letting in 22, 80 and 443 only, unattended security updates,
 and the host name. Nothing of the product: the install stays yours, with the inputs above.
 
+**Which Ubuntu: 26.04 LTS.** It is the long-term support release of 2026: five years of security
+updates, where an interim release such as 26.10 has nine months (Ubuntu's release cycle,
+`setup:ubuntu-releases`, read 2026-12-24). Docker Engine's own packages are published for it:
+Docker's install page (`setup:docker-ubuntu`, read 2026-12-24) lists Ubuntu Stonking 26.10, Resolute
+26.04 (LTS), Noble 24.04 (LTS) and Jammy 22.04 (LTS), and its Debian page Trixie 13 and Bookworm 12.
+The preflight takes exactly those, warns on 26.10 (it works, but its updates end in July 2027), and
+refuses any other system with the list. Tell the operator in those words if they ask for "26.10
+LTS": there is no such release; 26.04 is the LTS.
+
 On their own host or at a cloud, the operator:
 
-1. Changes the file's two `CHANGE` lines: the host name, and their own SSH public key (the
-   contents of the `.pub` file on the computer you run on; never a private key).
-2. Makes the VM from an Ubuntu 24.04 LTS cloud image and gives the file as its user data: the
+1. Changes the file's three `CHANGE` lines, and nothing else: their admin's username (the one
+   input: you sign in as it, and it becomes root through sudo), their own SSH public key (the
+   contents of the `.pub` file on the computer you run on; never a private key), and the host name.
+2. Makes the VM from an Ubuntu 26.04 LTS cloud image and gives the file as its user data: the
    "user data" or "cloud-init" field of a cloud's create-server form, or a hypervisor's cloud-init
    drive (a NoCloud seed: the file as `user-data`, beside a `meta-data` file naming the
    `instance-id`). Ports 22, 80 and 443 reach the VM from the internet (a router's forwarding, or
    the host's own firewall, are the operator's).
 3. Waits for its first boot to finish (`cloud-init status --wait` on the VM says `done`), and tells
-   you its address (`server`) and the user (`ssh_user`, `deploy` unless they changed it).
+   you its address (`server`) and the user (`ssh_user`: the admin's username they wrote in it).
 
 To rebuild the VM, they make it again from the same file: your install line works the same.
+
+## Who I sign in as
+
+A server is often handed over with root alone: a cloud's root login, or a VM made by hand. The
+run takes that off the operator's hands. Its first step on the server (`server_login`) changes
+nothing: `bash admin.sh who`, run as `ssh_user`, prints `login=` and `os=`, and the plan's steps
+branch on `login`:
+
+- **`root`**: you ask the operator for their admin's username and its key (step `admin_ask`:
+  `admin_user` and `admin_ssh`; the server's check refuses `root` and a name it already has).
+  Then, each shown first and on their yes: `admin_make` makes the user, gives it sudo with no
+  password through one file in `/etc/sudoers.d` checked by `visudo -c` before it is put in place,
+  and installs the key (`same`: the keys root signs in with now). `admin_login` proves a new SSH
+  login as the admin with `sudo -n true` before anything else changes; if it fails, nothing about
+  root has changed and the run holds with that reason. Only then `root_close`, from the admin's
+  own login, turns off root's SSH login and password logins in `/etc/ssh/sshd_config.d`, checks
+  it with `sshd -t` and reloads the SSH daemon. Every later step signs in as the admin, with
+  `sudo -n` where it needs root, and `ssh_user` is the admin from then on.
+- **`sudo`** (sudo asks no password): nothing to change; on to the preflight.
+- **`sudo_password`**: you never type or see a password. Step `sudo_password` gives the operator
+  the one line, run in their own terminal, that lets the user use sudo without one (its links:
+  sudo's own manual on `NOPASSWD` and `visudo`); they press I've done it, and its check runs.
+- **`no_sudo`**: step `no_sudo` tells the operator to start again signed in as root (the easiest),
+  or to paste the lines it gives in a root shell of their own; then its check runs.
+
+The words each of these steps shows the operator (what it does, why, what they do) are the plan's
+`do`, filled in with their answers.
 
 ## The preflight check
 
 Before the install (step `preflight`) you copy `deploy/compose` to the server and run
 `bash preflight.sh --edition <edition>` there as the SSH user. It changes nothing. It prints one
-`key=value` line per fact: `root` (yes, or `sudo` without a password), `arch`, `os`, `docker` and
+`key=value` line per fact: `root` (yes, or `sudo` without a password), `arch`, `os`, `os_support`
+(`lts`, `interim` with a warning, `stable` for Debian, or `no`: missing, with the supported list), `docker` and
 `compose` (2.23 or later), `port_80` and `port_443` (free, or a hub's Caddy already), `firewall`
 and `firewall_22`, `_80`, `_443`, `ssh_password_auth`, `unattended_upgrades`, `memory_mb`,
 `disk_free_gb`, `reaches_registry` and `reaches_docker_packages`; then a `missing=` line for each
@@ -106,26 +148,34 @@ nothing missing and nothing to warn about.
 
 The plan's steps, in order, as `deploy/setup.json` holds them (a test keeps this list the same):
 
-1. Make a fresh Ubuntu VM with the cloud-init file (optional) (`prepare_vm`, operator, optional)
+1. Make a fresh Ubuntu 26.04 LTS VM with the cloud-init file (optional) (`prepare_vm`, operator, optional)
 2. Tell me the edition, the domain, the server, its SSH user and your email (`ask`, operator)
-3. Check the server is ready for the install (`preflight`, ai)
-4. Make a GitHub token that can read the image, and log the server in (`registry`, operator, when edition == commercial)
-5. Install the hub on the server (`install`, ai)
-6. Connect mail on the server now, if you may miss the claim link's hour (optional) (`mail_at_install`, operator, optional)
-7. Open your claim link: choose the spare password, then make your account (`claim`, operator)
-8. Make a DNS token at your DNS provider and paste it on Providers (`dns_token`, operator, when dns_provider is in the catalog)
-9. Read each host's DNS record and say what a fix would do (`dns`, ai)
-10. Set the domain's records through the DNS provider, on your yes (`dns_fix`, ai)
-11. Connect the service that sends your mail, on Providers (`mail`, operator)
-12. Choose who may sign up (`sign_ups`, operator, when edition == commercial)
-13. Offer Sign in with Google (optional) (`sign_in_google`, operator, optional)
-14. Offer Sign in with GitHub (optional) (`sign_in_github`, operator, optional)
-15. Save the plans you sell (`plans`, operator, when edition == commercial)
-16. Connect payments (`payments`, operator, when edition == commercial)
-17. Connect the rest you use: text messages, telemetry (optional) (`providers`, operator, optional)
-18. Submit hub.<domain> to the Public Suffix List, once (`public_suffix_list`, operator, when edition == commercial)
+3. Find out who I sign in as, and which system your server runs (`server_login`, ai)
+4. Let your user use sudo without its password: one line, in your own terminal (`sudo_password`, operator, when login == sudo_password)
+5. Give your user sudo, or start again signed in as root (`no_sudo`, operator, when login == no_sudo)
+6. Choose your admin's username: I make it in place of root (`admin_ask`, operator, when login == root)
+7. Make your admin, with sudo and your SSH key (`admin_make`, ai, when login == root)
+8. Prove your admin signs in and becomes root, before root's login changes (`admin_login`, ai, when login == root)
+9. Close root's SSH login and password logins (`root_close`, ai, when login == root)
+10. Check the server is ready for the install (`preflight`, ai)
+11. Make a GitHub token that can read the image, and log the server in (`registry`, operator, when edition == commercial)
+12. Install the hub on the server (`install`, ai)
+13. Connect mail on the server now, if you may miss the claim link's hour (optional) (`mail_at_install`, operator, optional)
+14. Open your claim link: choose the spare password, then make your account (`claim`, operator)
+15. Make a DNS token at your DNS provider and paste it on Providers (`dns_token`, operator, when dns_provider is in the catalog)
+16. Read each host's DNS record and say what a fix would do (`dns`, ai)
+17. Set the domain's records through the DNS provider, on your yes (`dns_fix`, ai)
+18. Connect the service that sends your mail, on Providers (`mail`, operator)
+19. Choose who may sign up (`sign_ups`, operator, when edition == commercial)
+20. Offer Sign in with Google (optional) (`sign_in_google`, operator, optional)
+21. Offer Sign in with GitHub (optional) (`sign_in_github`, operator, optional)
+22. Save the plans you sell (`plans`, operator, when edition == commercial)
+23. Connect payments (`payments`, operator, when edition == commercial)
+24. Connect the rest you use: text messages, telemetry (optional) (`providers`, operator, optional)
+25. Submit hub.<domain> to the Public Suffix List, once (`public_suffix_list`, operator, when edition == commercial)
 
-A step whose `when` does not hold is skipped, and counts as done for the steps after it. Each
+A step whose `when` does not hold is skipped, and counts as done for the steps after it: a server
+reached as a user whose sudo asks no password goes from step 3 straight to step 10. Each
 step is known done by its `check` (a command and what its output holds, run where `check_where`
 says) or by the hub's own setup state (`hub_setup`: the setup steps of `tenancy_service_get`, which
 Cloud Admin › Overview › Setup shows).
@@ -163,7 +213,10 @@ Cloudflare it reads, with the links filled in (step `mail_at_install` left out: 
 1. **Ask** (`ask`) `edition`, `domain`, `server`, `ssh_user`, `owner_email`, `mail_provider` and,
    for the commercial edition, `github_user`; work out `public_ip`. Repeat them back and wait for a
    yes.
-2. **Preflight** (`preflight`): as above.
+2. **Who I sign in as, then the preflight** (`server_login`, then `sudo_password`, `no_sudo`, or
+   `admin_ask`, `admin_make`, `admin_login` and `root_close`, as "Who I sign in as" says; then
+   `preflight`, as above). The admin's username and key are asked only when the server says
+   `login=root`; repeat them back and wait for the operator's yes, as for step 1.
 3. **Registry** (`registry`, commercial only). Send the operator the create link
    (`catalog:sign-in/github#registry-token`: GitHub's New token (classic) page with `read:packages`
    ticked), then ask them to run, in their own terminal,
