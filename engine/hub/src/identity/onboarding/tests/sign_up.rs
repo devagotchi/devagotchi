@@ -171,7 +171,14 @@ async fn an_invite_from_cloud_admin_lets_one_person_in_while_sign_ups_are_closed
     )
     .await;
     assert_eq!(revoked.status, 200, "{}", revoked.body);
-    assert_eq!(revoked.body["invites"][0]["state"], "revoked");
+    // Found by its id: two invites made in the same second list in either order.
+    let revoked_row = revoked.body["invites"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["id"] == id.as_str())
+        .unwrap();
+    assert_eq!(revoked_row["state"], "revoked");
     let twice = post(
         &hub,
         "/api/v1/tenancy/invites/revoke",
