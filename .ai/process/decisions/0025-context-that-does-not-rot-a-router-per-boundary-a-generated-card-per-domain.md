@@ -2,7 +2,7 @@
 status: accepted
 categories: [every]
 decides: Context that does not rot: one home per kind of document, a router per boundary, a generated card per domain, one home per fact and one reading order; amended in part by ADR 0034 (proposed, enforced pending the operator's word).
-amended-by: "0034"
+amended-by: "0034, 0035"
 date: 2026-12-22
 ---
 
@@ -226,3 +226,7 @@ Read 2026-12-22:
 - AGENTS.md: https://agents.md/
 - OpenAI, Harness engineering: https://openai.com/index/harness-engineering/
 - ADR, Architectural Decision Records: https://adr.github.io/ ; MADR 4.0.0: https://adr.github.io/madr/
+
+## Amendment, 2026-12-24: nothing is archived
+
+Amended by [ADR 0035](0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md), on the operator's words of 2026-12-24, "why is it in archives when you where told to have them organized by taxonomy first under .ai and then notes with clear self describing standardized patterns that are proven platform industry aligned": point 1's *Archive* row and point 7: there is no archive. A document stays in its category; a superseded or withdrawn one is listed apart on its card and read when a live document points to it, and `docs.live-not-on-archive` becomes `docs.live-not-on-superseded`.

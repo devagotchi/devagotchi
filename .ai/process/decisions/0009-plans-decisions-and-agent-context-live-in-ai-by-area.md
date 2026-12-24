@@ -2,7 +2,7 @@
 status: accepted
 categories: [every]
 decides: One work order, one decision log, and plans kept by area (one per code boundary), all in `.ai/`, answer context rot; amended in part by ADR 0034 (proposed, enforced pending the operator's word).
-amended-by: "0034"
+amended-by: "0034, 0035"
 date: 2026-12-21
 ---
 
@@ -76,3 +76,7 @@ Claude Code memory (code.claude.com/docs/en/memory); Anthropic, "Effective conte
 for AI agents" (2025); Chroma, "Context rot" (2025); OpenAI, "Harness engineering" (2026:
 AGENTS.md as a map, a knowledge base checked by CI); Google SWE book ch. 10 (docs with the code,
 owners, freshness); Diátaxis.
+
+## Amendment, 2026-12-24: nothing is archived
+
+Amended by [ADR 0035](0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md), on the operator's words of 2026-12-24, "why is it in archives when you where told to have them organized by taxonomy first under .ai and then notes with clear self describing standardized patterns that are proven platform industry aligned": points 5 and 8: done, superseded and stale documents no longer leave for an archive. Every document stays in its category and says its state in its front matter, and what an agent reads first is chosen by that status.

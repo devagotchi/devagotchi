@@ -80,7 +80,7 @@ operator to confirm or reverse", and stays so in the accepted record (as ADR 003
 ## Changing one
 
 An accepted record's words change in three ways only: an amendment under its own dated heading
-(`## Amendment YYYY-MM-DD: <what changed>`, quoting the operator), a dated redaction of a private
+(`## Amendment, YYYY-MM-DD: <what changed>`, quoting the operator), a dated redaction of a private
 name, or a new record that supersedes it, whose number the old one's front matter then names in
 `superseded-by: "NNNN"` with `status: superseded`. Its front matter and the targets of its links
 are routing: they follow the files (ADR 0034 point 9).

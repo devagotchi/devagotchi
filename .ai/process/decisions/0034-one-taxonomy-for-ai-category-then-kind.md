@@ -3,6 +3,7 @@ status: accepted
 categories: [every]
 decides: Every document in `.ai/` lives at `.ai/<category>/<kind>/`, organized as one taxonomy with standardized, self-describing names and links, as the operator asked on 2026-12-23; the specific choices, and the points of earlier ADRs it replaces, are proposed and enforced pending his word.
 date: 2026-12-23
+amended-by: "0035"
 ---
 
 # ADR 0034: One taxonomy for `.ai/`: category first, then kind
@@ -209,3 +210,7 @@ Read 2026-12-23: [ADR 0009](0009-plans-decisions-and-agent-context-live-in-ai-by
 [ADR 0025](0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md),
 the in-place amendments of ADRs 0001, 0003, 0011 and 0020, [the inventory](../../inventory.md), and
 [taxonomy.toml](../../taxonomy.toml).
+
+## Amendment, 2026-12-24: nothing is archived
+
+Amended by [ADR 0035](0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md), on the operator's words of 2026-12-24, "why is it in archives when you where told to have them organized by taxonomy first under .ai and then notes with clear self describing standardized patterns that are proven platform industry aligned": the `archive` kind leaves the taxonomy. A category's kinds are its decisions, plans, research, patterns and contracts, and a document's state is its `status`, never its folder.

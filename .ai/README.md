@@ -95,7 +95,7 @@ Change a plan in the same commit as the code it describes; a new plan goes in it
 - [AgenticFF](agenticff/README.md): The Agentic Factory Flow: the board agents share, tickets, notes, handoffs, approvals and what an AI asks of its person. (decisions: 3, plans: 1, patterns: 1, archive: 42)
 - [Testing](testing/README.md): How the product is proven: the end-to-end scripts, CI and the nightly matrix, the audits and their recorded results. (patterns: 1)
 - [Security](security/README.md): What keeps the product and its users safe: the security baseline, the dependency policy, how to report a vulnerability and the security workflow. (archive: 1)
-- [Process](process/README.md): How the work is done: the lifecycle, delivery, capture, the agents' adapters, where documents live and the work order's rules. (decisions: 3, research: 1, patterns: 6, contracts: 2, archive: 3)
+- [Process](process/README.md): How the work is done: the lifecycle, delivery, capture, the agents' adapters, where documents live and the work order's rules. (decisions: 4, research: 1, patterns: 6, contracts: 2, archive: 3)
 
 ## Every decision, by number
 
@@ -132,6 +132,7 @@ Change a plan in the same commit as the code it describes; a new plan goes in it
 - [ADR 0032: A client's own hub is made by the same job and the same runbook, tagged, listed with its health, version and claim, and updated from Cloud Admin](deployment/decisions/0032-a-clients-hub-is-made-by-the-same-job-and-runbook-tagged-and-updated-from-cloud-admin.md): accepted. A client's own hub is made by the same job and runbook, tagged, listed with its health, version and claim, and updated from Cloud Admin.
 - [ADR 0033: The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan](commercial/decisions/0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md): accepted. The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, organized as one taxonomy with standardized, self-describing names and links, as the operator asked on 2026-12-23; the specific choices, and the points of earlier ADRs it replaces, are proposed and enforced pending his word.
+- [ADR 0035: Every document stays in its category and says its state; nothing is archived](process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted. Every document stays in its category's kind for good and says its state in its front matter; there is no archive, and a note's content is folded into its category's live pattern, plan or decision with its source named.
 
 <!-- bebop:generated end -->
 
