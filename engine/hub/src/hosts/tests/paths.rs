@@ -11,6 +11,8 @@ fn each_path_belongs_to_its_part() {
     for (path, part) in [
         ("/docs", Some(Part::Site)),
         ("/docs/connect", Some(Part::Site)),
+        ("/about", Some(Part::Site)),
+        ("/expert", Some(Part::Site)),
         ("/sitemap.xml", Some(Part::Site)),
         ("/blog", Some(Part::Site)),
         ("/blog/welcome", Some(Part::Site)),

@@ -5,6 +5,7 @@ mod door;
 mod hub_card;
 mod landing;
 mod media;
+mod pages;
 mod scripts;
 mod site;
 mod walkthrough;

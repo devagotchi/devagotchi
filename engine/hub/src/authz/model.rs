@@ -61,6 +61,12 @@ pub enum Permission {
     /// Write, publish, schedule, unpublish and delete them (`crate::content`).
     #[serde(rename = "content:manage")]
     ContentManage,
+    /// See what visitors asked for on the site's Talk to an expert page (`feedback::requests`).
+    #[serde(rename = "requests:read")]
+    RequestsRead,
+    /// Answer those requests and close them.
+    #[serde(rename = "requests:answer")]
+    RequestsAnswer,
 }
 
 /// Where a permission belongs, for a roles screen that groups them.
@@ -120,7 +126,7 @@ impl Area {
 
 impl Permission {
     /// Every permission, in the order a roles screen lists them.
-    pub const ALL: [Permission; 20] = [
+    pub const ALL: [Permission; 22] = [
         Permission::ServiceRead,
         Permission::ServiceManage,
         Permission::SettingsManage,
@@ -139,6 +145,8 @@ impl Permission {
         Permission::AuditRead,
         Permission::SupportAccess,
         Permission::SupportActAs,
+        Permission::RequestsRead,
+        Permission::RequestsAnswer,
         Permission::ContentRead,
         Permission::ContentManage,
     ];
@@ -167,6 +175,8 @@ impl Permission {
             Permission::SupportActAs => "support:act-as",
             Permission::ContentRead => "content:read",
             Permission::ContentManage => "content:manage",
+            Permission::RequestsRead => "requests:read",
+            Permission::RequestsAnswer => "requests:answer",
         }
     }
 
@@ -215,6 +225,12 @@ impl Permission {
             Permission::ContentManage => {
                 "Write, publish, schedule, unpublish and delete the site's posts, guides, help and videos."
             }
+            Permission::RequestsRead => {
+                "See what visitors asked for on the site's Talk to an expert page: their name, email and words."
+            }
+            Permission::RequestsAnswer => {
+                "Answer those requests, by email when the hub sends mail, and close them."
+            }
         }
     }
 
@@ -234,7 +250,10 @@ impl Permission {
                 Area::Staff
             }
             Permission::InsightsRead | Permission::AuditRead => Area::Insights,
-            Permission::SupportAccess | Permission::SupportActAs => Area::Support,
+            Permission::SupportAccess
+            | Permission::SupportActAs
+            | Permission::RequestsRead
+            | Permission::RequestsAnswer => Area::Support,
             Permission::ContentRead | Permission::ContentManage => Area::Content,
         }
     }
@@ -294,6 +313,7 @@ fn billing() -> BTreeSet<Permission> {
     .into()
 }
 
+/// Support helps customers, and the site's visitors who ask for help (`requests:*`).
 fn support() -> BTreeSet<Permission> {
     use Permission::*;
     [
@@ -302,6 +322,8 @@ fn support() -> BTreeSet<Permission> {
         StaffRead,
         AuditRead,
         SupportAccess,
+        RequestsRead,
+        RequestsAnswer,
     ]
     .into()
 }
@@ -349,7 +371,7 @@ pub const BUILTIN: [BuiltinRole; 5] = [
     BuiltinRole {
         id: "support",
         name: "Support",
-        description: "Helps customers: sees their accounts, opens a space only with their consent.",
+        description: "Helps customers and the site's visitors: sees their accounts, opens a space only with their consent, answers what visitors ask for.",
         permissions: support,
     },
     BuiltinRole {

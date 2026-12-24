@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 use super::{Front, Site, text::Ctx, text::attr};
 
 /// The public pages besides `/`, in the order `/llms-full.txt` inlines them.
-pub const PAGES: [&str; 4] = ["docs", "support", "privacy", "terms"];
+pub const PAGES: [&str; 6] = ["docs", "about", "expert", "support", "privacy", "terms"];
 
 /// What no crawler reads: the person's home, their projects and approvals, their notifications and Cloud Admin, accounts, their connected apps and connections, the page where a
 /// person answers an AI's request, the feedback page, the operator, setup and offers links, sign-in and OAuth, the

@@ -3,7 +3,7 @@
 //!
 //! | Part | Its paths |
 //! |---|---|
-//! | the site | `/` on a name of no part, `/docs`, `/terms`, `/privacy`, `/support`, `/pricing`, the sitemap, `/llms.txt`; its content (`crate::content`): `/blog`, `/guides`, `/videos`, `/changelog`, `/help`, `/tags`, `/feed.xml` |
+//! | the site | `/` on a name of no part, `/docs`, `/about`, `/expert`, `/terms`, `/privacy`, `/support`, `/pricing`, the sitemap, `/llms.txt`; its content (`crate::content`): `/blog`, `/guides`, `/videos`, `/changelog`, `/help`, `/tags`, `/feed.xml` |
 //! | the app | `/app` and every path no other part names (`/home`, `/machines`, `/account`, ...) |
 //! | sign-in | `/auth`, `/passkey`, `/claim`, `/owner`, `/signed-out`; and the OAuth authorization server, `/oauth`, `/device` and its metadata |
 //! | the AI address | `/mcp` and its protected-resource metadata |
@@ -66,8 +66,10 @@ impl Part {
 /// sections, tag pages and feed among them (`crate::content::web`). The content's player script,
 /// `/assets/content.js`, is one of the hub's files under `/assets`, answered on every name like the
 /// landing page's: a page loads it from its own name.
-const SITE: [&str; 15] = [
+const SITE: [&str; 17] = [
     "/docs",
+    "/about",
+    "/expert",
     "/terms",
     "/privacy",
     "/support",

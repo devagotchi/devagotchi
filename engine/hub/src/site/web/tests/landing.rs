@@ -132,7 +132,7 @@ pub(super) fn first_button(html: &str) -> &str {
 fn a_hosted_hub_gets_people_started_and_never_offers_a_claim() {
     use crate::{site::web::landing::Door, tenancy::access::Admission};
     // Anyone may sign up and their AI's first connect makes the account, with Google and GitHub
-    // offered: its first button starts you for free; the second shows where your AI connects.
+    // offered: its first button starts you for free; the second leads to a person (POA&M 317).
     let html = hosted(&Door {
         connects: true,
         providers: vec!["Google".into(), "GitHub".into()],
@@ -142,7 +142,7 @@ fn a_hosted_hub_gets_people_started_and_never_offers_a_claim() {
         first_button(&html),
         "class=\"button primary\" href=\"/auth/login?tab=up\">Start for free"
     );
-    assert!(html.contains("href=\"#connect\">Connect your AI</a>"));
+    assert!(html.contains("href=\"/expert\">Talk to an expert</a>"));
     assert!(html.contains("Sign up for free with Google, GitHub or your email"));
     assert!(html.contains("your account is made the moment it connects"));
     assert!(html.contains("Your account is made when it first connects"));

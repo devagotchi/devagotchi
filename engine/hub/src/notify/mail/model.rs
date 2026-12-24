@@ -313,6 +313,10 @@ pub enum Purpose {
     Admitted,
     /// A test the operator sent from Settings › Email or the server's command line.
     Test,
+    /// A visitor's request on the site's Talk to an expert page, to the hub's owner address.
+    ExpertRequest,
+    /// Staff's answer to such a request, to the visitor.
+    ExpertReply,
 }
 
 impl Purpose {
@@ -324,6 +328,8 @@ impl Purpose {
             Purpose::Ask => "ask",
             Purpose::Admitted => "admitted",
             Purpose::Test => "test",
+            Purpose::ExpertRequest => "expert_request",
+            Purpose::ExpertReply => "expert_reply",
         }
     }
 
@@ -335,6 +341,8 @@ impl Purpose {
             Purpose::Ask,
             Purpose::Admitted,
             Purpose::Test,
+            Purpose::ExpertRequest,
+            Purpose::ExpertReply,
         ]
         .into_iter()
         .find(|purpose| purpose.code() == code)

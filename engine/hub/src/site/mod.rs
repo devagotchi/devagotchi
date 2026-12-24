@@ -15,7 +15,8 @@
 //!   content/workflows.json the step-by-step setups an AI hands its person as one link
 //!   content/knowledge.json the terms, KnowledgeDrops and factoids the UI shows (`knowledge/`)
 //!   content/names.json     names nobody may take, words no name may hold (`identity::names`)
-//!   content/docs.md, privacy.md, terms.md, support.md   the public pages
+//!   content/docs.md, privacy.md, terms.md, support.md, about.md, expert.md   the public
+//!                          pages (expert.md's words come before its form, `web/expert.rs`)
 //!   content/llms.md        what an AI reads at /llms.txt (`discovery.rs`)
 //!   content/sections.json  the words of the blog, guides, videos, changelog and help pages
 //!   content/<section>/<slug>.md   the posts, guides, how-tos, videos, changelog entries and
@@ -37,8 +38,9 @@
 //!
 //! # Serves
 //!
-//! - The public pages: the landing page, `/docs`, `/privacy`, `/terms`, `/support`, and
-//!   `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/llms-full.txt` (`web`).
+//! - The public pages: the landing page, `/docs`, `/about`, `/privacy`, `/terms`, `/support`,
+//!   the Talk to an expert page `/expert` and its form, and `/robots.txt`, `/sitemap.xml`,
+//!   `/llms.txt`, `/llms-full.txt` (`web`).
 //! - `/assets/*`, the phone app's manifest (`pwa`), and every word, colour and name the other
 //!   domains' pages show.
 //! - `devagotchi hub check-site`.
@@ -51,7 +53,8 @@
 //! # Depends on
 //!
 //! `crate::knowledge` (its entries' content), `crate::identity` (the names list), `crate::web`
-//! (the page shell).
+//! (the page shell), `crate::feedback::requests` (the Talk to an expert form's requests and the
+//! type of its words).
 
 pub(crate) mod access_copy;
 pub(crate) mod agents_copy;
@@ -104,10 +107,10 @@ pub use workflows::{Workflow, WorkflowsFile};
 pub const SITE_ENV: &str = "DEVAGOTCHI_SITE_DIR";
 
 /// The pages a site has, by the path they are served at.
-pub const PAGES: [&str; 4] = ["docs", "privacy", "terms", "support"];
+pub const PAGES: [&str; 6] = ["docs", "privacy", "terms", "support", "about", "expert"];
 
 /// The text files a site directory may hold, besides `assets/`.
-const TEXT_FILES: [&str; 13] = [
+const TEXT_FILES: [&str; 15] = [
     "site.json",
     "tokens.json",
     "content/landing.json",
@@ -119,6 +122,8 @@ const TEXT_FILES: [&str; 13] = [
     "content/privacy.md",
     "content/terms.md",
     "content/support.md",
+    "content/about.md",
+    "content/expert.md",
     "content/llms.md",
     "content/sections.json",
 ];

@@ -16,8 +16,8 @@ const everyPermission = PERMISSIONS;
 
 describe("CloudNav", () => {
   it("builds the sections from every section folder's meta.ts, in order, each with its pages", () => {
-    expect(sections.map((section) => section.folder)).toEqual(["overview", "signups", "customers", "revenue", "insights", "content", "installation", "service", "settings"]);
-    expect(sections.map((section) => section.label)).toEqual(["Overview", "Sign-ups", "Customers", "Revenue", "Activity", "Content", "Installation", "Service", "Settings"]);
+    expect(sections.map((section) => section.folder)).toEqual(["overview", "signups", "requests", "customers", "revenue", "insights", "content", "installation", "service", "settings"]);
+    expect(sections.map((section) => section.label)).toEqual(["Overview", "Sign-ups", "Requests", "Customers", "Revenue", "Activity", "Content", "Installation", "Service", "Settings"]);
     // Content: the site's posts, guides, help and videos, each kind's tab its own address.
     expect(sections.find((section) => section.folder === "content")?.pages.map((page) => page.href)).toEqual([
       "/cloud/content/posts",

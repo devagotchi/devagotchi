@@ -41,6 +41,8 @@ pub(super) fn builtin_files() -> Files {
         "content/privacy.md",
         "content/terms.md",
         "content/support.md",
+        "content/about.md",
+        "content/expert.md",
         "content/llms.md",
         "content/sections.json",
         "content/blog/welcome.md",
@@ -123,7 +125,7 @@ impl Site {
                     read_items(&entry.path(), &name, &mut files)?;
                 } else if !TEXT_FILES.contains(&format!("content/{name}").as_str()) {
                     return Err(format!(
-                        "content/{name} is not a file a site reads (landing.json, messages.json, workflows.json, knowledge.json, names.json, sections.json, docs.md, privacy.md, terms.md, support.md, llms.md, or a folder blog, guides, videos, changelog or help of its items)"
+                        "content/{name} is not a file a site reads (landing.json, messages.json, workflows.json, knowledge.json, names.json, sections.json, docs.md, privacy.md, terms.md, support.md, about.md, expert.md, llms.md, or a folder blog, guides, videos, changelog or help of its items)"
                     ));
                 }
             }

@@ -215,8 +215,13 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<input::AsksAnswer>())
         }
         "feedback" => {
-            use devagotchi_hub::api::models::feedback;
-            Ok(Registry::default().register::<feedback::FeedbackDraft>())
+            use devagotchi_hub::api::models::{feedback, feedback_requests};
+            Ok(Registry::default()
+                .register::<feedback::FeedbackDraft>()
+                .register::<feedback_requests::RequestsAnswer>()
+                .register::<feedback_requests::RequestAnswer>()
+                .register::<feedback_requests::RequestClose>()
+                .register::<feedback_requests::RequestsChanged>())
         }
         "authz" => {
             use devagotchi_hub::api::models::authz;

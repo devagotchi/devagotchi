@@ -59,6 +59,8 @@ pub mod models {
     pub use crate::dns::model as dns;
     pub use crate::events::model as events;
     pub use crate::feedback::model as feedback;
+    /// Cloud Admin › Requests' types, which feedback's typed API serves (`feedback::requests`).
+    pub use crate::feedback::requests::model as feedback_requests;
     pub use crate::flags::model as flags;
     pub use crate::hosts::model as hosts;
     /// The one answer's types (`identity::answer`), which identity's typed API serves.

@@ -7,15 +7,22 @@
 //! opens the owner's address with their words: a new GitHub issue by default, an email, or a
 //! web form. Their own browser does the sending.
 //!
+//! A visitor of the site who is not signed in asks the service's staff for help on its Talk to an
+//! expert page instead: that request is kept, listed in Cloud Admin and answered there
+//! (`requests`, POA&M 317).
+//!
 //! # Owns
 //!
-//! Nothing in Postgres but its setting, `feedback.address`, kept with the others of `/admin`
-//! (`hub_settings`, `crate::config::live`).
+//! Its setting, `feedback.address`, kept with the others of `/admin` (`hub_settings`,
+//! `crate::config::live`); and the visitors' requests (`requests`: `feedback_requests`,
+//! `feedback_request_sources`, migration 0076).
 //!
 //! # Serves
 //!
 //! - `feedback_get` (`http`), for the page `/feedback` (`ui/src/routes/(app)/feedback/`).
 //! - The MCP tool `give_feedback` (`mcp`): the same action, for the person's AI.
+//! - `requests`: the site's Talk to an expert form's requests, and Cloud Admin › Requests'
+//!   `feedback_requests_list`, `feedback_request_answer` and `feedback_request_close`.
 //!
 //! # Settings
 //!
@@ -31,6 +38,7 @@
 pub mod http;
 pub mod mcp;
 pub mod model;
+pub mod requests;
 pub mod service;
 #[cfg(test)]
 mod tests;

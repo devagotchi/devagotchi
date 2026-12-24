@@ -1,5 +1,6 @@
 //! The site's public pages as the hub serves them: the landing page (`/`, `landing`), the
-//! pages the AI directories link to (`/docs`, `/privacy`, `/terms`, `/support`, `public`),
+//! pages the AI directories link to (`/docs`, `/about`, `/privacy`, `/terms`, `/support`,
+//! `public`), the Talk to an expert page and its form (`/expert`, `expert`),
 //! what search engines and AI agents read (`/llms.txt`, `/llms-full.txt`, `/robots.txt`,
 //! `/sitemap.xml`, `discovery`) and the site's files under `/assets/` (`media`). Their words
 //! and files are the site's (`crate::site`). The site's content (`/blog`, `/guides`, `/help`, …)
@@ -10,6 +11,7 @@ use axum::{Router, routing::get};
 use crate::AppState;
 
 pub(crate) mod discovery;
+pub(crate) mod expert;
 pub(crate) mod landing;
 pub(crate) mod media;
 pub(crate) mod public;
@@ -25,6 +27,8 @@ pub(crate) fn routes() -> Router<AppState> {
         .route("/privacy", get(public::privacy))
         .route("/terms", get(public::terms))
         .route("/support", get(public::support))
+        .route("/about", get(public::about))
+        .route("/expert", get(expert::page).post(expert::ask))
         .route("/llms.txt", get(discovery::llms))
         .route("/llms-full.txt", get(discovery::llms_full))
         .route("/robots.txt", get(discovery::robots))

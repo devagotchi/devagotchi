@@ -158,6 +158,11 @@ pub const TABLE: &[Row] = &[
     row("input_submit", Account),
     row("asks_list", Account),
     row("feedback_get", Account),
+    // Cloud Admin › Requests: what the site's visitors asked for on its Talk to an expert page,
+    // read by `requests:read`, answered and closed by `requests:answer`.
+    row("feedback_requests_list", Staff(RequestsRead)),
+    row("feedback_request_answer", Staff(RequestsAnswer)),
+    row("feedback_request_close", Staff(RequestsAnswer)),
     row("events_list", Account),
     // A customer's own address and domains; a domain of their own is unfinished on the hosted
     // service (C15).

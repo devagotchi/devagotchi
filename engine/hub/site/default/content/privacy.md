@@ -1,6 +1,6 @@
 ---
 title: Privacy policy
-updated: 3 November 2026
+updated: 24 December 2026
 description: What {product} keeps about you, why, and for how long.
 ---
 # Privacy policy
@@ -26,6 +26,14 @@ what the service keeps about you, why, and for how long.
   days unused, or after 90 days at most.
 - **Your email address, when you give one.** It is used to send you sign-in links and to
   tell you when you are let in from the early-access list. Nothing else is sent to it.
+::: hosted
+- **What you ask on the Talk to an expert page.** Your name, your email address and what you
+  wrote, with your company and how you build today when you give them. Only the people who run
+  the service and answer requests read them; we write to that address only to answer you. A
+  request is kept until it is answered or closed and for a year after, then deleted. To stop
+  abuse, the page keeps a keyed hash of your network address, never the address itself, for one
+  hour. When the service sends email, it tells its owner of a new request by email.
+:::
 - **Your network address, briefly.** To stop abuse, the hub limits how many accounts and
   sign-in emails one address can start. For that it keeps a keyed hash of the address, never
   the address itself, for one hour.

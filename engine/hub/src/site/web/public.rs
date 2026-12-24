@@ -1,7 +1,8 @@
-//! The hub's public pages: what the site's product is and how to connect an AI (`/docs`),
-//! the privacy policy, the terms and where to get help. They are what the AI directories
-//! link to (Claude's Connectors Directory, OpenAI's plugin directory), so they describe this
-//! hub as it runs, never planned behavior. Their words are the site's (`content/*.md`,
+//! The hub's public pages: what the site's product is and how to connect an AI (`/docs`), who it
+//! is for and what it does (`/about`), the privacy policy, the terms and where to get help. They
+//! are what the AI directories link to (Claude's Connectors Directory, OpenAI's plugin
+//! directory), so they describe this hub as it runs, never planned behavior. The Talk to an
+//! expert page (`/expert`, `expert.rs`) is drawn here too, its form after its words. Their words are the site's (`content/*.md`,
 //! `site/markdown.rs`); no sign-in, no script. A page's `::: analytics` blocks show only
 //! where this hub counts visits (`crate::analytics`), `::: no-analytics` ones elsewhere,
 //! with `{retention_days}` its `analytics.retention_days`.
@@ -17,6 +18,11 @@ use crate::{
 /// The page `name` of the site, drawn for this hub: its own MCP address, and the copy for
 /// the way it signs people in.
 fn page(state: &AppState, name: &str) -> Response {
+    drawn(state, name, StatusCode::OK, "")
+}
+
+/// The page `name`, answering `status`, with `more` (a form, an answer) after its words.
+pub(crate) fn drawn(state: &AppState, name: &str, status: StatusCode, more: &str) -> Response {
     let site = state.hub.config.site();
     let Some(page) = site.pages.get(name) else {
         return pages::message(
@@ -47,10 +53,10 @@ fn page(state: &AppState, name: &str) -> Response {
         },
     );
     pages::public(
-        StatusCode::OK,
+        status,
         &title,
         &format!(
-            "{body}<p class=\"meta\">{}</p>",
+            "{body}{more}<p class=\"meta\">{}</p>",
             ctx.inline(&site.messages.page_footer)
         ),
         &head,
@@ -101,4 +107,9 @@ pub async fn terms(State(state): State<AppState>) -> Response {
 
 pub async fn support(State(state): State<AppState>) -> Response {
     page(&state, "support")
+}
+
+/// `/about`: who the product is for and what it does today, in the site's words.
+pub async fn about(State(state): State<AppState>) -> Response {
+    page(&state, "about")
 }

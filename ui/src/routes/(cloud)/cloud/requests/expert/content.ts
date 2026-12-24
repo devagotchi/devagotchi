@@ -1,0 +1,80 @@
+// Every word of Cloud Admin › Requests › Talk to an expert (ui.md U8). The requests, what visitors
+// wrote and the refusals' messages are the engine's; these are the words around them. No product
+// name: the hub's site names the product.
+
+export const content = {
+  title: "Talk to an expert",
+  summary: "What visitors asked for on the site's Talk to an expert page. Answer each one: by email from here when the service sends mail, or from your own email, then note it here.",
+  loading: "Reading the requests…",
+  refusedTitle: "The requests could not be read",
+  changeRefused: "That change was refused",
+  retry: "Try again",
+  waitingBadge: (n: number) => (n === 1 ? "1 waiting" : `${n} waiting`),
+  noneWaiting: "Nothing waiting",
+  mail: {
+    off: {
+      title: "The service sends no email yet",
+      body: "New requests only show here, and an answer goes from your own email. Set up email in Settings › Email to answer from here and to hear of each new request.",
+    },
+    unheard: {
+      title: "Nobody is emailed about new requests",
+      body: "Set the owner's email address in Settings › Service, and each new request is emailed there too.",
+    },
+  },
+  readOnly: "You can read the requests. Answering and closing them needs requests:answer.",
+  done: "Done",
+  waiting: {
+    title: "Waiting for an answer",
+    caption: "The longest waiting first.",
+    empty: { title: "Nothing is waiting", body: "When a visitor sends the Talk to an expert form, their request shows here." },
+  },
+  settled: {
+    title: "Answered and closed",
+    empty: "Nothing answered or closed yet.",
+  },
+  kinds: {
+    setup: "Getting set up",
+    managed: "A hub run for them",
+    own_server: "Help with their own server",
+    question: "A question",
+  } as Record<string, string>,
+  states: { new: "Waiting", answered: "Answered", closed: "Closed" } as Record<string, string>,
+  asked: (when: string) => `Asked ${when} UTC`,
+  email: "Email",
+  company: "Company or project",
+  builds: "How they build today",
+  wrote: "What they wrote",
+  writeTo: "Write to them",
+  writeSubject: "Your request",
+  answer: {
+    label: "Your answer",
+    hint: "Plain words, as you would write an email. It is kept here with the request.",
+    byMail: "Send it to them by email",
+    byMailHint: "Leave it unticked if you already wrote to them yourself: the answer is then only noted here.",
+    noMail: "The service sends no email, so the answer is only noted here.",
+    submit: "Answer",
+    submitLabel: (name: string) => `Answer ${name}'s request`,
+    close: "Close without answering",
+    closeLabel: (name: string) => `Close ${name}'s request without answering`,
+  },
+  reply: {
+    mailed: (who: string, when: string) => `${who} answered by email, ${when} UTC`,
+    noted: (who: string, when: string) => `${who} noted an answer, ${when} UTC`,
+    closed: (who: string, when: string) => `${who} closed it, ${when} UTC`,
+    someone: "Someone on the staff",
+  },
+  refusals: {
+    not_found: "Not here",
+    not_from_this_hub: "Only from this hub's own pages",
+    not_permitted: "Your role does not allow this",
+    invalid_request: "That was not understood",
+    invalid_reply: "Write the answer first",
+    too_long: "That answer is too long",
+    request_not_found: "That request is not kept",
+    already_settled: "Someone got there first",
+    no_mail: "The service sends no email",
+    mail_failed: "The email was not sent",
+    request_damaged: "A request could not be read",
+    issuer_unavailable: "The service could not be reached",
+  } as Record<string, string>,
+};

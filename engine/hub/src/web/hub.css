@@ -27,6 +27,14 @@ main { padding: 32px max(var(--gutter), calc(50% - var(--narrow) / 2)) 64px; }
 .bar form { margin: 0; }
 .bar button { padding: 6px 12px; }
 .bar .button.primary { padding: 7px 16px; border-radius: var(--radius-m); }
+/* The site's header for someone signed out (`site::web::landing::header`): its links, then Sign in
+   and the sign-up button. Narrower than a tablet the links step aside: the page's own buttons and
+   footer carry them. */
+.bar .bar-links { display: flex; align-items: center; gap: 18px; margin-right: 4px; }
+.bar .bar-link { text-decoration: none; font-weight: 500; white-space: nowrap; }
+.bar .bar-link:hover { color: var(--accent); text-decoration: underline; }
+.bar .site-nav .button { padding: 7px 14px; border-radius: var(--radius-m); white-space: nowrap; }
+@media (max-width: 760px) { .bar .bar-links { display: none; } }
 @media (max-width: 440px) {
   .bar nav { gap: 12px; }
   .bar:has(nav form) .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden;

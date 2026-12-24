@@ -484,3 +484,44 @@ html:has(.modal:popover-open) { overflow: hidden; }
   .dg-link { animation: none; }
   .faq summary::after, .tip, .rail span { transition: none; }
 }
+
+/* The Talk to an expert page (`site/web/expert.rs`), a plain public page: the kinds of help as
+   cards to choose from, each a whole tap target, then the fields, a hint under each label. */
+.expert { margin-top: 32px; }
+.expert-form { margin-top: 12px; }
+.expert-kinds { border: 0; margin: 0; padding: 0; display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.expert-kinds legend { padding: 0; margin-bottom: 12px; font-weight: 600; }
+form label.expert-kind { display: flex; align-items: flex-start; gap: 12px; margin: 0;
+  padding: 14px 16px; min-height: 44px; color: var(--text); font-size: 1rem; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); }
+label.expert-kind:hover { border-color: var(--accent); }
+label.expert-kind:has(input:checked) { border-color: var(--accent); background: var(--sunk);
+  box-shadow: inset 0 0 0 1px var(--accent); }
+label.expert-kind:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+label.expert-kind input { flex: none; width: 20px; height: 20px; margin: 2px 0 0;
+  accent-color: var(--accent); }
+.expert-kind-words { display: grid; gap: 2px; }
+.expert-kind-label { font-weight: 600; }
+.expert-kind-text { color: var(--muted); font-size: .92rem; }
+.expert-field { margin-top: 18px; }
+form .expert-field label { margin-top: 0; color: var(--text); font-weight: 600; font-size: .95rem; }
+.expert-field .optional { color: var(--muted); font-weight: 400; }
+.expert-field .hint { display: block; margin-top: 2px; color: var(--muted); font-size: .88rem; }
+.expert-field textarea { min-height: 9rem; font-size: max(1rem, 16px); resize: vertical; }
+.expert-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.expert-form .meta { margin-top: 18px; }
+.expert-form .button.primary { min-height: 48px; padding: 12px 24px; font-size: 1rem;
+  border-radius: var(--radius-m); }
+.expert-refused { margin: 16px 0; padding: 12px 16px; background: var(--sunk);
+  border: 1px solid var(--revoked); border-radius: var(--radius-m); }
+.expert-refused p { margin: 0 0 4px; }
+.expert-refused strong { color: var(--revoked); }
+.expert-sent { margin: 32px 0; padding: 20px 24px; background: var(--surface);
+  border: 1px solid var(--accent); border-radius: var(--radius-l); }
+.expert-sent h2 { margin-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  label.expert-kind { transition: border-color .12s, background-color .12s, translate .12s; }
+  label.expert-kind:hover { translate: 0 -1px; }
+  label.expert-kind:active { translate: 0 1px; }
+}

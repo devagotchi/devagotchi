@@ -36,8 +36,12 @@ pub enum Bar {
     /// secured yet, a line under it that says so and leads to securing it. On the app's own
     /// pages, who it is.
     SignedIn { unsecured: bool, me: Option<Me> },
-    /// No session: one Sign in that comes back to this page.
-    SignedOut { return_to: String },
+    /// No session: the site's header (`site::web::landing::header`): its links, Sign in that comes
+    /// back to this page, and the sign-up button labelled `sign_up` when the hub takes sign-ups.
+    SignedOut {
+        return_to: String,
+        sign_up: Option<String>,
+    },
 }
 
 /// Who the app's frame says is signed in, and how they like it to look.
@@ -114,9 +118,11 @@ fn bar_html(bar: &Bar, site: &Site, app: bool) -> String {
         Bar::SignedIn { .. } => "<nav><a href=\"/approvals\">Approvals</a><a href=\"/account\">Machines</a>\
 <form method=\"post\" action=\"/auth/logout\"><button type=\"submit\">Sign out</button></form></nav>"
             .to_string(),
-        Bar::SignedOut { return_to } => format!(
-            "<nav><a class=\"button primary\" href=\"/auth/login?return_to={}\">Sign in</a></nav>",
-            escape(&super::encode(return_to))
+        Bar::SignedOut { return_to, sign_up } => crate::site::web::landing::header::nav(
+            site,
+            &crate::site::Ctx::new(site),
+            sign_up.as_deref(),
+            return_to,
         ),
     };
     let nudge = match bar {

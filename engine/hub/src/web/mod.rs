@@ -186,6 +186,7 @@ pub async fn bar(
                     .unwrap_or(ROOT),
             )
             .to_string(),
+            sign_up: crate::site::web::landing::header::sign_up(&state),
         }
     };
     let site = state.hub.config.site();

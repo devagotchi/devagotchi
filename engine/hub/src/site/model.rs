@@ -173,9 +173,8 @@ pub struct Product {
     /// One sentence for the installed app's description.
     #[serde(default)]
     pub description: String,
-    /// The marketing domain, as `{domain}` in the copy: a host name. The public pages'
-    /// canonical addresses and the sitemap are `https://<domain>/…` when it is set
-    /// (`discovery::site_base`).
+    /// The marketing domain, as `{domain}` in the copy: a host name. The public pages' canonical
+    /// addresses and the sitemap are `https://<domain>/…` when it is set (`discovery::site_base`).
     #[serde(default)]
     pub domain: String,
 }
@@ -215,10 +214,9 @@ pub struct Layout {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SectionEntry {
-    /// A built-in section (`how`, `compare`, `features`, `network`, `plans`, `services`,
-    /// `connect`, `self-host`, `next`, `faq`, `get-started`) or one of
-    /// `content/landing.json`'s `custom` sections. Also its anchor on the page. `network`
-    /// shows only while `offers` does.
+    /// A built-in section (`how`, `compare`, `features`, `network`, `plans`, `services`, `connect`,
+    /// `self-host`, `next`, `faq`, `get-started`) or one of `content/landing.json`'s `custom`
+    /// sections. Also its anchor on the page. `network` shows only while `offers` does.
     pub id: String,
     #[serde(default = "yes")]
     pub on: bool,
@@ -490,7 +488,8 @@ pub struct Landing {
     pub next: Band,
     pub faq: Faq,
     pub closing: Closing,
-    pub footer: Footer,
+    pub header: Nav,
+    pub footer: Nav,
     pub popups: Popups,
     /// The words a newcomer may not know, by key: `{term:<key>}` shows the word with its
     /// definition as a tooltip.
@@ -720,7 +719,7 @@ pub struct Closing {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Footer {
+pub struct Nav {
     pub label: String,
     pub links: Vec<Action>,
 }
@@ -831,8 +830,8 @@ impl Landing {
         for row in &self.compare.rows {
             row.source.check(&what("compare.rows source"))?;
         }
-        for link in &self.footer.links {
-            link.check(&what("footer.links"))?;
+        for link in self.header.links.iter().chain(&self.footer.links) {
+            link.check(&what("header.links, footer.links"))?;
         }
         Ok(())
     }
@@ -877,6 +876,7 @@ pub struct Messages {
     /// The app's Go to sheet (`web/pages.rs`, `assets/app.js`).
     #[serde(default)]
     pub focus: FocusCopy,
+    pub expert: crate::feedback::requests::model::ExpertCopy,
 }
 
 /// The words of the app's Go to sheet: its button, title and the places it lists. Its sections

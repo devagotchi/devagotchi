@@ -200,6 +200,15 @@
       }
     ]
   },
+  "header": {
+    "label": "The site",
+    "links": [
+      {
+        "label": "About",
+        "href": "/about"
+      }
+    ]
+  },
   "footer": {
     "label": "About",
     "links": [

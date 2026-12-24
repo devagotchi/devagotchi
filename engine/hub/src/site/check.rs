@@ -55,6 +55,16 @@ impl Site {
                 )
             }));
         }
+        // The header every page's bar shows someone signed out, with a sign-up button and without.
+        for sign_up in [Some("Start for free"), None] {
+            let ctx = Ctx::checking(self);
+            crate::site::web::landing::header::nav(self, &ctx, sign_up, "/");
+            errors.extend(
+                ctx.errors()
+                    .into_iter()
+                    .map(|e| format!("content/landing.json header: {e}")),
+            );
+        }
         for (name, page) in &self.pages {
             for front in markdown::DOC_FRONTS {
                 for switch in markdown::SWITCHES {
@@ -149,7 +159,8 @@ impl Site {
             }
             errors.extend(ctx.errors().into_iter().map(|e| format!("{what}: {e}")));
         }
-        for (what, template, vars, inline) in self.message_checks() {
+        let expert = self.messages.expert.checks();
+        for (what, template, vars, inline) in self.message_checks().into_iter().chain(expert) {
             let mut ctx = Ctx::checking(self);
             for (var, value) in vars {
                 ctx.set(var, value);

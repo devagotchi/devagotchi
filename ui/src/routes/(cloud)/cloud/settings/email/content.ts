@@ -131,6 +131,8 @@ export const email = {
       ask: "Something waiting",
       admitted: "Early access: let in",
       test: "A test",
+      expert_request: "A visitor's request for an expert",
+      expert_reply: "An answer to a visitor's request",
     } satisfies Record<Purpose, string>,
     ok: "Sent",
     failures: {

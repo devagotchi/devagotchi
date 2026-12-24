@@ -47,8 +47,8 @@
           "primary": true
         },
         {
-          "label": "Connect your AI",
-          "href": "#connect"
+          "label": "Talk to an expert",
+          "href": "/expert"
         }
       ],
       "hosted.none": [
@@ -58,8 +58,8 @@
           "primary": true
         },
         {
-          "label": "Connect your AI",
-          "href": "#connect"
+          "label": "Talk to an expert",
+          "href": "/expert"
         }
       ],
       "default": [
@@ -507,8 +507,8 @@
     "rail": "Get started",
     "title": "Give your AI your server. Keep the keys.",
     "lead": {
-      "hosted": "Connect your AI to this hub, or run your own.",
-      "hosted.none": "Sign in to this hub, or run your own.",
+      "hosted": "Connect your AI to this hub, talk to an expert, or run your own.",
+      "hosted.none": "Sign in to this hub, talk to an expert, or run your own.",
       "default": "Sign in to this hub, or run your own."
     },
     "actions": {
@@ -517,6 +517,10 @@
           "label": "{sign_up}",
           "href": "{sign_up_url}",
           "primary": true
+        },
+        {
+          "label": "Talk to an expert",
+          "href": "/expert"
         },
         {
           "label": "Self-host it",
@@ -528,6 +532,10 @@
           "label": "{sign_in}",
           "href": "{sign_in_url}",
           "primary": true
+        },
+        {
+          "label": "Talk to an expert",
+          "href": "/expert"
         },
         {
           "label": "Self-host it",
@@ -547,9 +555,38 @@
       ]
     }
   },
+  "header": {
+    "label": "The site",
+    "links": [
+      {
+        "label": "About",
+        "href": "/about"
+      },
+      {
+        "label": "Talk to an expert",
+        "href": "/expert"
+      }
+    ]
+  },
   "footer": {
     "label": "About this hub",
     "links": [
+      {
+        "label": "About",
+        "href": "/about"
+      },
+      {
+        "label": "Talk to an expert",
+        "href": "/expert"
+      },
+      {
+        "label": "Blog",
+        "href": "/blog"
+      },
+      {
+        "label": "Changelog",
+        "href": "/changelog"
+      },
       {
         "label": "Docs",
         "href": "/docs"

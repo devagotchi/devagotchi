@@ -7,7 +7,7 @@
     "title": "Getting started: check {product} works for you",
     "body": "{product} is connected. Four steps, about five minutes:\n\n1. Ask your AI: \"Which of my machines can you reach?\" It calls `machines` and lists each machine and whether it is online.\n2. On your phone, open {hub}/approvals. Tap **Notify this phone**, then **Send me a test approval**. Approve it from the notification.\n3. Ask your AI for something small on one machine, for example: \"Show me the free disk space on <machine>.\" Anything you should sign off on waits for you on your phone.\n4. Tell your AI it worked, and ask it to close this ticket.\n\nStuck on a step? Tell your AI which one; it can read this ticket."
   },
-  "page_footer": "Last updated {updated}. [Docs](/docs) · [Privacy](/privacy) · [Terms](/terms) · [Support](/support)",
+  "page_footer": "Last updated {updated}. [About](/about) · [Talk to an expert](/expert) · [Docs](/docs) · [Privacy](/privacy) · [Terms](/terms) · [Support](/support)",
   "access": {
     "waiting": "You're on the {product} early-access list since {since}, and nothing runs for you here until you're in. You'll get an email when you're in. Your account: {account}",
     "waiting_title": "You're on the early-access list",
@@ -869,5 +869,58 @@
       },
       "paused": "Paused: new operations cannot start"
     }
+  },
+  "expert": {
+    "form_title": "Tell us what you need",
+    "kind": "What would you like help with?",
+    "kinds": {
+      "setup": {
+        "label": "Getting set up",
+        "text": "Your account, your AI app connected, your first computer or server joined. We walk you through it."
+      },
+      "managed": {
+        "label": "A hub we run for you",
+        "text": "Ask us to set up a hub of your own and look after it for you, so you only build."
+      },
+      "own_server": {
+        "label": "Help with your own server",
+        "text": "You run {product} yourself and want an expert beside you: installing it, keeping it updated, your own address."
+      },
+      "question": {
+        "label": "Just a question",
+        "text": "Anything else: what it can do, what it costs, whether it fits what you are building."
+      }
+    },
+    "name": "Your name",
+    "email": "Your email",
+    "email_hint": "We write back to you here, and use it for nothing else.",
+    "message": "What would you like to do?",
+    "message_hint": "In your own words: what you are building, or where you are stuck. No technical words needed.",
+    "company": "Company or project",
+    "builds": "How do you build today?",
+    "builds_hint": "For example: with Claude or ChatGPT, with Lovable or Cursor, or not yet.",
+    "optional": "optional",
+    "trap": "Leave this field empty",
+    "submit": "Send to an expert",
+    "privacy": "We use your name and email only to answer you. [How we keep them](/privacy)",
+    "sent_title": "Thank you: your request is with us",
+    "sent": "A person on our team reads it and writes back to the email you gave, usually within one working day.",
+    "sent_next": "While you wait, [read what {product} does today](/about) or go back to [the home page](/).",
+    "refused_title": "Your request was not sent",
+    "refusals": {
+      "invalid_kind": "Choose what you would like help with.",
+      "invalid_name": "Tell us what to call you.",
+      "invalid_email": "That email address does not look right. Check it and send again.",
+      "invalid_message": "Tell us what you would like to do, in a few words.",
+      "too_long": "One of your answers is longer than this form takes. Shorten it and send again.",
+      "not_a_person": "The form was filled in the way programs fill forms, so it was not sent. If you are a person, send it again without filling the hidden field.",
+      "rate_limited": "Many requests were sent from here in the last hour. Wait a while and send it again.",
+      "not_from_this_hub": "This form only sends from this site's own page. Open the page again and send it from there.",
+      "unavailable": "Something went wrong on our side and your request was not kept. Try again in a minute."
+    },
+    "mail_subject": "{product}: a request from {name} ({kind})",
+    "mail_body": "{name} asked for {kind} on the Talk to an expert page.\n\nEmail: {email}\nCompany or project: {company}\nHow they build today: {builds}\n\nWhat they wrote:\n{message}\n\nRead and answer it in Cloud Admin: {link}\n",
+    "reply_subject": "Your request to {product}",
+    "reply_body": "Hello {name},\n\n{reply}\n\nYou wrote to us:\n{message}\n\n{product}\n"
   }
 }

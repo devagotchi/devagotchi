@@ -16,6 +16,7 @@
 mod compare;
 mod door;
 mod faq;
+pub(crate) mod header;
 mod network;
 mod plans;
 mod popups;

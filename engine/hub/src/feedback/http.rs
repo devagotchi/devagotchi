@@ -48,8 +48,14 @@ pub const FEEDBACK_GET: Endpoint = Endpoint {
     gate: None,
 };
 
-/// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
-pub const ENDPOINTS: &[Endpoint] = &[FEEDBACK_GET];
+/// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`): the
+/// feedback page's, and Cloud Admin › Requests' (`super::requests::http`).
+pub const ENDPOINTS: &[Endpoint] = &[
+    FEEDBACK_GET,
+    super::requests::http::FEEDBACK_REQUESTS_LIST,
+    super::requests::http::FEEDBACK_REQUEST_ANSWER,
+    super::requests::http::FEEDBACK_REQUEST_CLOSE,
+];
 
 fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
     (
@@ -124,5 +130,7 @@ pub async fn feedback_get(State(state): State<AppState>, headers: HeaderMap) -> 
 }
 
 pub(crate) fn routes() -> Router<AppState> {
-    Router::new().route(FEEDBACK_GET.path, get(feedback_get))
+    Router::new()
+        .route(FEEDBACK_GET.path, get(feedback_get))
+        .merge(super::requests::http::routes())
 }
