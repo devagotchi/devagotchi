@@ -1,0 +1,113 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "ovhcloud",
+  "kind": "dns",
+  "name": "OVHcloud",
+  "vendor": "ovhcloud",
+  "summary": "Answers DNS for domains whose DNS zone is at OVHcloud; the hub keeps their records as an OVHcloud service account an IAM policy lets edit the zone.",
+  "recommended": false,
+  "website": "https://www.ovhcloud.com",
+  "pricing": "OVHcloud's guides give no price for a DNS zone: a standalone zone is ordered in the Console, which shows the order's total before it is paid. The DNS Anycast option is paid.",
+  "requirements": "An OVHcloud account in the EU region, the domain's DNS zone at OVHcloud (ordered in the Console when the domain has none) with the domain's DNS servers set to the zone's OVHcloud servers, and a service account (Identity and Access Management › Identities › Service account) named in an IAM policy that allows dnsZone:apiovh:get, dnsZone:apiovh:record/get, dnsZone:apiovh:record/create, dnsZone:apiovh:record/edit, dnsZone:apiovh:record/delete and dnsZone:apiovh:refresh on the zone (product type DNS zone). A record change is served only once the zone is refreshed; the hub refreshes it after each change.",
+  "credentials": [
+    {
+      "id": "client_id",
+      "label": "Client ID",
+      "secret": false,
+      "hint": "The service account's identifier (clientId), shown when it is created."
+    },
+    {
+      "id": "client_secret",
+      "label": "Client secret",
+      "secret": true,
+      "hint": "The service account's secret (clientSecret): shown only once, when the service account is created."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://console.eu.ovhcloud.com",
+    "steps": [
+      "In the OVHcloud Console, open Identity and Access Management › Identities › Service account and click Create a service account.",
+      "Give it a name and a description that says it is the hub's, and click Create.",
+      "Copy the Client ID and the Client secret from the panel: the secret is not shown again once the panel is closed.",
+      "In Identity and Access Management › Policies › My policies, click Create a policy: name it, add the service account under Identities › Service accounts, choose the product type DNS zone and the domain's zone as its resource.",
+      "Under Actions › Manually add actions, add dnsZone:apiovh:get, dnsZone:apiovh:record/get, dnsZone:apiovh:record/create, dnsZone:apiovh:record/edit, dnsZone:apiovh:record/delete and dnsZone:apiovh:refresh, then click Create a policy."
+    ]
+  },
+  "links": {
+    "create": {
+      "url": "https://console.eu.ovhcloud.com",
+      "label": "Identity and Access Management › Identities › Service account › Create a service account",
+      "docs": "https://docs.ovhcloud.com/en/guides/manage-and-operate/api/manage-service-account",
+      "read": "2026-12-23"
+    },
+    "manage": {
+      "url": "https://console.eu.ovhcloud.com",
+      "label": "Identity and Access Management › Identities › Service account › ⋮ › Delete service account, or make a new one",
+      "docs": "https://docs.ovhcloud.com/en/guides/manage-and-operate/api/manage-service-account",
+      "read": "2026-12-23"
+    },
+    "policy": {
+      "url": "https://console.eu.ovhcloud.com",
+      "label": "Identity and Access Management › Policies › Create a policy: the service account, DNS zone, the record actions",
+      "docs": "https://docs.ovhcloud.com/en/guides/account-and-service-management/account-information/iam-policy-ui",
+      "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://console.eu.ovhcloud.com",
+      "label": "Web Cloud › Domains & DNS › Order a domain or DNS zone › Standalone DNS zone, then set its DNS servers at the registrar",
+      "docs": "https://docs.ovhcloud.com/en/guides/web-cloud/domains/dns-zone-create",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.eu.ovhcloud.com",
+    "auth": {
+      "type": "oauth2-token",
+      "token_base": "https://www.ovh.com",
+      "token_path": "/auth/oauth2/token",
+      "grant": {
+        "type": "client-credentials",
+        "client_id": "{client_id}",
+        "client_secret": "{client_secret}",
+        "scope": "all"
+      }
+    },
+    "check": {
+      "method": "GET",
+      "path": "/v1/domain/zone"
+    }
+  },
+  "nameservers": [
+    "ns*.ovh.net",
+    "dns*.ovh.net",
+    "ns.ovh.net",
+    "dns.ovh.net",
+    "ns*.ovh.ca",
+    "dns*.ovh.ca",
+    "ns200.anycast.me",
+    "dns200.anycast.me"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://docs.ovhcloud.com/en/guides/account-and-service-management/account-information/authenticate-api-with-service-account",
+      "https://docs.ovhcloud.com/en/guides/manage-and-operate/api/manage-service-account",
+      "https://docs.ovhcloud.com/en/guides/manage-and-operate/api/first-steps",
+      "https://api.eu.ovhcloud.com/v1/domain.json",
+      "https://docs.ovhcloud.com/en/guides/account-and-service-management/account-information/iam-policies-api",
+      "https://docs.ovhcloud.com/en/guides/account-and-service-management/account-information/iam-policy-ui",
+      "https://docs.ovhcloud.com/en/guides/web-cloud/domains/dns-zone-create",
+      "https://docs.ovhcloud.com/en/guides/web-cloud/domains/dns-server-edit",
+      "https://docs.ovhcloud.com/en/guides/web-cloud/domains/dns-ips-update",
+      "https://docs.ovhcloud.com/en/guides/web-cloud/domains/dns-zone-edit",
+      "https://docs.ovhcloud.com/en/guides/web-cloud/domains/dns-zone-txt-record-creation",
+      "https://docs.ovhcloud.com/en/guides/web-cloud/domains/dns-zone-cname-record-creation",
+      "https://docs.ovhcloud.com/en/guides/web-cloud/domains/dns-zone-dkim",
+      "https://raw.githubusercontent.com/ovh/terraform-provider-ovh/master/ovh/resource_domain_zone_record.go",
+      "https://raw.githubusercontent.com/ovh/go-ovh/master/ovh/error.go"
+    ],
+    "gaps": "The entry reaches the EU region only: the CA region's token endpoint (https://ca.ovh.com/auth/oauth2/token) and API (https://api.ca.ovhcloud.com) need an entry of their own, and OVHcloud's guide names no US token endpoint. The Console's direct links are chosen per geographic zone in the guides and have no address in their text, so every link opens the EU Console's home and its label gives the path. The token endpoint's refusal of a wrong secret is not shown (RFC 6749 section 5.2's invalid_client is expected), nor the API's answer to a token it does not take; the guides show a 403 Client::Forbidden 'User not granted for this request' for a missing policy and a 404 'The requested object (...) does not exist'. That GET /domain/zone lists the zones a policy scoped to the zone resource reaches is not stated. The record list's subDomain filter is a case-insensitive LIKE, so the hub reads each record it lists and keeps only the exact name; the domain itself is read without the filter (every record of the zone, one call each), since how an empty subDomain filters is not stated. The hub sends a TTL of 0, the default of OVHcloud's own Terraform provider (0, or at least 60); that 0 is the zone's default TTL is not stated in the API reference. The API quotes a TXT value itself and splits a long one into 255-character strings (OVHcloud's Terraform provider), so a TXT record is sent unquoted and read back quoted. The guides say not to put a CNAME and a TXT record at one name and that a CNAME cannot be at the domain itself; whether the API refuses a CNAME beside another record, and in what words, is not shown. Each create, update and delete is followed by POST /domain/zone/{zoneName}/refresh, without which it is not served; a refresh refused after a change is said with the change already made. OVHcloud's Terraform provider retries a record read that answers 404 for a minute after a change; the hub does not. No rate limit of the OVHcloud API is documented; a 429 is tried again as every vendor's is. A zone's state says nothing of its delegation, so the zone is said to be listed."
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "dnsimple",
+  "name": "DNSimple",
+  "vendor": "dnsimple",
+  "website": "https://dnsimple.com",
+  "iana_ids": [
+    1730
+  ],
+  "dns": "dnsimple",
+  "nameservers": [],
+  "links": {
+    "nameservers": {
+      "url": "https://app.dnsimple.com",
+      "label": "Domain Names › the domain › Registration › Delegation › Edit delegation › Change name servers",
+      "docs": "https://support.dnsimple.com/articles/setting-name-servers",
+      "read": "2026-12-23"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://support.dnsimple.com/articles/setting-name-servers",
+      "https://support.dnsimple.com/articles/dnsimple-nameservers/",
+      "https://dnsimple.com/registration-agreement"
+    ],
+    "gaps": "IANA lists DNSimple Registrar LLC (1730, its RDAP service at rdap.dnsimpleregistrar.com), while DNSimple's registration agreement names DNSimple Corporation as the ICANN-accredited registrar; no DNSimple page read names DNSimple Registrar LLC, and IANA lists no other entry under DNSimple's name, so 1730 is taken as DNSimple's. The help page gives the app's steps but no address of a domain's Registration page, so the link opens the app. A name server set can be chosen in place of hostnames; reserved name servers (Secondary DNS, vanity name servers) are changed in their own settings. A domain registered at DNSimple already uses DNSimple's name servers; a transferred one keeps its own unless delegation to DNSimple was chosen at the transfer."
+  }
+}

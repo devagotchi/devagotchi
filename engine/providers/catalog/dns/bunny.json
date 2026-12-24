@@ -1,0 +1,96 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "bunny",
+  "kind": "dns",
+  "name": "Bunny DNS",
+  "vendor": "bunny",
+  "summary": "Answers DNS for domains added as DNS zones on bunny.net; the hub keeps their records through the bunny.net API with an API key, each record DNS only.",
+  "recommended": false,
+  "website": "https://bunny.net",
+  "pricing": "bunny.net says DNS hosting is free for up to 500 domains per account, with no per-query charges; its $1 minimum monthly account usage charge still applies when Bunny DNS is the only service used.",
+  "requirements": "The domain is a DNS zone in the bunny.net account (DNS, Add DNS Zone) and its registrar points to kiki.bunny.net and coco.bunny.net (or to the zone's custom nameservers, with their glue records). An account holds at most 500 zones and a zone at most 5,000 records, unless bunny.net raises them on request.",
+  "credentials": [
+    {
+      "id": "api_key",
+      "label": "API key",
+      "secret": true,
+      "hint": "A scoped API key with the DNS Zone permissions to read and update (DnsZone.Read, DnsZone.Update), for all zones or this zone, made in Account › Scoped API keys and shown only once; the account's own API key works too, but has full access to the account."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://dash.bunny.net/account/scoped-api-keys",
+    "steps": [
+      "In the bunny.net dashboard open Account, then Scoped API keys, and click Create API Key.",
+      "Name the key and choose when it expires (30 days, 90 days, 1 year or a date); optionally allow only the server's IP addresses.",
+      "Under Permissions add DNS Zone with the permission to update (and read), for All zones or Selected: this zone.",
+      "Click Create API Key and copy it: it is shown only once."
+    ]
+  },
+  "links": {
+    "create": {
+      "url": "https://dash.bunny.net/account/scoped-api-keys",
+      "label": "Account › Scoped API keys › Create API Key, with the DNS Zone permissions for this zone",
+      "docs": "https://bunny.net/docs/account/scoped-api-keys.md",
+      "read": "2026-12-23"
+    },
+    "manage": {
+      "url": "https://dash.bunny.net/account/scoped-api-keys",
+      "label": "Account › Scoped API keys: the key's menu › Delete stops it at once (a key cannot be edited: make a new one)",
+      "docs": "https://bunny.net/docs/account/scoped-api-keys.md",
+      "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://dash.bunny.net",
+      "label": "DNS › Add DNS Zone, then set kiki.bunny.net and coco.bunny.net at the registrar",
+      "docs": "https://bunny.net/docs/dns/quickstart.md",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.bunny.net",
+    "auth": {
+      "type": "headers",
+      "headers": [
+        {
+          "name": "AccessKey",
+          "value": "{api_key}"
+        }
+      ]
+    },
+    "check": {
+      "method": "GET",
+      "path": "/dnszone?page=1&perPage=5"
+    }
+  },
+  "nameservers": [
+    "kiki.bunny.net",
+    "coco.bunny.net"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://bunny.net/docs/reference/bunnynet-api-overview",
+      "https://bunny.net/docs/llms.txt",
+      "https://bunny.net/docs/api-reference/core/openapi.json",
+      "https://core-api-public-docs.b-cdn.net/docs/v3/public.json",
+      "https://bunny.net/docs/account/api-keys.md",
+      "https://bunny.net/docs/account/scoped-api-keys.md",
+      "https://bunny.net/docs/dns/index.md",
+      "https://bunny.net/docs/dns/quickstart.md",
+      "https://bunny.net/docs/dns/records.md",
+      "https://bunny.net/docs/dns/nameservers.md",
+      "https://bunny.net/docs/dns/limits.md",
+      "https://bunny.net/docs/cdn/cdn-acceleration.md",
+      "https://bunny.net/docs/dns/troubleshooting/cdn-acceleration-ssl.md",
+      "https://bunny.net/docs/dns/troubleshooting/cdn-acceleration-not-activating.md",
+      "https://github.com/BunnyWay/cli/blob/main/packages/cli/src/commands/dns/record/add.ts",
+      "https://github.com/BunnyWay/cli/blob/main/packages/cli/src/commands/dns/record/update.ts",
+      "https://github.com/BunnyWay/cli/blob/main/packages/cli/src/commands/dns/record/presets.ts",
+      "https://github.com/BunnyWay/cli/blob/main/packages/cli/src/commands/dns/api.ts",
+      "https://github.com/BunnyWay/cli/blob/main/skills/bunny-cli/references/dns.md"
+    ],
+    "gaps": "bunny.net publishes two OpenAPI files: the core one (bunny.net/docs/api-reference/core/openapi.json) and a newer one (core-api-public-docs.b-cdn.net/docs/v3/public.json) that adds GET /dnszone/resolve, GET /dnszone/{zoneId}/records and scoped keys' permissions; the adapter uses only calls both document: GET /dnszone (search, page, perPage), GET /dnszone/{id} (the zone with its Records), PUT /dnszone/{zoneId}/records, POST and DELETE /dnszone/{zoneId}/records/{id}. A zone is found by searching for each parent of the name and taking the zone whose Domain is that name exactly, as bunny.net's own CLI does; what search matches is not stated. Record types are numbers (0 A, 1 AAAA, 2 CNAME, 3 TXT, 4 MX, 5 Redirect, 6 Flatten, 7 Pull Zone, 8 SRV, 9 CAA, 10 PTR, 11 Script, 12 NS, 13 SVCB, 14 HTTPS, 15 TLSA); a record's name is relative to the zone, empty for the zone itself. No default TTL is documented: a new record is sent without one, as bunny.net's CLI does for \"default\"; a changed record keeps its own. An update is sent with the record's other fields as they are, as bunny.net's CLI does, since the reference does not say which fields an update leaves alone. TXT values are sent unquoted, as the CLI's presets send them; no quoting rule is documented. A record's Accelerated flag (CDN Acceleration: \"routes your domain's traffic through the Bunny CDN\", \"a secure proxy to your origin\", with a pull zone made for it) is read as proxied; the hub writes every record with Accelerated false. Which types can be accelerated is not stated. Whether a CNAME may share a name with another record is not stated (a CNAME at the zone itself is flattened to A and AAAA records); the stand-in refuses it as other vendors do. Errors: 400 answers ApiErrorData (ErrorKey, Field, Message) with no example values; 401 \"The request authorization failed\" and 404 answer no documented body, so a refusal is said by its status; a scoped key's missing permission is not described (the hub takes 401 and 403 as a refusal). DELETE may answer 409 \"The DNS Zone is being modified by another request. Retry shortly.\", which is tried again like a throttled call. No API rate limit is documented; a 429 is tried again as any vendor's is. Nameservers: kiki.bunny.net and coco.bunny.net, as the nameservers page names them; a zone with custom nameservers answers from names of the customer's own, which these patterns do not match. The check (GET /dnszone?page=1&perPage=5) proves the key is taken, not that it may write."
+  }
+}

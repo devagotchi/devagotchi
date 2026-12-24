@@ -6,8 +6,11 @@
 //! (`super::conformance`) runs every adapter against its own.
 
 pub(crate) mod azure_dns;
+pub(crate) mod bunny;
 pub(crate) mod cloudflare;
+pub(crate) mod desec;
 pub(crate) mod digitalocean;
+pub(crate) mod dnsimple;
 pub(crate) mod gandi;
 pub(crate) mod godaddy;
 pub(crate) mod google_cloud_dns;
@@ -16,6 +19,7 @@ pub(crate) mod ionos;
 pub(crate) mod linode;
 pub(crate) mod namecheap;
 pub(crate) mod namecom;
+pub(crate) mod ovhcloud;
 pub(crate) mod porkbun;
 pub(crate) mod route53;
 pub(crate) mod vultr;
@@ -381,8 +385,11 @@ impl Kit {
 /// Every vendor's stand-in, in the catalog's order of ids.
 pub(crate) const VENDORS: &[&Kit] = &[
     &azure_dns::KIT,
+    &bunny::KIT,
     &cloudflare::KIT,
+    &desec::KIT,
     &digitalocean::KIT,
+    &dnsimple::KIT,
     &gandi::KIT,
     &godaddy::KIT,
     &google_cloud_dns::KIT,
@@ -391,6 +398,7 @@ pub(crate) const VENDORS: &[&Kit] = &[
     &linode::KIT,
     &namecheap::KIT,
     &namecom::KIT,
+    &ovhcloud::KIT,
     &porkbun::KIT,
     &route53::KIT,
     &vultr::KIT,

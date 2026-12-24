@@ -34,8 +34,11 @@
 //! `devagotchi-providers` (the entry), `crate::providers::vendor` (the call).
 
 pub mod azure_dns;
+pub mod bunny;
 pub mod cloudflare;
+pub mod desec;
 pub mod digitalocean;
+pub mod dnsimple;
 pub mod gandi;
 pub mod godaddy;
 pub mod google_cloud_dns;
@@ -45,6 +48,7 @@ pub mod linode;
 pub mod model;
 pub mod namecheap;
 pub mod namecom;
+pub mod ovhcloud;
 pub mod porkbun;
 pub mod proof;
 pub mod route53;
@@ -102,14 +106,29 @@ const ADAPTERS: &[Entry] = &[
         proof: include_str!("azure_dns/proof.json"),
     },
     Entry {
+        id: bunny::ID,
+        open: bunny::open,
+        proof: include_str!("bunny/proof.json"),
+    },
+    Entry {
         id: cloudflare::ID,
         open: cloudflare::open,
         proof: include_str!("cloudflare/proof.json"),
     },
     Entry {
+        id: desec::ID,
+        open: desec::open,
+        proof: include_str!("desec/proof.json"),
+    },
+    Entry {
         id: digitalocean::ID,
         open: digitalocean::open,
         proof: include_str!("digitalocean/proof.json"),
+    },
+    Entry {
+        id: dnsimple::ID,
+        open: dnsimple::open,
+        proof: include_str!("dnsimple/proof.json"),
     },
     Entry {
         id: gandi::ID,
@@ -150,6 +169,11 @@ const ADAPTERS: &[Entry] = &[
         id: namecom::ID,
         open: namecom::open,
         proof: include_str!("namecom/proof.json"),
+    },
+    Entry {
+        id: ovhcloud::ID,
+        open: ovhcloud::open,
+        proof: include_str!("ovhcloud/proof.json"),
     },
     Entry {
         id: porkbun::ID,

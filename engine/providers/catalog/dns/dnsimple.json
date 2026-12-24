@@ -1,0 +1,91 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "dnsimple",
+  "kind": "dns",
+  "name": "DNSimple",
+  "vendor": "dnsimple",
+  "summary": "Answers DNS for domains added to your DNSimple account as zones; the hub keeps their records with an account access token.",
+  "recommended": false,
+  "website": "https://dnsimple.com",
+  "pricing": "Solo is free for one user, Solo Pro is $19 and Teams $29 a month (each seat); each hosted zone is $0.50 a month on Solo, Solo Pro and Teams. A zone holds 100 records on Solo (no more can be added), 500 on Solo Pro and 1,000 on Teams, where each block of 500 records above it is $1.00 a month. Enterprise is priced on request.",
+  "requirements": "The domain added to the DNSimple account as a DNS zone, with DNS services active and DNSimple's four name servers set at the registrar, and an account access token (a scoped token with Zones: Full access, which needs Solo Pro or higher, or a classic token, on every plan). A user token is refused: the hub works in the one account an account token names. After too many failed authentications DNSimple answers every call with 429 for up to an hour.",
+  "credentials": [
+    {
+      "id": "api_token",
+      "label": "Account access token",
+      "secret": true,
+      "hint": "An account token from the account's API & Access page: scoped with Zones: Full access, or classic. Shown only once."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://app.dnsimple.com",
+    "steps": [
+      "Sign in to DNSimple and, if you have more than one account, choose the account that holds the domain.",
+      "Open the account page and click API & Access in the account menu.",
+      "Click Add scoped token and give it Zones: Full access (Solo Pro or higher), or click Add classic token.",
+      "Enter a name that says the token is the hub's, click Generate token, and copy it: it is shown only once."
+    ]
+  },
+  "links": {
+    "create": {
+      "url": "https://app.dnsimple.com",
+      "label": "The account › API & Access › Add scoped token (Zones: Full access) or Add classic token › Generate token",
+      "docs": "https://support.dnsimple.com/articles/api-access-token/",
+      "read": "2026-12-23"
+    },
+    "manage": {
+      "url": "https://app.dnsimple.com",
+      "label": "The account › API & Access › the token's actions menu › Delete, or disable it to stop it for now",
+      "docs": "https://support.dnsimple.com/articles/api-access-token/",
+      "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://app.dnsimple.com",
+      "label": "Domain Names › Add new › DNS zone, then set DNSimple's four name servers at the registrar",
+      "docs": "https://support.dnsimple.com/articles/adding-domain/",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.dnsimple.com",
+    "auth": {
+      "type": "bearer",
+      "credential": "{api_token}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/v2/whoami"
+    }
+  },
+  "nameservers": [
+    "ns1.dnsimple-edge.com",
+    "ns2.dnsimple-edge.net",
+    "ns3.dnsimple-edge.io",
+    "ns4.dnsimple-edge.org",
+    "ns1.dnsimple.com",
+    "ns2.dnsimple.com",
+    "ns3.dnsimple.com",
+    "ns4.dnsimple.com"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://developer.dnsimple.com/v2/",
+      "https://developer.dnsimple.com/v2/openapi.json",
+      "https://developer.dnsimple.com/v2/identity/",
+      "https://developer.dnsimple.com/v2/zones/",
+      "https://developer.dnsimple.com/v2/zones/records/",
+      "https://support.dnsimple.com/articles/api-access-token/",
+      "https://support.dnsimple.com/articles/api-access-token-permissions/",
+      "https://support.dnsimple.com/articles/api-rate-limit/",
+      "https://support.dnsimple.com/articles/dnsimple-nameservers/",
+      "https://support.dnsimple.com/articles/adding-domain/",
+      "https://support.dnsimple.com/articles/cname-record/",
+      "https://support.dnsimple.com/articles/txt-record-format/",
+      "https://dnsimple.com/pricing"
+    ],
+    "gaps": "The token's account comes from GET /v2/whoami, as DNSimple says for an account token; the check (the same call) also accepts a user token, which the hub then refuses with what to make instead. Whether a scoped token may call /whoami is not stated. The support pages give the app's steps but no address of the API & Access page, so the links open the app and their labels give the path. The legacy name servers ns1 to ns4.dnsimple.com still answer and are DNSimple's too. DNSimple says a CNAME cannot share its name with another record and its record editor refuses one; that the API refuses it too, and in what words, is not stated. A TXT value is sent unquoted: DNSimple quotes it, escapes quotes in it and splits it into 255-character strings (1000 characters at most); whether the API answers the value quoted is not stated, and callers compare it with its quotes trimmed. A value starting v=spf1 is checked as SPF. Records are made with DNSimple's default TTL (3600) and an overwrite changes only the content. A record made without integrated_zones goes to the DNSimple zone and to every integrated zone that supports its type. The domain's system records (SOA, NS) are read with the rest; an ALIAS or URL record at a host is left alone. A zone is said to be listed when DNS services are active for it (DNSimple does not say whether the registrar delegates to it) and inactive when they are not; a secondary zone's records are DNSimple's to refuse. A list answers 30 records a page by default and at most 100; the hub asks for 100 and reads every page. Calls are limited to 2,400 an hour per account (X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset), 429 'quota exceeded' past it with Retry-After."
+  }
+}

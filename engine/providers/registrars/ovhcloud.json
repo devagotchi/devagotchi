@@ -1,0 +1,30 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "ovhcloud",
+  "name": "OVHcloud",
+  "vendor": "ovhcloud",
+  "website": "https://www.ovhcloud.com",
+  "iana_ids": [
+    433
+  ],
+  "dns": "ovhcloud",
+  "nameservers": [],
+  "links": {
+    "nameservers": {
+      "url": "https://console.eu.ovhcloud.com",
+      "label": "Web Cloud › Domains & DNS › the domain › Overview › Edit DNS servers › Apply configuration › Apply",
+      "docs": "https://docs.ovhcloud.com/en/guides/web-cloud/domains/dns-server-edit",
+      "read": "2026-12-23"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://docs.ovhcloud.com/en/guides/web-cloud/domains/dns-server-edit",
+      "https://docs.ovhcloud.com/en/guides/manage-and-operate/api/first-steps"
+    ],
+    "gaps": "OVHcloud's page gives the Console's path (Web Cloud › Domains & DNS › Portfolio › the domain) and a direct link chosen per geographic zone with no address in its text, so the link opens the EU Console's home (first-steps names console.eu.ovhcloud.com); a domain in OVHcloud's CA or US Console is changed there. In the Modify DNS servers panel the choices are OVHcloud's default DNS, the operator's own DNS, or both; the registry is told first (Ongoing operations), then the change takes up to 48 hours to be served. OVH sas (433) is the one entry under OVHcloud's name in IANA's list."
+  }
+}

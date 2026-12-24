@@ -5,13 +5,19 @@ pub(super) const FILES: &[(&str, &str)] = &[
         "dns/azure-dns.json",
         include_str!("../catalog/dns/azure-dns.json"),
     ),
+    ("dns/bunny.json", include_str!("../catalog/dns/bunny.json")),
     (
         "dns/cloudflare.json",
         include_str!("../catalog/dns/cloudflare.json"),
     ),
+    ("dns/desec.json", include_str!("../catalog/dns/desec.json")),
     (
         "dns/digitalocean.json",
         include_str!("../catalog/dns/digitalocean.json"),
+    ),
+    (
+        "dns/dnsimple.json",
+        include_str!("../catalog/dns/dnsimple.json"),
     ),
     ("dns/gandi.json", include_str!("../catalog/dns/gandi.json")),
     (
@@ -38,6 +44,10 @@ pub(super) const FILES: &[(&str, &str)] = &[
     (
         "dns/namecom.json",
         include_str!("../catalog/dns/namecom.json"),
+    ),
+    (
+        "dns/ovhcloud.json",
+        include_str!("../catalog/dns/ovhcloud.json"),
     ),
     (
         "dns/porkbun.json",

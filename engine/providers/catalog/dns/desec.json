@@ -1,0 +1,94 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "desec",
+  "kind": "dns",
+  "name": "deSEC",
+  "vendor": "desec",
+  "summary": "Answers DNS, signed with DNSSEC, for domains added to your deSEC account; the hub keeps their record sets through the deSEC API with a token.",
+  "recommended": false,
+  "website": "https://desec.io",
+  "pricing": "deSEC is a non-profit and says DNS hosting is free (\"deSEC is free for everyone to use\").",
+  "requirements": "The domain is added to the deSEC account (Domain Management, Create New Domain) and its registrar points to ns1.desec.io and ns2.desec.org. deSEC limits how many domains an account holds and raises the limit as domains are delegated to it securely, with DNSSEC. A token with RRset policies writes only the names and types its policies allow.",
+  "credentials": [
+    {
+      "id": "api_token",
+      "label": "Token secret",
+      "secret": true,
+      "hint": "Made in Token Management with Generate New Token; keeping records needs none of the Can create domains, Can delete domains or Can manage tokens permissions. Its secret is only displayed once."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://desec.io/tokens",
+    "steps": [
+      "Sign in at desec.io and open Token Management.",
+      "Click Generate New Token and give it a name; leave Can create domains, Can delete domains and Can manage tokens off: keeping records needs none of them.",
+      "Optionally limit its client subnets, its maximum age, or (with the shield icon next to the token) the record sets it may write.",
+      "Submit the form and copy the token's secret: it is only displayed once."
+    ]
+  },
+  "links": {
+    "create": {
+      "url": "https://desec.io/tokens",
+      "label": "Token Management › Generate New Token, with no extra permissions",
+      "docs": "https://github.com/desec-io/desec-stack/blob/main/www/webapp/src/views/CrudListToken.vue",
+      "read": "2026-12-23"
+    },
+    "manage": {
+      "url": "https://desec.io/tokens",
+      "label": "Token Management: Delete Token revokes it at once; the shield icon edits what it may write",
+      "docs": "https://github.com/desec-io/desec-stack/blob/main/www/webapp/src/views/CrudListToken.vue",
+      "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://desec.io/domains",
+      "label": "Domain Management › Create New Domain, then set ns1.desec.io and ns2.desec.org at the registrar",
+      "docs": "https://github.com/desec-io/desec-stack/blob/main/www/webapp/src/router/index.js",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://desec.io",
+    "auth": {
+      "type": "headers",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Token {api_token}"
+        }
+      ]
+    },
+    "check": {
+      "method": "GET",
+      "path": "/api/v1/domains/"
+    }
+  },
+  "nameservers": [
+    "ns1.desec.io",
+    "ns2.desec.org"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://desec.readthedocs.io/en/latest/",
+      "https://desec.readthedocs.io/en/latest/quickstart.html",
+      "https://desec.readthedocs.io/en/latest/auth/account.html",
+      "https://desec.readthedocs.io/en/latest/auth/tokens.html",
+      "https://desec.readthedocs.io/en/latest/dns/domains.html",
+      "https://desec.readthedocs.io/en/latest/dns/rrsets.html",
+      "https://desec.readthedocs.io/en/latest/endpoint-reference.html",
+      "https://desec.readthedocs.io/en/latest/rate-limits.html",
+      "https://github.com/desec-io/desec-stack/blob/main/api/desecapi/authentication.py",
+      "https://github.com/desec-io/desec-stack/blob/main/api/desecapi/permissions.py",
+      "https://github.com/desec-io/desec-stack/blob/main/api/desecapi/exception_handlers.py",
+      "https://github.com/desec-io/desec-stack/blob/main/api/desecapi/serializers/records.py",
+      "https://github.com/desec-io/desec-stack/blob/main/www/webapp/src/router/index.js",
+      "https://github.com/desec-io/desec-stack/blob/main/www/webapp/src/views/CrudListToken.vue",
+      "https://github.com/desec-io/desec-stack/blob/main/www/webapp/src/views/CrudListDomain.vue",
+      "https://github.com/desec-io/desec-stack/blob/main/www/webapp/src/views/FaqPage.vue",
+      "https://github.com/desec-io/desec-stack/blob/main/www/webapp/src/views/HomePage.vue"
+    ],
+    "gaps": "deSEC publishes no OpenAPI file; its documentation (desec.readthedocs.io) was read, and where it is silent its own source (github.com/desec-io/desec-stack). The documentation shows the header (Authorization: Token <secret>) but not what a wrong token is answered: the source raises Django REST Framework's AuthenticationFailed \"Invalid token.\" (code authentication_failed, put on the wire by deSEC's exception handler) for a wrong, expired or out-of-subnet token, whose status (401 for a token scheme) is the framework's; the adapter takes 401 or 403 as a refusal. A token with RRset policies is refused a write they do not allow with \"Insufficient token permissions.\" (code forbidden, the source's words; the status is the framework's 403). The web pages' addresses (desec.io/tokens, desec.io/domains) and the token form's labels come from the web app's source, not the documentation. The nameservers are named in deSEC's FAQ (\"Set ns1.desec.io and ns2.desec.org as nameservers at your registrar\"), not in the API documentation, which shows them only in an example. deSEC keeps record sets (a subname and a type holding records): a record's id here is its set's name, type and value, and each change rewrites the set from what was just read. Records are in presentation format: a CNAME's target is sent with its trailing dot and read without it, TXT values are sent quoted (the documentation requires it) and read as deSEC answers them. The TTL is mandatory when a set is made and at least the domain's minimum_ttl, which deSEC sets (its example shows 900; lower needs support): a new set takes 3,600 seconds (\"a common choice\", the documentation says) or the domain's minimum when that is higher; a changed set keeps its own. A CNAME cannot share a name with another set and is not allowed at the domain itself (400, \"RRset with conflicting type present at same subname … (No other RRsets are allowed alongside CNAME.)\", the source's words). The zone is found with owns_qname, which answers the account's domain responsible for a name; its status.nameserver_status says whether the registrar points to deSEC (correctly_delegated or multi_provider), elsewhere or nowhere (other_provider, not_delegated), or is not known yet (null, error). The documentation gives no words for a 404 (the framework's \"Not found.\") nor for a 400 other than the CNAME rule. Limits: RRset writes 2 a second, 15 a minute, 100 an hour and 300 a day per domain; reads 10 a second and 50 a minute; 2,000 requests a day per account; a limit passed is 429 with Retry-After, tried again within the hub's bounds. The check (GET /api/v1/domains/) proves the token is taken, not that its policies let it write."
+  }
+}
