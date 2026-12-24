@@ -286,6 +286,12 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<events::EventsListQuery>()
                 .register::<events::EventsListAnswer>())
         }
+        "database" => {
+            use devagotchi_hub::api::models::database;
+            Ok(Registry::default()
+                .register::<database::DatabaseAnswer>()
+                .register::<database::VaultAnswer>())
+        }
         other => Err(format!(
             "the hub lists the domain `{other}`, but devtool/api-codegen/src/domains.rs has no \
              types for it: add a line registering its model's wire types"

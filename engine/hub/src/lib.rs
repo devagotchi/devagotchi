@@ -17,6 +17,7 @@ mod client_catalog;
 mod config;
 mod connections;
 mod content;
+mod database;
 mod dns;
 mod events;
 pub mod extensions;

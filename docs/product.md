@@ -320,7 +320,7 @@ plans and decisions.
 | Controls counted | Each control a person uses counted, first-party | not built | 0027 | 150 |
 | Agents' sessions and instruction files measured | Ops › Agents (a session of parallel agents) and Ops › Instructions (every instruction file, measured) | not built | 0025 | 89 |
 | The operator's AI reads usage | An MCP tool for the service's usage | not built | none | 91 |
-| Postgres in Cloud Admin (DataMaestro) | The database's version, size, health and backups from a screen, keys never sent to the browser | not built (rec-f; commercial-launch 2.3) | 0023 | 211 |
+| Postgres in Cloud Admin (DataMaestro) | The database's version, size, health and backups from a screen, keys never sent to the browser | first screen built, on branch `database` (Cloud Admin › Settings › Database: version, size, connections and their limit, health, pgvector, migrations, and every sealed secret by name, never its value); backups and the data browser not built (rec-f; commercial-launch 2.3) | 0023 | 211 |
 | Support consent into a space | Staff see a customer's space only with consent, for a time, audited | not built | 0027 | 33 |
 
 ### Identity

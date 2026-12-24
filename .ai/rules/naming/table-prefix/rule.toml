@@ -49,6 +49,7 @@ providers = ["providers_"]
 authz = ["authz_"]
 hosts = ["hosts_"]
 flags = ["flags_"]
+database = ["database_"]
 
 [guidance]
 expected = """

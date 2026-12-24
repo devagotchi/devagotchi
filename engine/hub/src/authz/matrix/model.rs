@@ -189,6 +189,9 @@ pub const TABLE: &[Row] = &[
     row("dns_fix", Staff(ServiceManage)),
     // The service's domain understood: who answers its DNS, where it is registered.
     row("dns_domain_get", Staff(ServiceRead)),
+    // The database, and what its vault keeps (never a value): Settings › Database.
+    row("database_get", Staff(ServiceRead)),
+    row("database_vault_get", Staff(ServiceRead)),
     // The service's own names (ADR 0011): Settings › Domains.
     row("hosts_list", Staff(ServiceRead)),
     row("hosts_add", Staff(ServiceManage)),

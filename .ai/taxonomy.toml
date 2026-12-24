@@ -181,6 +181,7 @@ code = [
   "engine/hub/src/api",
   "engine/hub/src/cli",
   "engine/hub/src/config",
+  "engine/hub/src/database",
   "engine/hub/src/events",
   "engine/hub/src/kernel",
   "engine/hub/src/store",

@@ -6,7 +6,7 @@ How code is written here starts with [the shared rules](patterns/shared-rules.md
 
 Holds: The shared plumbing: layers and domains, configuration, data, typed contracts, the event stream, the kernel and the devtools that hold the code to its shape.
 
-Governs: [`engine/hub/src/api`](../../engine/hub/src/api), [`engine/hub/src/cli`](../../engine/hub/src/cli), [`engine/hub/src/config`](../../engine/hub/src/config), [`engine/hub/src/events`](../../engine/hub/src/events), [`engine/hub/src/kernel`](../../engine/hub/src/kernel), [`engine/hub/src/store`](../../engine/hub/src/store), [`engine/hub/src/tests`](../../engine/hub/src/tests), [`engine/kernel`](../../engine/kernel), [`platform/contracts`](../../platform/contracts), [`platform/store`](../../platform/store), [`devtool`](../../devtool), [`schemas`](../../schemas).
+Governs: [`engine/hub/src/api`](../../engine/hub/src/api), [`engine/hub/src/cli`](../../engine/hub/src/cli), [`engine/hub/src/config`](../../engine/hub/src/config), [`engine/hub/src/database`](../../engine/hub/src/database), [`engine/hub/src/events`](../../engine/hub/src/events), [`engine/hub/src/kernel`](../../engine/hub/src/kernel), [`engine/hub/src/store`](../../engine/hub/src/store), [`engine/hub/src/tests`](../../engine/hub/src/tests), [`engine/kernel`](../../engine/kernel), [`platform/contracts`](../../platform/contracts), [`platform/store`](../../platform/store), [`devtool`](../../devtool), [`schemas`](../../schemas).
 
 ## Decisions
 

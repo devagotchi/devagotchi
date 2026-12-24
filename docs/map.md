@@ -19,6 +19,7 @@ come last.
 | [`config`](../engine/hub/src/config/mod.rs) | Hub configuration: who may reach which broker, and how callers are authenticated. | 0 | 0 | 1 | 15 |
 | [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/connections/plans/connections-gateway.md`). | 4 | 4 | 4 | 0 |
 | [`content`](../engine/hub/src/content/mod.rs) | Content: the site's blog posts, guides, how-tos, videos, changelog entries and help articles, one typed model for all six (`schema`), seeded from the site's own files (`seed`), written, scheduled and published from Cloud Admin › Content, and served for people and search engines (`web`): each section's index, a page per item and per tag, the Atom feed, the sitemap's lines, titles, descriptions, canonical addresses, Open Graph cards and structured data. | 0 | 0 | 1 | 0 |
+| [`database`](../engine/hub/src/database/mod.rs) | The database (DataMaestro, POA&M 211 and 319): the hub's Postgres as the operator reads it in Cloud Admin › Settings › Database, in plain words, with no key ever sent to the browser. | 2 | 0 | 6 | 0 |
 | [`dns`](../engine/hub/src/dns/mod.rs) | DNS: the service's own names, kept at the DNS provider the operator connected (POA&M 96, platform-foundations P5's DNS). | 3 | 0 | 0 | 2 |
 | [`events`](../engine/hub/src/events/mod.rs) | Events: one stream of what happened, per account (ADR 0008), worded once so every surface that shows it (the dashboard, the phone app, an AI app through the plugin, email) says the same: "Machine laptop responded". | 1 | 0 | 1 | 0 |
 | [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/agenticff/plans/agenticff-factory-flow.md`; plan `.ai/ops/archive/telemetry-and-feedback.md` T7). | 1 | 1 | 4 | 1 |
@@ -115,6 +116,16 @@ Content: the site's blog posts, guides, how-tos, videos, changelog entries and h
 - Endpoints: none
 - MCP tools: none
 - Tables named: `content_items`
+- Open entries: none
+
+## database
+
+The database (DataMaestro, POA&M 211 and 319): the hub's Postgres as the operator reads it in Cloud Admin › Settings › Database, in plain words, with no key ever sent to the browser.
+
+- Files: `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
+- Endpoints: `database_get`, `database_vault_get`
+- MCP tools: none
+- Tables named: `analytics_settings`, `auth_sign_in_settings`, `connector_keys`, `hub_settings`, `providers_accounts`, `signal_sinks`
 - Open entries: none
 
 ## dns
