@@ -208,6 +208,160 @@ export type DnsZone = {
 	status: string,
 };
 
+/**  `dns_domain_get`: one domain, understood. */
+export type DomainAnswer = {
+	/**
+	 *  The name asked about: the service's own domain (its site's name, else its app's) when
+	 *  none was named.
+	 */
+	name: string,
+	/**  Who answers its DNS. */
+	dns: DomainDns,
+	/**  Where it is registered. */
+	registration: DomainRegistration,
+	/**  What to do next. */
+	next: DomainNext,
+	/**
+	 *  The whole answer in a sentence or three, for the operator: "Your domain's DNS is at X
+	 *  (connect X here), registered at Y, expires on Z", and what to do.
+	 */
+	message: string,
+	/**  When the DNS host and the registrar differ: that the hub needs the DNS host, and why. */
+	why_dns_host: string | null,
+	/**  When the nameservers are to move: to which DNS host, and where they are changed. */
+	moving: DomainMove | null,
+};
+
+/**  Who answers a domain's DNS. */
+export type DomainDns = {
+	reading: DomainReading,
+	/**  The zone that holds the name: the name itself or its nearest parent with NS records. */
+	zone: string | null,
+	/**  Its nameservers, lowercase, sorted. */
+	nameservers: string[],
+	from: NameserversFrom | null,
+	/**  The DNS host they belong to, when they were read. */
+	host: DomainHost | null,
+	/**  Why it was not read, in words; empty when it was. */
+	message: string,
+};
+
+/**  The DNS host a domain's nameservers belong to. */
+export type DomainHost = {
+	/**  Its id in the DNS catalog, when it is an entry there. */
+	provider: string | null,
+	/**  Its name: the catalog's, a registrar's, or the nameservers' own domain when it is neither. */
+	name: string,
+	/**  The hub has an adapter for it (it can set its records once connected). */
+	adapter: boolean,
+	/**
+	 *  The hub sets its records from here for this person: an adapter released on this build
+	 *  (its proof), or `dns.untried_adapters` on for them.
+	 */
+	sets_records: boolean,
+	/**  It is the DNS provider connected in Cloud Admin › Settings › Providers. */
+	in_use: boolean,
+	/**  Where its credential is made, the domain filled in (its catalog entry's `create` link). */
+	connect: DomainLink | null,
+	/**  A registrar's own DNS with no API (its registrar catalog id): the nameservers must move. */
+	registrar: string | null,
+};
+
+/**  A vendor's page the operator opens. */
+export type DomainLink = {
+	url: string,
+	/**  What the operator does there, in one line. */
+	label: string,
+};
+
+/**  Moving a domain's nameservers to a DNS host the hub sets records at. */
+export type DomainMove = {
+	/**
+	 *  The DNS host to move to: the provider in use when the hub sets its records, else the
+	 *  catalog's recommended one.
+	 */
+	to: string,
+	to_name: string,
+	/**  Where the domain is added at that host (it then gives its nameservers). */
+	add: DomainLink | null,
+	/**  Where its credential is made, once the domain is there. */
+	connect: DomainLink | null,
+	/**  Where the nameservers are changed: at the registrar. */
+	change_at: DomainLink | null,
+	/**  The registrar's name, or none when it is not known. */
+	registrar: string | null,
+};
+
+/**  What the operator does next. */
+export type DomainNext = 
+/**  Its DNS host is the provider in use, and the hub sets its records: nothing to do. */
+"ready" | 
+/**  Connect its DNS host (its `connect` link), and the hub sets its records. */
+"connect" | 
+/**
+ *  The hub has an adapter for its DNS host, not opened here yet: set its records there by
+ *  hand, or move its nameservers to a host the hub sets records at.
+ */
+"by_hand" | 
+/**  Its DNS host has no API the hub reaches: point its nameservers at one that has (`moving`). */
+"move_nameservers" | 
+/**  The provider in use is not the one that answers its DNS: records set there are not seen. */
+"elsewhere" | 
+/**  It is not registered, or delegated to no nameserver. */
+"register" | 
+/**  Its nameservers could not be read: nothing is known yet. */
+"unknown";
+
+/**  How a part of the answer was read. */
+export type DomainReading = 
+/**  Read. */
+"read" | 
+/**  Nothing there: no zone delegated (DNS), or no registration (RDAP). */
+"not_found" | 
+/**  No RDAP service over HTTPS serves its top-level domain (some country codes). */
+"no_service" | 
+/**  It could not be read: `message` says why. */
+"failed";
+
+/**  The registrar, as RDAP names it and the registrar catalog knows it. */
+export type DomainRegistrar = {
+	/**  As the registry names it (`GoDaddy.com, LLC`). */
+	name: string,
+	iana_id: number | null,
+	/**  Its id in the registrar catalog, when it is there. */
+	entry: string | null,
+	/**  Its DNS catalog entry, when its DNS has an API the hub has an adapter for. */
+	dns: string | null,
+	/**  Where a domain's nameservers are changed there. */
+	nameservers: DomainLink | null,
+};
+
+/**  Where a domain is registered. */
+export type DomainRegistration = {
+	reading: DomainReading,
+	/**  The registered domain (`example.com` for `app.example.com`). */
+	domain: string | null,
+	registrar: DomainRegistrar | null,
+	/**  Its status values as the registry gives them (`client transfer prohibited`). */
+	status: string[],
+	/**  When it was registered and when it expires (RFC 3339, as the registry gives them). */
+	registered: string | null,
+	expires: string | null,
+	/**  The nameservers the registry delegates it to. */
+	nameservers: string[],
+	/**  The RDAP URL that answered. */
+	source: string | null,
+	/**  Why it was not read, in words; empty when it was. */
+	message: string,
+};
+
+/**  Where a domain's nameservers were read. */
+export type NameserversFrom = 
+/**  The hub's resolver, as the world sees them now. */
+"resolver" | 
+/**  The registry's RDAP answer (the resolver could not be asked): what the registry delegates to. */
+"registry";
+
 /** `GET /api/v1/dns` */
 export const dnsGet: Endpoint<void, DnsAnswer> = {
   name: "dns_get",
@@ -225,4 +379,13 @@ export const dnsFix: Endpoint<DnsFix, DnsFixed> = {
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "unknown_host", "dns_no_names", "dns_no_address", "dns_no_provider", "dns_not_supported", "dns_no_zone", "dns_refused", "dns_failed", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the operator sets the service's DNS records from Cloud Admin or on the server" },
   needs: "service:manage",
+};
+/** `GET /api/v1/dns/domain` */
+export const dnsDomainGet: Endpoint<void, DomainAnswer> = {
+  name: "dns_domain_get",
+  method: "GET",
+  path: "/api/v1/dns/domain",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "dns_no_names", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "the operator reads where the service's domain lives from Cloud Admin or on the server (devagotchi hub dns domain)" },
+  needs: "service:read",
 };

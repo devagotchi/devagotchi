@@ -1,22 +1,32 @@
-<!-- /cloud/settings/dns: reads the service's DNS through the generated client (DnsView), again when the page is seen again (a record may have been changed at the provider meanwhile) and when the person asks, and sends a fix, watching it: each step the hub takes is shown as it comes (stream), then what changed, what was left and the records as the provider holds them after. A fix refused part-way keeps the steps it took and is read again, since the changes before it were made. -->
+<!-- /cloud/settings/dns: reads the service's DNS through the generated client (DnsView), and where its domain lives (dns_domain_get, the "Your domain" card), again when the page is seen again (a record may have been changed at the provider meanwhile) and when the person asks, and sends a fix, watching it: each step the hub takes is shown as it comes (stream), then what changed, what was left and the records as the provider holds them after. A fix refused part-way keeps the steps it took and is read again, since the changes before it were made. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { ApiError, call } from "../../../../../api/call.ts";
   import { stream } from "../../../../../api/stream.ts";
-  import { dnsFix, dnsGet, type DnsFix, type DnsFixed, type DnsStep } from "../../../../../api/generated/dns.ts";
+  import { dnsDomainGet, dnsFix, dnsGet, type DnsFix, type DnsFixed, type DnsStep } from "../../../../../api/generated/dns.ts";
   import { content } from "../../content.ts";
   import { dns as t } from "./content.ts";
   import DnsView from "./DnsView.svelte";
-  import { MAY_HAVE_CHANGED, whenSeenAgain, type DnsScreenState } from "./state.ts";
+  import { MAY_HAVE_CHANGED, whenSeenAgain, type DnsScreenState, type DomainState } from "./state.ts";
   import { pageNav } from "../../../../page-nav.ts";
 
   let view = $state<DnsScreenState>({ kind: "loading" });
+  let domain = $state<DomainState>({ kind: "loading" });
   const nav = pageNav();
   /** Counts what has been sent, so a re-read that set out before a fix never covers its answer. */
   let sent = 0;
 
   const now = () => Math.floor(Date.now() / 1000);
   const asApiError = (error: unknown) => (error instanceof ApiError ? error : new ApiError("ui_error", String(error), undefined, 0));
+
+  /** Where the domain lives: read beside the records, so a slow registry never holds them up. */
+  async function understand() {
+    try {
+      domain = { kind: "shown", answer: await call(dnsDomainGet, undefined) };
+    } catch (error) {
+      domain = { kind: "refused", error: asApiError(error) };
+    }
+  }
 
   async function load() {
     sent += 1;
@@ -68,6 +78,7 @@
 
   onMount(() => {
     void load();
+    void understand();
     return whenSeenAgain(() => void reread());
   });
 </script>
@@ -76,4 +87,4 @@
   <title>{t.title} · {content.title}</title>
 </svelte:head>
 
-<DnsView {view} nav={nav()} onfix={(input) => void fix(input)} oncheck={() => void reread(true)} onretry={() => void retry()} />
+<DnsView {view} {domain} nav={nav()} onfix={(input) => void fix(input)} oncheck={() => void reread(true)} onretry={() => void retry()} />

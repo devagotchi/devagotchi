@@ -6,6 +6,7 @@
 // (`tests/fix.rs`). The other readings carry the hub's messages for each (`dns::service::read`).
 
 import type { DnsAnswer, DnsChange, DnsFixed, DnsHost, DnsProviderInUse, DnsRecord, DnsStep } from "../../../../../api/generated/dns.ts";
+import type { DomainAnswer, DomainDns, DomainHost, DomainLink, DomainMove, DomainRegistrar, DomainRegistration } from "../../../../../api/generated/dns.ts";
 
 /** The browser's clock when each fixture was read: 2026-12-21 15:00 UTC. */
 export const NOW = 1_797_865_200;
@@ -368,4 +369,119 @@ export const fixedLeft: DnsFixed = {
     ],
     "2 of 7 hosts need a change in Cloudflare's zone example.com.",
   ),
+};
+
+// What `dns_domain_get` answers for example.com, as `dns::domain::service::judge` words it (its
+// tests, `engine/hub/src/dns/tests/domain.rs`): on Cloudflare, registered at GoDaddy.
+const CF_NS = ["anna.ns.cloudflare.com", "bob.ns.cloudflare.com"];
+const godaddy: DomainRegistrar = {
+  name: "GoDaddy.com, LLC",
+  iana_id: 146,
+  entry: "godaddy",
+  dns: "godaddy",
+  nameservers: { url: "https://dcc.godaddy.com/control/portfolio", label: "Domain Portfolio › the domain › DNS › Nameservers › Change Nameservers, then Save" },
+};
+const registered = (registrar: DomainRegistrar, nameservers: string[], expires = "2027-03-04T10:00:00Z"): DomainRegistration => ({
+  reading: "read",
+  domain: "example.com",
+  registrar,
+  status: ["client transfer prohibited", "active"],
+  registered: "2019-03-04T10:00:00Z",
+  expires,
+  nameservers,
+  source: "https://rdap.verisign.com/com/v1/domain/example.com",
+  message: "",
+});
+const onCloudflare = (in_use: boolean): DomainHost => ({
+  provider: "cloudflare",
+  name: "Cloudflare",
+  adapter: true,
+  sets_records: true,
+  in_use,
+  connect: {
+    url: "https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%5D&accountId=%2A&zoneId=all&name=DNS%20for%20example.com",
+    label: "Create Token with DNS Edit and Zone Read filled in: set Zone Resources to this domain only",
+  },
+  registrar: null,
+});
+const dnsOf = (host: DomainHost, nameservers: string[]): DomainDns => ({ reading: "read", zone: "example.com", nameservers, from: "resolver", host, message: "" });
+const toCloudflare = (registrar: string | null, change_at: DomainLink | null): DomainMove => ({
+  to: "cloudflare",
+  to_name: "Cloudflare",
+  add: {
+    url: "https://dash.cloudflare.com/?to=/:account/domains/overview",
+    label: "Domains › Onboard a domain: Cloudflare then assigns the two nameservers to set at the registrar",
+  },
+  connect: onCloudflare(false).connect,
+  change_at,
+  registrar,
+});
+const WHY =
+  "The hub needs Cloudflare, not GoDaddy.com, LLC: Cloudflare answers the domain's DNS, so the records the service needs are set there. GoDaddy.com, LLC holds the registration and says which nameservers answer; a change at GoDaddy.com, LLC moves where DNS is answered, not the records themselves.";
+const SAID = "example.com's DNS is answered by Cloudflare (anna.ns.cloudflare.com, bob.ns.cloudflare.com). It is registered at GoDaddy.com, LLC, until 2027-03-04.";
+
+/** On Cloudflare, not yet connected. */
+export const domainConnect: DomainAnswer = {
+  name: "example.com",
+  dns: dnsOf(onCloudflare(false), CF_NS),
+  registration: registered(godaddy, CF_NS),
+  next: "connect",
+  message: `${SAID} Connect Cloudflare in Providers, and the hub sets its records.`,
+  why_dns_host: WHY,
+  moving: null,
+};
+/** On Cloudflare, the provider in use. */
+export const domainReady: DomainAnswer = {
+  ...domainConnect,
+  dns: dnsOf(onCloudflare(true), CF_NS),
+  next: "ready",
+  message: `${SAID} Cloudflare is the DNS provider in use, and the hub sets its records.`,
+};
+/** On Squarespace's own DNS, registered there: the nameservers move to Cloudflare. */
+const squarespace: DomainRegistrar = {
+  name: "Squarespace Domains II LLC",
+  iana_id: 895,
+  entry: "squarespace",
+  dns: null,
+  nameservers: { url: "https://account.squarespace.com/domains", label: "The domain › DNS › Domain Nameservers › Use Custom Nameservers (DNSSEC is turned off), then Save" },
+};
+const SQ_NS = ["ns1.squarespacedns.com", "ns2.squarespacedns.com"];
+export const domainMove: DomainAnswer = {
+  name: "example.com",
+  dns: dnsOf({ provider: null, name: "Squarespace Domains", adapter: false, sets_records: false, in_use: false, connect: null, registrar: "squarespace" }, SQ_NS),
+  registration: registered(squarespace, SQ_NS),
+  next: "move_nameservers",
+  message:
+    "example.com's DNS is answered by Squarespace Domains (ns1.squarespacedns.com, ns2.squarespacedns.com). It is registered at Squarespace Domains II LLC, until 2027-03-04. The hub cannot set records at Squarespace Domains: add example.com to Cloudflare, then change its nameservers at Squarespace Domains II LLC to the ones Cloudflare gives.",
+  why_dns_host: null,
+  moving: toCloudflare("Squarespace Domains II LLC", squarespace.nameservers),
+};
+/** On Porkbun, its adapter not yet proven here: by hand, or move to Cloudflare. */
+const PB_NS = ["curitiba.ns.porkbun.com", "fortaleza.ns.porkbun.com"];
+export const domainByHand: DomainAnswer = {
+  name: "example.com",
+  dns: dnsOf({ provider: "porkbun", name: "Porkbun", adapter: true, sets_records: false, in_use: false, connect: null, registrar: null }, PB_NS),
+  registration: registered({ ...godaddy, name: "Porkbun LLC", iana_id: 1861, entry: "porkbun", dns: "porkbun", nameservers: null }, PB_NS, "2027-01-10T00:00:00Z"),
+  next: "by_hand",
+  message:
+    "example.com's DNS is answered by Porkbun (curitiba.ns.porkbun.com, fortaleza.ns.porkbun.com). It is registered at Porkbun LLC, until 2027-01-10. It expires within thirty days: renew it at Porkbun LLC. The hub cannot set Porkbun's records on this server yet: set them there by hand, or point the nameservers at Cloudflare.",
+  why_dns_host: null,
+  moving: toCloudflare("Porkbun LLC", null),
+};
+/** Porkbun in use, while Cloudflare answers the domain. */
+export const domainElsewhere: DomainAnswer = {
+  ...domainConnect,
+  next: "elsewhere",
+  message: `${SAID} The DNS provider in use is Porkbun, but Cloudflare answers the domain: records set at Porkbun are not seen. Connect Cloudflare instead, or point the nameservers at Porkbun.`,
+};
+/** Nothing answers for it, and the registry holds no registration. */
+export const domainRegister: DomainAnswer = {
+  name: "example.com",
+  dns: { reading: "not_found", zone: null, nameservers: [], from: null, host: null, message: "No nameserver answers for example.com or any domain above it." },
+  registration: { ...registered(godaddy, []), reading: "not_found", domain: null, registrar: null, status: [], registered: null, expires: null, source: null, message: "The registry's RDAP service (https://rdap.verisign.com/com/v1/) holds no registration of it." },
+  next: "register",
+  message:
+    "No nameserver answers for example.com or any domain above it. The registry's RDAP service (https://rdap.verisign.com/com/v1/) holds no registration of it. Register example.com, or check its spelling: nothing answers for it yet.",
+  why_dns_host: null,
+  moving: null,
 };

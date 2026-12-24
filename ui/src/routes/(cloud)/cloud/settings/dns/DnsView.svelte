@@ -1,4 +1,4 @@
-<!-- DnsView: Cloud Admin › Settings › DNS. At the top, the state in one line (every address right, how many need a change, or why the provider could not be read, with its next step), and the one main action, Fix; then where the records are kept (the provider, the domain and whether its nameservers point there yet, this server's address); then each of the service's addresses: what it is for, its state, what it points at now and what it should, and for one that points elsewhere why, and that fixing it replaces that record. Fix, for all or one, opens a confirmation listing every change exactly, with a box to tick for each replacement (none ticked until chosen); while it runs, its steps fill in as the hub takes them (DnsSteps); after it, what changed and what was left with why, and every step, over the new answer. Staff see all of it and change none. Draws only: the page reads and writes. -->
+<!-- DnsView: Cloud Admin › Settings › DNS. At the top, the state in one line (then, when given, where the domain lives: DnsDomain) (every address right, how many need a change, or why the provider could not be read, with its next step), and the one main action, Fix; then where the records are kept (the provider, the domain and whether its nameservers point there yet, this server's address); then each of the service's addresses: what it is for, its state, what it points at now and what it should, and for one that points elsewhere why, and that fixing it replaces that record. Fix, for all or one, opens a confirmation listing every change exactly, with a box to tick for each replacement (none ticked until chosen); while it runs, its steps fill in as the hub takes them (DnsSteps); after it, what changed and what was left with why, and every step, over the new answer. Staff see all of it and change none. Draws only: the page reads and writes. -->
 <script lang="ts">
   import type { ApiError } from "../../../../../api/call.ts";
   import type { DnsFix, DnsHost, DnsRecord, DnsState } from "../../../../../api/generated/dns.ts";
@@ -15,8 +15,9 @@
   import { content } from "../../content.ts";
   import { isPage } from "../../state.ts";
   import { dns as t } from "./content.ts";
+  import DnsDomain from "./DnsDomain.svelte";
   import DnsSteps from "./DnsSteps.svelte";
-  import { READING_NEXT, canFix, changesMade, fixOf, needingFix, statusOf, takes, type DnsScreenState, type DnsStatus } from "./state.ts";
+  import { READING_NEXT, canFix, changesMade, fixOf, needingFix, statusOf, takes, type DnsScreenState, type DnsStatus, type DomainState } from "./state.ts";
   import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
   import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
 
@@ -24,6 +25,8 @@
     /** The section's pages, as tabs. */
     nav?: PageNav;
     view: DnsScreenState;
+    /** Where the service's domain lives: its DNS host and its registrar (`DnsDomain`). */
+    domain?: DomainState;
     /** Sends a fix: the hosts the confirmation listed and the replacements ticked among them. */
     onfix?: (input: DnsFix) => void;
     /** Reads the records again, as the person asked. */
@@ -33,7 +36,7 @@
     confirming?: "all" | string | null;
   }
 
-  let { view, nav, onfix, oncheck, onretry, confirming = $bindable(null) }: Props = $props();
+  let { view, domain, nav, onfix, oncheck, onretry, confirming = $bindable(null) }: Props = $props();
 
   const shown = $derived(view.kind === "shown" ? view.answer : undefined);
   const busy = $derived(view.kind === "shown" ? view.busy : undefined);
@@ -206,6 +209,8 @@
     {#if !shown.can_change}
       <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.needs("service:manage")}</Notice>
     {/if}
+
+    {#if domain}<DnsDomain {domain} />{/if}
 
     <Card title={t.provider.title} actions={providerActions}>
       <div class="stack">

@@ -3,7 +3,7 @@
 // provider connected in Settings › Providers); these are the words around them. `refusals` is
 // checked against the codes the two DNS endpoints declare.
 
-import type { DnsAction, DnsChange, DnsRecord, DnsState, DnsStepKind } from "../../../../../api/generated/dns.ts";
+import type { DnsAction, DnsChange, DnsRecord, DnsState, DnsStepKind, DomainNext } from "../../../../../api/generated/dns.ts";
 
 /** A record as a person checks it against the provider's own dashboard: its type, its content, and
  * whether the provider's proxy answers in its place. */
@@ -146,6 +146,39 @@ export const dns = {
       left: "Left as it was",
       check: "Reading again",
     } satisfies Record<DnsStepKind, string>,
+  },
+
+  /** The "Your domain" card: who answers the domain's DNS and where it is registered (`dns_domain_get`);
+   * the hosts, registrars, dates and the one paragraph are the hub's, these are the words around them. */
+  domain: {
+    title: (name: string) => `Your domain: ${name}`,
+    titleLoading: "Your domain",
+    loading: "Finding where your domain lives…",
+    refused: "Where your domain lives could not be read",
+    dnsAt: "DNS answered by",
+    nameservers: "Nameservers",
+    fromRegistry: "As the registry delegates it: this server could not ask DNS just now.",
+    registeredAt: "Registered at",
+    expires: "Registered until",
+    notKnown: "Not known",
+    whichOne: "Which one the service needs",
+    states: { inUse: "Connected", sets: "Records set from here", byHand: "Set by hand for now", noApi: "No API the service reaches" },
+    next: {
+      ready: () => "Your domain's DNS is connected",
+      connect: (host: string) => `Connect ${host} to set these records from here`,
+      by_hand: (host: string) => `Set the records at ${host} by hand for now`,
+      move_nameservers: () => "Move your domain's nameservers",
+      elsewhere: () => "Your DNS provider does not answer this domain",
+      register: () => "This domain is not registered yet",
+      unknown: () => "Where this domain lives is not known yet",
+    } satisfies Record<DomainNext, (host: string) => string>,
+    connect: (host: string) => `Connect ${host} in Providers`,
+    moves: {
+      label: (to: string) => `Moving the domain to ${to}, step by step`,
+      add: (to: string) => `Add the domain at ${to}: it gives you its nameservers.`,
+      change: (at: string | null, to: string) => `Change the domain's nameservers ${at ? `at ${at}` : "where it is registered"} to the ones ${to} gave.`,
+      connect: (to: string) => `Connect ${to} here, and the service sets its records.`,
+    },
   },
 
   stale: {

@@ -5,7 +5,10 @@
 // page is seen again (the person may have changed a record at the provider meanwhile).
 
 import type { ApiError } from "../../../../../api/call.ts";
-import type { DnsAnswer, DnsFix, DnsFixed, DnsHost, DnsReading, DnsStep } from "../../../../../api/generated/dns.ts";
+import type { DnsAnswer, DnsFix, DnsFixed, DnsHost, DnsReading, DnsStep, DomainAnswer } from "../../../../../api/generated/dns.ts";
+
+/** The "Your domain" card: read beside the records, on its own, so one failing leaves the other. */
+export type DomainState = { kind: "loading" } | { kind: "shown"; answer: DomainAnswer } | { kind: "refused"; error: ApiError };
 
 export type DnsScreenState =
   | { kind: "loading" }

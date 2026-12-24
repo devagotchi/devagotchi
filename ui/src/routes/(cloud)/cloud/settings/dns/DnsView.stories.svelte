@@ -8,6 +8,12 @@
     appElsewhere,
     byHand,
     byHandOnly,
+    domainByHand,
+    domainConnect,
+    domainElsewhere,
+    domainMove,
+    domainReady,
+    domainRegister,
     fixedAll,
     fixedLeft,
     fixingSoFar,
@@ -161,5 +167,41 @@
       kind: "refused",
       error: new ApiError("sign_in_required", "Sign in as someone who runs this hub to see its DNS.", "/auth/login?return_to=%2Fcloud%2Fsettings%2Fdns", 401),
     }}
+  />
+</Story>
+
+<Story name="Your domain on its DNS host to connect" asChild>
+  <DnsView view={{ kind: "shown", answer: noProvider, at: NOW }} domain={{ kind: "shown", answer: domainConnect }} {nav} />
+</Story>
+
+<Story name="Your domain connected" asChild>
+  <DnsView view={{ kind: "shown", answer: allRight, at: NOW }} domain={{ kind: "shown", answer: domainReady }} {nav} />
+</Story>
+
+<Story name="Your domain must move its nameservers" asChild>
+  <DnsView view={{ kind: "shown", answer: noProvider, at: NOW }} domain={{ kind: "shown", answer: domainMove }} {nav} />
+</Story>
+
+<Story name="Your domain set by hand for now" asChild>
+  <DnsView view={{ kind: "shown", answer: byHandOnly, at: NOW }} domain={{ kind: "shown", answer: domainByHand }} {nav} />
+</Story>
+
+<Story name="Your domain answered elsewhere" asChild>
+  <DnsView view={{ kind: "shown", answer: noZone, at: NOW }} domain={{ kind: "shown", answer: domainElsewhere }} {nav} />
+</Story>
+
+<Story name="Your domain not registered" asChild>
+  <DnsView view={{ kind: "shown", answer: noProvider, at: NOW }} domain={{ kind: "shown", answer: domainRegister }} {nav} />
+</Story>
+
+<Story name="Your domain being read" asChild>
+  <DnsView view={{ kind: "shown", answer: allRight, at: NOW }} domain={{ kind: "loading" }} {nav} />
+</Story>
+
+<Story name="Your domain could not be read" asChild>
+  <DnsView
+    view={{ kind: "shown", answer: allRight, at: NOW }}
+    domain={{ kind: "refused", error: new ApiError("issuer_unavailable", "The hub could not reach its store. Try again in a minute.", here, 503) }}
+    {nav}
   />
 </Story>
