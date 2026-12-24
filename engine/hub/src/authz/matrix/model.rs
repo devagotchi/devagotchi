@@ -137,6 +137,13 @@ pub const TABLE: &[Row] = &[
     row("notify_push_subscribe", Account).flag(PUSH),
     row("notify_push_unsubscribe", Account).flag(PUSH),
     row("notify_push_test", Account).flag(PUSH),
+    // The service's mail (Cloud Admin › Settings › Email): seen as its settings are, chosen and
+    // tested by who saves them; its domain's DNS records set as every DNS change is.
+    row("notify_mail_get", Staff(ServiceRead)),
+    row("notify_mail_save", Staff(SettingsManage)),
+    row("notify_mail_test", Staff(SettingsManage)),
+    row("notify_mail_records_get", Staff(ServiceRead)),
+    row("notify_mail_records_set", Staff(ServiceManage)),
     row("agenticff_boards_list", Account),
     row("agenticff_board_get", Account),
     row("agenticff_ticket_get", Account),

@@ -49,8 +49,10 @@ pub struct HubSignIn {
     secure: bool,
     /// Seen claimed: the owner has a durable sign-in (`claimed`).
     claimed: AtomicBool,
-    /// Sign in with Google, GitHub, OpenID Connect providers and the email link.
+    /// Sign in with Google, GitHub and OpenID Connect providers.
     pub(crate) providers: super::providers::Providers,
+    /// The hub's one sender (`crate::notify::mail`): sign-in links, resets, the claim mail.
+    mail: Arc<crate::notify::mail::service::Mail>,
     /// Where the hub keeps its live claim code (`<state>/claim.code`), so a code the claim page
     /// mails is the one `claim-link` and a restart print.
     claim_file: Option<std::path::PathBuf>,
@@ -76,10 +78,18 @@ impl HubSignIn {
 
     /// `/healthz` `mail`: whether this hub can send email, and how the last send went.
     pub fn mail_status(&self) -> serde_json::Value {
-        match self.providers.email.get() {
-            Some(mailer) => mailer.status(),
-            None => serde_json::json!({ "configured": false }),
-        }
+        self.mail.status()
+    }
+
+    /// The hub's one sender.
+    pub fn mail(&self) -> &Arc<crate::notify::mail::service::Mail> {
+        &self.mail
+    }
+
+    /// This sign-in sending its mail through `mail`.
+    pub fn with_mail(mut self, mail: Arc<crate::notify::mail::service::Mail>) -> Self {
+        self.mail = mail;
+        self
     }
 
     /// Passkey sign-in for a hub in `auth.mode hub`; `None` in any other mode.
@@ -93,6 +103,7 @@ impl HubSignIn {
             rp_id,
             claimed: AtomicBool::new(false),
             providers: super::providers::Providers::none(),
+            mail: Arc::new(crate::notify::mail::service::Mail::off()),
             claim_file: None,
         })
     }
@@ -115,7 +126,7 @@ impl HubSignIn {
         Ok(())
     }
 
-    /// This sign-in with the config's providers and email link (`Providers::from_config`).
+    /// This sign-in with the config's sign-in providers (`Providers::from_config`).
     /// What seals the secrets set on the settings page (`crate::sealed`).
     pub fn sealer(&self) -> &crate::identity::Sealer {
         self.providers.sealer()
@@ -136,7 +147,7 @@ impl HubSignIn {
                 "<p class=\"ways\">Or add a sign-in you already have: {buttons}</p>"
             ));
         }
-        if self.providers.email.get().is_some() {
+        if self.mail.available() {
             ways.push_str(&super::email::form("/account", true));
         }
         ways
@@ -470,7 +481,7 @@ pub fn login_page(hub: &HubSignIn, return_to: &str) -> Response {
     } else {
         format!("<p class=\"ways\">{others}</p><p class=\"meta\">or</p>")
     };
-    let email = if hub.providers.email.get().is_some() {
+    let email = if hub.mail().available() {
         format!(
             "<p class=\"meta\">or sign in with an email link</p>{}",
             super::email::form(return_to, false)

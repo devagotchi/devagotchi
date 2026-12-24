@@ -186,7 +186,7 @@ pub fn page(
         },
         password = e(&words.password),
         submit = e(submit),
-        forgot = if up != UpTab::None || hub.providers.email.get().is_some() {
+        forgot = if up != UpTab::None || hub.mail().available() {
             format!(
                 "<p><a href=\"/auth/password/forgot?return_to={back}\">{}</a></p>",
                 e(&words.forgot)
@@ -235,7 +235,7 @@ pub(crate) fn passkey_way(hub: &HubSignIn, return_to: &str) -> String {
 pub(crate) fn password_form(hub: &HubSignIn, return_to: &str) -> String {
     let words = &hub.site().messages.sign_in;
     let return_to = safe_return_to(return_to);
-    let forgot = if hub.providers.email.get().is_some() {
+    let forgot = if hub.mail().available() {
         format!(
             "<p><a href=\"/auth/password/forgot?return_to={}\">{}</a></p>",
             crate::web::encode(return_to),
@@ -427,7 +427,7 @@ fn mailing(state: &AppState) -> Result<std::sync::Arc<HubSignIn>, Response> {
         .passkeys
         .clone()
         .ok_or_else(crate::web::routes::not_set_up)?;
-    if hub.providers.email.get().is_some() {
+    if hub.mail().available() {
         return Ok(hub);
     }
     let words = &hub.site().messages.sign_in;

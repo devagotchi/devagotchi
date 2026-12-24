@@ -1,6 +1,6 @@
 //! An ask by email too (launch L13; operator, 2026-12-12: an approval "queues up via the
 //! dashboard and email" and the phone): [`Push::announce`] pushes to the person's phones and,
-//! when the hub can send mail (`auth.email` or Cloud Admin's mail settings) and the person has an
+//! when the hub can send mail (`crate::notify::mail`: Settings › Email, or the install's) and the person has an
 //! address (their password's, or a linked sign-in's), mails them the same words with the link to
 //! the ask's one page. Only asks are announced this way; the hub's other pushes stay pushes.
 //! Mail, like push, is a hint: a failure is logged and the ask still waits on its page.
@@ -9,13 +9,13 @@ use std::sync::Arc;
 
 use super::Push;
 use crate::identity::accounts::Accounts;
-use crate::identity::web::email::MailCell;
+use crate::notify::mail::{model::Purpose, service::Mail};
 
 /// What mailing an ask needs: the hub's mail server as it is now, the accounts (for each
 /// person's address) and the hub's address (for the links).
 #[derive(Clone)]
 pub struct Mailing {
-    mail: MailCell,
+    mail: Arc<Mail>,
     accounts: Arc<Accounts>,
     public_url: String,
 }
@@ -24,7 +24,7 @@ impl Mailing {
     /// The sign-in's mail server and accounts, linking to the hub at its configured address.
     pub fn of(hub: &crate::identity::web::passkeys::HubSignIn) -> Self {
         Self {
-            mail: hub.providers.email.clone(),
+            mail: hub.mail().clone(),
             accounts: hub.accounts().clone(),
             public_url: hub.public_url().trim_end_matches('/').to_string(),
         }
@@ -67,14 +67,16 @@ impl Push {
             let Some(mailing) = push.mailing.get() else {
                 return;
             };
-            let Some(mailer) = mailing.mail.get() else {
+            if !mailing.mail.available() {
                 return;
-            };
+            }
             let (subject, body) = letter(&mailing.public_url, &payload);
             for person in &subjects {
                 match mailing.accounts.address_of(person).await {
                     Ok(Some(to)) => {
-                        if let Err(why) = mailer.send_text(&to, &subject, &body).await {
+                        if let Err(why) =
+                            mailing.mail.send(Purpose::Ask, &to, &subject, &body).await
+                        {
                             tracing::warn!(target: "hub", "an ask's email was not sent: {why}");
                         }
                     }

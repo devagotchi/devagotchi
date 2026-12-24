@@ -259,9 +259,9 @@ async fn changed(
         );
         return unavailable();
     }
-    // Mail goes through the email provider in use from now on (`settings::web::mail`).
+    // Mail goes through the email provider in use from now on (`notify::mail`).
     if let Some(hub) = &state.passkeys
-        && let Err(error) = crate::settings::web::mail::apply_provider(hub, &providers).await
+        && let Err(error) = hub.mail().apply(Some(&providers)).await
     {
         tracing::error!(target: "hub", "providers: mail: {}", error.message);
     }

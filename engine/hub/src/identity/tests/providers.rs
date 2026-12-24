@@ -178,12 +178,12 @@ async fn stub_server(person: Person) -> Shared {
 struct World {
     hub: Hosted,
     stub: Shared,
-    mail: crate::notify::mail::stub::Stub,
+    mail: crate::notify::mail::tests::stand_in::smtp::Stub,
 }
 
 async fn world(person: Person) -> Option<World> {
     let stub = stub_server(person).await;
-    let mail = crate::notify::mail::stub::start("hub").await;
+    let mail = crate::notify::mail::tests::stand_in::smtp::start("hub").await;
     let stub_url = stub.lock().unwrap().url.clone();
     let mail_url = mail.url.clone();
     let hub = hosted_with(None, |dir, _| {

@@ -82,11 +82,21 @@ pub(crate) async fn run(
     } else {
         None
     };
-    // A tenant let in hears so by email when the hub can send mail (early access): the mail
-    // server at the moment it is let in, the file's or the one saved on /admin.
-    if let (Some(accounts), Some(providers)) = (&accounts, &providers) {
+    // The hub's one sender (`notify::mail`), keeping each send in the accounts' store, with the
+    // install's own server when the config names one: its password is read now, so one that is
+    // missing stops the start.
+    let mail = match &accounts {
+        Some(accounts) => Arc::new(
+            notify::mail::service::Mail::new(Some(accounts.store().clone()), config.clone())
+                .map_err(|why| BridgeError::new("invalid_config", why))?,
+        ),
+        None => Arc::new(notify::mail::service::Mail::off()),
+    };
+    // A tenant let in hears so by email when the hub can send mail (early access), through the
+    // way mail goes at the moment it is let in.
+    if let Some(accounts) = &accounts {
         accounts.on_admitted(crate::identity::web::email::announce_admissions(
-            providers.email.clone(),
+            mail.clone(),
             config.clone(),
         ));
     }
@@ -96,12 +106,11 @@ pub(crate) async fn run(
                 Some(providers) => hub.with_providers(providers),
                 None => hub,
             })
-            .map(|hub| Arc::new(hub.keeping_claim_in(&state_dir)))
+            .map(|hub| Arc::new(hub.with_mail(mail.clone()).keeping_claim_in(&state_dir)))
     });
     // What the owner set on the settings page, over what the config file says.
     if let Some(hub) = &passkeys {
         hub.reload_providers().await?;
-        crate::settings::web::mail::apply_saved(hub).await?;
     }
     if let Some(accounts) = &accounts {
         crate::settings::service::at_start(&config, accounts).await?;
@@ -195,9 +204,9 @@ pub(crate) async fn run(
         ),
         None => None,
     };
-    // Mail through the email provider in use, over the file's and `/admin`'s (`settings::web::mail`).
-    if let (Some(hub), Some(catalog)) = (&passkeys, &providers) {
-        crate::settings::web::mail::apply_provider(hub, catalog).await?;
+    // Mail through the email provider in use, else the install's own server (`notify::mail`).
+    if let Some(catalog) = &providers {
+        mail.apply(Some(catalog)).await?;
     }
     let verifier = Arc::new(Verifier::from_hub_config(&config, &board_store, accounts).await?);
     let web = crate::identity::web::nomen::WebLogin::for_hub(&config, &state_dir, &board_store)?

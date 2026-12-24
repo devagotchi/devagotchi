@@ -88,13 +88,12 @@ struct Endpoints {
     basic: bool,
 }
 
-/// Every sign-in provider the config names, and the email link if it has a mail server.
+/// Every sign-in provider the config names (the email link is the hub's mail's, `crate::notify::mail`).
 pub struct Providers {
     /// What is offered now: the config file's, with the settings page's over them.
     list: std::sync::RwLock<Vec<Arc<Provider>>>,
     /// What the config file names.
     from_config: Vec<Arc<Provider>>,
-    pub(crate) email: super::email::MailCell, // auth.email's, else /admin's (email.rs)
     http: reqwest::Client,
     sealer: crate::identity::Sealer,
 }
@@ -112,7 +111,6 @@ impl Providers {
         Self {
             list: std::sync::RwLock::new(Vec::new()),
             from_config: Vec::new(),
-            email: super::email::MailCell::default(),
             http: reqwest::Client::builder()
                 .redirect(reqwest::redirect::Policy::none())
                 .build()
@@ -124,7 +122,7 @@ impl Providers {
     /// The config's providers with their secrets read now: from the environment, or a 0600
     /// file. A secret that cannot be read stops the hub at start, not a sign-in later.
     pub fn from_config(config: &HubConfig) -> Result<Self, String> {
-        let (providers, email) = config.sign_ins();
+        let (providers, _) = config.sign_ins();
         let mut list = Vec::new();
         for provider in providers {
             let what = format!("auth.providers {}", provider.name());
@@ -155,7 +153,6 @@ impl Providers {
                 endpoints: tokio::sync::OnceCell::new(),
             }));
         }
-        let email = email.map(super::email::Mailer::from_config).transpose()?;
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(10))
             .connect_timeout(Duration::from_secs(5))
@@ -166,7 +163,6 @@ impl Providers {
         Ok(Self {
             list: std::sync::RwLock::new(list.clone()),
             from_config: list,
-            email: super::email::MailCell::from_config(email),
             http,
             sealer: crate::identity::Sealer::ephemeral(),
         })

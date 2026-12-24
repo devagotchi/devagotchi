@@ -336,7 +336,7 @@ async fn limits(hub: Hosted) {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_tenant_let_in_hears_so_by_email_when_it_has_a_verified_address() {
-    let mail = crate::notify::mail::stub::start("hub").await;
+    let mail = crate::notify::mail::tests::stand_in::smtp::start("hub").await;
     let mail_url = mail.url.clone();
     let hub = or_skip!(hosted_with(None, |dir, _| {
         let site = site_dir(dir, "site", as_is);
@@ -354,11 +354,17 @@ async fn a_tenant_let_in_hears_so_by_email_when_it_has_a_verified_address() {
         })
     }));
     hub.sign_up("waiting_list").await;
-    let providers = crate::identity::web::providers::Providers::from_config(&hub.config).unwrap();
-    assert!(providers.email.get().is_some(), "a mail server");
+    let sender = std::sync::Arc::new(
+        crate::notify::mail::service::Mail::new(
+            Some(hub.accounts.store().clone()),
+            hub.config.clone(),
+        )
+        .unwrap(),
+    );
+    assert!(sender.available(), "a mail server");
     hub.accounts
         .on_admitted(crate::identity::web::email::announce_admissions(
-            providers.email.clone(),
+            sender,
             hub.config.clone(),
         ));
     let mut with = hub.first_connect("Claude").await;

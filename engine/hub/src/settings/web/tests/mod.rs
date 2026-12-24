@@ -2,5 +2,4 @@
 
 mod admin;
 mod live;
-mod mail;
 mod sinks;

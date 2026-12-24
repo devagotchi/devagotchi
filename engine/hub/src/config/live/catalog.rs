@@ -11,10 +11,11 @@ pub enum Group {
     Analytics,
     Feedback,
     Owner,
+    Email,
 }
 
 impl Group {
-    pub const ALL: [Group; 7] = [
+    pub const ALL: [Group; 8] = [
         Group::SignUp,
         Group::Passwords,
         Group::Machines,
@@ -22,6 +23,7 @@ impl Group {
         Group::Analytics,
         Group::Feedback,
         Group::Owner,
+        Group::Email,
     ];
 
     /// The card's anchor and form name.
@@ -34,6 +36,7 @@ impl Group {
             Group::Analytics => "visits",
             Group::Feedback => "feedback",
             Group::Owner => "owner",
+            Group::Email => "email",
         }
     }
 
@@ -50,6 +53,7 @@ impl Group {
             Group::Analytics => "Visits to the public pages",
             Group::Feedback => "Feedback",
             Group::Owner => "The owner's address",
+            Group::Email => "Email",
         }
     }
 
@@ -73,6 +77,9 @@ impl Group {
             }
             Group::Owner => {
                 "The email address of whoever installed this hub (install.sh --owner-email). While nobody has claimed the hub, its claim page emails a fresh claim link to this address, and only to it, when someone asks there. The address is never shown on that page."
+            }
+            Group::Email => {
+                "The address every email this hub sends comes from, and how many sign-in links one address gets in an hour. Which provider sends it, its test and the records its domain needs are on Cloud Admin › Settings › Email."
             }
         }
     }
@@ -224,6 +231,27 @@ pub const SETTINGS: &[Setting] = &[
         },
         env: Some(crate::identity::onboarding::model::OWNER_EMAIL_ENV),
     },
+    Setting {
+        key: "mail.from",
+        group: Group::Email,
+        label: "Send email as",
+        help: "An address, or Name <address>, on a domain the email provider in use may send for.",
+        kind: Kind::Text {
+            max: 320,
+            check: crate::notify::mail::model::check_sender,
+            placeholder: "Hub <hub@example.com>",
+            empty: "Empty: the install's sender (auth.email), else the address its mail server signs in as.",
+        },
+        env: None,
+    },
+    Setting {
+        key: "mail.per_address_per_hour",
+        group: Group::Email,
+        label: "Sign-in links to one address, per hour",
+        help: "More are refused until the hour has passed.",
+        kind: number(1, 100, "links"),
+        env: None,
+    },
 ];
 
 /// Config keys set only when the hub is deployed or installed, never on `/admin`, and why.
@@ -338,6 +366,8 @@ pub const PAGE_ONLY: &[&str] = &[
     "passwords.min_length",
     "feedback.address",
     "identity.owner_email",
+    "mail.from",
+    "mail.per_address_per_hour",
 ];
 
 /// The value a setting has: a number, a switch or text.

@@ -130,13 +130,6 @@ pub async fn page(
             return unavailable();
         }
     };
-    let stored_mail = match hub.accounts().stored_mail().await {
-        Ok(stored) => stored,
-        Err(error) => {
-            tracing::error!(target: "hub", "mail settings: {error}");
-            return unavailable();
-        }
-    };
     let live = |group| super::live::card(&state, group);
     // Visits are counted only on a hosted hub, so only its owner sees how long they are kept.
     // A single environment offers local users; organizations remain on hosted hubs.
@@ -179,7 +172,10 @@ and where it sends their events for statistics.</p><p><a href=\"/admin/audit\">{
         passwords = live(Group::Passwords),
         machines = live(Group::Machines),
         workflows = live(Group::Workflows),
-        mail = crate::settings::web::mail::card(hub, stored_mail.as_ref()),
+        mail = format!(
+            "{}<p class=\"note help\">Which provider sends this hub's email, a test, the last sends and the records its domain needs: <a href=\"/cloud/settings/email\">Cloud Admin › Settings › Email</a>.</p>",
+            live(Group::Email)
+        ),
         owner = live(Group::Owner),
         connect = row(
             "Connect an AI",

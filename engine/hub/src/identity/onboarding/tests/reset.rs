@@ -5,7 +5,7 @@
 use serde_json::json;
 
 use super::{code, get, person, post};
-use crate::notify::mail::stub;
+use crate::notify::mail::tests::stand_in::smtp;
 use crate::tenancy::tests::tenants::{Hosted, hosted_with};
 
 /// The token in the mailed link, after `/reset#`.
@@ -17,7 +17,7 @@ fn token_in(mail: &str) -> String {
         .collect()
 }
 
-async fn mails(smtp: &stub::Stub, n: usize) -> Vec<stub::Received> {
+async fn mails(smtp: &smtp::Stub, n: usize) -> Vec<smtp::Received> {
     for _ in 0..100 {
         let received = smtp.received.lock().unwrap().clone();
         if received.len() >= n {
@@ -30,7 +30,7 @@ async fn mails(smtp: &stub::Stub, n: usize) -> Vec<stub::Received> {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_link_mailed_to_the_address_sets_a_new_password_once_and_ends_every_session() {
-    let smtp = stub::start("hub").await;
+    let smtp = smtp::start("hub").await;
     // No user: the stand-in takes mail without signing in, and a user would need a password.
     let url = smtp.url.replace("hub@", "");
     let hub = or_skip!(hosted_with(None, move |_, _| {

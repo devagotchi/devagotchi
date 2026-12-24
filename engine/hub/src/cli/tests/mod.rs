@@ -91,7 +91,7 @@ fn check_mail_takes_the_config_and_one_address() {
 fn check_mail_signs_in_and_sends_the_check_to_one_address() {
     // The stub mail server lives on its own runtime; `manage` builds one of its own.
     let runtime = tokio::runtime::Runtime::new().unwrap();
-    let stub = runtime.block_on(notify::mail::stub::start("hub"));
+    let stub = runtime.block_on(notify::mail::tests::stand_in::smtp::start("hub"));
     let dir = tempfile::tempdir().unwrap();
     let password = dir.path().join("smtp-password");
     std::fs::write(&password, "mail-pass\n").unwrap();

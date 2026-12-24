@@ -35,6 +35,7 @@ Needs Python Playwright (tests/requirements-browser.txt) and a Postgres for the 
 """
 
 import argparse
+import email.policy
 import json
 import threading
 import os
@@ -62,7 +63,9 @@ SECOND = {
 
 
 class StandInSmtp:
-    """A mail server for the test: plain SMTP on loopback, any AUTH accepted, every message kept."""
+    """A mail server for the test: plain SMTP on loopback, any AUTH accepted, every message kept as
+    a mail program shows it: its plain-text body decoded (the hub's mail is written by lettre, which
+    sends a line longer than 76 characters as quoted-printable)."""
 
     def __init__(self):
         self.received: list[str] = []
@@ -109,10 +112,13 @@ class StandInSmtp:
                     data = reader.readline().decode(errors="replace").rstrip("\r\n")
                     if data == ".":
                         break
-                    body.append(data)
+                    # A line that starts with a dot came doubled (RFC 5321 4.5.2).
+                    body.append(data[1:] if data.startswith("..") else data)
+                message = email.message_from_string("\r\n".join(body), policy=email.policy.default)
+                part = message.get_body(preferencelist=("plain",))
                 with self.lock:
                     self.recipients.append(to)
-                    self.received.append("\n".join(body))
+                    self.received.append(part.get_content() if part else "\n".join(body))
                 to = []
                 send("250 queued")
             elif upper == "QUIT":

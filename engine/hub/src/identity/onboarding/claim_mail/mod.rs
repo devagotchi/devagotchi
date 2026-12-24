@@ -9,7 +9,7 @@
 //! Serves `identity_claim_mail` (`http.rs`).
 //! Settings: `identity.owner_email` (`config::live`), pinned by `DEVAGOTCHI_HUB_OWNER_EMAIL`.
 //! Depends on `identity::accounts::claim` (the code and its limits), the hub's mail server
-//! (`MailCell`, from the install or the email provider in use) and `identity::cli::link_of` (the
+//! (`crate::notify::mail`, the email provider in use or the install's server) and `identity::cli::link_of` (the
 //! link on the hub's proven sign-in name).
 //!
 //! Category card: `.ai/identity/README.md`.

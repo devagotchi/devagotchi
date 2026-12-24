@@ -119,6 +119,17 @@ impl StandIn {
         self.put(name, TXT, data);
     }
 
+    /// `name`'s CNAME is `target` (a mail provider's DKIM record, `notify::mail::records`).
+    pub(crate) fn cname(&self, name: &str, target: &str) {
+        let mut data = Vec::new();
+        for label in target.trim_end_matches('.').split('.') {
+            data.push(label.len() as u8);
+            data.extend_from_slice(label.as_bytes());
+        }
+        data.push(0);
+        self.put(name, super::super::lookup::model::CNAME, vec![data]);
+    }
+
     /// `name`'s A records are `ips`.
     pub(crate) fn a(&self, name: &str, ips: &[Ipv4Addr]) {
         self.put(name, A, ips.iter().map(|ip| ip.octets().to_vec()).collect());

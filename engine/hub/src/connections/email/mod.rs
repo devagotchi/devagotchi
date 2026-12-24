@@ -1,5 +1,6 @@
 //! Email through a connection (connections gateway X4): `email_send` sends one email through
-//! the account's Resend connection, over the same call path as `connection_call`.
+//! the account's Resend connection, by the hub's one mail domain (`crate::notify::mail`'s Resend
+//! adapter) with the account's own key.
 //!
 //! # Owns
 //!
@@ -15,8 +16,8 @@
 //!
 //! # Depends on
 //!
-//! `super` (`Connections::call`, the connections' list), `mcp` (the hub's tool surface and its
-//! audit).
+//! `super` (the connections' list and their keys, `Connections::secret_for`), `crate::notify::mail`
+//! (the send), `mcp` (the hub's tool surface and its audit).
 
 mod mcp;
 pub mod model;

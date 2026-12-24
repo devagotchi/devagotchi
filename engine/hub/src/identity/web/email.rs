@@ -25,228 +25,27 @@ use serde::Deserialize;
 use super::passkeys;
 use crate::{
     AppState,
-    config::EmailConfig,
     identity::accounts::{email::normalize_email, identities::Proven},
-    notify::mail,
+    notify::mail::{model::Purpose, service::Mail},
 };
 use crate::{
     identity::web::passkeys::HubSignIn,
     web::{pages, safe_return_to},
 };
 
-pub use crate::settings::web::mail_cell::MailCell;
-
-/// The mail server and sender the email link goes out through.
-#[derive(Clone)]
-pub struct Mailer {
-    server: mail::Server,
-    password: Option<String>,
-    from: String,
-    pub per_address: u32,
-    /// How the last send went, for `/healthz` `mail`; one record behind every clone.
-    last: Arc<std::sync::Mutex<Option<LastSend>>>,
-}
-
-/// One send's outcome: when (Unix seconds) and, when it failed, the whole reason as the
-/// log has it.
-#[derive(Debug, Clone)]
-struct LastSend {
-    at: u64,
-    error: Option<String>,
-}
-
-/// A failure as `/healthz` may show it: the server's reply code or our own step, never the
-/// server's text, which can carry the recipient's address.
-fn public_reason(error: &str) -> String {
-    match error.split_once("answered ") {
-        Some((_, rest)) => format!("the mail server answered {}", rest.get(..3).unwrap_or("")),
-        None => error.to_string(),
-    }
-}
-
-fn tls_name(tls: mail::Tls) -> &'static str {
-    match tls {
-        mail::Tls::Implicit => "implicit",
-        mail::Tls::StartTls => "starttls",
-        mail::Tls::Plain => "none",
-    }
-}
-
-fn unix_now() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs()
-}
-
-impl std::fmt::Debug for Mailer {
-    /// Never prints the password.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Mailer({}:{})", self.server.host, self.server.port)
-    }
-}
-
-impl Mailer {
-    /// The config's mail server, with its URL and password read now from the environment
-    /// or the 0600 file.
-    pub fn from_config(config: &EmailConfig) -> Result<Self, String> {
-        let url = match (&config.smtp_url, &config.smtp_url_env) {
-            (Some(url), _) => url.clone(),
-            (None, Some(variable)) => {
-                std::env::var(variable).map_err(|_| format!("auth.email: {variable} is not set"))?
-            }
-            (None, None) => return Err("auth.email: no smtp_url".into()),
-        };
-        let password = match (&config.password_env, &config.password_file) {
-            (Some(variable), _) => Some(
-                std::env::var(variable)
-                    .map_err(|_| format!("auth.email: {variable} is not set"))?,
-            ),
-            (None, Some(path)) => Some(
-                crate::identity::auth::read_private(path, "auth.email password_file")
-                    .map_err(|error| error.message)?
-                    .trim_end_matches(['\r', '\n'])
-                    .to_string(),
-            ),
-            (None, None) => None,
-        };
-        Ok(Self {
-            server: mail::Server::parse(url.trim())?,
-            password,
-            from: config.from.clone(),
-            per_address: config.per_address_per_hour,
-            last: Arc::new(std::sync::Mutex::new(None)),
-        })
-    }
-
-    /// A mail server from its parts, as `/admin` → Email saves them: the URL carries no
-    /// password; the password, if any, comes on its own.
-    pub fn from_parts(
-        url: &str,
-        password: Option<String>,
-        from: &str,
-        per_address: u32,
-    ) -> Result<Self, String> {
-        Ok(Self {
-            server: mail::Server::parse(url.trim())?,
-            password: password.filter(|password| !password.is_empty()),
-            from: from.trim().to_string(),
-            per_address,
-            last: Arc::new(std::sync::Mutex::new(None)),
-        })
-    }
-
-    /// The address its mail is sent from.
-    pub fn from(&self) -> &str {
-        &self.from
-    }
-
-    /// Connect, negotiate TLS and sign in, sending nothing (`devagotchi hub check-mail`).
-    pub async fn check(&self) -> Result<(), String> {
-        mail::check(&self.server, self.password.as_deref(), &self.from).await
-    }
-
-    /// One email to `to` that says this hub's mail works, for the operator's own mailbox
-    /// (`check-mail --to`). It says plainly what it is, so nobody takes it for a sign-in link.
-    pub async fn send_check(
-        &self,
-        site: &crate::site::Site,
-        to: &str,
-        public_url: &str,
-    ) -> Result<(), String> {
-        let product = site.name();
-        let public_url = public_url.trim_end_matches('/');
-        let subject = format!("{product} mail check");
-        let body = format!(
-            "This is the mail check of the {product} hub at {public_url}: it can send email.\n\n\
-It was sent by `devagotchi hub check-mail --to {to}` on the hub's host. If you did not run \
-it, tell whoever operates the hub. Nothing in this email does anything.\n"
-        );
-        self.send_text(to, &subject, &body).await
-    }
-
-    /// The server and how it is protected, for a person; never the password.
-    pub fn describe(&self) -> String {
-        format!(
-            "{}:{} ({}){}",
-            self.server.host,
-            self.server.port,
-            tls_name(self.server.tls),
-            self.server
-                .user
-                .as_deref()
-                .map(|user| format!(", user {user}"))
-                .unwrap_or_default()
-        )
-    }
-
-    /// `/healthz` `mail`: that mail is configured, how the connection is protected, the
-    /// per-address limit and the last send's outcome. Never the server, the user, the
-    /// password or an address.
-    pub fn status(&self) -> serde_json::Value {
-        let last = self
-            .last
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .clone();
-        serde_json::json!({
-            "configured": true,
-            "tls": tls_name(self.server.tls),
-            "per_address_per_hour": self.per_address,
-            "last_send": last.map(|last| serde_json::json!({
-                "ok": last.error.is_none(),
-                "at": pages::utc(last.at),
-                "error": last.error.as_deref().map(public_reason),
-            })),
-        })
-    }
-
-    /// The site's sign-in email (`content/messages.json` `email`), with `link` in it.
-    async fn send(&self, site: &crate::site::Site, to: &str, link: &str) -> Result<(), String> {
-        let (subject, body) = site.sign_in_email(link);
-        self.send_text(to, &subject, &body).await
-    }
-
-    pub(crate) async fn send_text(
-        &self,
-        to: &str,
-        subject: &str,
-        body: &str,
-    ) -> Result<(), String> {
-        let sent = mail::send(
-            &self.server,
-            self.password.as_deref(),
-            &mail::Message {
-                from: &self.from,
-                to,
-                subject,
-                body,
-            },
-        )
-        .await;
-        *self
-            .last
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(LastSend {
-            at: unix_now(),
-            error: sent.as_ref().err().cloned(),
-        });
-        sent
-    }
-}
-
 /// What tells a tenant it was let in (early access, `tenancy/access/`): the site's email
 /// (`content/messages.json` `access.admitted_email`) to the first verified address among its
 /// sign-ins, sent in the background. A tenant with none hears nothing by mail; its account
 /// page says it is in.
 pub(crate) fn announce_admissions(
-    mail: MailCell,
+    mail: Arc<Mail>,
     config: Arc<crate::config::HubConfig>,
 ) -> crate::tenancy::access::Announce {
     Arc::new(move |admitted: crate::tenancy::access::Admitted| {
-        let (Some(to), Some(mailer)) = (admitted.email, mail.get()) else {
+        let Some(to) = admitted.email.filter(|_| mail.available()) else {
             return;
         };
+        let mail = mail.clone();
         let Ok(runtime) = tokio::runtime::Handle::try_current() else {
             return;
         };
@@ -254,7 +53,7 @@ pub(crate) fn announce_admissions(
         runtime.spawn(async move {
             let account = format!("{}/account", config.public_url.trim_end_matches('/'));
             let (subject, body) = config.site().admitted_email(&account);
-            if let Err(why) = mailer.send_text(&to, &subject, &body).await {
+            if let Err(why) = mail.send(Purpose::Admitted, &to, &subject, &body).await {
                 tracing::warn!(
                     target: "hub", "the email that tenant {} is in was not sent: {why}",
                     admitted.tenant
@@ -308,14 +107,14 @@ pub async fn ask(
     let Some(hub) = state.passkeys.clone() else {
         return crate::web::routes::not_set_up();
     };
-    let Some(mailer) = hub.providers.email.get() else {
+    if !hub.mail().available() {
         return pages::message(
             StatusCode::NOT_FOUND,
             "No email sign-in here",
             "This hub does not send sign-in links.",
             None,
         );
-    };
+    }
     if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config) {
         return pages::message(
             StatusCode::FORBIDDEN,
@@ -347,7 +146,12 @@ pub async fn ask(
     let address = crate::tenancy::web::hosted::client_address(&state, &extensions, &headers);
     let token = match hub
         .accounts()
-        .issue_email_link(&email, account.as_deref(), address, mailer.per_address)
+        .issue_email_link(
+            &email,
+            account.as_deref(),
+            address,
+            hub.mail().per_address(),
+        )
         .await
     {
         Ok(token) => token,
@@ -374,8 +178,11 @@ pub async fn ask(
     let hub_for_mail: Arc<HubSignIn> = hub.clone();
     // Sent after the answer: how long the mail server takes says nothing to the asker.
     tokio::spawn(async move {
-        if let Some(mailer) = hub_for_mail.providers.email.get()
-            && let Err(why) = mailer.send(&hub_for_mail.site(), &email, &link).await
+        let (subject, body) = hub_for_mail.site().sign_in_email(&link);
+        if let Err(why) = hub_for_mail
+            .mail()
+            .send(Purpose::SignInLink, &email, &subject, &body)
+            .await
         {
             tracing::warn!(target: "hub", "a sign-in link was not sent: {why}");
         }
@@ -396,8 +203,7 @@ pub async fn page(
     if state
         .passkeys
         .as_ref()
-        .and_then(|hub| hub.providers.email.get())
-        .is_none()
+        .is_none_or(|hub| !hub.mail().available())
     {
         return pages::message(
             StatusCode::NOT_FOUND,
@@ -436,7 +242,7 @@ pub async fn verify(
     let Some(hub) = state.passkeys.clone() else {
         return crate::web::routes::not_set_up();
     };
-    if hub.providers.email.get().is_none() {
+    if !hub.mail().available() {
         return pages::message(
             StatusCode::NOT_FOUND,
             "No email sign-in here",

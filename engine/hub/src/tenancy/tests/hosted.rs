@@ -17,6 +17,8 @@ pub(crate) struct Hosted {
     pub(crate) config: Arc<HubConfig>,
     /// The hub as the router serves it, for what a test drives under HTTP.
     pub(crate) hub: Hub,
+    /// Its sign-in, with the hub's one sender (`notify::mail`), for what a test points elsewhere.
+    pub(crate) passkeys: Option<Arc<identity::web::passkeys::HubSignIn>>,
     pub(crate) dir: tempfile::TempDir,
 }
 
@@ -197,9 +199,21 @@ async fn hosted_as(
         web: None,
         passkeys: web::passkeys::HubSignIn::new(config.clone(), accounts.clone())
             .map(|hub| hub.with_providers(web::providers::Providers::from_config(&config).unwrap()))
+            .map(|hub| {
+                // As `run` wires it: the one sender, with the install's server when the config
+                // names one, keeping each send in the hub's store.
+                hub.with_mail(Arc::new(
+                    crate::notify::mail::service::Mail::new(
+                        Some(accounts.store().clone()),
+                        config.clone(),
+                    )
+                    .unwrap(),
+                ))
+            })
             .map(|hub| Arc::new(hub.keeping_claim_in(dir.path()))),
     };
     let hub = state.hub.clone();
+    let passkeys = state.passkeys.clone();
     // As `run` does: the install's names on the list (ADR 0011).
     crate::hosts::service::seed(
         &hub.names,
@@ -229,6 +243,7 @@ async fn hosted_as(
         devices,
         config,
         hub,
+        passkeys,
         dir,
     })
 }

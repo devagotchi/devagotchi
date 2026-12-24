@@ -57,6 +57,11 @@ impl Connections {
         *self.base_override.write().unwrap() = Some(base.to_string());
     }
 
+    /// Where a test sends a connection's mail (`email_send`); none on a running hub.
+    pub(crate) fn mail_base(&self) -> Option<String> {
+        self.base_override.read().expect("base lock").clone()
+    }
+
     fn base(&self, service: &Service) -> String {
         self.base_override
             .read()

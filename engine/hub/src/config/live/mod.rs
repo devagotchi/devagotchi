@@ -41,6 +41,10 @@ pub struct LiveSettings {
     /// Whoever installed the hub's email address: where a fresh claim link is mailed while nobody
     /// has claimed it (`identity::accounts::claim`); empty, none is.
     pub owner_email: String,
+    /// The address the hub's mail is sent as (`notify::mail`); empty: the install's, if any.
+    pub mail_from: String,
+    /// Sign-in links one address is sent in an hour.
+    pub mail_per_address: u32,
 }
 
 impl LiveSettings {
@@ -53,6 +57,9 @@ impl LiveSettings {
             config.analytics,
         );
         settings.owner_email = config.owner_email.clone().unwrap_or_default();
+        if let Some(email) = config.sign_ins().1 {
+            settings.mail_per_address = email.per_address_per_hour;
+        }
         settings
     }
 
@@ -73,6 +80,8 @@ impl LiveSettings {
             retention_days: analytics.retention_days,
             feedback_address: String::new(),
             owner_email: String::new(),
+            mail_from: String::new(),
+            mail_per_address: 5,
         }
     }
 
@@ -90,6 +99,8 @@ impl LiveSettings {
             "analytics.retention_days" => Value::Number(self.retention_days.into()),
             "feedback.address" => Value::Text(self.feedback_address.clone()),
             "identity.owner_email" => Value::Text(self.owner_email.clone()),
+            "mail.from" => Value::Text(self.mail_from.clone()),
+            "mail.per_address_per_hour" => Value::Number(self.mail_per_address.into()),
             _ => return None,
         })
     }
@@ -103,6 +114,7 @@ impl LiveSettings {
             ("machines.auto_update", Value::Switch(on)) => self.auto_update = on,
             ("feedback.address", Value::Text(text)) => self.feedback_address = text,
             ("identity.owner_email", Value::Text(text)) => self.owner_email = text,
+            ("mail.from", Value::Text(text)) => self.mail_from = text,
             ("workflows.link_ttl_secs", Value::Number(n)) if n > 0 => self.link_ttl_secs = n as u64,
             (key, Value::Number(n)) => {
                 let Some(n) = as_u32(n) else { return false };
@@ -114,6 +126,7 @@ impl LiveSettings {
                     "tenancy.unsecured.idle_days" => self.unsecured.idle_days = n,
                     "passwords.min_length" => self.password_min = n,
                     "analytics.retention_days" => self.retention_days = n,
+                    "mail.per_address_per_hour" => self.mail_per_address = n,
                     _ => return false,
                 }
             }

@@ -73,9 +73,10 @@ pub async fn identity_claim_mail(
             "/auth/login",
         );
     }
-    let Some(mailer) = hub.providers.email.get() else {
+    let mail = hub.mail().clone();
+    if !mail.available() {
         return refuse(StatusCode::CONFLICT, "no_mail", NO_MAIL, CLAIM_PATH);
-    };
+    }
     let Some(kept) = hub.claim_file().map(std::path::Path::to_path_buf) else {
         return unavailable();
     };
@@ -141,7 +142,15 @@ If you did not ask, nothing happens unless the link is opened, and it stops work
     );
     let subject = format!("Your link to claim your {product} hub");
     // Sent now, so the page tells the truth when the mail server refuses.
-    if let Err(error) = mailer.send_text(&mailed.to, &subject, &body).await {
+    if let Err(error) = mail
+        .send(
+            crate::notify::mail::model::Purpose::ClaimLink,
+            &mailed.to,
+            &subject,
+            &body,
+        )
+        .await
+    {
         tracing::warn!(target: "hub", "a claim link email was not sent: {error}");
         return refuse(
             StatusCode::BAD_GATEWAY,

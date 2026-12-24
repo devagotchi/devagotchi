@@ -120,12 +120,18 @@ pub const NOTIFY_PUSH_TEST: Endpoint = Endpoint {
     gate: Some(Gate::flag(PUSH.key)),
 };
 
-/// Every notify endpoint, for the API's list and its generated client.
+/// Every notify endpoint, its mail sub-domain's with them (`super::mail::http`), for the API's
+/// list and its generated client.
 pub const ENDPOINTS: &[Endpoint] = &[
     NOTIFY_PUSH_GET,
     NOTIFY_PUSH_SUBSCRIBE,
     NOTIFY_PUSH_UNSUBSCRIBE,
     NOTIFY_PUSH_TEST,
+    super::mail::http::NOTIFY_MAIL_GET,
+    super::mail::http::NOTIFY_MAIL_SAVE,
+    super::mail::http::NOTIFY_MAIL_TEST,
+    super::mail::records::http::NOTIFY_MAIL_RECORDS_GET,
+    super::mail::records::http::NOTIFY_MAIL_RECORDS_SET,
 ];
 
 pub fn routes() -> Router<AppState> {
@@ -134,6 +140,7 @@ pub fn routes() -> Router<AppState> {
         .route(NOTIFY_PUSH_SUBSCRIBE.path, post(push_subscribe))
         .route(NOTIFY_PUSH_UNSUBSCRIBE.path, post(push_unsubscribe))
         .route(NOTIFY_PUSH_TEST.path, post(push_test))
+        .merge(super::mail::http::routes())
 }
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.

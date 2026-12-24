@@ -80,12 +80,20 @@ pub enum Body {
 pub struct Answer {
     pub status: StatusCode,
     pub text: String,
+    /// Its headers: where a vendor says what its body does not (SendGrid's `X-Message-ID`,
+    /// AWS's `x-amzn-ErrorType`).
+    pub headers: reqwest::header::HeaderMap,
 }
 
 impl Answer {
     /// The answer as JSON; `null` when it is not.
     pub fn json(&self) -> Value {
         serde_json::from_str(&self.text).unwrap_or(Value::Null)
+    }
+
+    /// A header's value, as text.
+    pub fn header(&self, name: &str) -> Option<&str> {
+        self.headers.get(name).and_then(|value| value.to_str().ok())
     }
 
     /// 401 or 403: the vendor refused the credentials, or they may not do this.
@@ -278,8 +286,16 @@ impl Vendor {
             .get(reqwest::header::RETRY_AFTER)
             .and_then(|value| value.to_str().ok())
             .and_then(|value| value.trim().parse::<u64>().ok());
+        let headers = response.headers().clone();
         let text = response.text().await.unwrap_or_default();
-        Ok((Answer { status, text }, retry_after))
+        Ok((
+            Answer {
+                status,
+                text,
+                headers,
+            },
+            retry_after,
+        ))
     }
 
     /// `template` with the account's credentials in it (an adapter's path that names one, as

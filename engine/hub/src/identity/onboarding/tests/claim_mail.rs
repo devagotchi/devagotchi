@@ -8,14 +8,14 @@ use reqwest::header;
 use serde_json::{Value, json};
 
 use super::{code, get, post};
-use crate::notify::mail::stub;
+use crate::notify::mail::tests::stand_in::smtp;
 use crate::tenancy::tests::tenants::{Hosted, hosted_with};
 
 const OWNER: &str = "owner@example.com";
 const MAIL: &str = "/api/v1/identity/claim/mail";
 
 /// A hosted hub that sends mail through `smtp`, unclaimed, its install naming no owner address.
-async fn mailing(smtp: &stub::Stub) -> Option<Hosted> {
+async fn mailing(smtp: &smtp::Stub) -> Option<Hosted> {
     // No user: the stand-in takes mail without signing in, and a user would need a password.
     let url = smtp.url.replace("hub@", "");
     hosted_with(None, move |_, _| {
@@ -32,7 +32,7 @@ fn owned_by(hub: &Hosted, email: &str) {
     live.replace(settings);
 }
 
-async fn mails(smtp: &stub::Stub, n: usize) -> Vec<stub::Received> {
+async fn mails(smtp: &smtp::Stub, n: usize) -> Vec<smtp::Received> {
     for _ in 0..100 {
         let received = smtp.received.lock().unwrap().clone();
         if received.len() >= n {
@@ -58,7 +58,7 @@ fn mail_state(answer: &Value) -> Value {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_fresh_link_goes_only_to_the_owner_address_and_claims_the_hub() {
-    let smtp = stub::start("hub").await;
+    let smtp = smtp::start("hub").await;
     let hub = or_skip!(mailing(&smtp));
 
     // No owner address: the page is told so before anyone asks, and the endpoint refuses.
@@ -148,7 +148,7 @@ async fn a_fresh_link_goes_only_to_the_owner_address_and_claims_the_hub() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn three_asks_then_one_is_already_on_its_way_and_any_one_claims() {
-    let smtp = stub::start("hub").await;
+    let smtp = smtp::start("hub").await;
     let hub = or_skip!(mailing(&smtp));
     owned_by(&hub, OWNER);
     // No link live (the pasted one expired): three asks, each its own link.

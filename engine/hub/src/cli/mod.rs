@@ -236,7 +236,7 @@ fn parse_check_mail(args: Vec<OsString>) -> BridgeResult<Command> {
             Some("--config") if config.is_none() => config = Some(PathBuf::from(value)),
             Some("--to") if to.is_none() => {
                 let address = value.to_string_lossy().into_owned();
-                if notify::mail::address_of(&address).is_none() {
+                if notify::mail::model::address_of(&address).is_none() {
                     return Err(BridgeError::new(
                         "invalid_cli",
                         "--to needs an email address",
@@ -403,32 +403,45 @@ pub(crate) fn manage(command: Command) -> BridgeResult<()> {
             })?;
         }
         Command::CheckMail { config, to } => {
-            let config = config::read(&config)?;
-            let Some(email) = config.sign_ins().1 else {
+            let config = std::sync::Arc::new(config::read(&config)?);
+            if config.sign_ins().1.is_none() {
                 return Err(BridgeError::new(
                     "invalid_config",
                     "check-mail is for a hub that sends mail (auth.mode hub with auth.email); this config names no mail server",
                 ));
-            };
+            }
             // The URL and the password are read as serve reads them: a variable that is not
-            // set is the first thing this reports.
-            let mailer = crate::identity::web::email::Mailer::from_config(email)
+            // set is the first thing this reports. The install's own server, as the running hub
+            // uses it while no email provider is in use (Cloud Admin › Settings › Email).
+            let mail = notify::mail::service::Mail::new(None, config.clone())
                 .map_err(|why| BridgeError::new("invalid_config", why))?;
             let runtime = tokio::runtime::Builder::new_current_thread()
                 .enable_all()
                 .build()
                 .map_err(|error| BridgeError::new("runtime", error.to_string()))?;
             runtime.block_on(async {
-                mailer
+                let server = mail
                     .check()
                     .await
-                    .map_err(|why| BridgeError::new("mail", why))?;
-                println!("mail server {} accepts this hub", mailer.describe());
+                    .map_err(|why| BridgeError::new("mail", why.message))?;
+                println!("mail server {server} accepts this hub");
                 if let Some(to) = &to {
-                    mailer
-                        .send_check(&config.site(), to, &config.public_url)
-                        .await
-                        .map_err(|why| BridgeError::new("mail", why))?;
+                    let site = config.site();
+                    let product = site.name();
+                    let public_url = config.public_url.trim_end_matches('/');
+                    let body = format!(
+                        "This is the mail check of the {product} hub at {public_url}: it can send email.\n\n\
+It was sent by `devagotchi hub check-mail --to {to}` on the hub's host. If you did not run \
+it, tell whoever operates the hub. Nothing in this email does anything.\n"
+                    );
+                    mail.send(
+                        notify::mail::model::Purpose::Test,
+                        to,
+                        &format!("{product} mail check"),
+                        &body,
+                    )
+                    .await
+                    .map_err(|why| BridgeError::new("mail", why.message))?;
                     println!("sent the mail check to {to}: read it there");
                 }
                 Ok::<_, BridgeError>(())

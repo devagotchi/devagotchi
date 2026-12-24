@@ -87,7 +87,7 @@ pub async fn identity_password_reset_get(
         Err(refusal) => return refusal,
     };
     answer(ResetAnswer {
-        mail: hub.providers.email.get().is_some(),
+        mail: hub.mail().available(),
         password_min: hub.accounts().password_min_length(),
         sign_in: "/auth/login".to_string(),
     })
@@ -107,14 +107,15 @@ pub async fn identity_password_reset_ask(
         Ok(input) => input,
         Err(rejection) => return invalid(rejection, RESET_PATH),
     };
-    let Some(mailer) = hub.providers.email.get() else {
+    let mail = hub.mail().clone();
+    if !mail.available() {
         return refuse(
             StatusCode::CONFLICT,
             "no_mail",
             "This hub cannot send email yet, so it cannot mail a reset link. Ask whoever runs it.",
             "/auth/login",
         );
-    };
+    }
     let accounts = hub.accounts();
     let target = match accounts.reset_target(&input.login).await {
         Ok(target) => target,
@@ -152,7 +153,15 @@ nothing: your password stays as it is.\n",
     let to = target.email.clone();
     // Sent in the background, so an address with an account answers as fast as one without.
     tokio::spawn(async move {
-        if let Err(error) = mailer.send_text(&to, &subject, &body).await {
+        if let Err(error) = mail
+            .send(
+                crate::notify::mail::model::Purpose::PasswordReset,
+                &to,
+                &subject,
+                &body,
+            )
+            .await
+        {
             tracing::warn!(target: "hub", "a password reset email was not sent: {error}");
         }
     });

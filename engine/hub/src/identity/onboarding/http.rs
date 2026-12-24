@@ -270,7 +270,7 @@ async fn claim_of(
         mail: service::claim_mail(
             state,
             hub.config().live().owner_email.as_str(),
-            hub.providers.email.get().is_some(),
+            hub.mail().available(),
             accounts.claim_minutes(),
         ),
     })

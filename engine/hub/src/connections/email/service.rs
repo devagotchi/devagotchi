@@ -1,12 +1,17 @@
-//! An email through a Resend connection: the email checked and shaped, the connection chosen,
-//! and the call made through `Connections::call`, so the key, the host and the answer are held
-//! exactly as for any other call.
+//! An email through a Resend connection: the email checked, the connection chosen, its key opened
+//! (sealed here, or read from Vaultix) and the email sent by the hub's one mail domain, through
+//! the same Resend adapter the service's own mail uses (`crate::notify::mail`), with the
+//! customer's key: the call goes to Resend's origin only, and its refusal comes back in Resend's
+//! words, scrubbed of the key and of every recipient.
+
+use std::collections::BTreeMap;
 
 use devagotchi_contracts::BridgeError;
-use serde_json::Value;
+use devagotchi_providers::Kind;
 
 use super::model::{EmailSendIn, EmailSent, MAX_RECIPIENTS};
-use crate::connections::{CallIn, Connections, model::ADD_PATH, refuse};
+use crate::connections::{Connections, model::ADD_PATH, refuse};
+use crate::notify::mail::model::{Failure, Outgoing, Sender};
 
 impl Connections {
     /// One email through the tenant's Resend connection: the one named, else its only one.
@@ -41,44 +46,33 @@ impl Connections {
         if input.text.trim().is_empty() && input.html.trim().is_empty() {
             return Err(refuse("invalid", "give text, html, or both"));
         }
+        let sender = Sender::parse(&input.from)
+            .map_err(|_| refuse("invalid", "from is one address, or Name <address>"))?;
+        let to: Vec<String> = input.to.iter().map(|to| to.trim().to_string()).collect();
+        let html = Some(input.html.as_str()).filter(|html| !html.trim().is_empty());
+        let message = Outgoing::new(&sender, &to, &input.subject, &input.text, html)
+            .map_err(|error| refuse("invalid", error.message))?;
         let name = self.resend_connection(tenant, &input.connection).await?;
-        let mut body = serde_json::json!({
-            "from": input.from.trim(),
-            "to": input.to.iter().map(|to| to.trim()).collect::<Vec<_>>(),
-            "subject": input.subject,
-        });
-        for (field, value) in [("text", &input.text), ("html", &input.html)] {
-            if !value.trim().is_empty() {
-                body[field] = Value::String(value.clone());
-            }
-        }
-        let sent = CallIn {
-            connection: name.clone(),
-            method: "POST".into(),
-            path: "/emails".into(),
-            query: Default::default(),
-            body: Some(body),
-        };
-        let answer = self.call(tenant, &sent).await?;
-        if !(200..300).contains(&answer.status) {
-            let said = answer
-                .body
-                .get("message")
-                .and_then(Value::as_str)
-                .unwrap_or("it gave no reason");
-            return Err(refuse(
-                "email_refused",
-                format!("Resend refused the email ({}): {said}", answer.status),
-            ));
-        }
-        let id = answer
-            .body
-            .get("id")
-            .and_then(Value::as_str)
-            .ok_or_else(|| refuse("email_refused", "Resend answered without an email id"))?;
+        let (_, key) = self.secret_for(tenant, &name).await?;
+        let provider = devagotchi_providers::find(Kind::Email, crate::notify::mail::resend::ID)
+            .ok_or_else(|| refuse("invalid", "Resend is not in the email catalog"))?;
+        let credentials = BTreeMap::from([("api_key".to_string(), key)]);
+        let sent = crate::notify::mail::service::send_through(
+            provider,
+            &credentials,
+            self.mail_base().as_deref(),
+            &message,
+        )
+        .await
+        .map_err(|error| match error.failure {
+            Failure::Invalid => refuse("invalid", error.message),
+            _ => refuse("email_refused", message.unnamed(&error.message)),
+        })?;
         Ok(EmailSent {
             connection: name,
-            id: id.to_string(),
+            id: sent
+                .id
+                .ok_or_else(|| refuse("email_refused", "Resend answered without an email id"))?,
         })
     }
 

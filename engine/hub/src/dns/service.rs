@@ -69,6 +69,12 @@ impl Dns {
     fn base(&self) -> Option<String> {
         self.base.read().expect("dns base lock").clone()
     }
+
+    /// Where a test sends every call to the DNS provider; none on a running hub. Another domain
+    /// that sets records through the DNS provider in use (mail's) reaches the same stand-in.
+    pub(crate) fn provider_base(&self) -> Option<String> {
+        self.base()
+    }
 }
 
 /// How the hub reaches the DNS provider in use, for one caller: the hub's provider accounts, and
