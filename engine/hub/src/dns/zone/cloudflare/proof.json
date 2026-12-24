@@ -1,0 +1,9 @@
+{
+  "schema": "devagotchi.dns-proof/v1",
+  "provider": "cloudflare",
+  "released": {
+    "on": "2026-12-21",
+    "why": "Opened on every build when the service's own DNS was first set from Cloud Admin (POA&M 96), the provider devagotchi.com's names are at; no run against Cloudflare itself is recorded yet."
+  },
+  "runs": []
+}

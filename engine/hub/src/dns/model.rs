@@ -10,9 +10,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::flags::model::{Flag, release};
 
-/// The DNS adapters not yet run against their vendor (every one but Cloudflare's,
-/// `zone::TRIED`), off on the hosted service until each is: such a provider is read and set as
-/// one the hub has no adapter for, its records listed to set by hand (`not_supported`).
+/// The DNS adapters not yet run against their vendor (each without a passing run in its
+/// `zone/<vendor>/proof.json`; Cloudflare's released without one), off on the hosted service
+/// until each is: such a provider is read and set as one the hub has no adapter for, its
+/// records listed to set by hand (`not_supported`).
 pub const UNTRIED_ADAPTERS: Flag = release(
     "dns.untried_adapters",
     "Reading and setting DNS records at a provider the hub has not yet been run against (every DNS provider but Cloudflare).",

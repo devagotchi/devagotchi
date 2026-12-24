@@ -22,7 +22,8 @@
 //! # Serves
 //!
 //! [`open`], [`supports`], [`tried`] and the [`Zone`] they open, to `super::act` and
-//! `super::service`, and to a space's own domain (`crate::tenancy::address`).
+//! `super::service`, and to a space's own domain (`crate::tenancy::address`); [`proof`], the run
+//! that proves an adapter against its vendor's real service and the record that releases it.
 //!
 //! # Settings
 //!
@@ -40,6 +41,7 @@ pub mod ionos;
 pub mod model;
 pub mod namecheap;
 pub mod porkbun;
+pub mod proof;
 pub mod route53;
 
 use std::collections::BTreeMap;
@@ -77,16 +79,57 @@ pub trait Adapter: Send + Sync {
 /// How an adapter is made from its vendor's API.
 type Open = fn(Vendor) -> Box<dyn Adapter>;
 
+/// One adapter: its entry's id in the DNS catalog, how it is opened, and its proof record
+/// (`<vendor>/proof.json`, `proof::model::Proof`), which says whether it has been run against
+/// its vendor's own service.
+struct Entry {
+    id: &'static str,
+    open: Open,
+    proof: &'static str,
+}
+
 /// Every adapter, by its entry's id in the DNS catalog.
-const ADAPTERS: [(&str, Open); 8] = [
-    (cloudflare::ID, cloudflare::open),
-    (digitalocean::ID, digitalocean::open),
-    (godaddy::ID, godaddy::open),
-    (hetzner::ID, hetzner::open),
-    (ionos::ID, ionos::open),
-    (namecheap::ID, namecheap::open),
-    (porkbun::ID, porkbun::open),
-    (route53::ID, route53::open),
+const ADAPTERS: &[Entry] = &[
+    Entry {
+        id: cloudflare::ID,
+        open: cloudflare::open,
+        proof: include_str!("cloudflare/proof.json"),
+    },
+    Entry {
+        id: digitalocean::ID,
+        open: digitalocean::open,
+        proof: include_str!("digitalocean/proof.json"),
+    },
+    Entry {
+        id: godaddy::ID,
+        open: godaddy::open,
+        proof: include_str!("godaddy/proof.json"),
+    },
+    Entry {
+        id: hetzner::ID,
+        open: hetzner::open,
+        proof: include_str!("hetzner/proof.json"),
+    },
+    Entry {
+        id: ionos::ID,
+        open: ionos::open,
+        proof: include_str!("ionos/proof.json"),
+    },
+    Entry {
+        id: namecheap::ID,
+        open: namecheap::open,
+        proof: include_str!("namecheap/proof.json"),
+    },
+    Entry {
+        id: porkbun::ID,
+        open: porkbun::open,
+        proof: include_str!("porkbun/proof.json"),
+    },
+    Entry {
+        id: route53::ID,
+        open: route53::open,
+        proof: include_str!("route53/proof.json"),
+    },
 ];
 
 /// A provider's zones, through its adapter.
@@ -95,25 +138,28 @@ pub struct Zone {
     api: Box<dyn Adapter>,
 }
 
-fn adapter(provider: &Provider) -> Option<Open> {
+fn entry(provider: &Provider) -> Option<&'static Entry> {
     (provider.kind == Kind::Dns)
-        .then(|| ADAPTERS.iter().find(|(id, _)| *id == provider.id))
+        .then(|| ADAPTERS.iter().find(|entry| entry.id == provider.id))
         .flatten()
-        .map(|(_, open)| *open)
 }
 
 /// Whether the hub has an adapter for `provider`, so it can set its records itself.
 pub fn supports(provider: &Provider) -> bool {
-    adapter(provider).is_some()
+    entry(provider).is_some()
 }
 
-/// The adapters run against their vendor's own service, not only its stand-in: the rest open
+/// Whether `provider`'s adapter opens on every build: a run against its vendor's own service
+/// passed, or the operator released it, as its `proof.json` records (`proof`). The rest open
 /// only while the release flag `dns.untried_adapters` is on for the caller (`super::model`).
-pub const TRIED: [&str; 1] = [cloudflare::ID];
-
-/// Whether `provider`'s adapter has been run against its vendor.
 pub fn tried(provider: &Provider) -> bool {
-    TRIED.contains(&provider.id.as_str())
+    entry(provider).is_some_and(|entry| proof::model::released(entry.id, entry.proof))
+}
+
+/// Every adapter's id and proof record, for the tests that hold each record to its schema.
+#[cfg(test)]
+pub(crate) fn proofs() -> impl Iterator<Item = (&'static str, &'static str)> {
+    ADAPTERS.iter().map(|entry| (entry.id, entry.proof))
 }
 
 /// `provider`'s zones with `credentials` (by the entry's credential ids); `None` when the hub
@@ -123,7 +169,7 @@ pub fn open(
     credentials: &BTreeMap<String, String>,
     base: Option<&str>,
 ) -> Result<Option<Zone>, ZoneError> {
-    let Some(open) = adapter(provider) else {
+    let Some(Entry { open, .. }) = entry(provider) else {
         return Ok(None);
     };
     let http = vendor::client().map_err(|error| {

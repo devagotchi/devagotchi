@@ -5,8 +5,11 @@
 //! (or Cloudflare's proxied record, or a stray second address) only at the host named, touching
 //! no other record; a second fix changes nothing; a refused credential is said in the vendor's
 //! own words with the next step and no secret; a write the vendor refuses part-way says what was
-//! made and changes nothing after it; a throttled call is tried again; and each step is said as
-//! it happens. No Postgres: the act (`dns::act`) runs on the adapter with a ledger kept here.
+//! made and changes nothing after it; a throttled call is tried again; each step is said as it
+//! happens; and the proof an operator runs against the real vendor (`zone::proof`) makes, reads,
+//! changes and deletes one TXT record and touches nothing else. No Postgres: the act
+//! (`dns::act`) runs on the adapter with a ledger kept here. Each claim runs every vendor on its
+//! own task ([`each`]) and names every vendor that fails it.
 
 use std::collections::BTreeMap;
 use std::sync::Mutex;
@@ -19,6 +22,7 @@ use crate::dns::act::{self, Fix, Ledger, Steps, Stopped};
 use crate::dns::model::{DnsOutcome, DnsStepKind};
 use crate::dns::plan::Judged;
 use crate::dns::zone::model::{Found, ZoneError};
+use crate::dns::zone::proof::{self, model::Outcome};
 use crate::dns::zone::{self, Pending, Zone};
 use crate::providers::check::{self, Verdict};
 
@@ -35,6 +39,37 @@ impl Ledger for Kept {
             Ok(())
         })
     }
+}
+
+/// `claim` for every vendor, each on its own task, so that one vendor's failure does not hide
+/// another's: every vendor that fails is named with its words, and the claim fails once, after
+/// all of them ran.
+pub(super) async fn each<F, Fut>(claim: F)
+where
+    F: Fn(&'static Kit) -> Fut,
+    Fut: std::future::Future<Output = ()> + Send + 'static,
+{
+    let mut failed = Vec::new();
+    for kit in VENDORS {
+        if let Err(error) = tokio::spawn(claim(kit)).await {
+            let words = match error.try_into_panic() {
+                Ok(panic) => panic
+                    .downcast_ref::<String>()
+                    .cloned()
+                    .or_else(|| panic.downcast_ref::<&str>().map(|text| text.to_string()))
+                    .unwrap_or_else(|| "it panicked".into()),
+                Err(error) => error.to_string(),
+            };
+            failed.push(format!("{}: {words}", kit.id));
+        }
+    }
+    assert!(
+        failed.is_empty(),
+        "{} of {} vendors failed:\n{}",
+        failed.len(),
+        VENDORS.len(),
+        failed.join("\n")
+    );
 }
 
 /// One vendor's stand-in holding [`DOMAIN`], and the adapter opened on it.
@@ -144,8 +179,8 @@ fn every_dns_provider_in_the_catalog_has_an_adapter_and_a_stand_in() {
 
 #[tokio::test]
 async fn each_entry_s_check_takes_its_credentials_and_refuses_another() {
-    let http = crate::providers::vendor::client().unwrap();
-    for kit in VENDORS {
+    each(|kit| async move {
+        let http = crate::providers::vendor::client().unwrap();
         let lab = lab(kit).await;
         let provider = find(Kind::Dns, kit.id).unwrap();
         let verdict = check::run(&http, provider, &kit.credentials(), Some(&lab.vendor.url)).await;
@@ -161,12 +196,13 @@ async fn each_entry_s_check_takes_its_credentials_and_refuses_another() {
             "{}: another key is not accepted: {verdict:?}",
             kit.id
         );
-    }
+    })
+    .await;
 }
 
 #[tokio::test]
 async fn each_adapter_finds_the_zone_and_reads_a_name_s_records_and_no_other_s() {
-    for kit in VENDORS {
+    each(|kit| async move {
         let lab = lab(kit).await;
         by_hand(&lab);
         let id = kit.id;
@@ -213,12 +249,13 @@ async fn each_adapter_finds_the_zone_and_reads_a_name_s_records_and_no_other_s()
             Ok(None),
             "{id}: a zone the account does not hold is none"
         );
-    }
+    })
+    .await;
 }
 
 #[tokio::test]
 async fn each_adapter_creates_what_is_missing_updates_in_place_and_leaves_replacements() {
-    for kit in VENDORS {
+    each(|kit| async move {
         let lab = lab(kit).await;
         by_hand(&lab);
         let id = kit.id;
@@ -303,12 +340,13 @@ async fn each_adapter_creates_what_is_missing_updates_in_place_and_leaves_replac
                 .all(|step| step.outcome != DnsOutcome::Failed),
             "{id}"
         );
-    }
+    })
+    .await;
 }
 
 #[tokio::test]
 async fn each_adapter_replaces_a_cname_or_its_equivalent_only_at_the_host_named() {
-    for kit in VENDORS {
+    each(|kit| async move {
         let lab = lab(kit).await;
         by_hand(&lab);
         let id = kit.id;
@@ -336,12 +374,13 @@ async fn each_adapter_replaces_a_cname_or_its_equivalent_only_at_the_host_named(
             "{id}: a host not named is not set"
         );
         assert_eq!(v.at("auth.example.localhost"), ["A 198.51.100.4"], "{id}");
-    }
+    })
+    .await;
 }
 
 #[tokio::test]
 async fn a_second_fix_changes_nothing_at_any_adapter() {
-    for kit in VENDORS {
+    each(|kit| async move {
         let lab = lab(kit).await;
         by_hand(&lab);
         let id = kit.id;
@@ -368,12 +407,13 @@ async fn a_second_fix_changes_nothing_at_any_adapter() {
             recorded,
             "{id}: nothing more recorded"
         );
-    }
+    })
+    .await;
 }
 
 #[tokio::test]
 async fn a_refused_credential_is_said_in_the_vendor_s_words_with_the_next_step_and_no_secret() {
-    for kit in VENDORS {
+    each(|kit| async move {
         let lab = lab(kit).await;
         let id = kit.id;
         lab.vendor.take_only("another-key");
@@ -397,12 +437,13 @@ async fn a_refused_credential_is_said_in_the_vendor_s_words_with_the_next_step_a
                 "{id}: a secret in: {message}"
             );
         }
-    }
+    })
+    .await;
 }
 
 #[tokio::test]
 async fn a_write_refused_part_way_says_what_was_made_and_changes_nothing_after_it() {
-    for kit in VENDORS {
+    each(|kit| async move {
         let lab = lab(kit).await;
         by_hand(&lab);
         let id = kit.id;
@@ -443,12 +484,13 @@ async fn a_write_refused_part_way_says_what_was_made_and_changes_nothing_after_i
             (DnsStepKind::Change, DnsOutcome::Failed),
             "{id}"
         );
-    }
+    })
+    .await;
 }
 
 #[tokio::test]
 async fn a_throttled_call_is_tried_again_after_the_vendor_s_wait() {
-    for kit in VENDORS {
+    each(|kit| async move {
         let lab = lab(kit).await;
         let id = kit.id;
         lab.vendor.throttle_next(1);
@@ -457,5 +499,72 @@ async fn a_throttled_call_is_tried_again_after_the_vendor_s_wait() {
             matches!(&found, Ok(Some(zone)) if zone.name == DOMAIN),
             "{id}: {found:?}"
         );
-    }
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn each_adapter_creates_reads_changes_and_deletes_a_txt_record_as_its_proof_does() {
+    each(|kit| async move {
+        let lab = lab(kit).await;
+        by_hand(&lab);
+        let id = kit.id;
+        let ran = proof::service::run(proof::service::Asked {
+            zone: &lab.zone,
+            domain: DOMAIN,
+            label: None,
+            build: "test",
+            on: "2026-12-23",
+        })
+        .await;
+        assert!(ran.passed, "{id}: {:?}", ran.steps);
+        let at = format!("{}.{DOMAIN}", proof::model::LABEL);
+        assert!(lab.vendor.at(&at).is_empty(), "{id}: nothing left at {at}");
+        for change in lab.vendor.changes() {
+            assert!(
+                change.contains(&format!(" {at} ")),
+                "{id}: only the label is touched: {change}"
+            );
+        }
+        assert_eq!(
+            lab.vendor.at(DOMAIN),
+            ["A 203.0.113.7", "MX mail.example.net", "TXT v=spf1 -all"],
+            "{id}: no other record is touched"
+        );
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn a_proof_refused_at_its_create_stops_there_and_makes_nothing() {
+    each(|kit| async move {
+        let lab = lab(kit).await;
+        let id = kit.id;
+        let at = format!("{}.{DOMAIN}", proof::model::LABEL);
+        lab.vendor.fail_writes_to(&at);
+        let ran = proof::service::run(proof::service::Asked {
+            zone: &lab.zone,
+            domain: DOMAIN,
+            label: None,
+            build: "test",
+            on: "2026-12-23",
+        })
+        .await;
+        assert!(!ran.passed, "{id}");
+        let outcomes: Vec<Outcome> = ran.steps.iter().map(|step| step.outcome).collect();
+        use Outcome::{Done, Failed, Skipped};
+        assert_eq!(
+            outcomes,
+            [Done, Failed, Skipped, Skipped, Skipped],
+            "{id}: {:?}",
+            ran.steps
+        );
+        assert!(
+            ran.steps[1].words.contains(kit.failing),
+            "{id}: the vendor's words: {}",
+            ran.steps[1].words
+        );
+        assert!(lab.vendor.at(&at).is_empty(), "{id}");
+    })
+    .await;
 }

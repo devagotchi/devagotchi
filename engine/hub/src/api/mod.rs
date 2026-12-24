@@ -54,6 +54,8 @@ pub mod models {
     pub use crate::connections::model as connections;
     pub use crate::content::editor::model as content_editor;
     pub use crate::content::model as content;
+    /// A domain understood, which the DNS domain's typed API serves (`dns::domain`).
+    pub use crate::dns::domain::model as dns_domain;
     pub use crate::dns::model as dns;
     pub use crate::events::model as events;
     pub use crate::feedback::model as feedback;

@@ -4,6 +4,8 @@
 //! - [`DNS_GET`]: each of the service's hosts, the records it should have, what the DNS provider
 //!   in use holds and the plan that sets it right.
 //! - [`DNS_FIX`]: set them, for one host, some or all; a replacement only at a host it names.
+//! - `dns_domain_get` (`super::domain::http`): the service's domain understood: who answers its
+//!   DNS, where it is registered, and what to do next.
 //!   Asked with `Accept: text/event-stream`, it answers as server-sent events while the fix runs
 //!   (the steps a person watches; SSE as the board's stream already serves it,
 //!   `agenticff::http::stream`): a `step` event
@@ -92,13 +94,18 @@ pub const DNS_FIX: Endpoint = Endpoint {
     gate: None,
 };
 
-/// Every DNS endpoint, for the API's list and its generated client.
-pub const ENDPOINTS: &[Endpoint] = &[DNS_GET, DNS_FIX];
+/// Every DNS endpoint, for the API's list and its generated client: the service's records, and
+/// its domain understood (`super::domain::http`).
+pub const ENDPOINTS: &[Endpoint] = &[DNS_GET, DNS_FIX, super::domain::http::DNS_DOMAIN_GET];
 
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .route(DNS_GET.path, get(dns_get))
         .route(DNS_FIX.path, post(dns_fix))
+        .route(
+            super::domain::http::DNS_DOMAIN_GET.path,
+            get(super::domain::http::dns_domain_get),
+        )
 }
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
@@ -128,7 +135,7 @@ fn not_found() -> Response {
 /// The person behind a request to the DNS screen, and whether they may set the records: the
 /// hub's owner, or staff whose roles include `service:read`, and for a change `service:manage`.
 /// A change must carry this hub's origin; a read must come from its pages.
-async fn person(
+pub(crate) async fn person(
     state: &AppState,
     headers: &HeaderMap,
     change: bool,
@@ -317,7 +324,7 @@ fn watched(state: AppState, by: String, untried: bool, input: DnsFix) -> Respons
 
 /// Whether the DNS adapters not yet run against their vendor open for `me`
 /// (`dns.untried_adapters`).
-fn untried(state: &AppState, me: &crate::identity::Subject) -> bool {
+pub(crate) fn untried(state: &AppState, me: &crate::identity::Subject) -> bool {
     crate::flags::http::on(state, super::model::UNTRIED_ADAPTERS.key, Some(me))
 }
 

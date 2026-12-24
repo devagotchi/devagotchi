@@ -22,10 +22,20 @@ use crate::providers::service::Providers;
 /// Who the server's command line is on the audit chain.
 const BY: &str = "server";
 
-const USAGE: &str = "dns is `devagotchi hub dns status --state-dir ABS_PATH --config ABS_JSON` or `devagotchi hub dns fix --state-dir ABS_PATH --config ABS_JSON [--host HOST]... [--replace HOST]... [--yes]`";
+const USAGE: &str = "dns is `devagotchi hub dns status --state-dir ABS_PATH --config ABS_JSON`, `devagotchi hub dns fix --state-dir ABS_PATH --config ABS_JSON [--host HOST]... [--replace HOST]... [--yes]` , `devagotchi hub dns domain (--name DOMAIN | --config ABS_JSON) [--json]` or `devagotchi hub dns prove PROVIDER --domain DOMAIN [--label LABEL] [--stdin] [--json]`";
 
+/// `dns …`: the service's records (`status`, `fix`), an adapter proven against its vendor
+/// (`prove`, `super::zone::proof::cli`), or a domain understood (`domain`, `super::domain::cli`).
 #[derive(Debug, PartialEq, Eq)]
-pub(crate) struct DnsCommand {
+pub(crate) enum DnsCommand {
+    Records(Records),
+    Prove(super::zone::proof::cli::ProveCommand),
+    Domain(super::domain::cli::DomainCommand),
+}
+
+/// `status` or `fix`, with the hub's state and config.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct Records {
     pub(crate) state: PathBuf,
     pub(crate) config: PathBuf,
     pub(crate) act: Act,
@@ -51,6 +61,8 @@ pub(crate) fn parse(args: Vec<OsString>) -> BridgeResult<Command> {
     let fix = match args.next().as_ref().and_then(|verb| verb.to_str()) {
         Some("status") => false,
         Some("fix") => true,
+        Some("prove") => return super::zone::proof::cli::parse(args.collect()),
+        Some("domain") => return super::domain::cli::parse(args.collect()),
         _ => return Err(usage()),
     };
     let (mut state, mut config, mut hosts, mut replace, mut yes) =
@@ -72,7 +84,7 @@ pub(crate) fn parse(args: Vec<OsString>) -> BridgeResult<Command> {
     }
     match (state, config) {
         (Some(state), Some(config)) if state.is_absolute() && config.is_absolute() => {
-            Ok(Command::Dns(DnsCommand {
+            Ok(Command::Dns(DnsCommand::Records(Records {
                 state,
                 config,
                 act: if fix {
@@ -84,7 +96,7 @@ pub(crate) fn parse(args: Vec<OsString>) -> BridgeResult<Command> {
                 } else {
                     Act::Status
                 },
-            }))
+            })))
         }
         _ => Err(usage()),
     }
@@ -93,6 +105,11 @@ pub(crate) fn parse(args: Vec<OsString>) -> BridgeResult<Command> {
 /// Run it with the hub's config, its store and its sealed provider accounts, on this
 /// process's stdin and stdout.
 pub(crate) fn run(command: DnsCommand) -> BridgeResult<()> {
+    let command = match command {
+        DnsCommand::Records(records) => records,
+        DnsCommand::Prove(prove) => return super::zone::proof::cli::run_command(prove),
+        DnsCommand::Domain(domain) => return super::domain::cli::run(domain),
+    };
     let config = crate::config::read(&command.config)?;
     if !config.has_accounts() {
         return Err(BridgeError::new(

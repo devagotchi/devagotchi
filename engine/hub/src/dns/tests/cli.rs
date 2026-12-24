@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use super::answer::by_hand;
 use super::{TOKEN, World, bare, chain, world};
 use crate::cli::{Command, parse_args};
-use crate::dns::cli::{Act, Deps, DnsCommand};
+use crate::dns::cli::{Act, Deps, DnsCommand, Records};
 use crate::dns::model::Address;
 use crate::dns::model::DnsFix;
 use crate::providers::cli::ProvidersCommand;
@@ -34,11 +34,11 @@ fn the_dns_and_providers_verbs_take_their_forms_and_no_secret_argument() {
     }
     assert_eq!(
         parse(&with(&["dns", "status"])).unwrap(),
-        Command::Dns(DnsCommand {
+        Command::Dns(DnsCommand::Records(Records {
             state: PathBuf::from(STATE),
             config: PathBuf::from(CONFIG),
             act: Act::Status,
-        })
+        }))
     );
     assert_eq!(
         parse(&with(&[
@@ -53,7 +53,7 @@ fn the_dns_and_providers_verbs_take_their_forms_and_no_secret_argument() {
             "auth.example.com",
         ]))
         .unwrap(),
-        Command::Dns(DnsCommand {
+        Command::Dns(DnsCommand::Records(Records {
             state: PathBuf::from(STATE),
             config: PathBuf::from(CONFIG),
             act: Act::Fix {
@@ -61,7 +61,7 @@ fn the_dns_and_providers_verbs_take_their_forms_and_no_secret_argument() {
                 replace: vec!["app.example.com".into()],
                 yes: true,
             },
-        })
+        }))
     );
     assert_eq!(
         parse(&with(&[

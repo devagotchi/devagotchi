@@ -12,12 +12,15 @@ mod address;
 mod answer;
 mod cli;
 mod conformance;
+mod domain;
 mod fix;
 mod flags;
 mod limits;
 mod permissions;
+mod proof;
+mod rdap;
 mod spaces;
-mod stand_in;
+pub(crate) mod stand_in;
 mod stream;
 mod token;
 

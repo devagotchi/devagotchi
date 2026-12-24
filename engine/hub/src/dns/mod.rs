@@ -33,6 +33,11 @@
 //!   its credentials alone (`.ai/ops/patterns/integration.md`).
 //! - `act`: an act on a zone whoever's names they are (find, judge, apply), each step said as
 //!   it happens and each change in the caller's ledger.
+//! - `domain`: a domain understood (who answers its DNS, from its nameservers; where it is
+//!   registered, from RDAP; what to do next), `/api/v1/dns/domain` and `devagotchi hub dns
+//!   domain`.
+//! - `zone::proof`: an adapter proven against its vendor's real service with the operator's own
+//!   credentials (`devagotchi hub dns prove`), and the record that releases it.
 //!
 //! # Settings
 //!
@@ -50,6 +55,7 @@
 
 pub mod act;
 pub mod cli;
+pub mod domain;
 pub mod http;
 pub mod model;
 pub mod plan;
@@ -57,4 +63,4 @@ pub mod service;
 pub mod zone;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

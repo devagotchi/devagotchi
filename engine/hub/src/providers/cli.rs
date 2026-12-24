@@ -174,7 +174,10 @@ pub(crate) fn read_lines(
 
 /// Each credential asked at the terminal, on `prompt`: where to make them, then each by its
 /// label, a secret one read without echo.
-fn ask(provider: &Provider, prompt: &mut impl Write) -> BridgeResult<BTreeMap<String, String>> {
+pub(crate) fn ask(
+    provider: &Provider,
+    prompt: &mut impl Write,
+) -> BridgeResult<BTreeMap<String, String>> {
     let said = |error: std::io::Error| BridgeError::new("credential_input", error.to_string());
     writeln!(
         prompt,

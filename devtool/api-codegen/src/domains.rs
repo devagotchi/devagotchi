@@ -161,11 +161,13 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<agenticff::StandingRevoke>())
         }
         "dns" => {
-            use devagotchi_hub::api::models::dns;
+            use devagotchi_hub::api::models::{dns, dns_domain};
             Ok(Registry::default()
                 .register::<dns::DnsAnswer>()
                 .register::<dns::DnsFix>()
-                .register::<dns::DnsFixed>())
+                .register::<dns::DnsFixed>()
+                // Its domain sub-domain's: the domain understood.
+                .register::<dns_domain::DomainAnswer>())
         }
         "hosts" => {
             use devagotchi_hub::api::models::hosts;

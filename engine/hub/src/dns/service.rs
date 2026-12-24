@@ -32,6 +32,8 @@ pub struct Dns {
     base: RwLock<Option<String>>,
     /// A fix reads the records, then changes them: one at a time.
     fixing: tokio::sync::Mutex<()>,
+    /// Where domains are registered, asked of RDAP (`super::domain`).
+    rdap: super::domain::rdap::service::Rdap,
 }
 
 impl Dns {
@@ -53,6 +55,11 @@ impl Dns {
     #[cfg(test)]
     pub(crate) fn send_to(&self, base: &str) {
         *self.base.write().expect("dns base lock") = Some(base.to_string());
+    }
+
+    /// The hub's RDAP client (`super::domain::rdap`).
+    pub(crate) fn rdap(&self) -> &super::domain::rdap::service::Rdap {
+        &self.rdap
     }
 
     pub fn address(&self) -> Address {
