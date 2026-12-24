@@ -68,5 +68,6 @@ export function fieldOf(code: string): keyof PersonChoice | "invite" | undefined
   if (code === "too_young") return "age";
   if (code.startsWith("password_")) return "password";
   if (code === "invite_invalid" || code === "sign_up_closed") return "invite";
+  if (code === "invite_for_another") return "email";
   return undefined;
 }

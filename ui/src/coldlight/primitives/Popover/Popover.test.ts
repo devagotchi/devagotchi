@@ -32,6 +32,7 @@ describe("Popover", () => {
     expect(button.getAttribute("aria-controls")).toBe(panel.id);
     expect(panel.hidden).toBe(true);
     expect(button.closest("[data-align]")?.getAttribute("data-align")).toBe(meta.variants.align.default);
+    expect(button.closest("[data-side]")?.getAttribute("data-side")).toBe("below");
   });
 
   it("opens on press, named by its title, with focus moved into it", async () => {

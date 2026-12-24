@@ -64,6 +64,8 @@ describe("AppNav", () => {
     render(AppNav, { domains, session: operator, path: "/home" });
     const menu = await openMenu();
     expect(within(menu).getByText("Operator")).toBeTruthy();
+    // One account that is staff and a customer: it says it is in its own dashboard now.
+    expect(within(menu).getByText(nav.here)).toBeTruthy();
     expect(within(menu).getByRole("link", { name: /Cloud Admin/ }).getAttribute("href")).toBe("/cloud");
     expect(within(menu).getByRole("link", { name: nav.settings }).getAttribute("href")).toBe("/admin");
     expect(menuOf(operator).map((item) => item.label)).toEqual([nav.cloudAdmin.label, nav.account, nav.settings]);

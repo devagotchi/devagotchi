@@ -72,4 +72,27 @@ describe("SignUpView", () => {
     expect(fieldOf("email_taken")).toBe("email");
     expect(sendable({ kind: "form", answer: fixtures.open, invite: "" }, blankPerson())).toBe(false);
   });
+  it("shows what a person's invite gives, the team's note and the offers, and fills in its address", async () => {
+    render(SignUpView, { view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: fixtures.toGrace } });
+    expect(screen.getByText(content.inviteFor("grace@example.com"))).toBeTruthy();
+    expect(screen.getByRole("list", { name: content.receives }).textContent).toContain("The Pro plan ($12 a month)");
+    expect(screen.getByRole("list", { name: content.offers }).textContent).toContain("20% off for life");
+    expect(screen.getByText(/full access during early release/)).toBeTruthy();
+    expect((screen.getByLabelText(content.email) as HTMLInputElement).value).toBe("grace@example.com");
+  });
+
+  it("takes an invite to an account it has into that account, or asks to sign in to it first", async () => {
+    const onaccept = vi.fn();
+    const yours = { ...fixtures.toGrace, account: true, yours: true };
+    const { unmount } = render(SignUpView, { view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: yours }, onaccept });
+    expect(screen.queryByRole("button", { name: content.submit })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: content.yours.accept }));
+    expect(onaccept).toHaveBeenCalledWith(fixtures.code);
+    unmount();
+    const theirs = { ...fixtures.toGrace, account: true, yours: false };
+    render(SignUpView, { view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: theirs } });
+    expect(screen.getByText(content.signInFirst.title)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: content.yours.accept })).toBeNull();
+    expect(fieldOf("invite_for_another")).toBe("email");
+  });
 });

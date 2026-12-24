@@ -1,8 +1,8 @@
-<!-- /signup: making an account on a hosted hub (ADR 0020). The rule now (identity_sign_up_get); an invite code from the link's fragment, which no request carries and which leaves the address bar at once, or typed, checked as it is given (identity_invite_check); then the account (identity_sign_up), which signs the browser in and sends it on: to where an AI app's way back goes (`?return_to=`), else the hub's root. -->
+<!-- /signup: making an account on a hosted hub (ADR 0020). The rule now (identity_sign_up_get); an invite code from the link's fragment, which no request carries and which leaves the address bar at once, or typed, checked as it is given (identity_invite_check: what it gives, and whether its address has an account here); then the account (identity_sign_up), which signs the browser in and sends it on: to where an AI app's way back goes (`?return_to=`), else the hub's root. An invite to an address that has an account is taken into it (identity_invite_accept) by that account, signed in. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { ApiError, call } from "../../api/call.ts";
-  import { identityInviteCheck, identitySignUp, identitySignUpGet, type AgeAnswer } from "../../api/generated/identity.ts";
+  import { identityInviteAccept, identityInviteCheck, identitySignUp, identitySignUpGet, type AgeAnswer } from "../../api/generated/identity.ts";
   import SignUpView from "./SignUpView.svelte";
   import { content } from "./content.ts";
   import { inviteOf, returnOf, type PersonChoice, type SignUpView as View } from "./state.ts";
@@ -62,6 +62,20 @@
       saving = false;
     }
   }
+
+  async function accept(code: string) {
+    saving = true;
+    error = undefined;
+    try {
+      const taken = await call(identityInviteAccept, { code });
+      view = { kind: "made", waiting: false, next: taken.next };
+      window.location.assign(taken.next);
+    } catch (refused) {
+      error = asApiError(refused);
+    } finally {
+      saving = false;
+    }
+  }
 </script>
 
 <svelte:head>
@@ -69,7 +83,7 @@
 </svelte:head>
 
 <main class="page">
-  <SignUpView {view} {saving} {checking} {error} oncheck={check} onsignup={signUp} onretry={load} />
+  <SignUpView {view} {saving} {checking} {error} oncheck={check} onsignup={signUp} onaccept={accept} onretry={load} />
 </main>
 
 <style>

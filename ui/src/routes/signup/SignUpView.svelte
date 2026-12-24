@@ -1,4 +1,4 @@
-<!-- SignUpView: the sign-up page in each state (ADR 0020): the rule now, an invite code (from the link or typed, checked before the form is sent), and every field every account says: a username and an email, both signing in; a first and a last name; the password with its strength; an age attestation held to the plan the person gets. Draws only: +page.svelte calls the engine. -->
+<!-- SignUpView: the sign-up page in each state (ADR 0020): the rule now, an invite code (from the link or typed, checked before the form is sent) with what it gives (POA&M 316: what they receive, the team's note, its offers), and every field every account says: a username and an email, both signing in (an invite sent to one address fills it); a first and a last name; the password with its strength; an age attestation held to the plan the person gets. An invite to an address that has an account here is taken into it instead: accepted by that account signed in, or signed in to first. Draws only: +page.svelte calls the engine. -->
 <script lang="ts">
   import type { ApiError } from "../../api/call.ts";
   import type { AgeAnswer } from "../../api/generated/identity.ts";
@@ -12,6 +12,7 @@
   import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
   import Select from "#coldlight/primitives/Select/Select.svelte";
   import { content as t, withMin } from "./content.ts";
+  import InviteDetails from "./InviteDetails.svelte";
   import { ageOf, blankPerson, fieldOf, sendable, type PersonChoice, type SignUpView } from "./state.ts";
 
   interface Props {
@@ -21,10 +22,12 @@
     error?: ApiError;
     oncheck?: (code: string) => void;
     onsignup?: (person: PersonChoice, invite: string) => void;
+    /** Takes the invite into the account signed in. */
+    onaccept?: (invite: string) => void;
     onretry?: () => void;
   }
 
-  let { view, saving = false, checking = false, error, oncheck, onsignup, onretry }: Props = $props();
+  let { view, saving = false, checking = false, error, oncheck, onsignup, onaccept, onretry }: Props = $props();
 
   let invite = $state("");
   let person = $state<PersonChoice>(blankPerson());
@@ -36,6 +39,12 @@
       started = true;
     }
   });
+  // An invite sent to one address fills it in; the engine takes it from that address alone.
+  $effect(() => {
+    const email = view.kind === "form" ? view.check?.email : undefined;
+    if (email && person.email === "") person.email = email;
+  });
+  const taken = $derived(view.kind === "form" && view.check?.live === true && view.check.account === true);
 
   const at = $derived(error ? fieldOf(error.code) : undefined);
   const said = (field: string) => (error && at === field ? error.message : undefined);
@@ -102,11 +111,25 @@
             <Button type="button" busy={checking} disabled={!invite.trim()} onclick={() => oncheck?.(invite.trim())}>{t.check}</Button>
           </div>
           {#if view.check?.live}
-            <Notice tone="success" title={t.inviteLive}>
-              {view.check.plan_name ? t.inviteGives(view.check.plan_name) : ""}
-              {view.check.cohort ? t.inviteGrant(view.check.cohort) : ""}
+            <InviteDetails check={view.check} />
+          {/if}
+          {#if taken && view.check?.yours}
+            <Notice tone="info" title={t.yours.title}>
+              {t.yours.body}
+              {#snippet next()}
+                <Button tone="accent" emphasis="solid" busy={saving} onclick={() => onaccept?.(invite.trim())}>{t.yours.accept}</Button>
+              {/snippet}
+            </Notice>
+          {:else if taken}
+            <Notice tone="info" title={t.signInFirst.title}>
+              {t.signInFirst.body}
+              {#snippet next()}
+                <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the hub's own sign-in page -->
+                <a class="link" href={t.paths.signIn} data-sveltekit-reload>{t.signIn}</a>
+              {/snippet}
             </Notice>
           {/if}
+          {#if !taken}
           <div class="pair">
             <Field label={t.first} bind:value={person.first_name} autocomplete="given-name" required error={said("first_name")} />
             <Field label={t.last} bind:value={person.last_name} autocomplete="family-name" required />
@@ -133,17 +156,20 @@
             error={said("password")}
           />
           <Select label={t.age} options={ages} bind:value={person.age} hint={t.ageHint(age)} required error={said("age")} />
+          {/if}
           {#if error && !at}
             <Notice tone="danger" title={t.refusals[error.code] ?? t.refusedTitle} live>{error.message}</Notice>
           {/if}
-          <div class="actions">
-            <Button tone="accent" type="submit" busy={saving} disabled={!sendable(view, person)}>{t.submit}</Button>
-            <span class="muted">
-              {t.haveOne}
-              <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the hub's own sign-in page -->
-              <a class="link" href={view.answer.sign_in} data-sveltekit-reload>{t.signIn}</a>
-            </span>
-          </div>
+          {#if !taken}
+            <div class="actions">
+              <Button tone="accent" type="submit" busy={saving} disabled={!sendable(view, person)}>{t.submit}</Button>
+              <span class="muted">
+                {t.haveOne}
+                <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the hub's own sign-in page -->
+                <a class="link" href={view.answer.sign_in} data-sveltekit-reload>{t.signIn}</a>
+              </span>
+            </div>
+          {/if}
         </form>
       </Card>
     </Reveal>

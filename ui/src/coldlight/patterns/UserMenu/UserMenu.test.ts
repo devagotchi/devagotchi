@@ -64,11 +64,14 @@ describe("UserMenu", () => {
     expect(account.hasAttribute("data-sveltekit-reload")).toBe(false);
   });
 
-  it("says which view the shell is", () => {
-    const { container } = render(UserMenu, { ...words, items, view: "admin" });
+  it("says which view the shell is, by its ring and in words", async () => {
+    const { container } = render(UserMenu, { ...words, items, view: "admin", here: "In Cloud Admin" });
     expect(
       container.querySelector("[data-view]")?.getAttribute("data-view"),
     ).toBe("admin");
+    await userEvent.click(screen.getByRole("button", { name: `${words.label}, JE` }));
+    const menu = screen.getByRole("dialog", { name: words.name });
+    expect(within(menu).getByText("In Cloud Admin")).toBeTruthy();
   });
 
   it("takes initials from one or two words, never more than two letters", () => {

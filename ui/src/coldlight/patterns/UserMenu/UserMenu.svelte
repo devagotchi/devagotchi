@@ -1,6 +1,7 @@
-<!-- UserMenu: who is signed in, as an avatar at the top right that opens their menu: their account, the other view their role allows (Cloud Admin, or back to their dashboard), and signing out. Its variants are in UserMenu.variants.ts. -->
+<!-- UserMenu: who is signed in, as an avatar at the top right that opens their menu: which view they are in, in words and by the avatar's ring, their account, the other view their role allows (Cloud Admin, or back to their dashboard), and signing out. Its variants are in UserMenu.variants.ts. -->
 <script lang="ts">
   import Popover from "../../primitives/Popover/Popover.svelte";
+  import type { PopoverSide } from "../../primitives/Popover/Popover.variants.ts";
   import { initialsOf, meta, type UserMenuItem, type UserMenuView } from "./UserMenu.variants.ts";
 
   interface Props {
@@ -11,9 +12,13 @@
     items: UserMenuItem[];
     signOut?: { label: string; action: string };
     view?: UserMenuView;
+    /** Which view they are in, in words (In Cloud Admin). */
+    here?: string;
+    /** Where the menu opens: over the avatar at the foot of a side menu. */
+    side?: PopoverSide;
   }
 
-  let { name, role, label, closeLabel, items, signOut, view = meta.variants.view.default }: Props = $props();
+  let { name, role, label, closeLabel, items, signOut, view = meta.variants.view.default, here, side = "below" }: Props = $props();
 
   const initials = $derived(initialsOf(name));
   // The avatar's name holds the initials it shows, after what it opens, so a person who says what
@@ -24,11 +29,12 @@
 </script>
 
 <div class="menu" data-view={view}>
-  <Popover label={named} title={name} {closeLabel} align="end">
+  <Popover label={named} title={name} {closeLabel} align="end" {side}>
     {#snippet trigger()}
       <span class="avatar" aria-hidden="true">{initials}</span>
     {/snippet}
     <p class="role">{role}</p>
+    {#if here}<p class="here">{here}</p>{/if}
     {#if switches.length > 0}
       <ul class="list">
         {#each switches as item (item.href)}
@@ -94,6 +100,11 @@
     margin: 0 0 var(--cl-space-xs);
     color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
+  }
+
+  .here {
+    margin: 0 0 var(--cl-space-xs);
+    font: var(--cl-type-label);
   }
 
   .list {

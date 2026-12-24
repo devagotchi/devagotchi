@@ -165,6 +165,9 @@
         closeLabel={nav.close}
         items={menuOf(session)}
         signOut={{ label: nav.signOut, action: nav.paths.signOut }}
+        view="customer"
+        here={nav.here}
+        side={phone ? "below" : "above"}
       />
     {:else if session}
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the hub's own sign-in page, served by the engine -->

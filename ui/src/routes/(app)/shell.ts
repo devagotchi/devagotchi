@@ -38,6 +38,8 @@ export const nav = {
   account: "Your account",
   settings: "Hub settings",
   cloudAdmin: { label: "Cloud Admin", detail: "Run the service: customers, plans, settings" },
+  /** Which view this is, in the person's menu: their own space, as every customer has. */
+  here: "In your dashboard",
   signIn: "Sign in",
   signOut: "Sign out",
   /** A page the person's answer does not open: not theirs, or not on this hub yet. */

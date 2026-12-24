@@ -1,5 +1,6 @@
-// Every word of Cloud Admin › Sign-ups › Invites (ui.md U8). The invites and the refusals are the
-// engine's; these are the words around them. No product name.
+// Every word of Cloud Admin › Sign-ups › Invites (ui.md U8). The invites, the refusals and every
+// word an invite says to its person (what they receive, the team's note, the offers) are the
+// engine's and the site's; these are the words around them. No product name.
 
 export const content = {
   title: "Invites",
@@ -36,7 +37,37 @@ export const content = {
     cohort: "Group",
     cohortHint: "Lowercase letters, digits and dashes, such as early-adopters.",
     ends: "Offer ends (leave empty: it does not)",
+    person: "Send it to a person",
+    email: "Their email",
+    emailHint: "Leave it empty for a code anyone you give it to may use. With an address, only that person can take it, once.",
+    emailed: "It is emailed to them.",
+    handOver: "This hub sends no email yet: you hand them the link and the message.",
+    note: "A note from the team",
+    noteHint: "What they read first. It starts as the site's words; make it yours for this person.",
+    offers: "Offers",
+    offersHint: "Discounts they receive with the plan, as coupon terms; billing applies them when they pay.",
+    offerPercent: (n: number) => `Offer ${n}, percent off`,
+    offerDuration: (n: number) => `Offer ${n}, for how long`,
+    offerMonths: (n: number) => `Offer ${n}, months`,
+    durations: { once: "The first payment", repeating: "A number of months", forever: "For life" } as Record<string, string>,
+    addOffer: "Add an offer",
+    removeOffer: (n: number) => `Remove offer ${n}`,
+    preview: "Preview the message",
     submit: "Make the invite",
+    send: "Send the invite",
+  },
+  message: {
+    preview: "What it says",
+    toLabel: "To",
+    toAnyone: "Whoever you give the code",
+    subject: "Subject",
+    receives: "What they receive",
+    note: "The note",
+    offers: "Their offers",
+    whole: "The whole message",
+    emailed: (email: string) => `Emailed to ${email}.`,
+    handOver: "Hand them this message: it carries their link, which works once.",
+    emailFailed: "The email was not sent: hand them this message instead.",
   },
   made: {
     title: "Invite made",
@@ -50,7 +81,15 @@ export const content = {
   list: {
     caption: "Every invite, newest first",
     empty: { title: "No invites yet", body: "Make one above, then send its link to the person." },
-    columns: { invite: "Invite", state: "State", uses: "Used", expires: "Expires", gives: "Gives", by: "Who used it", actions: "Actions" },
+    columns: { invite: "Invite", state: "State", sent: "Sent", uses: "Used", expires: "Expires", gives: "Gives", by: "Who took it", actions: "Actions" },
+    sent: { email: "Emailed", link: "Link handed over" } as Record<string, string>,
+    notSent: "A code",
+    opened: (at: string) => `opened ${at}`,
+    notOpened: "not opened yet",
+    took: (plan: string) => `on ${plan}`,
+    ownSpace: "their own space, the hub's",
+    spaceMade: (at: string) => `space made ${at}`,
+    waiting: "waiting to be let in",
     states: { live: "Live", used_up: "Used up", expired: "Expired", revoked: "Revoked" } as Record<string, string>,
     uses: (uses: number, max: number | null) => (max === null ? `${uses}, no limit` : `${uses} of ${max}`),
     ending: (hint: string) => `…${hint}`,
@@ -68,4 +107,6 @@ export const content = {
     unknown_plan: "That plan is not offered",
     unknown_invite: "That invite is not live",
   } as Record<string, string>,
+  /** Unix seconds, as the engine keeps them. */
+  time: (secs: number) => new Date(secs * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC",
 };

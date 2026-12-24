@@ -17,6 +17,7 @@
     role: "Operator",
     label: "Your menu",
     closeLabel: "Close",
+    here: "In your dashboard",
     items: [
       { label: "Cloud Admin", href: "/cloud", switch: true, detail: "Run the service: customers, plans, settings" },
       { label: "Your account", href: "/account" },
@@ -33,6 +34,7 @@
     label: "Your menu",
     closeLabel: "Close",
     view: "admin",
+    here: "In Cloud Admin",
     items: [
       { label: "Back to my dashboard", href: "/home", switch: true, detail: "Your machines, AI apps and activity" },
       { label: "Your account", href: "/account" },

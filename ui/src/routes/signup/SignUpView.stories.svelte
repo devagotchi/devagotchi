@@ -35,3 +35,13 @@
 <Story name="Made" args={{ view: { kind: "made", waiting: false, next: "/" } }} />
 
 <Story name="Nobody signs up here" args={{ view: { kind: "none", answer: fixtures.none } }} />
+
+<Story name="An invite to a person" args={{ view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: fixtures.toGrace } }} />
+
+<Story name="An invite for your own account" args={{ view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: { ...fixtures.toGrace, account: true, yours: true } } }} />
+
+<Story name="An invite for an account to sign in to" args={{ view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: { ...fixtures.toGrace, account: true, yours: false } } }} />
+
+<Story name="Accepting" args={{ view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: { ...fixtures.toGrace, account: true, yours: true } }, saving: true }} />
+
+<Story name="An invite sent to another address" args={{ view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: fixtures.toGrace }, error: fixtures.forAnother }} />

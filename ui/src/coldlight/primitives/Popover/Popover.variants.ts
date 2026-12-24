@@ -16,6 +16,14 @@ export const meta = {
         end: "Its end edge: for a button at the end of a line, so the panel stays on the screen.",
       },
     },
+    side: {
+      description: "Which side of the button the panel opens on, so it stays on the screen.",
+      default: "below",
+      values: {
+        below: "Under the button: the usual, for a button near the top of the screen.",
+        above: "Over the button: for a button at the foot of the screen or of a side menu.",
+      },
+    },
   },
   props: [
     { name: "label", type: "string", required: true, description: "The button's words: what opening it shows (What it can never do)." },
@@ -25,6 +33,7 @@ export const meta = {
     { name: "trigger", type: "Snippet", description: "What the button shows in place of its words (an avatar); the words become its accessible name." },
     { name: "open", type: "boolean", description: "Whether the panel is showing. Bindable." },
     { name: "align", type: "'start' | 'end'", description: "See the align variants." },
+    { name: "side", type: "'below' | 'above'", description: "See the side variants." },
   ],
   a11y:
     "The button says whether the panel is open (aria-expanded) and which panel it opens (aria-controls). Opening moves focus into the panel, a non-modal dialog named by its title; Escape and the close button close it and put focus back on the button. A press outside it closes it, and so does moving focus out of it. The button and the close button are at least 48 dp.",
@@ -33,3 +42,4 @@ export const meta = {
 } as const satisfies ComponentMeta;
 
 export type PopoverAlign = keyof typeof meta.variants.align.values;
+export type PopoverSide = keyof typeof meta.variants.side.values;

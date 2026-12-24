@@ -25,6 +25,19 @@ export const content = {
   inviteGives: (plan: string) => `It puts you on the ${plan} plan.`,
   inviteGrant: (cohort: string) => `It comes with an early-adopter offer (${cohort}).`,
   inviteDead: "That invite is not one this hub made, or it was used up, expired or revoked.",
+  inviteFor: (email: string) => `For ${email}.`,
+  receives: "What you receive",
+  offers: "Your offers",
+  /** An invite to an address that has an account here: taken into that account. */
+  yours: {
+    title: "This invite is for your account",
+    body: "Accept it and its plan and offers go to your own space.",
+    accept: "Accept into my account",
+  },
+  signInFirst: {
+    title: "This invite is for an account you have here",
+    body: "Sign in to that account, then open the invite's link again to accept it.",
+  },
   check: "Check the code",
   first: "First name",
   last: "Last name",
@@ -69,6 +82,8 @@ export const content = {
     password_weak: "Choose a harder password",
     sign_up_closed: "Sign-ups are by invite only",
     invite_invalid: "That invite does not work",
+    invite_for_another: "This invite was sent to another address",
+    sign_in_required: "Sign in first",
   } as Record<string, string>,
   paths: { signIn: "/auth/login" },
 };

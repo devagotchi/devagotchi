@@ -29,6 +29,16 @@
   {/each}
 </Story>
 
+<Story name="Open above its button" asChild>
+  <div class="row foot">
+    <Popover label="What it can never do" title="Whatever its switches say" closeLabel="Close" side="above" open>
+      <ul class="lines">
+        {#each never as line (line)}<li>{line}</li>{/each}
+      </ul>
+    </Popover>
+  </div>
+</Story>
+
 <Story name="Open" asChild>
   <div class="row">
     <Popover label="What it can never do" title="Whatever its switches say" closeLabel="Close" open>
@@ -47,6 +57,11 @@
 
   .row[data-align="end"] {
     justify-content: flex-end;
+  }
+
+  /* A button at the foot: room above it for the panel. */
+  .foot {
+    padding-block: calc(var(--cl-space-3xl) * 4) 0;
   }
 
   .lines {

@@ -10,6 +10,8 @@ export const cloud = {
   close: "Close",
   signOut: "Sign out",
   back: { label: "Back to my dashboard", detail: "Your machines, AI apps and activity" },
+  /** Which view this is, in the person's menu. */
+  here: "In Cloud Admin",
   account: "Your account",
   role: (operator: boolean) => (operator ? "Operator" : "Staff"),
   staffOnly: {

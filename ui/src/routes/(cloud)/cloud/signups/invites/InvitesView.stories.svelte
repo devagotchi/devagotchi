@@ -26,3 +26,15 @@
 <Story name="Refused change" args={{ view: { kind: "shown", invites: fixtures.some, error: fixtures.invalid } }} />
 
 <Story name="Staff who only see" args={{ view: { kind: "shown", invites: readOnly } }} />
+
+<Story name="Without mail" args={{ view: { kind: "shown", invites: fixtures.noMail } }} />
+
+<Story name="Previewing" args={{ view: { kind: "shown", invites: fixtures.empty, busy: "preview" } }} />
+
+<Story name="Preview of an invite to a person" args={{ view: { kind: "shown", invites: fixtures.empty, preview: fixtures.message } }} />
+
+<Story name="Sent by email" args={{ view: { kind: "shown", invites: fixtures.some, made: fixtures.emailed } }} />
+
+<Story name="Message to hand over" args={{ view: { kind: "shown", invites: fixtures.noMail, made: fixtures.handOver } }} />
+
+<Story name="Email refused" args={{ view: { kind: "shown", invites: fixtures.some, made: fixtures.emailFailed } }} />

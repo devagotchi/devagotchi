@@ -2,7 +2,7 @@
 <script lang="ts">
   import { tick, type Snippet } from "svelte";
   import Button from "../Button/Button.svelte";
-  import { meta, type PopoverAlign } from "./Popover.variants.ts";
+  import { meta, type PopoverAlign, type PopoverSide } from "./Popover.variants.ts";
 
   interface Props {
     label: string;
@@ -13,9 +13,19 @@
     trigger?: Snippet;
     open?: boolean;
     align?: PopoverAlign;
+    side?: PopoverSide;
   }
 
-  let { label, title, closeLabel, children, trigger, open = $bindable(false), align = meta.variants.align.default }: Props = $props();
+  let {
+    label,
+    title,
+    closeLabel,
+    children,
+    trigger,
+    open = $bindable(false),
+    align = meta.variants.align.default,
+    side = meta.variants.side.default,
+  }: Props = $props();
 
   const id = $props.id();
   const triggerId = `${id}-trigger`;
@@ -70,7 +80,7 @@
 
 <svelte:window {onkeydown} {onpointerdown} />
 
-<div bind:this={root} class="popover" data-align={align}>
+<div bind:this={root} class="popover" data-align={align} data-side={side}>
   <Button
     id={triggerId}
     aria-expanded={open}
@@ -104,16 +114,24 @@
 
   .panel {
     position: absolute;
-    inset-block-start: 100%;
     z-index: var(--cl-layer-overlay);
     inline-size: max-content;
     max-inline-size: var(--cl-size-popover);
-    margin-block-start: var(--cl-space-3xs);
     border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-l);
     background: var(--cl-color-bg-surface);
     color: var(--cl-color-fg-default);
     box-shadow: var(--cl-elevation-overlay);
+  }
+
+  .popover[data-side="below"] .panel {
+    inset-block-start: 100%;
+    margin-block-start: var(--cl-space-3xs);
+  }
+
+  .popover[data-side="above"] .panel {
+    inset-block-end: 100%;
+    margin-block-end: var(--cl-space-3xs);
   }
 
   .popover[data-align="start"] .panel {

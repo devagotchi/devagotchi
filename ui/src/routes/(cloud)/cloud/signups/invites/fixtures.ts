@@ -2,7 +2,7 @@
 // stories and the tests.
 
 import { ApiError } from "../../../../../api/call.ts";
-import type { InviteRow, InvitesAnswer } from "../../../../../api/generated/tenancy.ts";
+import type { InviteMade, InviteMessage, InviteOffer, InviteRow, InvitesAnswer } from "../../../../../api/generated/tenancy.ts";
 
 const NOW = 1_800_000_000;
 const row = (extra: Partial<InviteRow>): InviteRow => ({
@@ -30,8 +30,47 @@ const plans = [
   { id: "pro", name: "Pro", default: false },
 ];
 
+/** The site's note a new invite starts with. */
+const note = "If you choose to accept this early access, you will receive full access during early release and testing.";
+
+/** What an invite to Grace says, as the engine wrote it. */
+const message: InviteMessage = {
+  to: "grace@example.com",
+  subject: "You are invited to the service",
+  receives: ["The Pro plan ($12 a month)", "Every machine you run", "Approvals on your phone", "Free for early-adopters until 2027-03-31"],
+  note,
+  offers: ["50% off for your first 3 months", "20% off for life"],
+  body: `You are invited to the service.\n\n${note}\n\nWhat you receive:\n- The Pro plan ($12 a month)\n\nYour offers:\n- 50% off for your first 3 months\n- 20% off for life\n\nAccept it within 14 days with this link; it works once:\nhttps://x.test/signup#invite=9QKD-2M7X-HT4R-WB3C\n\nThe service team\n`,
+};
+
+/** 50% off for three months, then 20% off for life, as the engine labels them. */
+const offers: InviteOffer[] = [
+  { percent_off: 50, duration: "repeating", months: 3, label: "50% off for your first 3 months" },
+  { percent_off: 20, duration: "forever", months: null, label: "20% off for life" },
+];
+
+/** Grace's invite, sent to her and opened. */
+const toGrace = row({
+  id: "inv_defghijklmnopqrs",
+  label: "Grace",
+  hint: "WB3C",
+  plan: "pro",
+  plan_name: "Pro",
+  basis: "comped",
+  cohort: "early-adopters",
+  email: "grace@example.com",
+  note,
+  offers,
+  sent_via: "email",
+  sent_at: NOW,
+  opened_at: NOW + 300,
+});
+
 export const fixtures = {
-  empty: { can_change: true, sign_up: "closed", invites: [], plans } satisfies InvitesAnswer,
+  note,
+  message,
+  empty: { can_change: true, sign_up: "closed", invites: [], plans, note, mail: true } satisfies InvitesAnswer,
+  noMail: { can_change: true, sign_up: "closed", invites: [], plans, note, mail: false } satisfies InvitesAnswer,
   some: {
     can_change: true,
     sign_up: "closed",
@@ -55,8 +94,56 @@ export const fixtures = {
         ],
       }),
       row({ id: "inv_cdefghijklmnopqr", label: "Old", hint: "9HTR", state: "revoked", revoked_at: NOW + 10 }),
+      toGrace,
+      row({
+        ...toGrace,
+        id: "inv_efghijklmnopqrst",
+        label: "Ada, myself",
+        hint: "K7PQ",
+        state: "used_up",
+        uses: 1,
+        email: "ada@example.com",
+        used_by: [
+          {
+            username: "ada",
+            tenant: "t-home",
+            used_at: NOW + 900,
+            made: {
+              account: "acct_ada",
+              space_made_at: NOW - 86_400,
+              home: true,
+              admitted: true,
+              plan: "pro",
+              plan_name: "Pro",
+              basis: "comped",
+              cohort: "early-adopters",
+              ends_at: null,
+              offers,
+            },
+          },
+        ],
+      }),
     ],
+    note,
+    mail: true,
   } satisfies InvitesAnswer,
+  /** Grace's invite, just made and emailed. */
+  emailed: { invite: toGrace, code: "9QKD-2M7X-HT4R-WB3C", link: "https://x.test/signup#invite=9QKD-2M7X-HT4R-WB3C", message } satisfies InviteMade,
+  /** The same, on a hub that sends no mail: its message to hand over. */
+  handOver: {
+    invite: { ...toGrace, sent_via: "link" },
+    code: "9QKD-2M7X-HT4R-WB3C",
+    link: "https://x.test/signup#invite=9QKD-2M7X-HT4R-WB3C",
+    message,
+  } satisfies InviteMade,
+  /** The same, its email refused by the mail server. */
+  emailFailed: {
+    invite: { ...toGrace, sent_via: "link" },
+    code: "9QKD-2M7X-HT4R-WB3C",
+    link: "https://x.test/signup#invite=9QKD-2M7X-HT4R-WB3C",
+    message,
+    email_error: "mailbox_refused: 550 no such user",
+  } satisfies InviteMade,
   madeCode: "9QKD-2M7X-HT4R-WB3C",
   invalid: new ApiError("invalid_invite", "an invite stays live 1 to 365 days", "/cloud/signups/invites", 400),
   store: new ApiError("issuer_unavailable", "The hub could not reach its store.", "Try again in a moment.", 503),

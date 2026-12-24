@@ -16,7 +16,7 @@ export const meta = {
   name: "UserMenu",
   level: "pattern",
   summary:
-    "Who is signed in, as an avatar at the top right that opens their menu: their account, the other view their role allows (Cloud Admin, or back to their dashboard), and signing out.",
+    "Who is signed in, as an avatar at the top right that opens their menu: which view they are in, their account, the other view their role allows (Cloud Admin, or back to their dashboard), and signing out.",
   use: "Once, at the end of an app shell's top bar, for whoever is signed in.",
   avoid:
     "Navigation within a view (use the view's own menu or tabs), or anyone signed out (show a Sign in link).",
@@ -72,6 +72,17 @@ export const meta = {
       name: "view",
       type: "'customer' | 'admin'",
       description: "See the view variants.",
+    },
+    {
+      name: "side",
+      type: "'below' | 'above'",
+      description: "Where the menu opens: above the avatar at the foot of a side menu, so it stays on the screen.",
+    },
+    {
+      name: "here",
+      type: "string",
+      description:
+        "Which view they are in, in words, under their role (In your dashboard, In Cloud Admin): the ring says it too, and colour is never the only sign.",
     },
   ],
   a11y: "A Popover: the avatar is a button named by its label that says whether the menu is open; the menu is a non-modal dialog titled by the person's name, closed with Escape. Its places are plain links, and signing out is a form's button, so it works without script.",
