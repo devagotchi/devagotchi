@@ -39,8 +39,8 @@ use lettre::transport::smtp::extension::ClientId;
 
 pub mod model;
 
+pub use model::Server;
 use model::describe;
-pub use model::{Server, certificate_of};
 
 use devagotchi_providers::Tls;
 

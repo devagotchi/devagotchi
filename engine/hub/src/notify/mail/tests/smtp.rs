@@ -13,7 +13,8 @@ use devagotchi_providers::{Kind, Tls, find};
 use super::conformance::message;
 use super::stand_in::smtp::{self, Refusals, Security, Stub};
 use crate::notify::mail::model::{Failure, Sender};
-use crate::notify::mail::smtp::{Server, certificate_of, open};
+use crate::notify::mail::smtp::model::certificate_of;
+use crate::notify::mail::smtp::{Server, open};
 
 fn server(stub: &Stub, tls: Tls, user: Option<&str>, trusted: bool) -> Server {
     Server {
