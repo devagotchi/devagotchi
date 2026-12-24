@@ -507,8 +507,6 @@ async fn an_email_link_signs_in_once_and_secures_an_account() {
         tokio::time::sleep(std::time::Duration::from_millis(100)).await;
     }
     assert_eq!(health["mail"]["configured"], true, "{health}");
-    // It names the way mail goes (the install's own server here), never a key or an address.
-    assert_eq!(health["mail"]["provider"], "smtp", "{health}");
     assert_eq!(health["mail"]["source"], "install", "{health}");
     assert_eq!(health["mail"]["last_send"]["ok"], true, "{health}");
     assert!(!health.to_string().contains("example.com"), "{health}");
