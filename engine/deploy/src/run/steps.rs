@@ -167,7 +167,11 @@ impl Run {
         entry.started_at = Some(now);
         entry.ended_at = None;
         entry.commands = commands.iter().cloned().map(CommandRun::new).collect();
-        let verb = if checking { "Checks" } else { "Runs" };
+        let verb = match (checking, actor) {
+            (true, _) => "Checks",
+            (false, Actor::Operator) => "Pressed Run it: runs",
+            (false, Actor::Ai | Actor::Engine) => "Runs",
+        };
         self.event(
             now,
             actor,

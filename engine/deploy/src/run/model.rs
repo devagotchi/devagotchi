@@ -279,6 +279,9 @@ pub struct RunView {
     pub record: String,
     /// Where the plan came from: the one this build carries, or a file named for a test.
     pub plan_source: String,
+    /// The SSH configuration file every command reads (`ssh -F`), when one was named for a test.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ssh_config: Option<String>,
     #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
     pub started_at: u64,
     #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]

@@ -60,6 +60,7 @@ fn credentials_in_headers_urls_and_pairs_lose_their_value_but_keep_their_name() 
 fn the_claim_link_and_ordinary_output_are_kept_as_they_are() {
     let line = "claim_url=https://hub.example.com/claim#k7Qm2xP9dR4tW8zB";
     assert_eq!(scrub(line, &[]), line);
-    let ordinary = "x86_64\nubuntu 24.04\ndocker compose up -d --password-stdin";
+    let ordinary =
+        "x86_64\nubuntu 24.04\ndocker compose up -d --password-stdin\nssh_password_auth=no";
     assert_eq!(scrub(ordinary, &[]), ordinary);
 }

@@ -33,8 +33,10 @@ pub struct BrokerRunner {
 impl Runner for BrokerRunner {
     fn run(&self, run: String, step: String, commands: Vec<Command>, upload: Option<Upload>) {
         let Some(desk) = self.desk.upgrade() else {
+            tracing::error!(target: "deploy", run, step, "the desk is gone: the step's commands are not run");
             return;
         };
+        tracing::info!(target: "deploy", run, step, commands = commands.len(), "running a step's commands");
         tokio::spawn(execute(
             desk,
             self.socket.clone(),
@@ -77,7 +79,9 @@ pub async fn execute(
         }
     }
     for (n, command) in commands.into_iter().enumerate() {
+        tracing::info!(target: "deploy", run, step, n, label = command.label.as_str(), "starting a command");
         let ended = one(&desk, &socket, &caller, &run, &step, n, command).await;
+        tracing::info!(target: "deploy", run, step, n, ended = ?ended, "a command ended");
         let ok = ended == Ended::Exited(0);
         let _ = desk
             .change(&run, |r| r.command_ended(&step, n, ended, now()))

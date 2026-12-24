@@ -24,7 +24,7 @@ pub const SSH_OPTIONS: [&str; 6] = [
 
 /// An SSH configuration file every `ssh` and `scp` reads instead of the user's own (`-F`), when
 /// the entry point names one (`DEVAGOTCHI_DEPLOY_SSH_CONFIG`, for a test's own keys and known
-/// hosts). Set once, before the first run; every command shows it.
+/// hosts). Set once, before the first run; the view says it beside the commands.
 static SSH_CONFIG: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
 /// Use `path` as the SSH configuration of every command from now on.
@@ -42,12 +42,9 @@ fn ssh_options() -> Vec<String> {
     options
 }
 
-/// The configuration file as a command line shows it, when one is named.
-fn shown_config() -> String {
-    SSH_CONFIG
-        .get()
-        .map(|path| format!("-F {} ", quote(path)))
-        .unwrap_or_default()
+/// The SSH configuration file every command reads, when one is named: the view says it once.
+pub fn ssh_config() -> Option<&'static str> {
+    SSH_CONFIG.get().map(String::as_str)
 }
 
 /// Where an upload goes on the server: a folder of its own per attempt, so a step run again
@@ -208,13 +205,7 @@ pub fn ssh(target: &Target<'_>, label: &str, remote: &str) -> Command {
     Command {
         label: label.to_string(),
         program: "ssh".to_string(),
-        shown: format!(
-            "ssh {}{}@{} {}",
-            shown_config(),
-            target.user,
-            target.server,
-            quote(remote)
-        ),
+        shown: format!("ssh {}@{} {}", target.user, target.server, quote(remote)),
         args,
     }
 }
@@ -357,8 +348,7 @@ pub fn commands(
             label: format!("Copy {folder} to the server"),
             program: "scp".to_string(),
             shown: format!(
-                "scp {}-r {} {}@{}:{}",
-                shown_config(),
+                "scp -r {} {}@{}:{}",
                 quote(&local.display().to_string()),
                 target.user,
                 target.server,

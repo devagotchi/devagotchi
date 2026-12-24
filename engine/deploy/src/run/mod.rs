@@ -250,7 +250,8 @@ impl Run {
 
     /// Skip what the edition rules out, and mark the step the run is at.
     fn settle(&mut self, now: u64) {
-        while let Some(at) = self.current() {
+        // Every step the answers rule out, at once, so the view never shows one as still to come.
+        for at in 0..self.steps.len() {
             let decided = plan::when(self.plan.steps[at].when.as_deref(), &self.inputs);
             if decided == When::DoesNot && self.steps[at].state == StepState::Waiting {
                 self.steps[at].state = StepState::Skipped;
@@ -262,8 +263,9 @@ impl Run {
                     Some(&id),
                     format!("Skipped \"{title}\": not for this edition"),
                 );
-                continue;
             }
+        }
+        if let Some(at) = self.current() {
             if self.steps[at].state == StepState::Waiting && self.state == RunState::Running {
                 self.steps[at].state = match self.plan.steps[at].kind {
                     StepKind::Operator => StepState::AwaitingOperator,
@@ -271,7 +273,6 @@ impl Run {
                 };
                 self.milestone += 1;
             }
-            break;
         }
         self.work_out_inputs();
     }
@@ -426,6 +427,7 @@ impl Run {
             events: self.events.clone(),
             record: self.record.clone(),
             plan_source: self.plan_source.clone(),
+            ssh_config: plan::command::ssh_config().map(str::to_string),
             started_at: self.started_at,
             updated_at: self.updated_at,
             seq: self.seq,

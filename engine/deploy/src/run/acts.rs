@@ -317,7 +317,6 @@ impl Run {
                     return Err(not_now("That step has nothing to run now."));
                 }
                 let id = self.steps[i].id.clone();
-                let title = self.plan.steps[i].title.clone();
                 // The press is the operator's yes to this step; it stands only if the step runs.
                 let was = self.steps[i].approved;
                 self.steps[i].approved = true;
@@ -332,12 +331,6 @@ impl Run {
                         return Err(refusal);
                     }
                 }
-                self.event(
-                    now,
-                    Actor::Operator,
-                    step,
-                    format!("Pressed Run it on \"{title}\" ({from})"),
-                );
             }
             Act::Confirm | Act::Change => {
                 let i = index(self)?;

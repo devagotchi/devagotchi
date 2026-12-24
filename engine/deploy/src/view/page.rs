@@ -302,19 +302,17 @@ async fn act(
             ),
         );
     }
-    let acted = shared
+    // Through the desk's own act, so a step the operator runs is handed to the machine engine.
+    match shared
         .desk
-        .change(&run, |r| {
-            r.act(body.action, body.step.as_deref(), FROM, now())
-        })
-        .await;
-    match acted {
-        Ok(Ok(_)) => match shared.desk.view(&run).await {
-            Ok(view) => Json(view).into_response(),
-            Err(refusal) => refused(StatusCode::NOT_FOUND, refusal),
-        },
-        Ok(Err(refusal)) => refused(StatusCode::CONFLICT, refusal),
-        Err(refusal) => refused(StatusCode::NOT_FOUND, refusal),
+        .act(&run, body.action, body.step.as_deref(), FROM)
+        .await
+    {
+        Ok(view) => Json(view).into_response(),
+        Err(refusal) if refusal.code == "deploy_run_unknown" => {
+            refused(StatusCode::NOT_FOUND, refusal)
+        }
+        Err(refusal) => refused(StatusCode::CONFLICT, refusal),
     }
 }
 

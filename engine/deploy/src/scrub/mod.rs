@@ -54,6 +54,13 @@ static PAIR: LazyLock<Regex> = LazyLock::new(|| {
     .expect("compiles")
 });
 
+/// Words a pair named like a secret holds when it says a fact, not a secret
+/// (`ssh_password_auth=no`): kept.
+const PLAIN: &[&str] = &[
+    "yes", "no", "true", "false", "on", "off", "unknown", "none", "null", "set", "unset",
+    "enabled", "disabled", "required", "optional",
+];
+
 /// `text` with every secret taken out: each of `known` (values the run holds as secret, at least 6
 /// characters so a short word is not erased everywhere), then every shape above.
 pub fn scrub(text: &str, known: &[String]) -> String {
@@ -75,7 +82,7 @@ pub fn scrub(text: &str, known: &[String]) -> String {
         })
         .into_owned();
     PAIR.replace_all(&out, |caps: &regex::Captures<'_>| {
-        if caps[3] == *REMOVED {
+        if caps[3] == *REMOVED || PLAIN.contains(&caps[3].to_ascii_lowercase().as_str()) {
             caps[0].to_string()
         } else {
             format!("{}{}{REMOVED}", &caps[1], &caps[2])

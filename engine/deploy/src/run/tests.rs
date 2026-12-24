@@ -397,3 +397,56 @@ fn the_acts_a_step_lists_are_the_ones_the_run_takes_and_no_others() {
         "and takes none"
     );
 }
+
+/// A runner that only says what it was asked to run.
+struct Recorder(std::sync::Mutex<Vec<(String, usize)>>);
+
+impl super::desk::Runner for Recorder {
+    fn run(
+        &self,
+        _run: String,
+        step: String,
+        commands: Vec<crate::plan::command::Command>,
+        _upload: Option<super::desk::Upload>,
+    ) {
+        self.0.lock().unwrap().push((step, commands.len()));
+    }
+}
+
+#[tokio::test]
+async fn the_operators_run_it_on_the_page_hands_the_steps_commands_to_the_runner() {
+    let dir = tempfile::tempdir().unwrap();
+    let desk = super::desk::Desk::new(
+        dir.path(),
+        Plan::read(PLAN),
+        "test",
+        Arc::new(ProviderCatalog),
+    );
+    let recorder = Arc::new(Recorder(std::sync::Mutex::new(Vec::new())));
+    desk.set_runner(recorder.clone());
+    let driver = run().driver.clone();
+    let id = desk.start(driver).await.unwrap().run;
+    desk.change(&id, |r| r.report(&report("ask", Outcome::Done, ANSWERS), 2))
+        .await
+        .unwrap()
+        .unwrap();
+    desk.act(&id, Act::Confirm, Some("ask"), "page")
+        .await
+        .unwrap();
+    desk.act(&id, Act::ApprovePlan, None, "page").await.unwrap();
+    // The AI asks to run the step shown first; it waits for the operator.
+    let begun = desk
+        .change(&id, |r| r.begin("install", 4))
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(matches!(begun, Begun::AwaitingApproval));
+    assert!(recorder.0.lock().unwrap().is_empty());
+    let view = desk
+        .act(&id, Act::Run, Some("install"), "page")
+        .await
+        .unwrap();
+    assert_eq!(*recorder.0.lock().unwrap(), [("install".to_string(), 1)]);
+    let install = view.steps.iter().find(|s| s.id == "install").unwrap();
+    assert_eq!(install.state, StepState::Running);
+}

@@ -240,3 +240,98 @@ async fn the_record_holds_every_event_the_page_showed() {
     let shown: Vec<u64> = view.events.iter().map(|e| e.seq).collect();
     assert_eq!(recorded, shown);
 }
+
+/// A runner that only counts what it is asked to run.
+struct Counter(std::sync::atomic::AtomicUsize);
+
+impl crate::run::desk::Runner for Counter {
+    fn run(
+        &self,
+        _run: String,
+        _step: String,
+        commands: Vec<crate::plan::command::Command>,
+        _upload: Option<crate::run::desk::Upload>,
+    ) {
+        self.0
+            .fetch_add(commands.len(), std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
+#[tokio::test]
+async fn run_it_on_the_page_hands_the_step_to_the_machine_engine() {
+    let dir = tempfile::tempdir().unwrap();
+    let plan = r#"{"schema": "devagotchi.setup/v1", "inputs": [],
+      "steps": [{"id": "here", "kind": "ai", "title": "Here", "where": "here", "run": "true", "show_first": true}]}"#;
+    let desk = Arc::new(Desk::new(
+        dir.path(),
+        Plan::read(plan),
+        "test",
+        Arc::new(ProviderCatalog),
+    ));
+    let counter = Arc::new(Counter(std::sync::atomic::AtomicUsize::new(0)));
+    desk.set_runner(counter.clone());
+    let driver = Driver {
+        client: "test-client".to_string(),
+        client_title: None,
+        client_version: "1".to_string(),
+        model: None,
+        renders_views: false,
+        seen_at: 0,
+    };
+    let run = desk.start(driver).await.unwrap().run;
+    let page = Page::open(desk.clone()).await.unwrap();
+    let port = port(&page);
+    let link = page.link(&run).unwrap();
+    let (_, head, _) = http(
+        port,
+        &get(
+            port,
+            link.strip_prefix(&page.origin).unwrap(),
+            &format!("127.0.0.1:{port}"),
+            None,
+        ),
+    )
+    .await;
+    let session = head
+        .split_once(&format!("{COOKIE}="))
+        .unwrap()
+        .1
+        .split(';')
+        .next()
+        .unwrap()
+        .to_string();
+    let act = format!("/deploy/{run}/act");
+    let (status, _, _) = http(
+        port,
+        &post(
+            port,
+            &act,
+            &session,
+            Some(&page.origin),
+            r#"{"action": "approve_plan"}"#,
+        ),
+    )
+    .await;
+    assert_eq!(status, 200);
+    desk.change(&run, |r| r.begin("here", 3))
+        .await
+        .unwrap()
+        .unwrap();
+    let (status, _, answer) = http(
+        port,
+        &post(
+            port,
+            &act,
+            &session,
+            Some(&page.origin),
+            r#"{"action": "run", "step": "here"}"#,
+        ),
+    )
+    .await;
+    assert_eq!(status, 200, "{answer}");
+    assert_eq!(
+        counter.0.load(std::sync::atomic::Ordering::SeqCst),
+        1,
+        "the step's command went to the runner"
+    );
+}
