@@ -171,7 +171,7 @@ Hosts: the service's own names, held in one list, and the paths that are the bou
 
 Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/engine/patterns/layout.md`).
 
-- Files: `accounts/`, `answer/`, `apps/`, `auth.rs`, `bearer.rs`, `cli/`, `connect/`, `consent/`, `http.rs`, `mod.rs`, `model.rs`, `names/`, `nomen/`, `onboarding/`, `preferences/`, `profile/`, `sealed.rs`, `security/`, `service.rs`, `tests/`, `web/`
+- Files: `accounts/`, `answer/`, `apps/`, `auth.rs`, `bearer.rs`, `cli/`, `connect/`, `consent/`, `http.rs`, `id_token/`, `mod.rs`, `model.rs`, `names/`, `nomen/`, `onboarding/`, `preferences/`, `profile/`, `sealed.rs`, `security/`, `service.rs`, `tests/`, `web/`
 - Endpoints: `identity_app_end`, `identity_app_scopes_set`, `identity_apps_list`, `identity_builtin_get`, `identity_claim`, `identity_claim_get`, `identity_claim_mail`, `identity_consent_get`, `identity_invite_check`, `identity_master_make`, `identity_move_guest_confirm`, `identity_move_guest_preview`, `identity_password_change`, `identity_password_reset`, `identity_password_reset_ask`, `identity_password_reset_get`, `identity_profile_get`, `identity_profile_set`, `identity_propagation_get`, `identity_propagation_set`, `identity_security_get`, `identity_session_end`, `identity_session_get`, `identity_sessions_end_others`, `identity_sign_up`, `identity_sign_up_get`, `identity_username_check`
 - MCP tools: none
 - Tables named: `auth_account_starts`, `auth_accounts`, `auth_agent_oauth_bindings`, `auth_agents`, `auth_api_keys`, `auth_claim_codes`, `auth_email_links`, `auth_email_sends`, `auth_identities`, `auth_links`, `auth_nomen_sign_ins`, `auth_passkeys`, `auth_passwords`, `auth_preferences`, `auth_propagation`, `auth_role_links`, `auth_sessions`, `auth_sign_in_settings`, `auth_web_sessions`, `authz_grants`, `authz_roles`, `board_context_receipts`, `board_deps`, `board_events`, `board_fence`, `board_imports`, `board_issue_deliveries`, `board_issues`, `board_metadata`, `board_notes`, `board_outbox`, `board_projects`, `board_settings`, `board_sources`, `board_tickets`, `board_workflow_bindings`, `board_workflows`, `hub_secrets`, `hub_spent_challenges`, `machine_devices`, `machine_enroll_codes`, `oauth_clients`, `oauth_codes`, `oauth_devices`, `oauth_tokens`, `org_members`, `push_subscriptions`, `store_request_receipts`, `tenancy_access`, `tenancy_clients`, `tenancy_events`, `tenancy_offers`, `tenancy_tenants`, `tenancy_workflows`
@@ -351,7 +351,7 @@ The hub's typed API: every domain's endpoints, gathered in one list.
 
 `devagotchi hub serve`: the running hub.
 
-- Files: `http.rs`, `mod.rs`, `tests.rs`
+- Files: `cli.rs`, `http.rs`, `mod.rs`, `service.rs`, `tests.rs`
 - Endpoints: none
 - MCP tools: none
 - Tables named: none
