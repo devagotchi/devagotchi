@@ -39,8 +39,9 @@ impl Store {
         // The migrations run on a connection of their own, as the login role (it may make
         // schemas and roles), with the schema the store began in first on the path: the
         // migration record stays where it always was, and 0007 moves the tables into
-        // `devagotchi`.
-        {
+        // `devagotchi`. Then, on the same connection, the extensions the database keeps (added
+        // where the server offers them) and how far each history has taken it.
+        let (extensions, histories) = {
             let mut admin = sqlx::AnyConnection::connect(url)
                 .await
                 .map_err(store_error)?;
@@ -58,18 +59,31 @@ impl Store {
                 )))
                 .await
                 .map_err(store_error)?;
-            for migrator in migrations
+            let all: Vec<&Migrator> = migrations
                 .iter()
                 .copied()
                 .chain(std::iter::once(&receipts::MIGRATIONS))
-            {
+                .collect();
+            for migrator in &all {
                 migrator
                     .run(&mut admin)
                     .await
                     .map_err(|error| BridgeError::new("account_store", error.to_string()))?;
             }
+            let extensions = extensions::ensure(&mut admin, &extensions::WANTED)
+                .await
+                .map_err(store_error)?;
+            let mut histories = Vec::with_capacity(all.len());
+            for migrator in &all {
+                histories.push(
+                    extensions::applied(&mut admin, migrator)
+                        .await
+                        .map_err(store_error)?,
+                );
+            }
             let _ = admin.close().await;
-        }
+            (extensions, histories)
+        };
         let set_path = format!("SET search_path TO {TABLES_SCHEMA}, {home_schema}");
         let connect = |switch_role: bool| {
             let set_path = set_path.clone();
@@ -134,6 +148,8 @@ impl Store {
         Ok(Self {
             pool,
             enforced,
+            extensions,
+            histories,
             place: place_of(url),
             schema,
             #[cfg(any(test, feature = "testing"))]

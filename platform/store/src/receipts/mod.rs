@@ -17,8 +17,11 @@ mod request;
 mod tests;
 pub use request::Request;
 
+/// The table that records the store's own migrations, apart from every caller's.
+pub const HISTORY: &str = "_store_migrations";
+
 pub(crate) static MIGRATIONS: Migrator = Migrator {
-    table_name: Cow::Borrowed("_store_migrations"),
+    table_name: Cow::Borrowed(HISTORY),
     ignore_missing: true,
     ..sqlx::migrate!("./migrations")
 };

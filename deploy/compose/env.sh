@@ -23,22 +23,16 @@ keep_env() {
   fi
 }
 
-# Postgres's image (commercial-launch 2.1; ai-operated-deployment S3). A new stack runs the
-# project's major (deploy/postgres.version), pinned by digest. A stack installed before
-# DEVAGOTCHI_POSTGRES_IMAGE was written runs 18 (compose.yaml's default then) and keeps it, written
-# down, until its data is upgraded. The value in .env wins over compose.yaml's default, so an
-# update that brings a new compose.yaml never changes the major under a stack's data.
-POSTGRES_19="postgres:19-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241"
-POSTGRES_18="postgres:18-bookworm@sha256:5c4783a8cc3f0074912164f94dfa1be4e043438f0f707cf968d7af9a0d31a2c8"
-# A second argument (install.sh's --reset) says the data is being deleted: the stack starts as a
-# new one, on the project's major.
+# Postgres's image for the stack whose .env is $1 (commercial-launch 2.1; ai-operated-deployment
+# S3; POA&M 319): the pgvector image of the project's major for a new stack, or for one started
+# over ($2, install.sh's --reset: its data is deleted); its own major's for a stack installed
+# before, moved to pgvector when it named a stock image. The value in .env wins over
+# compose.yaml's default, so an update that brings a new compose.yaml never changes the major
+# under a stack's data. The one definition is update.sh's, beside this file (postgres_image_for),
+# which its runs move a running stack by too.
 postgres_image() {
-  local file="$1" starting_over="${2:-}"
-  if [[ -n "$starting_over" ]]; then
-    printf '%s' "$POSTGRES_19"
-  elif [[ -f "$file" ]]; then
-    keep_env DEVAGOTCHI_POSTGRES_IMAGE "$POSTGRES_18" false "$file"
-  else
-    printf '%s' "$POSTGRES_19"
-  fi
+  local defs
+  defs="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/update.sh"
+  # shellcheck disable=SC2016 # expanded by the inner shell
+  bash -c '. "$1" && postgres_image_for "$2" "$3"' _ "$defs" "$1" "${2:-}"
 }

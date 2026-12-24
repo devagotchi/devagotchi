@@ -501,7 +501,9 @@ ipv4=$(keep_env DEVAGOTCHI_HUB_PUBLIC_IPV4 "$ipv4" "$ipv4_set" "$dir/.env")
 ipv6=$(keep_env DEVAGOTCHI_HUB_PUBLIC_IPV6 "$ipv6" "$ipv6_set" "$dir/.env")
 [[ -z "$ipv6" || ( "$ipv6" == *:* && "$ipv6" =~ ^[0-9A-Fa-f:.]+$ ) ]] || die "--ipv6 is the server's public IPv6 address, like 2001:db8::7"
 # Telemetry has no flag: a deploy that set these in .env by hand keeps them (docs/telemetry.md).
-# Postgres's image: 19 for a new stack, the one it was installed with otherwise (env.sh).
+# Postgres's image: pgvector's, 19 for a new stack, the major it was installed with otherwise,
+# moved to pgvector's when it was a stock image (env.sh, update.sh's postgres_image_for).
+prior_postgres=$(keep_env DEVAGOTCHI_POSTGRES_IMAGE "" false "$dir/.env")
 postgres_image=$(postgres_image "$dir/.env" "$reset")
 telemetry=$(keep_env DEVAGOTCHI_TELEMETRY "" false "$dir/.env")
 telemetry_endpoint=$(keep_env DEVAGOTCHI_TELEMETRY_ENDPOINT "" false "$dir/.env")
@@ -604,6 +606,15 @@ if [[ -n "$reset" ]]; then
   for volume in postgres-data postgres-socket hub-state clickhouse-data; do
     docker volume rm "${project}_${volume}" >/dev/null 2>&1 && say "deleted ${project}_${volume}"
   done
+fi
+
+# Postgres moving to the pgvector image of its own major (POA&M 319): the same PostgreSQL and
+# data with the extension's files added, made again below, and the hub adds pgvector to its
+# database as it starts. Said, with a backup first, on a stack whose Postgres runs.
+if [[ -z "$reset" && -n "$prior_postgres" && "$prior_postgres" != "$postgres_image" ]] \
+    && (cd "$dir" && docker compose ps --quiet postgres 2>/dev/null | grep -q .); then
+  say "Postgres moves to $postgres_image (was $prior_postgres): pgvector added, the same PostgreSQL and data; a backup first"
+  DEVAGOTCHI_DIR="$dir" "$dir/backup.sh" || die "the backup before moving Postgres failed, so it was not moved; see backup.sh's output"
 fi
 
 # First start (or a re-run): the stack up, then update.sh pins the track's digest and

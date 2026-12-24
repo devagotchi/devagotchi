@@ -399,6 +399,43 @@ ensure_path_unit() {
   else log "could not install devagotchi-hub-update.path; the timer still runs every 5 minutes"; fi
 }
 
+# ---- Postgres's image (POA&M 319; commercial-launch 2.1; ai-operated-deployment S3): the official
+# Postgres image with pgvector added (Docker Hub's pgvector/pgvector, Debian bookworm, pinned by
+# digest), one per major the project runs, so every hub's database can search by meaning. Each is
+# its major's official image with the extension's files added: the same PostgreSQL, data
+# directory and user, so a stack moved to it opens its data as it was
+# (tests/postgres_vector_in_place.sh). The one definition: install.sh writes a stack's image from
+# it (env.sh), and this script's runs move a stack whose .env still names a stock image
+# (postgres_with_vector, below).
+POSTGRES_19="pgvector/pgvector:pg19-bookworm@sha256:986cfc0c9d6b25fd349053f44464ca2b0799593ceecadc47faf67c99059e8e61"
+POSTGRES_18="pgvector/pgvector:pg18-bookworm@sha256:a4ef0e037c156e06c65a59e5633ef42cb70bf7c4008a48b2d36ebad76aa34784"
+
+# The image $1 moves to: its major's pgvector image when $1 is a stock image the project wrote
+# before (install.sh's line in .env, or compose.yaml's default), else $1 itself: an image the
+# operator chose is theirs, and is kept.
+with_vector() {
+  case "$1" in
+    postgres:18-bookworm@sha256:5c4783a8cc3f0074912164f94dfa1be4e043438f0f707cf968d7af9a0d31a2c8) printf '%s' "$POSTGRES_18" ;;
+    postgres:19-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241) printf '%s' "$POSTGRES_19" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+# The image install.sh writes for the stack whose .env is $1: a new stack's (no .env yet), or one
+# started over ($2, install.sh --reset, its data deleted), runs the project's major
+# (deploy/postgres.version); a stack installed before the line was written runs 18
+# (compose.yaml's default then) and keeps its major, so an update never changes the major under
+# its data; any other keeps its own, moved to pgvector when it was a stock image (with_vector).
+postgres_image_for() {
+  local file="$1" starting_over="${2:-}" prior
+  if [[ -n "$starting_over" || ! -f "$file" ]]; then
+    printf '%s' "$POSTGRES_19"
+    return
+  fi
+  prior=$(sed -n 's/^DEVAGOTCHI_POSTGRES_IMAGE=//p' "$file" | tail -1 | tr -d "'\"")
+  with_vector "${prior:-$POSTGRES_18}"
+}
+
 # ---- The product's hosts (install.sh --hosts SITE; ADR 0011): the hub's names for its parts,
 # which install.sh writes to .env once. The hub keeps every name on its own list (Cloud Admin ›
 # Settings › Domains) and Caddy gets each one's certificate on its first visit, so nothing here
@@ -680,6 +717,64 @@ fix_address() {
   exit 1
 }
 
+# Whether the hub's /healthz names pgvector in its database, with its version.
+vector_reported() {
+  local body
+  body=$(curl -fsS -m 5 "$health" 2>/dev/null) || return 1
+  if command -v jq >/dev/null 2>&1; then
+    jq -e '.store.extensions.vector.version | strings' >/dev/null <<<"$body"
+  else
+    grep -q '"vector":{[^}]*"version":"' <<<"$body"
+  fi
+}
+
+# A stack whose .env still names a stock Postgres image the project wrote before (POA&M 319) moves
+# to the pgvector image of the same major, once, as carefully as a deploy: the image pulled and a
+# backup taken first, then .env changed and Postgres and the hub made again from it (the hub adds
+# pgvector to its database as it starts), kept once the hub answers healthy and its /healthz
+# names pgvector; else .env goes back as it was, both are made again from it, and the move waits
+# 6 hours. No line in .env is compose.yaml's default, pgvector's already; an image the operator
+# chose is never changed (with_vector).
+postgres_with_vector() {
+  local was now saved="$state/env.before-vector" failed="$state/vector-failed"
+  was=$(env_get DEVAGOTCHI_POSTGRES_IMAGE | tr -d "'\"")
+  if [[ -z "$was" ]]; then return 0; fi
+  now=$(with_vector "$was")
+  if [[ "$now" == "$was" ]]; then return 0; fi
+  if [[ -f "$failed" && -n "$(find "$failed" -mmin -360 2>/dev/null)" ]]; then
+    log "Postgres stays on $was: the hub was not healthy on $now; tried again 6 hours after"
+    return 0
+  fi
+  if ! docker pull -q "$now" >/dev/null 2>&1; then
+    log "could not pull $now; Postgres stays on $was"
+    return 0
+  fi
+  if ! DEVAGOTCHI_BACKUP_DIR="$state/pre-deploy" DEVAGOTCHI_BACKUP_DAYS=7 \
+      DEVAGOTCHI_UPDATE_STATE="$state" "$dir/backup.sh" >/dev/null; then
+    log "the backup before moving Postgres to pgvector failed; it stays on $was"
+    return 0
+  fi
+  cp -p .env "$saved"
+  log "moving Postgres to $now, pgvector added to the same PostgreSQL and data (was $was)"
+  env_set DEVAGOTCHI_POSTGRES_IMAGE "$now"
+  if up_recreated postgres hub && vector_reported; then
+    rm -f "$failed" "$saved"
+    log "Postgres runs $now, the hub is healthy, and its database has pgvector"
+    history_append "$(event_json "$(date +%s)" unchanged "$current" "$current_rev" \
+      "Postgres moved to $now: pgvector added to the same PostgreSQL and data")"
+    return 0
+  fi
+  log "on $now the hub was not healthy, or its database has no pgvector; .env goes back as it was"
+  touch "$failed"
+  cp -p "$saved" .env.new && mv .env.new .env
+  if up_recreated postgres hub; then
+    outcome failed "$current" "$current_rev" "on $now the hub was not healthy or had no pgvector; Postgres is back on $was"
+  else
+    outcome failed "$current" "$current_rev" "on $now the hub was not healthy, nor back on $was: cd $dir && docker compose logs postgres hub"
+  fi
+  exit 1
+}
+
 # At the end of every run, however it ends: the history, status.json for the hub, and one
 # more run when the operator asked for something else meanwhile.
 # shellcheck disable=SC2317 # the EXIT trap below calls it
@@ -774,6 +869,8 @@ if [[ "$wish_paused" == true && "$current" == *@sha256:* ]]; then
   outcome paused "$current" "$current_rev" "updates are paused by the operator$held"
   exit 0
 fi
+# Postgres's image with pgvector, once, unless paused (above).
+postgres_with_vector
 if asks update_now "$wish_update_now"; then
   asked_now=true
   done_set update_now "$wish_update_now"

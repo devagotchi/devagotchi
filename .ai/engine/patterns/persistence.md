@@ -245,7 +245,10 @@ pub(crate) async fn thing_in(connection: &mut AnyConnection, tenant: &str) -> Re
     - `Store` switches with `SET ROLE` only where the database granted that role the schema
       (`platform/store/src/lib.rs:221-250`, tested by
       `the_hub_role_is_taken_only_where_the_database_granted_it` in `platform/store/src/tests.rs`).
-    - `enforced()` is reported on `/healthz` as `store.tenant_rls`
+    - `enforced()` is reported on `/healthz` as `store.tenant_rls`, and the extensions the
+      database keeps (`Store::extensions`: pgvector, added by the store at each start where the
+      server has it, `platform/store/src/extensions.rs`) as `store.extensions`; a feature that
+      needs one asks `Store::needs` and is refused `turned_off` with the reason while it is missing
       (`engine/hub/src/ops/health.rs:51`).
     - No code outside `platform/store` sets `devagotchi.tenant`, `SET ROLE` or `search_path`.
 
@@ -298,9 +301,12 @@ async fn a_code_binds_one_key_once_and_only_for_its_device() {
 }
 ```
 
-To run locally, have a Postgres on 127.0.0.1:55432 with user `postgres` and trust
-authentication (on Linux, `tests/throwaway_postgres.sh` starts one from the system's server
-binaries), then run
+To run locally, have a Postgres with pgvector on 127.0.0.1:55432 with user `postgres` and trust
+authentication: on Linux, `tests/throwaway_postgres.sh` starts one from the system's server
+binaries with pgvector added; anywhere with Docker, the pgvector image of the project's major
+(`deploy/postgres.version`), as the deployed stack runs it (POA&M 319), in memory:
+`docker run -d --rm --name dvg-pg --shm-size=1g --tmpfs /var/lib/postgresql -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:55432:5432 pgvector/pgvector:pg19-bookworm -c max_connections=500`.
+Then run
 `DEVAGOTCHI_TEST_POSTGRES_URL=postgres://postgres@127.0.0.1:55432/postgres cargo nextest run -p devagotchi-hub --success-output final`.
 Each test gets a fresh `dvg_test_<secs>_<hex>` database, and ones older than two hours are
 swept once per process (`platform/store/src/testing.rs`, `empty_postgres` and `sweep`), much as

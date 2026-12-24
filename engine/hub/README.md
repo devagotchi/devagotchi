@@ -530,7 +530,9 @@ session, token, code, link, passkey or sign-in it was handed). Unscoped, a query
 Finding which tenant to scope to goes through one function, `devagotchi.tenant_of`, which
 answers a tenant id and nothing else. The hub's queries run as the role `devagotchi_hub`
 (`NOLOGIN`, no superuser, no `BYPASSRLS`, no right to make or change tables). Every
-connection switches to it with `SET ROLE`, and `/healthz` says `"store": {"tenant_rls": true}`.
+connection switches to it with `SET ROLE`, and `/healthz` says `"store": {"tenant_rls": true}`,
+beside the extensions the database keeps (`"extensions": {"vector": {"version": "1.0.0", ...}}`, or
+`{"missing": "not_offered", ...}` and why: POA&M 319).
 This is a second wall behind the hub's own checks: a query that forgets its tenant finds no
 other tenant's rows.
 

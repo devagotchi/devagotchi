@@ -286,6 +286,50 @@ async fn every_table_in_the_hub_schema_carries_its_domain_prefix() {
     assert!(broken.is_empty(), "table names:\n  {}", broken.join("\n  "));
 }
 
+#[tokio::test]
+async fn the_hubs_database_keeps_vectors_and_finds_the_nearest_as_the_hubs_own_role() {
+    // pgvector (migration 0078, and the store at each start): a vector column, rows in it, an
+    // index on it, and the nearest rows by distance (`<->`), all as the hub's working role.
+    let test = or_skip!(postgres());
+    assert!(
+        test.store.has_extension("vector"),
+        "this test Postgres has no pgvector: run pgvector/pgvector:pg<major>-bookworm, or tests/throwaway_postgres.sh ({:?})",
+        test.store.extensions()
+    );
+    let mut connection = test.store.pool().acquire().await.unwrap();
+    let who: String = sqlx::query_scalar("SELECT current_user::text")
+        .fetch_one(&mut *connection)
+        .await
+        .unwrap();
+    assert_eq!(who, "devagotchi_hub");
+    sqlx::raw_sql(
+        "CREATE TEMP TABLE store_vector_probe (id INT PRIMARY KEY, embedding vector(3) NOT NULL);
+         INSERT INTO store_vector_probe VALUES (1, '[1,0,0]'), (2, '[0,1,0]'), (3, '[0.9,0.1,0]');
+         CREATE INDEX ON store_vector_probe USING hnsw (embedding vector_l2_ops);",
+    )
+    .execute(&mut *connection)
+    .await
+    .unwrap();
+    let nearest: Vec<i32> = sqlx::query_scalar(
+        "SELECT id FROM store_vector_probe ORDER BY embedding <-> $1::vector LIMIT 2",
+    )
+    .bind("[1,0.05,0]")
+    .fetch_all(&mut *connection)
+    .await
+    .unwrap();
+    assert_eq!(nearest, [1, 3]);
+    let distance: f64 = sqlx::query_scalar(
+        "SELECT (embedding <-> '[1,0,0]')::float8 FROM store_vector_probe WHERE id = 2",
+    )
+    .fetch_one(&mut *connection)
+    .await
+    .unwrap();
+    assert!(
+        (distance - std::f64::consts::SQRT_2).abs() < 1e-6,
+        "{distance}"
+    );
+}
+
 #[test]
 fn every_hub_migration_is_embedded_with_the_repositorys_line_endings() {
     devagotchi_store::testing::assert_line_endings(&MIGRATIONS);

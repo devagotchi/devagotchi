@@ -41,6 +41,8 @@ pub async fn closed_store() -> Store {
         admin: pool.clone(),
         pool,
         enforced: true,
+        extensions: Vec::new(),
+        histories: Vec::new(),
         place: "closed test store".into(),
         schema: None,
     }

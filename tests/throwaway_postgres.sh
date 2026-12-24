@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # A throwaway PostgreSQL for a CI job on Linux (or macOS, below): the runner image's own server binaries, a
-# cluster of its own on 127.0.0.1:55432 (trust authentication, user postgres), and one empty
-# database per name given. A hub keeps its accounts and boards in Postgres (ADR 0001)
-# and a database holds one hub (platform/store/migrations/postgres/0007_tenant_rls.sql), so
+# cluster of its own on 127.0.0.1:55432 (trust authentication, user postgres), with pgvector
+# (every hub's database has it, POA&M 319), and one empty database per name given. A hub keeps
+# its accounts and boards in Postgres (ADR 0001) and a database holds one hub
+# (engine/hub/migrations/0007_tenant_rls.sql), so
 # every hub a job starts gets a database of its own, named here:
 #   tests/throwaway_postgres.sh e2e claim passkey
 #   DEVAGOTCHI_HUB_STORAGE_URL=postgres://postgres@127.0.0.1:55432/e2e python tests/e2e.py …
@@ -18,6 +19,9 @@ if [ "$(uname -s)" = Darwin ]; then
   formula=postgresql@$version
   export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
   brew list "$formula" >/dev/null 2>&1 || brew install -q "$formula"
+  # pgvector, as every hub's database has it (POA&M 319): Homebrew's formula adds it to
+  # postgresql@19 and @18.
+  brew list pgvector >/dev/null 2>&1 || brew install -q pgvector
   bin=$(brew --prefix "$formula")/bin
   data=${RUNNER_TEMP:-/tmp}/dvg-pg
   rm -rf "$data" && mkdir -p "$data"
@@ -38,6 +42,14 @@ if [ ! -x "$bin/initdb" ]; then
   sudo sed -i 's/^#\?create_main_cluster.*/create_main_cluster = false/' /etc/postgresql-common/createcluster.conf
   sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
   sudo apt-get install -yq "postgresql-$version"
+fi
+# pgvector, as every hub's database has it (POA&M 319), from the same repository.
+if [ ! -f "/usr/share/postgresql/$version/extension/vector.control" ]; then
+  if ! compgen -G '/etc/apt/sources.list.d/pgdg*' >/dev/null; then
+    sudo apt-get install -yq postgresql-common
+    sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+  fi
+  sudo apt-get install -yq "postgresql-$version-pgvector"
 fi
 sudo install -d -o postgres -m 700 /var/tmp/dvg-pg
 sudo -u postgres "$bin/initdb" -D /var/tmp/dvg-pg/data -U postgres --auth=trust -E UTF8 >/dev/null

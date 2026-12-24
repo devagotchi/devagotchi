@@ -59,9 +59,14 @@ pub(crate) async fn healthz(State(state): State<AppState>) -> Response {
         },
     });
     // The hub's own accounts: whether the database holds its queries to one tenant's rows
-    // (Postgres row-level security, under a role that cannot bypass it).
+    // (Postgres row-level security, under a role that cannot bypass it), and the extensions it
+    // keeps, each one's version or why it is missing: reported, not counted, as what needs one
+    // is turned off without it (POA&M 319).
     if let Some(passkeys) = &state.passkeys {
-        body["store"] = serde_json::json!({ "tenant_rls": passkeys.tenant_rls() });
+        body["store"] = serde_json::json!({
+            "tenant_rls": passkeys.tenant_rls(),
+            "extensions": extensions(passkeys.accounts().store().extensions()),
+        });
         // Whether it can send mail and how the last send went: reported, not counted, like
         // the issuer. Without mail people still sign in by password, passkey and provider.
         body["mail"] = passkeys.mail_status();
@@ -88,6 +93,29 @@ pub(crate) async fn healthz(State(state): State<AppState>) -> Response {
         StatusCode::SERVICE_UNAVAILABLE
     };
     (status, axum::Json(body)).into_response()
+}
+
+/// `store.extensions`: each extension by name, `{version, schema}` when the database has it,
+/// else `{missing, message}`: the reason's code (`not_offered`, `not_permitted`,
+/// `not_loadable`, `refused`) and what the server said, if it said anything.
+fn extensions(found: &[crate::store::extensions::Extension]) -> serde_json::Value {
+    found
+        .iter()
+        .map(|extension| {
+            let state = match extension.missing {
+                None => serde_json::json!({
+                    "version": extension.version,
+                    "schema": extension.schema,
+                }),
+                Some(missing) => serde_json::json!({
+                    "missing": missing.code(),
+                    "message": extension.message,
+                }),
+            };
+            (extension.name.to_string(), state)
+        })
+        .collect::<serde_json::Map<_, _>>()
+        .into()
 }
 
 /// A broker is reachable when it answers a real request over its own IPC: the same

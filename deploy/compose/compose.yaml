@@ -10,7 +10,13 @@ name: devagotchi
 services:
   postgres:
     container_name: ${COMPOSE_PROJECT_NAME}-postgres
-    image: ${DEVAGOTCHI_POSTGRES_IMAGE:-postgres:18-bookworm@sha256:5c4783a8cc3f0074912164f94dfa1be4e043438f0f707cf968d7af9a0d31a2c8}
+    # The official Postgres image with pgvector added (pgvector/pgvector, Debian bookworm, by
+    # digest; POA&M 319): the same PostgreSQL, data directory and user as postgres:18-bookworm,
+    # so a stack's data opens as it was (tests/postgres_vector_in_place.sh). This default is a
+    # stack's from before DEVAGOTCHI_POSTGRES_IMAGE was written (an 18 one); install.sh writes the
+    # image of the stack's own major into .env, and update.sh moves a stack whose .env still names
+    # the stock image to this one (update.sh, postgres_with_vector).
+    image: ${DEVAGOTCHI_POSTGRES_IMAGE:-pgvector/pgvector:pg18-bookworm@sha256:a4ef0e037c156e06c65a59e5633ef42cb70bf7c4008a48b2d36ebad76aa34784}
     # No network at all: Postgres listens on a Unix socket only, in a volume shared with
     # the hub alone. Nothing can reach it over TCP, so there is no password to keep.
     network_mode: none

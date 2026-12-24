@@ -232,7 +232,12 @@ rewrite plan cite them.
 18. **One step per independent check.** The default shell is `bash -e`, so the first failure in
     a multi-script step hides every check after it.
 19. **Throwaway services start from repo scripts** (`tests/throwaway_postgres.sh`,
-    `tests/throwaway_clickhouse.sh`). Their URLs are set only on the steps that need them.
+    `tests/throwaway_clickhouse.sh`). Their URLs are set only on the steps that need them. The
+    Postgres has pgvector, as every hub's database does (POA&M 319): the script installs it on
+    Linux (PGDG's `postgresql-<major>-pgvector`) and macOS (Homebrew's `pgvector`); a local test
+    container is the pgvector image of the project's major, `pgvector/pgvector:pg<major>-bookworm`
+    (persistence.md, "The canonical test"). The tests that need it fail without it, saying so;
+    they never skip.
 20. **Results are kept.** Every nextest step uploads `target/nextest/ci/junit.xml` with
     `if: always()`, and `[profile.ci.junit]` sets `store-success-output = true`, so skips and
     flakes leave a record.

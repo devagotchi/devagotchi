@@ -185,6 +185,19 @@ image pinned by digest, and two systemd timers:
 - `devagotchi-hub-backup.timer`, nightly, runs `backup.sh`: a `pg_dump` of the database and
   an archive of the state volume in `/var/backups/devagotchi-hub`, 14 days kept. Copy them
   off the host too.
+- Postgres runs the official image with pgvector added (`pgvector/pgvector:pg<major>-bookworm`,
+  pinned by digest; their one definition is `update.sh`'s, `POSTGRES_19` and `POSTGRES_18`), so
+  the hub's database can search by meaning. A stack whose `.env` still names the stock image the
+  project wrote before (`postgres:<major>-bookworm`, by its digest) is moved to the pgvector image
+  of the same major once, as carefully as a deploy: the image pulled and the database backed up,
+  `.env` changed, Postgres and the hub made again from it, and kept once the hub answers healthy
+  and `/healthz` names pgvector (`store.extensions.vector.version`); else `.env` goes back and the
+  move waits 6 hours. It is the same PostgreSQL, data directory and user with the extension's
+  files added, so the data opens as it was (`tests/postgres_vector_in_place.sh` proves it in
+  Docker). A pause holds it; an image of your own in `.env` is never changed. The hub adds the
+  `vector` extension to its database itself, at each start, wherever the server has it; where it
+  may not (a managed Postgres whose role cannot add it), it starts all the same and says why in
+  `/healthz` and Cloud Admin › Settings › Database.
 
 A self-hosted install follows the release channel: `ghcr.io/devagotchi/devagotchi:latest`.
 `:latest` moves when a stable tag is published (a `v*` tag with no prerelease suffix). A
@@ -461,7 +474,7 @@ out: `/join` is off until the hub's config names a directory of them).
 
 | Service | What it is | Reached from |
 |---|---|---|
-| `postgres` | Postgres 18, the hub's store: accounts, passkeys, sessions, AI connections | Nothing over the network: it has no network (`network_mode: none`) and listens on a Unix socket in a volume only the hub mounts. With no TCP port there is no password to keep. Data checksums are on. |
+| `postgres` | Postgres with pgvector (`pgvector/pgvector`, the official image with the extension added, by digest): 19 for a new stack, the major a stack was installed with otherwise. The hub's store: accounts, passkeys, sessions, AI connections, and vectors for search by meaning | Nothing over the network: it has no network (`network_mode: none`) and listens on a Unix socket in a volume only the hub mounts. With no TCP port there is no password to keep. Data checksums are on. |
 | `clickhouse` | ClickHouse 25.8, the board events for statistics (ADR 0001): the hub exports each event from its Postgres outbox, at least once, and ClickHouse keeps one row per event | The hub alone, on the compose network, as user `devagotchi` with the password `install.sh` made in `.env`; no published port |
 | `hub` | The one `devagotchi` binary (D20), built by GitHub from a known commit; no shell, runs as `nonroot` with no capabilities and no privilege escalation, writing only to its state volume | Caddy, on the compose network |
 | `caddy` | TLS for every name the hub lists, each space's address and domain, and the server's IP address, on its first visit (on-demand, behind the hub's `/tls/ask`); certificates from Let's Encrypt (the IP's short-lived), names under `localhost` on Caddy's own CA | Ports 80 and 443 (and 443/udp for HTTP/3) |

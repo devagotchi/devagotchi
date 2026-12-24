@@ -102,20 +102,32 @@ fi
 mkdir -p "$dev/state"
 
 # Postgres: the project's own container on the one major the project runs (deploy/postgres.version),
-# made the first time. A container on another major is kept under its major's name
-# (dvg-pg-18, …), never deleted, and a new one is made.
+# with pgvector (the official image with it added, as the deployed stack's; POA&M 319), made the
+# first time. A container on another major is kept under its major's name (dvg-pg-18, …), never
+# deleted, and a new one is made. One on this major without pgvector (the stock image) is moved:
+# kept as dvg-pg-stock, its data opened by a new one on the pgvector image (the same PostgreSQL
+# and data directory).
 version=$(tr -d '[:space:]' < "$root/deploy/postgres.version")
+image="pgvector/pgvector:pg$version-bookworm"
+volumes=()
 if docker inspect dvg-pg >/dev/null 2>&1; then
-  running=$(docker inspect dvg-pg --format '{{.Config.Image}}' | sed -E 's/^postgres:([0-9]+).*/\1/')
+  had=$(docker inspect dvg-pg --format '{{.Config.Image}}')
+  running=$(printf '%s' "$had" | sed -E 's/^(postgres:|pgvector\/pgvector:pg)([0-9]+).*/\2/')
   if [ "$running" != "$version" ]; then
     docker stop dvg-pg >/dev/null
     docker rename dvg-pg "dvg-pg-$running"
     echo "Kept the PostgreSQL $running container as dvg-pg-$running; making one on $version."
+  elif [ "$had" != "$image" ]; then
+    docker stop dvg-pg >/dev/null
+    docker rm -f dvg-pg-stock >/dev/null 2>&1 || true
+    docker rename dvg-pg dvg-pg-stock
+    volumes=(--volumes-from dvg-pg-stock)
+    echo "Moving the PostgreSQL $version container to $image, with its data; the old one is kept as dvg-pg-stock."
   fi
 fi
 if ! docker inspect dvg-pg >/dev/null 2>&1; then
-  docker run -d --name dvg-pg --shm-size=1g -p "127.0.0.1:$pg_port:5432" \
-    -e POSTGRES_HOST_AUTH_METHOD=trust "postgres:$version-bookworm" -c max_connections=400 >/dev/null
+  docker run -d --name dvg-pg --shm-size=1g -p "127.0.0.1:$pg_port:5432" ${volumes[@]+"${volumes[@]}"} \
+    -e POSTGRES_HOST_AUTH_METHOD=trust "$image" -c max_connections=400 >/dev/null
 else
   docker start dvg-pg >/dev/null
 fi

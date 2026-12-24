@@ -22,6 +22,7 @@
 //! the operator's lists of tenants by access (migration 0008) go through
 //! [`Store::tenants_in`], which answers their ids and nothing else.
 
+pub mod extensions;
 pub mod metrics;
 mod opening;
 pub mod receipts;
@@ -49,6 +50,10 @@ pub struct Store {
     /// Whether the hub's queries are held to row-level security (Postgres, running as a
     /// role without superuser or BYPASSRLS).
     enforced: bool,
+    /// The extensions the database keeps, as found when it opened (`extensions`).
+    extensions: Vec<extensions::Extension>,
+    /// How far each migration history had taken it then.
+    histories: Vec<extensions::Applied>,
     /// Where it is, with no credentials in it ([`place_of`]), and its Postgres schema.
     place: String,
     schema: Option<String>,
@@ -223,6 +228,26 @@ impl Store {
     /// neither superuser nor BYPASSRLS): shown in `/healthz`.
     pub fn enforced(&self) -> bool {
         self.enforced
+    }
+
+    /// The extensions the database keeps (pgvector), as found when it opened: each one's
+    /// version, or why it is missing. Shown in `/healthz` and on the database screen.
+    pub fn extensions(&self) -> &[extensions::Extension] {
+        &self.extensions
+    }
+
+    /// Whether the extension `name` (one of [`extensions::WANTED`]) was there when the store
+    /// opened.
+    pub fn has_extension(&self, name: &str) -> bool {
+        self.extensions
+            .iter()
+            .any(|extension| extension.name == name && extension.present())
+    }
+
+    /// How far each migration history had taken the database when it opened, in the order
+    /// they ran (the caller's, then the store's own).
+    pub fn histories(&self) -> &[extensions::Applied] {
+        &self.histories
     }
 
     /// Scope the transaction on `connection` to `tenant`: from here to its end it sees and
