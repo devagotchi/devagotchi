@@ -189,28 +189,39 @@ pub async fn read(reach: &Reach<'_>) -> BridgeResult<(MailRecordsAnswer, Vec<Pla
             note: each.note.clone(),
         });
     }
-    let off = |record: &&MailRecord| {
-        matches!(
-            record.state,
-            RecordState::Missing | RecordState::Wrong | RecordState::Unread
-        )
+    let count = |states: &[RecordState]| {
+        let all = answer.records.iter();
+        all.filter(|record| states.contains(&record.state)).count()
     };
-    let wrong = answer.records.iter().filter(off).count();
-    let at_vendor = answer
-        .records
-        .iter()
-        .filter(|record| matches!(record.state, RecordState::AtVendor | RecordState::Present))
-        .count();
-    answer.message = match (wrong, at_vendor) {
-        (0, 0) => format!("Every record {domain} needs is in place."),
-        (0, n) => format!(
+    let wrong = count(&[RecordState::Missing, RecordState::Wrong]);
+    let unread = count(&[RecordState::Unread]);
+    let at_vendor = count(&[RecordState::AtVendor, RecordState::Present]);
+    let records = |n: usize| {
+        if n == 1 {
+            "1 record".to_string()
+        } else {
+            format!("{n} records")
+        }
+    };
+    answer.message = match (wrong, unread, at_vendor) {
+        (0, 0, 0) => format!("Every record {domain} needs is in place."),
+        (0, 0, n) => format!(
             "Every record the hub can check is in place; {n} more {} copied from {}'s dashboard.",
             if n == 1 { "is" } else { "are" },
             entry.name
         ),
-        (n, _) => format!(
-            "{n} of {} records for {domain} {} a change.",
-            answer.records.len(),
+        (0, n, _) => format!(
+            "{} for {domain} could not be read in DNS: check again in a minute.",
+            records(n)
+        ),
+        (n, 0, _) => format!(
+            "{} for {domain} {} a change.",
+            records(n),
+            if n == 1 { "needs" } else { "need" }
+        ),
+        (n, u, _) => format!(
+            "{} for {domain} {} a change, and {u} could not be read in DNS.",
+            records(n),
             if n == 1 { "needs" } else { "need" }
         ),
     };

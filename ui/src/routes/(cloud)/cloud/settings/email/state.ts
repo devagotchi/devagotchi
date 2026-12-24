@@ -85,3 +85,7 @@ export const settable = (answer: MailRecordsAnswer): MailRecord[] => (answer.can
 
 /** The provider's links the operator opens, in the order they are needed. */
 export const LINKS = ["sign-up", "create", "docs"] as const;
+
+/** A setting or secret of the provider in use, by the label its catalog entry gives it. */
+export const labelOf = (answer: MailAnswer, id: string) =>
+  answer.providers.find((each) => each.id === answer.in_use?.provider)?.credentials.find((each) => each.id === id)?.label ?? id;

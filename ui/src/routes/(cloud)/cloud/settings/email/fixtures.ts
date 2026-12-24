@@ -192,7 +192,7 @@ export const toSet: MailRecordsAnswer = {
       note: "Start with p=none.",
     },
   ],
-  message: "2 of 3 records for example.com need a change.",
+  message: "2 records for example.com need a change.",
 };
 
 /** Every record the hub can check is in place. */

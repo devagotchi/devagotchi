@@ -19,7 +19,7 @@
   import { content } from "../../content.ts";
   import { isPage } from "../../state.ts";
   import { email as t } from "./content.ts";
-  import { LINKS, groupsOf, keepsSecrets, required, saveOf, settable, startOf, type EmailState, type RecordsState } from "./state.ts";
+  import { LINKS, groupsOf, keepsSecrets, labelOf, required, saveOf, settable, startOf, type EmailState, type RecordsState } from "./state.ts";
 
   interface Props {
     view: EmailState;
@@ -116,7 +116,7 @@
 
 {#snippet status()}
   {#if shown}
-    <Badge tone={shown.in_use ? "success" : "warning"}>{shown.in_use ? t.status.sending(shown.in_use.provider_name) : t.status.none}</Badge>
+    <Badge tone={shown.in_use ? "success" : "warning"}>{!shown.in_use ? t.status.none : shown.in_use.source === "install" ? t.status.install : t.status.sending(shown.in_use.provider_name)}</Badge>
   {/if}
 {/snippet}
 
@@ -131,8 +131,7 @@
       {#if link}
         <li>
           <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the provider's own page, from the catalog -->
-          <a class="link" href={link.url} target="_blank" rel="noopener noreferrer" aria-label={`${t.choose.links[id]}: ${link.label} (${t.choose.opens})`}>{t.choose.links[id]}</a>
-          <span class="small muted">{link.label}</span>
+          <a class="link" href={link.url} target="_blank" rel="noopener noreferrer" aria-label={`${link.label} (${t.choose.opens})`}>{link.label}</a>
         </li>
       {/if}
     {/each}
@@ -164,7 +163,7 @@
       {#if !shown.in_use}
         <p class="muted">{t.now.none}</p>
       {:else}
-        <Card title={shown.in_use.provider_name} description={shown.in_use.label} emphasis="raised">
+        <Card title={shown.in_use.provider_name} description={shown.in_use.source === "install" || shown.in_use.label === shown.in_use.provider_name ? undefined : shown.in_use.label} emphasis="raised">
           {#snippet actions()}
             <Badge tone={shown.in_use?.source === "provider" ? "accent" : "neutral"}>{t.now.source[shown.in_use!.source]}</Badge>
           {/snippet}
@@ -174,16 +173,17 @@
             <dt>{t.now.from}</dt>
             <dd>{shown.from || t.now.noFrom}</dd>
             {#each Object.entries(shown.in_use.settings) as [name, value] (name)}
-              <dt>{name}</dt><dd><code class="code">{value}</code></dd>
+              <dt>{labelOf(shown, name)}</dt><dd><code class="code">{value}</code></dd>
             {/each}
             {#each shown.in_use.secrets as secret (secret.credential)}
-              <dt>{secret.credential}</dt><dd><code class="code">{secret.hint}</code> <span class="small muted">{t.now.kept}</span></dd>
+              <dt>{labelOf(shown, secret.credential)}</dt><dd><code class="code">{secret.hint}</code> <span class="small muted">{t.now.kept}</span></dd>
             {/each}
           </dl>
           {#if shown.in_use.source === "install"}<p class="small muted">{t.now.installHelp}</p>{/if}
         </Card>
         {#if canChange}
-          <form class="test" onsubmit={test} aria-label={t.test.title}>
+          <form class="test" onsubmit={test} aria-labelledby="email-test">
+            <h3 class="label" id="email-test">{t.test.title}</h3>
             <Field label={t.test.to} type="email" autocomplete="email" hint={t.test.toHint} required bind:value={testTo} />
             <div class="actions">
               <Button type="submit" busy={busy === "test"} disabled={busy !== undefined}>{busy === "test" ? t.test.sending : t.test.send}</Button>
@@ -284,6 +284,7 @@
         {#if shownRecords.records.length > 0}
           <Table
             caption={t.records.label}
+            captionHidden
             columns={[
               { key: "what", label: t.records.columns.what },
               { key: "record", label: t.records.columns.record },
@@ -319,6 +320,7 @@
       {:else}
         <Table
           caption={t.sends.label}
+          captionHidden
           columns={[
             { key: "at", label: t.sends.columns.at },
             { key: "purpose", label: t.sends.columns.purpose },
@@ -426,6 +428,12 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .where {
+    display: grid;
+    gap: var(--cl-space-xs);
+    margin-block-start: var(--cl-space-m);
   }
 
   .where ol {

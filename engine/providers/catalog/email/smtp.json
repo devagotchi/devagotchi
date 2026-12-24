@@ -65,7 +65,7 @@
   "links": {
     "create": {
       "url": "https://www.rfc-editor.org/rfc/rfc6409",
-      "label": "Ask your mail provider for its submission host, port and login: what submission is",
+      "label": "What mail submission is: the host, port and login to ask your mail provider for",
       "docs": "https://www.rfc-editor.org/rfc/rfc6409",
       "read": "2026-12-23"
     },

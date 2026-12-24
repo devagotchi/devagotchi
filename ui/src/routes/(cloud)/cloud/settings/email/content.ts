@@ -21,6 +21,7 @@ export const email = {
 
   status: {
     sending: (provider: string) => `Sending through ${provider}`,
+    install: "Sending through the install's mail server",
     none: "No email set up",
   },
 
@@ -54,7 +55,6 @@ export const email = {
     recommended: "Recommended",
     groups: { mailbox: "Your mailbox, over SMTP", api: "A sending service's API", custom: "Any other mail server" },
     where: "Where to get them",
-    links: { "sign-up": "Sign up", create: "Make the key", docs: "Its guide" } as Record<string, string>,
     opens: "opens the provider's page",
     from: "Send as",
     fromHint: "An address, or Name <address>, on a domain this provider may send for.",

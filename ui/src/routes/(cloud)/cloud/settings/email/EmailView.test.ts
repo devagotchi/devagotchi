@@ -67,7 +67,7 @@ describe("EmailView", () => {
 
   it("shows where to sign up and make the key, on the provider's own pages", async () => {
     render(EmailView, { view: { kind: "shown", answer: installed }, records: { kind: "loading" }, choosing: "postmark" });
-    const create = screen.getByRole("link", { name: /Make the key/ });
+    const create = screen.getByRole("link", { name: /Copy the Server API token/ });
     expect(create.getAttribute("href")).toBe("https://account.postmarkapp.com");
     expect(create.getAttribute("target")).toBe("_blank");
     expect(screen.getByRole("link", { name: /Sign up/ }).getAttribute("href")).toBe("https://account.postmarkapp.com/sign_up");
