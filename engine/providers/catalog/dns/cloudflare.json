@@ -44,6 +44,15 @@
       "label": "Your API tokens: roll or delete it here",
       "docs": "https://developers.cloudflare.com/fundamentals/api/get-started/create-token/",
       "read": "2026-12-21"
+    },
+    "zone": {
+      "url": "https://dash.cloudflare.com/?to=/:account/domains/overview",
+      "label": "Domains › Onboard a domain: Cloudflare then assigns the two nameservers to set at the registrar",
+      "docs": "https://developers.cloudflare.com/fundamentals/manage-domains/add-site/",
+      "read": "2026-12-23",
+      "params": [
+        "to"
+      ]
     }
   },
   "connect": {

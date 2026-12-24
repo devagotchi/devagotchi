@@ -135,6 +135,32 @@
             "service"
           ],
           "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "An OAuth 2.0 access token asked of the vendor's token endpoint first, then sent as a\nbearer token until it expires (RFC 6749 §5.1 `access_token`, `expires_in`): the\nendpoint's origin (the one other origin a call goes to) and its path (a template where it\nis per account), and the grant.",
+          "properties": {
+            "grant": {
+              "$ref": "#/$defs/Grant"
+            },
+            "token_base": {
+              "type": "string"
+            },
+            "token_path": {
+              "type": "string"
+            },
+            "type": {
+              "const": "oauth2-token",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "token_base",
+            "token_path",
+            "grant"
+          ],
+          "type": "object"
         }
       ]
     },
@@ -386,6 +412,59 @@
         "value"
       ],
       "type": "object"
+    },
+    "Grant": {
+      "description": "How a token is asked for.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "RFC 6749 §4.4: the client's id and secret (each a template) for the scope.",
+          "properties": {
+            "client_id": {
+              "type": "string"
+            },
+            "client_secret": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "string"
+            },
+            "type": {
+              "const": "client-credentials",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "client_id",
+            "client_secret",
+            "scope"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "RFC 7523 §2.1: a JWT signed RS256 with a service account's key, the key file's JSON (a\ntemplate naming the credential that holds it: its `client_email` the issuer, its\n`private_key` the signer, the token endpoint the audience), for the scope.",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "scope": {
+              "type": "string"
+            },
+            "type": {
+              "const": "jwt-bearer",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "key",
+            "scope"
+          ],
+          "type": "object"
+        }
+      ]
     },
     "Guide": {
       "additionalProperties": false,

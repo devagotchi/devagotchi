@@ -32,6 +32,12 @@
       "label": "Account › API › Tokens › Generate New Token, with the domain scopes",
       "docs": "https://docs.digitalocean.com/reference/api/create-personal-access-token/",
       "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://cloud.digitalocean.com/networking/domains",
+      "label": "Networking › Domains › Add a domain, then set DigitalOcean's name servers at the registrar",
+      "docs": "https://docs.digitalocean.com/products/networking/dns/how-to/add-domains/",
+      "read": "2026-12-23"
     }
   },
   "connect": {

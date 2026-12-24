@@ -172,11 +172,24 @@ fn the_hub_reaches_each_provider_over_https_only() {
     for provider in all() {
         let id = &provider.id;
         match &provider.connect {
-            Connect::Api { base, check, .. } => {
+            Connect::Api { base, check, auth } => {
                 assert!(
                     base.starts_with("https://") && !base.ends_with('/'),
                     "{id}: {base}"
                 );
+                if let Auth::Oauth2Token {
+                    token_base,
+                    token_path,
+                    ..
+                } = auth
+                {
+                    assert!(
+                        token_base.starts_with("https://")
+                            && !token_base.trim_start_matches("https://").contains('/'),
+                        "{id}: a token endpoint's origin, nothing after it: {token_base}"
+                    );
+                    assert!(token_path.starts_with('/'), "{id}: {token_path}");
+                }
                 assert!(["GET", "POST"].contains(&check.method.as_str()), "{id}");
                 assert!(check.path.starts_with('/'), "{id}: {}", check.path);
                 if let Some(body) = &check.body {

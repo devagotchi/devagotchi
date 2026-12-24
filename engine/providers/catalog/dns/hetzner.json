@@ -32,6 +32,12 @@
       "label": "Open your project › Security › API tokens › Generate API token",
       "docs": "https://docs.hetzner.com/dns-console/dns/general/api-access-token/",
       "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://console.hetzner.com/",
+      "label": "Your project › DNS › Add zone; the zone's Name servers tab then lists those to set at the registrar",
+      "docs": "https://docs.hetzner.com/networking/dns/getting-started/creating-a-zone/",
+      "read": "2026-12-23"
     }
   },
   "connect": {

@@ -44,6 +44,12 @@
       "label": "Namecheap API Access: turn it on, whitelist the server's IP, copy the key",
       "docs": "https://www.namecheap.com/support/api/intro/",
       "read": "2026-12-21"
+    },
+    "zone": {
+      "url": "https://www.namecheap.com",
+      "label": "A domain in your Domain List only: Manage › Nameservers › Namecheap BasicDNS, then the green checkmark",
+      "docs": "https://www.namecheap.com/support/knowledgebase/article.aspx/767/10/how-to-change-dns-for-a-domain/",
+      "read": "2026-12-23"
     }
   },
   "connect": {

@@ -1,0 +1,33 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "cloudflare",
+  "name": "Cloudflare Registrar",
+  "vendor": "cloudflare",
+  "website": "https://www.cloudflare.com",
+  "iana_ids": [
+    1910
+  ],
+  "dns": "cloudflare",
+  "nameservers": [],
+  "links": {
+    "nameservers": {
+      "url": "https://dash.cloudflare.com/?to=/:account/registrar/domains",
+      "label": "Its domains stay on Cloudflare's nameservers: to use others, transfer the domain out from Manage Domains",
+      "docs": "https://developers.cloudflare.com/registrar/account-options/transfer-out-from-cloudflare/",
+      "read": "2026-12-23",
+      "params": [
+        "to"
+      ]
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://developers.cloudflare.com/registrar/faq/",
+      "https://developers.cloudflare.com/registrar/account-options/transfer-out-from-cloudflare/"
+    ],
+    "gaps": "Cloudflare's Registrar FAQ (Can I use my own (third-party) nameservers): all domains on Cloudflare Registrar use Cloudflare nameservers, and one that needs different nameservers has to move to another registrar. Only a subdomain can be delegated elsewhere, and on a Business or Enterprise plan custom nameservers are still Cloudflare's, under custom-branded names (which the DNS entry's *.ns.cloudflare.com would not match; not checked). No page changes a Cloudflare Registrar domain's nameservers, so the link opens Manage Domains, where the transfer-out page starts a transfer (that page says nothing of nameservers). While the registrant's email is unverified, Cloudflare replaces the nameservers with parking nameservers (the FAQ does not name them) and restores them once it is verified. Cloudflare, Inc. (1910) is the one entry under Cloudflare's name in IANA's list."
+  }
+}

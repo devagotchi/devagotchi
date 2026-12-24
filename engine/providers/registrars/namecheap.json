@@ -1,0 +1,29 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "namecheap",
+  "name": "Namecheap",
+  "vendor": "namecheap",
+  "website": "https://www.namecheap.com",
+  "iana_ids": [
+    1068
+  ],
+  "dns": "namecheap",
+  "nameservers": [],
+  "links": {
+    "nameservers": {
+      "url": "https://www.namecheap.com",
+      "label": "Sign in › Domain List › Manage › Nameservers › Custom DNS, enter them, then the green checkmark",
+      "docs": "https://www.namecheap.com/support/knowledgebase/article.aspx/767/10/how-to-change-dns-for-a-domain/",
+      "read": "2026-12-23"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://www.namecheap.com/support/knowledgebase/article.aspx/767/10/how-to-change-dns-for-a-domain/"
+    ],
+    "gaps": "Namecheap's page gives the steps but no address of the Domain List, so the link opens Namecheap's site, where the operator signs in. Switching between custom nameservers and Namecheap's own does not carry the host records over. Some TLDs have rules of their own (.CA 2 to 6 nameservers with unique IPs, .MX at most 5, .TO at most 4, .IS at least two that do not resolve to the same IP). A change can take up to 24 hours (more, in rare cases). IANA also lists DomainName.com, Inc. (450) with Namecheap's RDAP service (rdap.namecheap.com); it is not under Namecheap's name, so it is left out."
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "godaddy",
+  "name": "GoDaddy",
+  "vendor": "godaddy",
+  "website": "https://www.godaddy.com",
+  "iana_ids": [
+    146,
+    1659
+  ],
+  "dns": "godaddy",
+  "nameservers": [],
+  "links": {
+    "nameservers": {
+      "url": "https://dcc.godaddy.com/control/portfolio",
+      "label": "Domain Portfolio › the domain › DNS › Nameservers › Change Nameservers, then Save",
+      "docs": "https://www.godaddy.com/help/change-my-domain-nameservers-664",
+      "read": "2026-12-23"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://www.godaddy.com/help/change-my-domain-nameservers-664"
+    ],
+    "gaps": "GoDaddy's help page links the Domain Portfolio as https://dcc.godaddy.com/control/portfolio&prog_id=PROG_ID, an unfilled placeholder appended to the path; the link leaves it out. The page names GoDaddy's own nameservers only as GoDaddy nameservers, not by host (the DNS entry's *.domaincontrol.com comes from GoDaddy's other pages). With Domain Protection on, GoDaddy asks for identity verification before the change is saved; changes usually take effect within an hour, at most 48 hours. IANA lists GoDaddy.com, LLC (146) and GoDaddy Online Services Cayman Islands Ltd. (1659, its RDAP service at rdap.uniregistrar.com); that a 1659 domain is managed in the same Domain Portfolio was not confirmed. GoDaddy Corporate Domains, LLC (3786, its RDAP service at rdap.brandsight.com) is left out: it is a separate corporate domain service, and the page read covers the Domain Portfolio only."
+  }
+}

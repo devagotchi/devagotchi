@@ -10,6 +10,9 @@
 //!
 //! `verification` says how far to trust an entry: `docs` means read from the vendor's pages on
 //! that date; `ci` means a real account connected in this repository's tests.
+//!
+//! Beside the catalog, the registrars (`registrars/<id>.json`, [`Registrar`]): where a domain
+//! is registered and where its nameservers are changed, matched from RDAP by IANA Registrar ID.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
@@ -17,11 +20,13 @@ use std::sync::OnceLock;
 mod catalog;
 mod links;
 mod model;
+mod registrars;
 #[cfg(test)]
 mod tests;
 
 pub use links::*;
 pub use model::*;
+pub use registrars::*;
 
 /// The schema's identifier, carried by every catalog file.
 pub const SCHEMA: &str = "devagotchi.provider/v1";
@@ -74,7 +79,7 @@ pub fn dns_for_nameservers(nameservers: &[String]) -> Option<&'static Provider> 
 
 /// `pattern` against a host name, label by label: a leading `*.` stands for one or more labels,
 /// and a `*` inside a label for one or more characters of that label (`ns-*.awsdns-*.com`).
-fn matches(pattern: &str, host: &str) -> bool {
+pub(crate) fn matches(pattern: &str, host: &str) -> bool {
     let host: Vec<&str> = host.split('.').collect();
     let (any_before, pattern) = match pattern.strip_prefix("*.") {
         Some(rest) => (true, rest),
@@ -217,6 +222,19 @@ fn auth_templates<'a>(auth: &'a Auth, out: &mut Vec<&'a str>) {
             region,
             ..
         } => out.extend([access_key.as_str(), secret_key, region]),
+        Auth::Oauth2Token {
+            token_path, grant, ..
+        } => {
+            out.push(token_path);
+            match grant {
+                Grant::ClientCredentials {
+                    client_id,
+                    client_secret,
+                    ..
+                } => out.extend([client_id.as_str(), client_secret]),
+                Grant::JwtBearer { key, .. } => out.push(key),
+            }
+        }
     }
 }
 

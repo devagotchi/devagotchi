@@ -1,0 +1,31 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "amazon-registrar",
+  "name": "Amazon Route 53",
+  "vendor": "amazon",
+  "website": "https://aws.amazon.com/route53/",
+  "iana_ids": [
+    468
+  ],
+  "dns": "route53",
+  "nameservers": [],
+  "links": {
+    "nameservers": {
+      "url": "https://console.aws.amazon.com/route53/",
+      "label": "Registered domains › the domain › Actions › Edit name servers, then Update",
+      "docs": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/domain-name-servers-glue-records.html",
+      "read": "2026-12-23"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/domain-name-servers-glue-records.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/MigratingDNS.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/GetInfoAboutHostedZone.html"
+    ],
+    "gaps": "AWS's pages say a domain is registered with Route 53, which creates a hosted zone for it, assigns four name servers and sets them on the registration; the registrar is named Amazon Route 53 here for that reason (IANA's entry is Amazon Registrar, Inc., 468, the one under Amazon's name). A domain has at most 6 name servers; one the TLD's registry does not know is refused (One or more of the specified name servers are not known to the domain registry); a .it domain's name servers must pass the registry's DNS check; resolvers may keep the old name servers for two days. That error says the change is forwarded to AWS's registrar associate, so a domain registered through Route 53 may answer RDAP with another registrar; which TLDs was not checked."
+  }
+}

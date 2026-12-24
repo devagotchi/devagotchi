@@ -1,0 +1,38 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "squarespace",
+  "name": "Squarespace Domains",
+  "vendor": "squarespace",
+  "website": "https://domains.squarespace.com",
+  "iana_ids": [
+    895,
+    3827
+  ],
+  "dns": null,
+  "nameservers": [
+    "*.squarespacedns.com",
+    "*.systemdns.com",
+    "*.googledomains.com",
+    "*.nsone.net"
+  ],
+  "links": {
+    "nameservers": {
+      "url": "https://account.squarespace.com/domains",
+      "label": "The domain › DNS › Domain Nameservers › Use Custom Nameservers (DNSSEC is turned off), then Save",
+      "docs": "https://support.squarespace.com/hc/en-us/articles/4404183898125-Review-change-or-reset-your-domain-s-nameservers",
+      "read": "2026-12-23"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://support.squarespace.com/hc/en-us/articles/4404183898125-Review-change-or-reset-your-domain-s-nameservers",
+      "https://support.squarespace.com/hc/en-us/articles/8387079117581-Connect-your-domain-using-Nameserver-connect-vs-DNS-connect",
+      "https://support.squarespace.com/hc/en-us/articles/17131164996365-About-the-Google-Domains-migration-to-Squarespace",
+      "https://developers.squarespace.com/reseller/domains-overview"
+    ],
+    "gaps": "Squarespace's page gives only the endings its default nameservers may have (.googledomains.com, .nsone.net, .squarespacedns.com, .systemdns.com) and adds that it is normal for these nameservers to appear on other providers' domains and not just Squarespace-managed domains; it does not say which providers. So a domain on them that no DNS entry names is named Squarespace's here even when its DNS is another service's on the same servers; the registrar's RDAP answer (895 or 3827) is what settles it. Squarespace's page on the Google Domains migration says nothing of nameservers (only that forwarding that stopped after it likely comes from custom nameservers with Google's forwarding), so whether a domain moved from Google Domains still answers on Google's nameservers is not stated; .googledomains.com is among the endings above. Squarespace's Reseller API can get or update a resold domain's nameservers and DNS records in a reseller's account, and Squarespace says the best place for a customer to manage domain settings is on Squarespace directly: no API for a customer's own domain was found, so dns is null. Custom nameservers disconnect the domain from a Squarespace site and its DNS settings stop applying; 2 to 13 nameservers; up to 48 hours. A domain connected with DNS Connect (registered elsewhere) has its nameservers changed at its own registrar. IANA lists Squarespace Domains II LLC (895) and Squarespace Domains LLC (3827), both with RDAP at rdap.squarespace.domains; both are here."
+  }
+}

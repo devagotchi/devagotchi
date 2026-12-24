@@ -38,6 +38,12 @@
       "label": "The API Keys portal: Create New Key (after signing up for API access)",
       "docs": "https://developer.hosting.ionos.com/docs/getstarted",
       "read": "2026-12-21"
+    },
+    "zone": {
+      "url": "https://my.ionos.com/",
+      "label": "Domains & SSL › Set up external domain › IONOS Name server; the domain's Name server tab then lists them",
+      "docs": "https://www.ionos.com/help/domains/set-up-and-manage-external-domains-with-ionos/setting-up-an-external-domain-with-ionos-step-by-step/",
+      "read": "2026-12-23"
     }
   },
   "connect": {

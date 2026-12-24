@@ -38,6 +38,12 @@
       "label": "IAM: a user limited to this zone's records › Security credentials › Create access key",
       "docs": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-key-self-managed.html",
       "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://console.aws.amazon.com/route53/",
+      "label": "Hosted zones › Create hosted zone, Public; its details then list the four name servers for the registrar",
+      "docs": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/CreatingHostedZone.html",
+      "read": "2026-12-23"
     }
   },
   "connect": {

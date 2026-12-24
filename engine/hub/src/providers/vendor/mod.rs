@@ -2,9 +2,10 @@
 //! (`.ai/ops/patterns/integration.md`). Every call goes to the entry's base (or a test's stand-in)
 //! and nowhere else (`connections::catalog::target`, the origin check), on a client that follows
 //! no redirect, with the credentials carried as the entry's `auth` says (a bearer token, headers,
-//! HTTP Basic, query parameters, fields of the JSON body, or AWS Signature Version 4, computed
-//! here). A throttled call is tried again after the vendor's wait, at most [`MAX_ATTEMPTS`]
-//! times and never longer than [`MAX_WAIT`] a wait. What comes back is the vendor's answer as it
+//! HTTP Basic, query parameters, fields of the JSON body, AWS Signature Version 4, computed
+//! here, or an OAuth 2.0 token asked of the vendor's token endpoint first, `token`). A
+//! throttled call is tried again after the vendor's wait, at most [`MAX_ATTEMPTS`] times and
+//! never longer than [`MAX_WAIT`] a wait. What comes back is the vendor's answer as it
 //! is; what it means is the adapter's (a DNS zone, a check). No secret credential is in any error
 //! this gives, and [`Vendor::scrub`] takes them out of a vendor's words before an adapter
 //! repeats them.
@@ -40,6 +41,7 @@ use crate::connections::catalog::{redact, target};
 
 #[cfg(test)]
 mod tests;
+pub mod token;
 
 /// How long one call may take.
 pub const TIMEOUT: Duration = Duration::from_secs(20);
@@ -108,6 +110,10 @@ pub struct Vendor {
     secrets: Vec<String>,
     /// Whether an answer says the vendor is throttling the caller; 429 unless the adapter says.
     throttled: fn(&Answer) -> bool,
+    /// Where the token endpoint is asked instead of the entry's (a test's stand-in), and the
+    /// token in use (`Auth::Oauth2Token`, `token`).
+    token_base: Option<String>,
+    token: token::Kept,
 }
 
 fn too_many(answer: &Answer) -> bool {
@@ -161,6 +167,8 @@ impl Vendor {
             values: values.clone(),
             secrets,
             throttled: too_many,
+            token_base: base.map(|base| base.trim_end_matches('/').to_string()),
+            token: token::Kept::default(),
         })
     }
 
@@ -180,7 +188,9 @@ impl Vendor {
     pub fn scrub(&self, text: &str) -> String {
         self.secrets
             .iter()
-            .fold(text.to_string(), |text, secret| redact(&text, secret))
+            .cloned()
+            .chain(self.token.now())
+            .fold(text.to_string(), |text, secret| redact(&text, &secret))
     }
 
     /// One call: `method` to `path` (with `query`) on the vendor's origin, the credentials as the
@@ -205,6 +215,9 @@ impl Vendor {
         let url =
             target(&self.base, path, &pairs).map_err(|why| format!("{}: {why}", self.name))?;
         let body = self.body(body)?;
+        if let Err(refused) = self.exchange().await? {
+            return Ok(refused);
+        }
         let mut attempt = 1;
         loop {
             let (answer, retry_after) = self.once(&method, &url, &body).await?;
@@ -269,7 +282,9 @@ impl Vendor {
         Ok((Answer { status, text }, retry_after))
     }
 
-    fn filled(&self, template: &str) -> Result<String, String> {
+    /// `template` with the account's credentials in it (an adapter's path that names one, as
+    /// Mailgun's names its domain).
+    pub fn filled(&self, template: &str) -> Result<String, String> {
         fill(template, &self.values).map_err(|which| {
             format!(
                 "The {} account has no {which}: connect it again.",
@@ -333,6 +348,12 @@ impl Vendor {
             }
             // In the URL or the body already.
             Auth::Query { .. } | Auth::Body { .. } => request,
+            // Asked for before the call (`token`).
+            Auth::Oauth2Token { .. } => request.bearer_auth(
+                self.token
+                    .now()
+                    .ok_or_else(|| format!("{} gave no token to call it with.", self.name))?,
+            ),
             Auth::AwsSigv4 {
                 access_key,
                 secret_key,

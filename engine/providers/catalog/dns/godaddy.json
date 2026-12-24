@@ -32,6 +32,12 @@
       "label": "Create a personal access token with the domains scope",
       "docs": "https://developer.godaddy.com/getstarted",
       "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://dcc.godaddy.com/control/portfolio",
+      "label": "Domain Portfolio › Services › DNS Hosting › Add DNS Hosting: GoDaddy then gives the nameserver pair",
+      "docs": "https://www.godaddy.com/help/add-domains-to-dns-hosting-20165",
+      "read": "2026-12-23"
     }
   },
   "connect": {

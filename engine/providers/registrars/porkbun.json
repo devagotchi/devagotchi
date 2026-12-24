@@ -1,0 +1,30 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "porkbun",
+  "name": "Porkbun",
+  "vendor": "porkbun",
+  "website": "https://porkbun.com",
+  "iana_ids": [
+    1861
+  ],
+  "dns": "porkbun",
+  "nameservers": [],
+  "links": {
+    "nameservers": {
+      "url": "https://porkbun.com",
+      "label": "Account › Domain Management › the domain's Details › Nameservers (edit) › Save Nameservers",
+      "docs": "https://kb.porkbun.com/article/22-how-to-change-your-nameservers",
+      "read": "2026-12-23"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://kb.porkbun.com/article/22-how-to-change-your-nameservers",
+      "https://kb.porkbun.com/article/63-how-to-switch-to-porkbuns-nameservers"
+    ],
+    "gaps": "Porkbun's page gives the steps but no address of Domain Management, the screen Porkbun opens after sign-in (or ACCOUNT, then Domain Management), so the link opens porkbun.com. The pop-up lists Porkbun's nameservers until they are changed; Use Our Default Nameservers puts them back. A nameserver under the domain itself needs a glue record first (under Details). Moving to another DNS host usually breaks Porkbun-hosted web hosting and email. Changes can take up to 48 hours. Porkbun LLC (1861) is the one entry under Porkbun's name in IANA's list."
+  }
+}

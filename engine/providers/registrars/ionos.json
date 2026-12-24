@@ -1,0 +1,29 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "ionos",
+  "name": "IONOS",
+  "vendor": "ionos",
+  "website": "https://www.ionos.com",
+  "iana_ids": [
+    83
+  ],
+  "dns": "ionos",
+  "nameservers": [],
+  "links": {
+    "nameservers": {
+      "url": "https://my.ionos.com/start-with-domain/edit-nameservers",
+      "label": "The domain's gear icon › Name Server › Use Custom Name Servers, then Save",
+      "docs": "https://www.ionos.com/help/domains/using-your-own-name-servers/using-your-own-name-servers-for-a-domain/",
+      "read": "2026-12-23"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://www.ionos.com/help/domains/using-your-own-name-servers/using-your-own-name-servers-for-a-domain/"
+    ],
+    "gaps": "IONOS's help page links this address with tracking parameters (utm_source, utm_medium, utm_campaign, utm_term, utm_content, skipIntcpts); the link leaves them out. The page shows two name server fields required and two optional; the method is for a main domain only (a subdomain gets NS records in its DNS settings instead); Reset Settings goes back to IONOS's name servers; records kept at IONOS stop being answered once custom name servers are in use; the change can take up to 48 hours. IONOS SE (83) is the one entry under IONOS's name in IANA's list."
+  }
+}

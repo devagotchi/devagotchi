@@ -1,0 +1,165 @@
+{
+  "$defs": {
+    "Link": {
+      "additionalProperties": false,
+      "description": "A page of the vendor's that the operator opens, keyed in [`Provider::links`] by what it is\nfor: `create` (where the credential is made, pre-filled where the vendor documents how),\n`read` (for an entry with no vendor of its own: what to set up on the operator's own service),\nor a purpose of the entry's own (`registry-token`, `webhook`). The setup plan names one as\n`catalog:<kind>/<id>#<link-id>` (`deploy/setup.json`), never by its URL.",
+      "properties": {
+        "docs": {
+          "description": "The vendor's page that documents this URL, or the steps that reach it (then `label` gives\nthem, and the entry's `verification.gaps` says so), and each query parameter in `params`.",
+          "type": "string"
+        },
+        "label": {
+          "description": "What the operator does there, in one line.",
+          "type": "string"
+        },
+        "params": {
+          "description": "Every query parameter `url` sets, each as `docs` documents it; none is invented.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "read": {
+          "description": "The day `docs` was read, `YYYY-MM-DD`.",
+          "type": "string"
+        },
+        "url": {
+          "description": "`https://`, on a host the entry names already (its website, its credentials page or its\ndocumentation). `{domain}`, the service's domain, is the one placeholder it may hold.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "label",
+        "docs",
+        "read"
+      ],
+      "type": "object"
+    },
+    "Proof": {
+      "description": "How far an entry has been proven.",
+      "oneOf": [
+        {
+          "const": "docs",
+          "description": "Read from the vendor's documentation.",
+          "type": "string"
+        },
+        {
+          "const": "ci",
+          "description": "A real account connected in this repository's tests.",
+          "type": "string"
+        }
+      ]
+    },
+    "Verification": {
+      "additionalProperties": false,
+      "properties": {
+        "docs": {
+          "description": "The vendor's pages this was read from.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "gaps": {
+          "default": null,
+          "description": "What the documentation did not confirm.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "level": {
+          "$ref": "#/$defs/Proof"
+        },
+        "on": {
+          "description": "`YYYY-MM-DD`.",
+          "type": "string"
+        },
+        "test": {
+          "default": null,
+          "description": "The test that proves it, when `level` is `ci`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "level",
+        "on",
+        "docs"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One registrar.",
+  "properties": {
+    "dns": {
+      "default": null,
+      "description": "Its DNS catalog entry's id, when the DNS it answers for its customers has an API the hub\nhas an adapter for; none when it has none.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "iana_ids": {
+      "description": "Its IANA Registrar IDs (https://www.iana.org/assignments/registrar-ids/), as an RDAP\nanswer's registrar entity gives them (`publicIds`, type `IANA Registrar ID`).",
+      "items": {
+        "format": "uint32",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "id": {
+      "description": "`[a-z0-9-]`, the file's name.",
+      "type": "string"
+    },
+    "links": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Link"
+      },
+      "description": "Its pages, by link id: `nameservers` (where a domain's nameservers are changed) always.",
+      "type": "object"
+    },
+    "name": {
+      "type": "string"
+    },
+    "nameservers": {
+      "default": [],
+      "description": "For a registrar whose DNS has no entry: the nameserver host patterns its customers' DNS is\nanswered on (`*.example-dns.com`), so a domain on them is named as its.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "type": "string"
+    },
+    "vendor": {
+      "description": "`[a-z0-9-]`: the company, as its DNS entry names it when it has one.",
+      "type": "string"
+    },
+    "verification": {
+      "$ref": "#/$defs/Verification"
+    },
+    "website": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "vendor",
+    "website",
+    "iana_ids",
+    "links",
+    "verification"
+  ],
+  "title": "Registrar",
+  "type": "object"
+}

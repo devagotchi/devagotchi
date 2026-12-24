@@ -1,0 +1,32 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "hetzner",
+  "name": "Hetzner",
+  "vendor": "hetzner",
+  "website": "https://www.hetzner.com",
+  "iana_ids": [
+    828
+  ],
+  "dns": "hetzner",
+  "nameservers": [],
+  "links": {
+    "nameservers": {
+      "url": "https://konsoleh.hetzner.com",
+      "label": "konsoleH › the domain › DNS › Change Nameservers: at least two, not mixed with Hetzner's own",
+      "docs": "https://docs.hetzner.com/konsoleh/domain/konsoleh-domain-faq/",
+      "read": "2026-12-23"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://docs.hetzner.com/konsoleh/domain/konsoleh-domain-faq/",
+      "https://docs.hetzner.com/managed/domain-and-dns/dnsadministration/",
+      "https://docs.hetzner.com/robot/domain-registration-robot/getting-started/",
+      "https://docs.hetzner.com/dns-console/dns/general/authoritative-name-servers/"
+    ],
+    "gaps": "Hetzner registers domains through konsoleH and through Robot's Domain Registration Robot. The link is konsoleH's: its FAQ gives the steps, and its DNS Administration page says a domain not registered with Hetzner cannot have its DNS servers changed there, at least two are needed, Hetzner's standard servers cannot be mixed with external ones, changing the NS records of the zone file is not enough, and some TLDs are changed by hand during support hours. How a Robot domain's nameservers are changed after registration is not on the Robot page read (it covers setting them at registration, and registering one's own nameservers first under Domains › Registered nameservers for .com, .net, .org, .info, .biz and .eu). Hetzner's name server page names servers the DNS entry's patterns do not match: ns1.your-server.de, ns.second-ns.com and ns3.second-ns.de for konsoleH customers, and the secondary servers ns1.first-ns.de, robotns2.second-ns.de and robotns3.second-ns.com, also still used for older primary zones. A domain on those is not named Hetzner's (a registrar with a DNS entry names no nameservers of its own), and whether the Cloud API the DNS entry uses reaches a zone kept in konsoleH was not confirmed. Hetzner Online GmbH (828) is the one entry under Hetzner's name in IANA's list."
+  }
+}

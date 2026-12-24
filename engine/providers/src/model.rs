@@ -153,6 +153,31 @@ pub enum Auth {
         region: String,
         service: String,
     },
+    /// An OAuth 2.0 access token asked of the vendor's token endpoint first, then sent as a
+    /// bearer token until it expires (RFC 6749 §5.1 `access_token`, `expires_in`): the
+    /// endpoint's origin (the one other origin a call goes to) and its path (a template where it
+    /// is per account), and the grant.
+    Oauth2Token {
+        token_base: String,
+        token_path: String,
+        grant: Grant,
+    },
+}
+
+/// How a token is asked for.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "type", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum Grant {
+    /// RFC 6749 §4.4: the client's id and secret (each a template) for the scope.
+    ClientCredentials {
+        client_id: String,
+        client_secret: String,
+        scope: String,
+    },
+    /// RFC 7523 §2.1: a JWT signed RS256 with a service account's key, the key file's JSON (a
+    /// template naming the credential that holds it: its `client_email` the issuer, its
+    /// `private_key` the signer, the token endpoint the audience), for the scope.
+    JwtBearer { key: String, scope: String },
 }
 
 /// The call that proves the credentials work. Its path may name credentials (`{account_sid}`).
