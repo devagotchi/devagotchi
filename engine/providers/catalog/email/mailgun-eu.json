@@ -1,0 +1,105 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "mailgun-eu",
+  "kind": "email",
+  "name": "Mailgun (EU)",
+  "vendor": "mailgun",
+  "summary": "Sends the service's email through Mailgun's Messages API in the EU region, with a domain's sending key.",
+  "website": "https://www.mailgun.com",
+  "pricing": "Free plan: 100 emails a day (3,000 a month), 1 custom domain, 1 API key. Basic from $15 a month for 10,000 emails.",
+  "requirements": "A sending domain made in the EU region (a domain's region is fixed, and the API's host must be its region's). The sandbox domain sends only to up to 5 authorized recipients.",
+  "credentials": [
+    {
+      "id": "domain",
+      "label": "Sending domain",
+      "secret": false,
+      "hint": "The domain as added in Mailgun's EU region, such as mg.example.com."
+    },
+    {
+      "id": "api_key",
+      "label": "Sending key",
+      "secret": true,
+      "hint": "A domain sending key (Send › Domains › the domain › Sending keys): it may only send."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://app.mailgun.com",
+    "steps": [
+      "In Mailgun, open Send › Domains and choose the sending domain.",
+      "Open its Sending keys tab and choose Add Sending Key; copy it: it is shown once."
+    ]
+  },
+  "links": {
+    "sign-up": {
+      "url": "https://signup.mailgun.com/new/signup",
+      "label": "Sign up for Mailgun",
+      "docs": "https://documentation.mailgun.com/docs/mailgun/quickstart",
+      "read": "2026-12-23"
+    },
+    "create": {
+      "url": "https://app.mailgun.com",
+      "label": "Add a sending key: Send › Domains › the domain › Sending keys",
+      "docs": "https://documentation.mailgun.com/docs/mailgun/user-manual/mg_security/",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://documentation.mailgun.com/docs/mailgun",
+      "label": "Mailgun's documentation",
+      "docs": "https://documentation.mailgun.com/docs/mailgun",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.eu.mailgun.net",
+    "auth": {
+      "type": "basic",
+      "username": "api",
+      "password": "{api_key}"
+    },
+    "check": {
+      "method": "POST",
+      "path": "/v3/{domain}/messages",
+      "form": "from=postmaster%40{domain}&to=postmaster%40{domain}&subject=Key+check&text=Key+check&o%3Atestmode=yes"
+    }
+  },
+  "domain_records": [
+    {
+      "purpose": "spf",
+      "type": "TXT",
+      "name": "{domain}",
+      "value": "include:mailgun.org"
+    },
+    {
+      "purpose": "dkim",
+      "type": "TXT",
+      "name": "*._domainkey.{domain}",
+      "note": "Its name and value are the domain's: copy them from Domain Verification & DNS."
+    },
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "Start with p=none and move to quarantine or reject once the reports show only your own mail."
+    }
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview",
+      "https://documentation.mailgun.com/docs/mailgun/api-reference/authentication",
+      "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages/post-v3--domain-name--messages",
+      "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/domains/get-v4-domains",
+      "https://documentation.mailgun.com/docs/mailgun/user-manual/mg_security/",
+      "https://documentation.mailgun.com/docs/mailgun/user-manual/domains/",
+      "https://documentation.mailgun.com/docs/mailgun/user-manual/domains/domains-sandbox",
+      "https://documentation.mailgun.com/docs/mailgun/quickstart",
+      "https://documentation.mailgun.com/docs/mailgun",
+      "https://www.mailgun.com/pricing/",
+      "https://www.rfc-editor.org/rfc/rfc7489"
+    ],
+    "gaps": "A domain sending key may only POST /messages, so the check is a message in test mode (o:testmode=yes, processed and not delivered) to the domain's postmaster, sent as a form: Mailgun documents multipart/form-data, and its acceptance of a urlencoded form is not stated; the send itself is multipart. Whether a test-mode message counts against the plan is not stated. The DKIM selector, the tracking CNAME's host (its target eu.mailgun.org), an EU SPF include and DMARC guidance are not stated; the inbound MX records are for receiving and are not listed. The AU region is contract-only and not offered."
+  }
+}

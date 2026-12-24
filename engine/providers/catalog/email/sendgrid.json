@@ -4,43 +4,106 @@
   "kind": "email",
   "name": "SendGrid",
   "vendor": "twilio",
-  "summary": "Sends the product's email through Twilio SendGrid's SMTP relay with an API key.",
+  "summary": "Sends the service's email through Twilio SendGrid's Mail Send API with a key limited to Mail Send.",
   "website": "https://www.twilio.com/en-us/sendgrid",
-  "pricing": "Free trial: 100 emails a day for 60 days. The Essentials plan starts at $19.95 a month; the exact price depends on volume.",
-  "requirements": "Twilio requires a verified Sender Identity before sending: domain authentication (recommended for production) or single sender verification (suited to testing).",
+  "pricing": "Free trial: 100 emails a day for 60 days, no card. Essentials from $19.95 a month; Pro from $89.95.",
+  "requirements": "A verified Sender Identity: Domain Authentication for the Email API (single sender verification is for testing). Sending stops 60 days after the trial without a plan.",
   "credentials": [
     {
       "id": "api_key",
       "label": "API key",
       "secret": true,
-      "hint": "Custom Access with the Mail Send permission is enough."
+      "hint": "Custom Access with Mail Send only is enough."
     }
   ],
   "get_credentials": {
     "url": "https://app.sendgrid.com/settings/api_keys",
     "steps": [
-      "Open Settings, then API Keys, and choose Create API Key.",
+      "Open Settings › API Keys and choose Create API Key.",
       "Name the key, choose Custom Access, and grant Mail Send.",
-      "Choose Create & View and copy the key: the console shows it only once."
+      "Choose Create & View and copy the key: it is shown once."
     ]
   },
-  "connect": {
-    "via": "smtp",
-    "host": "smtp.sendgrid.net",
-    "port": 587,
-    "tls": "starttls",
-    "username": "apikey",
-    "password": "{api_key}"
+  "links": {
+    "sign-up": {
+      "url": "https://signup.sendgrid.com",
+      "label": "Start a SendGrid free trial",
+      "docs": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/upgrading-your-plan",
+      "read": "2026-12-23"
+    },
+    "create": {
+      "url": "https://app.sendgrid.com/settings/api_keys",
+      "label": "Create an API key with Custom Access and Mail Send",
+      "docs": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/api-keys",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://www.twilio.com/docs/sendgrid",
+      "label": "SendGrid's documentation",
+      "docs": "https://www.twilio.com/docs/sendgrid",
+      "read": "2026-12-23"
+    }
   },
+  "connect": {
+    "via": "api",
+    "base": "https://api.sendgrid.com",
+    "auth": {
+      "type": "bearer",
+      "credential": "{api_key}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/v3/scopes",
+      "expect": "mail.send"
+    }
+  },
+  "domain_records": [
+    {
+      "purpose": "return-path",
+      "type": "CNAME",
+      "name": "*.{domain}",
+      "note": "The em<number> host and its sendgrid.net target are your account's: copy them from Settings › Sender Authentication."
+    },
+    {
+      "purpose": "dkim",
+      "type": "CNAME",
+      "name": "s1._domainkey.{domain}",
+      "note": "Its sendgrid.net target is your account's: copy it from Settings › Sender Authentication."
+    },
+    {
+      "purpose": "dkim",
+      "type": "CNAME",
+      "name": "s2._domainkey.{domain}",
+      "note": "Its sendgrid.net target is your account's: copy it from Settings › Sender Authentication."
+    },
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "SendGrid's example: v=DMARC1; p=none;"
+    }
+  ],
   "verification": {
     "level": "docs",
-    "on": "2026-12-17",
+    "on": "2026-12-23",
     "docs": [
-      "https://www.twilio.com/docs/sendgrid/for-developers/sending-email/integrating-with-the-smtp-api",
+      "https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send",
+      "https://www.twilio.com/docs/sendgrid/api-reference/mail-send/errors",
+      "https://www.twilio.com/docs/sendgrid/api-reference/mail-send/limitations",
+      "https://www.twilio.com/docs/sendgrid/api-reference/how-to-use-the-sendgrid-v3-api/authentication",
+      "https://www.twilio.com/docs/sendgrid/api-reference/how-to-use-the-sendgrid-v3-api/responses",
+      "https://www.twilio.com/docs/sendgrid/api-reference/how-to-use-the-sendgrid-v3-api/rate-limits",
+      "https://www.twilio.com/docs/sendgrid/api-reference/api-key-permissions/retrieve-a-list-of-scopes-for-which-this-user-has-access",
+      "https://www.twilio.com/docs/api/errors/60222",
+      "https://www.twilio.com/docs/sendgrid/glossary/x-message-id",
       "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/api-keys",
+      "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/how-to-set-up-domain-authentication",
       "https://www.twilio.com/docs/sendgrid/for-developers/sending-email/sender-identity",
-      "https://www.twilio.com/en-us/products/email-api/pricing"
+      "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/upgrading-your-plan",
+      "https://www.twilio.com/en-us/products/email-api/pricing",
+      "https://www.twilio.com/docs/sendgrid"
     ],
-    "gaps": "SendGrid's SMTP page calls port 587 a \"TLS connection\" and port 465 \"SSL\" without naming STARTTLS; 587 is taken here as STARTTLS. The email volume the $19.95 Essentials price covers is not stated."
+    "gaps": "Whether a key with Mail Send only may call GET /v3/scopes is not stated; the check expects mail.send in its answer. SendGrid documents both 401 and 403 for a key without Mail Send; both are read as the key refused. The EU region (api.eu.sendgrid.com, for EU subusers on Pro or above) is not offered. Retry-After and a Mail Send rate limit are not stated."
   }
 }

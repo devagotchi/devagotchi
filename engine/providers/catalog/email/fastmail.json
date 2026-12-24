@@ -1,0 +1,106 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "fastmail",
+  "kind": "email",
+  "name": "Fastmail",
+  "vendor": "fastmail",
+  "summary": "Sends the service's email from a Fastmail account over SMTP, signed in with an app password.",
+  "website": "https://www.fastmail.com",
+  "pricing": "Standard, Individual, Duo and Family send 8,000 messages a day, Professional 16,000; each recipient counts as a message. Basic plans have no SMTP.",
+  "requirements": "An app password with Mail access (\"You cannot use your regular Fastmail password\"); Basic plans cannot make one. Hourly sending is capped at half the daily limit; a trial account sends 120 a day.",
+  "credentials": [
+    {
+      "id": "username",
+      "label": "Address",
+      "secret": false,
+      "hint": "The full Fastmail address, with its domain."
+    },
+    {
+      "id": "app_password",
+      "label": "App password",
+      "secret": true,
+      "hint": "An app password with Mail, Contacts & Calendars access."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://app.fastmail.com/settings/security",
+    "steps": [
+      "Open Settings › Privacy & Security › Connected apps & API tokens › Manage app passwords and access.",
+      "Choose New app password, name it for this service, give it Mail access and Generate password."
+    ]
+  },
+  "links": {
+    "sign-up": {
+      "url": "https://app.fastmail.com/signup/",
+      "label": "Sign up for Fastmail (a plan above Basic sends over SMTP)",
+      "docs": "https://www.fastmail.com/pricing/",
+      "read": "2026-12-23"
+    },
+    "create": {
+      "url": "https://app.fastmail.com/settings/security",
+      "label": "Make an app password (Connected apps & API tokens)",
+      "docs": "https://www.fastmail.com/help/articles/360058752854",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://www.fastmail.com/help/articles/1500000278342",
+      "label": "Fastmail's server names and ports",
+      "docs": "https://www.fastmail.com/help/articles/1500000278342",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "smtp",
+    "host": "smtp.fastmail.com",
+    "port": 465,
+    "tls": "implicit",
+    "username": "{username}",
+    "password": "{app_password}"
+  },
+  "domain_records": [
+    {
+      "purpose": "spf",
+      "type": "TXT",
+      "name": "{domain}",
+      "value": "include:spf.messagingengine.com",
+      "note": "Fastmail's own record ends with ?all."
+    },
+    {
+      "purpose": "dkim",
+      "type": "CNAME",
+      "name": "fm1._domainkey.{domain}",
+      "value": "fm1.{domain}.dkim.fmhosted.com"
+    },
+    {
+      "purpose": "dkim",
+      "type": "CNAME",
+      "name": "fm2._domainkey.{domain}",
+      "value": "fm2.{domain}.dkim.fmhosted.com"
+    },
+    {
+      "purpose": "dkim",
+      "type": "CNAME",
+      "name": "fm3._domainkey.{domain}",
+      "value": "fm3.{domain}.dkim.fmhosted.com"
+    },
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "Fastmail's example: v=DMARC1; p=none;"
+    }
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.fastmail.com/help/articles/1500000278342",
+      "https://www.fastmail.com/help/articles/360058752854",
+      "https://www.fastmail.com/help/articles/360060591153",
+      "https://www.fastmail.com/help/articles/1500000277382",
+      "https://www.fastmail.com/pricing/"
+    ],
+    "gaps": "Port 587 (STARTTLS) also works; 465 is used. Whether an app password needs two-step verification first is not stated; nor the recipients per message. Its MX records are for receiving and are not listed."
+  }
+}

@@ -156,6 +156,11 @@ impl Provider {
         }
     }
 
+    /// An SMTP entry whose server is the vendor's own (its host names no credential).
+    pub fn preset(&self) -> bool {
+        matches!(&self.connect, Connect::Smtp { host, .. } if placeholders(host).is_empty())
+    }
+
     /// Every template in its way of connecting, to check the names they use.
     pub fn templates(&self) -> Vec<&str> {
         let mut out: Vec<&str> = Vec::new();
@@ -169,10 +174,21 @@ impl Provider {
             }
             Connect::Smtp {
                 host,
+                port,
+                tls,
                 username,
                 password,
-                ..
-            } => out.extend([host.as_str(), username, password]),
+                certificate,
+            } => {
+                out.extend([host.as_str(), username, password]);
+                out.extend(certificate.as_deref());
+                if let Port::From(template) = port {
+                    out.push(template);
+                }
+                if let Security::From(template) = tls {
+                    out.push(template);
+                }
+            }
             Connect::Oidc { issuer, .. } => out.push(issuer),
             Connect::Oauth2 { .. } => {}
             Connect::Otlp { endpoint, auth } => {
@@ -199,8 +215,11 @@ impl Provider {
             requirements: self.requirements.clone(),
             credentials: self.credentials.clone(),
             get_credentials: self.get_credentials.clone(),
+            links: self.links.clone(),
             via: self.via(),
+            preset: self.preset(),
             nameservers: self.nameservers.clone(),
+            domain_records: self.domain_records.clone(),
             proof: self.verification.level,
             checked_on: self.verification.on.clone(),
             docs: self.verification.docs.clone(),

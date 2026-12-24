@@ -1,0 +1,106 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "sparkpost",
+  "kind": "email",
+  "name": "SparkPost (US)",
+  "vendor": "sparkpost",
+  "summary": "Sends the service's email through SparkPost's Transmissions API (now Bird Email) in its US region, with an API key.",
+  "website": "https://developers.sparkpost.com",
+  "requirements": "A sending domain verified in the account (one with an A or MX record, a live website with a privacy policy). SparkPost is now Bird Email: Bird says SparkPost \"lives on as the Bird Email API\" and points new integrations to Bird; whether SparkPost still takes sign-ups is not stated. The sandbox domain sends 5 messages in an account's lifetime.",
+  "credentials": [
+    {
+      "id": "api_key",
+      "label": "API key",
+      "secret": true,
+      "hint": "A key with the Transmissions permission (transmissions/modify); shown once."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://app.sparkpost.com/account/api-keys",
+    "steps": [
+      "Open Configuration › API Keys and choose Create API Key.",
+      "Name it, grant Transmissions: Read/Write, and copy the key: it is shown once."
+    ]
+  },
+  "links": {
+    "sign-up": {
+      "url": "https://app.sparkpost.com/join",
+      "label": "Sign up for SparkPost in the US region",
+      "docs": "https://docs.sparkpost.com/docs/getting-started/getting-started-sparkpost/",
+      "read": "2026-12-23"
+    },
+    "create": {
+      "url": "https://app.sparkpost.com/account/api-keys",
+      "label": "Create an API key with the Transmissions permission",
+      "docs": "https://docs.sparkpost.com/docs/getting-started/create-api-keys/",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://developers.sparkpost.com/api/",
+      "label": "SparkPost's API reference",
+      "docs": "https://developers.sparkpost.com/api/",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.sparkpost.com/api/v1",
+    "auth": {
+      "type": "headers",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "{api_key}"
+        }
+      ]
+    },
+    "check": {
+      "method": "GET",
+      "path": "/account",
+      "limited": {
+        "status": 403,
+        "says": ""
+      }
+    }
+  },
+  "domain_records": [
+    {
+      "purpose": "dkim",
+      "type": "TXT",
+      "name": "*._domainkey.{domain}",
+      "note": "Its selector (scph…) and value are the domain's: copy them from the sending domain's DNS Verification."
+    },
+    {
+      "purpose": "return-path",
+      "type": "CNAME",
+      "name": "*.{domain}",
+      "value": "sparkpostmail.com",
+      "note": "A bounce domain of a host you choose, pointing at SparkPost; then its return_path."
+    },
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "Start with p=none and move to quarantine or reject once the reports show only your own mail."
+    }
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://developers.sparkpost.com/api/",
+      "https://developers.sparkpost.com/api/transmissions/",
+      "https://developers.sparkpost.com/api/account/",
+      "https://developers.sparkpost.com/api/sending-domains/",
+      "https://developers.sparkpost.com/api/subaccounts/",
+      "https://docs.sparkpost.com/docs/getting-started/getting-started-sparkpost/",
+      "https://docs.sparkpost.com/docs/getting-started/create-api-keys/",
+      "https://docs.sparkpost.com/docs/getting-started/requirements-for-sending-domains/",
+      "https://app.sparkpost.com/account/api-keys",
+      "https://bird.com/blog/sparkpost-is-now-bird-email",
+      "https://www.rfc-editor.org/rfc/rfc7489"
+    ],
+    "gaps": "The permission GET /account needs is not stated, so a 403 is taken as a key SparkPost knows that may not read the account. The status of code 7001, an invalid recipient's code, SPF and DMARC guidance and any Retry-After are not stated. www.sparkpost.com did not resolve when read; its pages now redirect to Bird."
+  }
+}

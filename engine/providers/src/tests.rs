@@ -201,9 +201,49 @@ fn the_hub_reaches_each_provider_over_https_only() {
                     "{id}: one body"
                 );
             }
-            Connect::Smtp { host, port, .. } => {
+            Connect::Smtp {
+                host, port, tls, ..
+            } => {
                 assert!(!host.is_empty() && !host.contains('/'), "{id}: {host}");
-                assert!([465, 587, 2465, 2587].contains(port), "{id}: {port}");
+                // A preset's port and security are its vendor's; a custom server's are the
+                // operator's, from a credential with a default (and its choices).
+                let from_credential = |template: &str| {
+                    let names = placeholders(template);
+                    assert_eq!(names.len(), 1, "{id}: {template} names one credential");
+                    let credential = provider
+                        .credentials
+                        .iter()
+                        .find(|credential| credential.id == names[0])
+                        .unwrap_or_else(|| panic!("{id}: {template}"));
+                    assert!(
+                        credential.default.is_some(),
+                        "{id}: {} has a default",
+                        credential.id
+                    );
+                    credential
+                };
+                match port {
+                    Port::Fixed(port) => {
+                        assert!([465, 587, 2465, 2587].contains(port), "{id}: {port}")
+                    }
+                    Port::From(template) => {
+                        let port = from_credential(template).default.clone().unwrap();
+                        assert!(
+                            port.parse::<u16>().is_ok_and(|port| port > 0),
+                            "{id}: {port}"
+                        );
+                    }
+                }
+                match tls {
+                    Security::Fixed(tls) => assert_ne!(*tls, Tls::None, "{id}: a preset has TLS"),
+                    Security::From(template) => {
+                        let credential = from_credential(template);
+                        assert!(!credential.choices.is_empty(), "{id}: security is chosen");
+                        for choice in &credential.choices {
+                            assert!(Tls::parse(choice).is_some(), "{id}: {choice}");
+                        }
+                    }
+                }
             }
             Connect::Oidc { issuer, scopes } => {
                 assert!(issuer.starts_with("https://"), "{id}: {issuer}");
@@ -307,15 +347,9 @@ fn the_published_schema_is_the_one_the_types_make() {
     assert_eq!(published, made);
 }
 
-/// The kinds whose entries carry the operator's links (`links`); the email entries are added to
-/// this list when they carry theirs.
-const LINKED: [Kind; 5] = [
-    Kind::Dns,
-    Kind::SignIn,
-    Kind::Payments,
-    Kind::Sms,
-    Kind::Telemetry,
-];
+/// The kinds whose entries carry the operator's links (`links`): every kind, the email entries'
+/// since they carry theirs (`every_email_entry_says_where_to_sign_up_…`).
+const LINKED: [Kind; 6] = Kind::ALL;
 
 #[test]
 fn every_entry_of_a_linked_kind_links_where_its_credential_is_made() {
@@ -396,4 +430,134 @@ fn create_falls_back_to_the_page_every_entry_names() {
             .contains("permissionGroupKeys=")
     );
     assert_eq!(cloudflare.link_url("nothing"), None);
+}
+
+#[test]
+fn every_email_entry_says_where_to_sign_up_make_its_key_read_its_guide_and_what_its_domain_needs() {
+    let emails: Vec<&Provider> = of_kind(Kind::Email).collect();
+    assert!(
+        emails.len() >= 18,
+        "the mailbox presets, custom SMTP and the senders"
+    );
+    for provider in emails {
+        let id = &provider.id;
+        let hosts = provider.hosts();
+        // `create`: where the key, app password or SMTP login is made (the runbook's
+        // `catalog:email/<id>#create`); `docs`: the vendor's own guide; `sign-up`, unless there
+        // is no vendor.
+        for needed in ["create", "docs"] {
+            assert!(provider.links.contains_key(needed), "{id}: a {needed} link");
+        }
+        if provider.vendor != "smtp" {
+            assert!(
+                provider.links.contains_key("sign-up"),
+                "{id}: a sign-up link"
+            );
+        }
+        for (link_id, link) in &provider.links {
+            let problems = link_problems(link_id, link, &hosts);
+            assert!(problems.is_empty(), "{id}: {problems:?}");
+        }
+        // The records its sending domain publishes: DMARC always, each name with the domain in
+        // it, each value naming only the domain or the entry's own credentials.
+        assert!(
+            provider
+                .domain_records
+                .iter()
+                .any(|record| record.purpose == RecordPurpose::Dmarc),
+            "{id}: a DMARC record"
+        );
+        let mut asked: BTreeSet<&str> =
+            provider.credentials.iter().map(|c| c.id.as_str()).collect();
+        asked.insert("domain");
+        for record in &provider.domain_records {
+            assert!(record.name.ends_with("{domain}"), "{id}: {}", record.name);
+            for template in [Some(record.name.as_str()), record.value.as_deref()]
+                .into_iter()
+                .flatten()
+            {
+                for name in placeholders(template) {
+                    assert!(asked.contains(name), "{id}: {template} names {name}");
+                }
+            }
+            if record.purpose == RecordPurpose::Spf {
+                let mechanism = record.value.as_deref().unwrap_or_default();
+                assert!(
+                    mechanism.starts_with("include:"),
+                    "{id}: SPF is a mechanism: {mechanism}"
+                );
+                assert_eq!(record.record_type, RecordType::Txt, "{id}");
+            }
+            assert_eq!(
+                record.priority.is_some(),
+                record.record_type == RecordType::Mx,
+                "{id}: only an MX record has a priority"
+            );
+            assert!(
+                !record.per_account() || record.note.is_some(),
+                "{id}: a record the vendor makes says where to copy it"
+            );
+        }
+        // An API entry and an SMTP preset alike say which is which.
+        assert!(matches!(provider.via(), Via::Api | Via::Smtp), "{id}");
+        assert_eq!(
+            provider.preset(),
+            matches!(&provider.connect, Connect::Smtp { host, .. } if placeholders(host).is_empty()),
+            "{id}"
+        );
+    }
+    // The mailbox providers' presets, and the senders, each by its id.
+    for id in [
+        "smtp",
+        "gmail",
+        "microsoft-365",
+        "zoho",
+        "fastmail",
+        "icloud",
+        "proton",
+        "proton-bridge",
+        "postmark",
+        "resend",
+        "sendgrid",
+        "mailgun",
+        "mailgun-eu",
+        "amazon-ses",
+        "brevo",
+        "mailjet",
+        "sparkpost",
+        "sparkpost-eu",
+    ] {
+        assert!(find(Kind::Email, id).is_some(), "{id}");
+    }
+}
+
+#[test]
+fn only_email_entries_list_domain_records_and_a_secret_is_never_a_choice() {
+    for provider in all() {
+        assert_eq!(
+            provider.kind == Kind::Email,
+            !provider.domain_records.is_empty(),
+            "{}",
+            provider.id
+        );
+        for credential in &provider.credentials {
+            assert!(
+                !(credential.secret
+                    && (!credential.choices.is_empty() || credential.default.is_some())),
+                "{}: {} is secret, so it is typed",
+                provider.id,
+                credential.id
+            );
+            if let Some(default) = &credential.default
+                && !credential.choices.is_empty()
+            {
+                assert!(
+                    credential.choices.contains(default),
+                    "{}: {}",
+                    provider.id,
+                    credential.id
+                );
+            }
+        }
+    }
 }

@@ -1,0 +1,113 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "mailjet",
+  "kind": "email",
+  "name": "Mailjet",
+  "vendor": "mailjet",
+  "summary": "Sends the service's email through Mailjet's Send API v3.1 with an API key and its secret key.",
+  "website": "https://www.mailjet.com",
+  "pricing": "Free plan: 6,000 emails a month, at most 200 a day, with the APIs. Starter $8.10 a month billed yearly for 8,000.",
+  "requirements": "Each sender address or domain validated in Mailjet. Mailjet publishes no rate limit figures.",
+  "credentials": [
+    {
+      "id": "api_key",
+      "label": "API key",
+      "secret": false,
+      "hint": "The public API key, under Account Settings › API Keys."
+    },
+    {
+      "id": "secret_key",
+      "label": "Secret key",
+      "secret": true,
+      "hint": "The key's private secret; the eye icon reveals it."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://app.mailjet.com/signin",
+    "steps": [
+      "Sign in to Mailjet and open Account Settings › API Keys.",
+      "Copy the API key and reveal and copy its secret key (a subaccount key keeps this service apart)."
+    ]
+  },
+  "links": {
+    "sign-up": {
+      "url": "https://app.mailjet.com/signup?lang=en_US",
+      "label": "Sign up for Mailjet",
+      "docs": "https://www.mailjet.com/pricing/",
+      "read": "2026-12-23",
+      "params": [
+        "lang"
+      ]
+    },
+    "create": {
+      "url": "https://app.mailjet.com/signin",
+      "label": "Sign in, then Account Settings › API Keys",
+      "docs": "https://dev.mailjet.com/docs/email-api/email-api-overview/authentication.md",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://dev.mailjet.com/docs/email-api/send-api-v31/send-v3-1-overview.md",
+      "label": "Mailjet's Send API v3.1",
+      "docs": "https://dev.mailjet.com/docs/email-api/send-api-v31/send-v3-1-overview.md",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.mailjet.com",
+    "auth": {
+      "type": "basic",
+      "username": "{api_key}",
+      "password": "{secret_key}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/v3/REST/sender"
+    }
+  },
+  "domain_records": [
+    {
+      "purpose": "spf",
+      "type": "TXT",
+      "name": "{domain}",
+      "value": "include:spf.mailjet.com",
+      "note": "Mailjet's own record ends with ?all."
+    },
+    {
+      "purpose": "dkim",
+      "type": "TXT",
+      "name": "mailjet._domainkey.{domain}",
+      "note": "Its value is the domain's key: copy it from the domain's SPF & DKIM authentication page."
+    },
+    {
+      "purpose": "verification",
+      "type": "TXT",
+      "name": "mailjet.*.{domain}",
+      "note": "The ownership record's name and token are the domain's: copy them from Mailjet."
+    },
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "Mailjet: start with p=none (as excerpted)."
+    }
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://dev.mailjet.com/docs/email-api/send-api-v31/send-basic-email.md",
+      "https://dev.mailjet.com/docs/email-api/send-api-v31/send-api-errors.md",
+      "https://dev.mailjet.com/docs/email-api/email-api-overview/rate-limits.md",
+      "https://dev.mailjet.com/docs/email-api/email-api-overview/status-codes.md",
+      "https://dev.mailjet.com/docs/email-api/email-api-overview/authentication.md",
+      "https://dev.mailjet.com/_bundle/openapi/openapi-mailjet.yaml",
+      "https://dev.mailjet.com/docs/email-api/senders-domains/spf-dkim-validation.md",
+      "https://dev.mailjet.com/docs/email-api/senders-domains/sender-validation.md",
+      "https://dev.mailjet.com/docs/email-api/send-api-v31/send-v3-1-overview.md",
+      "https://www.mailjet.com/pricing/"
+    ],
+    "gaps": "The API keys page's own URL is not stated (the steps start at sign-in). Whether a subaccount key may call GET /v3/REST/sender is not stated. Retry-After is not mentioned. The custom return path (bnc3, paid plans, by support ticket) and DMARC are from excerpts of Mailjet's help centre and are not listed as records to set."
+  }
+}

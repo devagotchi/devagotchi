@@ -192,9 +192,19 @@ pub(crate) fn ask(
     }
     let mut values = BTreeMap::new();
     for credential in &provider.credentials {
+        let choices = if credential.choices.is_empty() {
+            String::new()
+        } else {
+            format!(" [{}]", credential.choices.join("|"))
+        };
+        let default = credential
+            .default
+            .as_deref()
+            .map(|default| format!(" (empty: {default})"))
+            .unwrap_or_default();
         write!(
             prompt,
-            "{}{}{}: ",
+            "{}{choices}{}{}{default}: ",
             credential.label,
             if credential.secret {
                 " (not shown)"

@@ -1,0 +1,115 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "microsoft-365",
+  "kind": "email",
+  "name": "Microsoft 365 (Exchange Online)",
+  "vendor": "microsoft",
+  "summary": "Sends the service's email from a Microsoft 365 mailbox over SMTP AUTH, while Exchange Online still takes a mailbox's password there.",
+  "website": "https://www.microsoft.com/microsoft-365",
+  "requirements": "SMTP AUTH turned on for the mailbox (admin center › Users › Active users › Mail › Manage email apps › Authenticated SMTP), security defaults off and no authentication policy blocking it; organizations made after January 2020 start with it off. Microsoft turns Basic authentication for SMTP AUTH off by default for existing tenants from the end of January 2027, gradually, with self-service exemptions until 2027-03-31; after that only OAuth, which the hub does not speak to a mail server: for the long run choose an API sender. 10,000 recipients a day and 30 messages a minute per mailbox. Outlook.com personal accounts already need OAuth and are not offered.",
+  "credentials": [
+    {
+      "id": "username",
+      "label": "Mailbox",
+      "secret": false,
+      "hint": "The mailbox's address; sending as another address needs Send As permission (else 5.7.60)."
+    },
+    {
+      "id": "password",
+      "label": "Password",
+      "secret": true,
+      "hint": "The mailbox's sign-in password."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/authenticated-client-smtp-submission",
+    "steps": [
+      "In the Microsoft 365 admin center, open Users › Active users and choose the mailbox.",
+      "Open Mail › Manage email apps, tick Authenticated SMTP and save.",
+      "Make sure security defaults are off for the tenant, or SMTP AUTH stays refused."
+    ]
+  },
+  "links": {
+    "sign-up": {
+      "url": "https://go.microsoft.com/fwlink/?linkid=2109654",
+      "label": "Sign up for Microsoft 365 Business",
+      "docs": "https://learn.microsoft.com/en-us/microsoft-365/admin/simplified-signup/signup-business-standard",
+      "read": "2026-12-23",
+      "params": [
+        "linkid"
+      ]
+    },
+    "create": {
+      "url": "https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/authenticated-client-smtp-submission",
+      "label": "Turn on Authenticated SMTP for the mailbox (admin center › Users › Active users › Mail)",
+      "docs": "https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/authenticated-client-smtp-submission",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/how-to-set-up-a-multifunction-device-or-application-to-send-email-using-microsoft-365-or-office-365",
+      "label": "Microsoft's guide to sending from an app through Microsoft 365",
+      "docs": "https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/how-to-set-up-a-multifunction-device-or-application-to-send-email-using-microsoft-365-or-office-365",
+      "read": "2026-12-23"
+    },
+    "change": {
+      "url": "https://techcommunity.microsoft.com/blog/exchange/reminder-smtp-auth-basic-authentication-will-be-disabled-by-default-soon/4583078",
+      "label": "Microsoft's notice: SMTP AUTH with a password goes off by default from January 2027",
+      "docs": "https://techcommunity.microsoft.com/blog/exchange/reminder-smtp-auth-basic-authentication-will-be-disabled-by-default-soon/4583078",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "smtp",
+    "host": "smtp.office365.com",
+    "port": 587,
+    "tls": "starttls",
+    "username": "{username}",
+    "password": "{password}"
+  },
+  "domain_records": [
+    {
+      "purpose": "spf",
+      "type": "TXT",
+      "name": "{domain}",
+      "value": "include:spf.protection.outlook.com",
+      "note": "Microsoft recommends ending the record with -all."
+    },
+    {
+      "purpose": "dkim",
+      "type": "CNAME",
+      "name": "selector1._domainkey.{domain}",
+      "note": "Its target is your tenant's: copy it from the Microsoft Defender portal's DKIM tab (Selector1CNAME), then turn signing on."
+    },
+    {
+      "purpose": "dkim",
+      "type": "CNAME",
+      "name": "selector2._domainkey.{domain}",
+      "note": "Its target is your tenant's: copy it from the Microsoft Defender portal's DKIM tab (Selector2CNAME)."
+    },
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "Microsoft: configure SPF and DKIM first, then roll out p=none, quarantine, reject."
+    }
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/authenticated-client-smtp-submission",
+      "https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/how-to-set-up-a-multifunction-device-or-application-to-send-email-using-microsoft-365-or-office-365",
+      "https://techcommunity.microsoft.com/blog/exchange/reminder-smtp-auth-basic-authentication-will-be-disabled-by-default-soon/4583078",
+      "https://techcommunity.microsoft.com/blog/exchange/updated-exchange-online-smtp-auth-basic-authentication-deprecation-timeline/4489835",
+      "https://learn.microsoft.com/en-us/exchange/client-developer/legacy-protocols/how-to-authenticate-an-imap-pop-smtp-application-by-using-oauth",
+      "https://learn.microsoft.com/en-us/office365/servicedescriptions/exchange-online-service-description/exchange-online-limits",
+      "https://learn.microsoft.com/en-us/microsoft-365/admin/simplified-signup/signup-business-standard",
+      "https://learn.microsoft.com/en-us/defender-office-365/email-authentication-spf-configure",
+      "https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dkim-configure",
+      "https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure",
+      "https://support.microsoft.com/en-us/office/pop-imap-and-smtp-settings-for-outlook-com-d088b986-291d-42b8-9564-9c414e2aa040"
+    ],
+    "gaps": "The hub does not speak OAuth (XOAUTH2) to a mail server, so this entry stops working for a tenant once Basic SMTP AUTH is off for it; what happens after 2027-03-31 is not stated. Which mechanisms Basic authentication offers (PLAIN, LOGIN) is not stated; the hub tries PLAIN, then LOGIN. Port 465 is not offered (\"doesn't support the required versions of TLS\"). Outlook.com personal accounts (smtp-mail.outlook.com) require OAuth and are left out. GCC High and DoD tenants use spf.protection.office365.us."
+  }
+}

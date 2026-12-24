@@ -1,0 +1,100 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "proton",
+  "kind": "email",
+  "name": "Proton Mail (SMTP submission)",
+  "vendor": "proton",
+  "summary": "Sends the service's email from a Proton Mail custom-domain address over SMTP, signed in with an SMTP token.",
+  "website": "https://proton.me/mail",
+  "requirements": "A paid plan with a custom domain, and an SMTP token for one of its addresses; the account's own password never works here. A free plan sends 50 messages an hour and 150 a day; 100 recipients a message.",
+  "credentials": [
+    {
+      "id": "username",
+      "label": "Address",
+      "secret": false,
+      "hint": "The custom-domain address the token was made for."
+    },
+    {
+      "id": "smtp_token",
+      "label": "SMTP token",
+      "secret": true,
+      "hint": "Made in Settings › All settings › IMAP/SMTP › SMTP tokens; shown once."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://account.proton.me",
+    "steps": [
+      "In Proton Mail, open Settings › All settings › IMAP/SMTP › SMTP tokens and choose Generate token.",
+      "Name it for this service, pick the custom-domain address, confirm your password and copy the token: it is shown once."
+    ]
+  },
+  "links": {
+    "sign-up": {
+      "url": "https://account.proton.me/mail/signup",
+      "label": "Sign up for Proton Mail (a paid plan takes a custom domain)",
+      "docs": "https://proton.me/mail/pricing",
+      "read": "2026-12-23"
+    },
+    "create": {
+      "url": "https://account.proton.me",
+      "label": "Generate an SMTP token (Settings › All settings › IMAP/SMTP)",
+      "docs": "https://proton.me/support/smtp-submission",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://proton.me/support/smtp-submission",
+      "label": "Proton's guide to SMTP submission",
+      "docs": "https://proton.me/support/smtp-submission",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "smtp",
+    "host": "smtp.protonmail.ch",
+    "port": 587,
+    "tls": "starttls",
+    "username": "{username}",
+    "password": "{smtp_token}"
+  },
+  "domain_records": [
+    {
+      "purpose": "spf",
+      "type": "TXT",
+      "name": "{domain}",
+      "value": "include:_spf.protonmail.ch"
+    },
+    {
+      "purpose": "dkim",
+      "type": "CNAME",
+      "name": "*._domainkey.{domain}",
+      "note": "Proton makes three DKIM records for each domain: copy them from Settings › Domain names › Review › DKIM, and remove an old DKIM TXT first."
+    },
+    {
+      "purpose": "verification",
+      "type": "TXT",
+      "name": "{domain}",
+      "note": "protonmail-verification=…, from Settings › Domain names."
+    },
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "Proton recommends p=quarantine once SPF and DKIM pass."
+    }
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://proton.me/support/smtp-submission",
+      "https://proton.me/support/imap-smtp-and-pop3-setup",
+      "https://proton.me/support/email-sending-limits",
+      "https://proton.me/mail/pricing",
+      "https://proton.me/support/anti-spoofing-custom-domain",
+      "https://proton.me/support/cname-problems",
+      "https://proton.me/support/custom-domain"
+    ],
+    "gaps": "Two Proton pages disagree on which plans have SMTP tokens (\"all paid Proton Mail plans with custom domain addresses\" against business plans). The DKIM records' names and targets are shown per domain, not stated. Port 465 is not mentioned."
+  }
+}

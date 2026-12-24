@@ -307,7 +307,8 @@ fn provider_of(row: &Row) -> BridgeResult<&'static Provider> {
 }
 
 /// The credentials given for `provider`: each one it asks for, none it does not, every one it
-/// needs present, each on one line and at most 4096 characters.
+/// needs present (its default when one is left empty), one of its choices when it has them, each
+/// on one line and at most 4096 characters.
 fn credentials_of(
     provider: &Provider,
     given: &BTreeMap<String, String>,
@@ -330,7 +331,19 @@ fn credentials_of(
         let value = given
             .get(&credential.id)
             .map(|value| value.trim())
+            .filter(|value| !value.is_empty())
+            .or(credential.default.as_deref())
             .unwrap_or("");
+        if !credential.choices.is_empty()
+            && !value.is_empty()
+            && !credential.choices.iter().any(|choice| choice == value)
+        {
+            return Err(invalid(format!(
+                "The {} is one of {}.",
+                credential.label,
+                credential.choices.join(", ")
+            )));
+        }
         if value.is_empty() {
             if credential.optional {
                 continue;

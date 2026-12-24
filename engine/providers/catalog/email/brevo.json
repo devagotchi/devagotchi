@@ -1,0 +1,102 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "brevo",
+  "kind": "email",
+  "name": "Brevo",
+  "vendor": "brevo",
+  "summary": "Sends the service's email through Brevo's transactional email API with one API key.",
+  "website": "https://www.brevo.com",
+  "pricing": "Free plan: 300 emails a day with the API and SMTP; paid from $9 a month (Brevo's pricing page, as excerpted).",
+  "requirements": "The sender is registered and verified in Brevo, and its domain authenticated. Brevo can block API calls from addresses it has not authorized (Security › Authorized IPs): this server's address then needs adding.",
+  "credentials": [
+    {
+      "id": "api_key",
+      "label": "API key",
+      "secret": true,
+      "hint": "Made at Settings › SMTP & API › API keys; shown once."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://app.brevo.com/settings/keys/api",
+    "steps": [
+      "In Brevo, open the API keys tab and choose Generate a new API key.",
+      "Name it for this service, Generate it and copy it: it is shown once.",
+      "If Brevo blocks unknown addresses (Security › Authorized IPs), add this server's address."
+    ]
+  },
+  "links": {
+    "sign-up": {
+      "url": "https://onboarding.brevo.com/account/register",
+      "label": "Create a Brevo account",
+      "docs": "https://developers.brevo.com/docs/send-a-transactional-email",
+      "read": "2026-12-23"
+    },
+    "create": {
+      "url": "https://app.brevo.com/settings/keys/api",
+      "label": "Generate an API key",
+      "docs": "https://developers.brevo.com/docs/api-key-authentication",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://developers.brevo.com/docs/send-a-transactional-email",
+      "label": "Brevo's guide to sending a transactional email",
+      "docs": "https://developers.brevo.com/docs/send-a-transactional-email",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.brevo.com/v3",
+    "auth": {
+      "type": "headers",
+      "headers": [
+        {
+          "name": "api-key",
+          "value": "{api_key}"
+        }
+      ]
+    },
+    "check": {
+      "method": "GET",
+      "path": "/account"
+    }
+  },
+  "domain_records": [
+    {
+      "purpose": "verification",
+      "type": "TXT",
+      "name": "{domain}",
+      "note": "brevo-code:…, the domain's own: copy it from Senders, Domains & Dedicated IPs."
+    },
+    {
+      "purpose": "dkim",
+      "type": "TXT",
+      "name": "*._domainkey.{domain}",
+      "note": "Brevo gives the domain's DKIM (a mail._domainkey TXT, or brevo1 and brevo2 CNAMEs): copy it from Senders, Domains & Dedicated IPs."
+    },
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "Brevo counts DMARC as part of authentication, and suggests rua=mailto:rua@dmarc.brevo.com (as excerpted)."
+    }
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://developers.brevo.com/reference/sendtransacemail",
+      "https://developers.brevo.com/docs/how-it-works",
+      "https://developers.brevo.com/docs/limit-headers",
+      "https://developers.brevo.com/docs/api-limits",
+      "https://developers.brevo.com/reference/getaccount",
+      "https://developers.brevo.com/docs/api-key-authentication",
+      "https://developers.brevo.com/docs/ip-security",
+      "https://developers.brevo.com/docs/domain-authentication-and-verification",
+      "https://developers.brevo.com/docs/send-a-transactional-email",
+      "https://www.brevo.com/pricing/"
+    ],
+    "gaps": "The sign-up page was found through a search result, and the free plan, DMARC and DKIM CNAME details through excerpts of Brevo's help centre, which refuses automated reading. What an unverified sender, or an address Brevo has not authorized, is answered is not stated; nor its 5xx. GET /account is limited to 100 calls an hour on the general plan."
+  }
+}

@@ -56,7 +56,7 @@ pub async fn run(
     let name = &provider.name;
     let missing =
         |which: String| Verdict::Failed(format!("{name}: the credential {which} is missing."));
-    let (method, path, query, body, expect) = match &provider.connect {
+    let (method, path, query, body, (expect, limited)) = match &provider.connect {
         Connect::Api { check, .. } => {
             let (path, query) = match path_of(&check.path, values) {
                 Ok(split) => split,
@@ -83,7 +83,13 @@ pub async fn run(
                 (None, None) => Body::Empty,
             };
             let method = Method::from_bytes(check.method.as_bytes()).unwrap_or(Method::GET);
-            (method, path, query, body, check.expect.as_deref())
+            (
+                method,
+                path,
+                query,
+                body,
+                (check.expect.as_deref(), check.limited.as_ref()),
+            )
         }
         Connect::Otlp { .. } => (
             Method::POST,
@@ -93,7 +99,7 @@ pub async fn run(
                 kind: "application/json",
                 text: r#"{"resourceSpans":[]}"#.into(),
             },
-            None,
+            (None, None),
         ),
         Connect::Oidc { issuer, .. } => {
             return discovery(http, provider, issuer, values, base_override).await;
@@ -118,7 +124,7 @@ pub async fn run(
         .map(|(key, value)| (key.as_str(), value.as_str()))
         .collect();
     match vendor.send(method, &path, &query, body).await {
-        Ok(answer) => verdict(provider, &answer, expect),
+        Ok(answer) => verdict(provider, &answer, expect, limited),
         Err(_) => Verdict::Failed(format!(
             "{name} could not be reached. Try again in a moment."
         )),
@@ -167,10 +173,23 @@ async fn discovery(
 }
 
 /// The provider's answer to its check.
-fn verdict(provider: &Provider, answer: &Answer, expect: Option<&str>) -> Verdict {
+fn verdict(
+    provider: &Provider,
+    answer: &Answer,
+    expect: Option<&str>,
+    limited: Option<&devagotchi_providers::Limited>,
+) -> Verdict {
     let name = &provider.name;
     let made_at = &provider.get_credentials.url;
     let status = answer.status.as_u16();
+    if let Some(limited) = limited
+        && status == limited.status
+        && answer.text.contains(&limited.says)
+    {
+        return Verdict::Accepted(format!(
+            "{name} knows this key, and it may only do what the hub needs of it."
+        ));
+    }
     if answer.status.is_success() {
         match expect {
             Some(word) if !answer.text.contains(word) => Verdict::Refused(format!(

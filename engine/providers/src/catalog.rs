@@ -71,12 +71,48 @@ pub(super) const FILES: &[(&str, &str)] = &[
         include_str!("../catalog/email/amazon-ses.json"),
     ),
     (
+        "email/brevo.json",
+        include_str!("../catalog/email/brevo.json"),
+    ),
+    (
+        "email/fastmail.json",
+        include_str!("../catalog/email/fastmail.json"),
+    ),
+    (
+        "email/gmail.json",
+        include_str!("../catalog/email/gmail.json"),
+    ),
+    (
+        "email/icloud.json",
+        include_str!("../catalog/email/icloud.json"),
+    ),
+    (
+        "email/mailgun-eu.json",
+        include_str!("../catalog/email/mailgun-eu.json"),
+    ),
+    (
         "email/mailgun.json",
         include_str!("../catalog/email/mailgun.json"),
     ),
     (
+        "email/mailjet.json",
+        include_str!("../catalog/email/mailjet.json"),
+    ),
+    (
+        "email/microsoft-365.json",
+        include_str!("../catalog/email/microsoft-365.json"),
+    ),
+    (
         "email/postmark.json",
         include_str!("../catalog/email/postmark.json"),
+    ),
+    (
+        "email/proton-bridge.json",
+        include_str!("../catalog/email/proton-bridge.json"),
+    ),
+    (
+        "email/proton.json",
+        include_str!("../catalog/email/proton.json"),
     ),
     (
         "email/resend.json",
@@ -89,6 +125,18 @@ pub(super) const FILES: &[(&str, &str)] = &[
     (
         "email/smtp.json",
         include_str!("../catalog/email/smtp.json"),
+    ),
+    (
+        "email/sparkpost-eu.json",
+        include_str!("../catalog/email/sparkpost-eu.json"),
+    ),
+    (
+        "email/sparkpost.json",
+        include_str!("../catalog/email/sparkpost.json"),
+    ),
+    (
+        "email/zoho.json",
+        include_str!("../catalog/email/zoho.json"),
     ),
     (
         "payments/paypal.json",

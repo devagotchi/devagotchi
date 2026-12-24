@@ -1,0 +1,87 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "icloud",
+  "kind": "email",
+  "name": "iCloud Mail",
+  "vendor": "apple",
+  "summary": "Sends the service's email from an iCloud Mail address over SMTP, signed in with an app-specific password.",
+  "website": "https://www.icloud.com",
+  "requirements": "Two-factor authentication and an app-specific password. 1,000 messages and 1,000 recipients a day, 500 recipients a message; Apple calls iCloud Mail \"designed primarily for personal use\". A custom domain needs iCloud+.",
+  "credentials": [
+    {
+      "id": "username",
+      "label": "Address",
+      "secret": false,
+      "hint": "The full address (you@icloud.com, not you)."
+    },
+    {
+      "id": "app_password",
+      "label": "App-specific password",
+      "secret": true,
+      "hint": "Made at account.apple.com › Sign-In and Security › App-Specific Passwords."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://account.apple.com",
+    "steps": [
+      "Sign in at account.apple.com and open Sign-In and Security › App-Specific Passwords.",
+      "Generate one named for this service and copy it."
+    ]
+  },
+  "links": {
+    "sign-up": {
+      "url": "https://account.apple.com",
+      "label": "Create your Apple Account",
+      "docs": "https://support.apple.com/en-us/108647",
+      "read": "2026-12-23"
+    },
+    "create": {
+      "url": "https://account.apple.com",
+      "label": "Generate an app-specific password (Sign-In and Security)",
+      "docs": "https://support.apple.com/en-us/102654",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://support.apple.com/en-us/102525",
+      "label": "Apple's iCloud Mail server settings",
+      "docs": "https://support.apple.com/en-us/102525",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "smtp",
+    "host": "smtp.mail.me.com",
+    "port": 587,
+    "tls": "starttls",
+    "username": "{username}",
+    "password": "{app_password}"
+  },
+  "domain_records": [
+    {
+      "purpose": "dkim",
+      "type": "CNAME",
+      "name": "*._domainkey.{domain}",
+      "note": "For a custom domain, iCloud shows its records under icloud.com › iCloud+ › Custom Email Domain › View, then update your records."
+    },
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "Start with p=none and move to quarantine or reject once the reports show only your own mail."
+    }
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://support.apple.com/en-us/102525",
+      "https://support.apple.com/en-us/102654",
+      "https://support.apple.com/en-us/102198",
+      "https://support.apple.com/en-us/108647",
+      "https://support.apple.com/en-us/102540",
+      "https://www.rfc-editor.org/rfc/rfc7489"
+    ],
+    "gaps": "Apple's pages give no custom domain's DNS values (its SPF include, its DKIM names): iCloud shows them in the app, so only a DKIM entry to copy is listed, and no SPF. The AUTH mechanisms are not stated, nor whether smtp.mail.me.com sends as a custom-domain address."
+  }
+}

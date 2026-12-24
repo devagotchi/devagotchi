@@ -1,0 +1,129 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "proton-bridge",
+  "kind": "email",
+  "name": "Proton Mail Bridge",
+  "vendor": "proton",
+  "summary": "Sends the service's email through Proton Mail Bridge running on this server, over its local SMTP, trusting the certificate Bridge made for itself.",
+  "website": "https://proton.me/mail",
+  "requirements": "Proton Mail Bridge running on this same machine (a paid plan), its SMTP on 127.0.0.1 (port 1025 unless changed), and the certificate Bridge made at its first setup, since the platform does not trust it. Running Bridge headless on a server is not stated by Proton.",
+  "credentials": [
+    {
+      "id": "port",
+      "label": "Bridge's SMTP port",
+      "secret": false,
+      "hint": "1025 unless you changed it in Bridge's advanced settings.",
+      "default": "1025"
+    },
+    {
+      "id": "security",
+      "label": "Bridge's security",
+      "secret": false,
+      "hint": "As set in Bridge: STARTTLS (its default here) or SSL from the first byte.",
+      "choices": [
+        "starttls",
+        "implicit"
+      ],
+      "default": "starttls"
+    },
+    {
+      "id": "username",
+      "label": "Bridge username",
+      "secret": false,
+      "hint": "From Bridge's Mailbox details, not your Proton account's."
+    },
+    {
+      "id": "password",
+      "label": "Bridge password",
+      "secret": true,
+      "hint": "From Bridge's Mailbox details."
+    },
+    {
+      "id": "certificate",
+      "label": "Bridge's certificate",
+      "secret": false,
+      "hint": "The self-signed certificate Bridge made (PEM), so this server trusts it and only it."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://proton.me/support/protonmail-bridge-clients-windows-outlook-2013",
+    "steps": [
+      "Install and sign in to Proton Mail Bridge on this server.",
+      "Open the account's Mailbox details and copy the SMTP username and password Bridge shows.",
+      "Export the certificate Bridge made for itself, and paste its PEM here."
+    ]
+  },
+  "links": {
+    "sign-up": {
+      "url": "https://account.proton.me/mail/signup",
+      "label": "Sign up for Proton Mail (Bridge needs a paid plan)",
+      "docs": "https://proton.me/mail/pricing",
+      "read": "2026-12-23"
+    },
+    "create": {
+      "url": "https://proton.me/support/protonmail-bridge-clients-windows-outlook-2013",
+      "label": "Copy the SMTP username and password from Bridge's Mailbox details",
+      "docs": "https://proton.me/support/protonmail-bridge-clients-windows-outlook-2013",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://proton.me/support/bridge-ssl-connection-issue",
+      "label": "Bridge's own certificate, and why a mail program must trust it",
+      "docs": "https://proton.me/support/bridge-ssl-connection-issue",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "smtp",
+    "host": "127.0.0.1",
+    "port": "{port}",
+    "tls": "{security}",
+    "username": "{username}",
+    "password": "{password}",
+    "certificate": "{certificate}"
+  },
+  "domain_records": [
+    {
+      "purpose": "spf",
+      "type": "TXT",
+      "name": "{domain}",
+      "value": "include:_spf.protonmail.ch"
+    },
+    {
+      "purpose": "dkim",
+      "type": "CNAME",
+      "name": "*._domainkey.{domain}",
+      "note": "Proton makes three DKIM records for each domain: copy them from Settings › Domain names › Review › DKIM, and remove an old DKIM TXT first."
+    },
+    {
+      "purpose": "verification",
+      "type": "TXT",
+      "name": "{domain}",
+      "note": "protonmail-verification=…, from Settings › Domain names."
+    },
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "Proton recommends p=quarantine once SPF and DKIM pass."
+    }
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://proton.me/support/bridge-ssl-connection-issue",
+      "https://proton.me/support/port-already-occupied-error",
+      "https://proton.me/support/comprehensive-guide-to-bridge-settings",
+      "https://proton.me/support/protonmail-bridge-clients-windows-outlook-2013",
+      "https://proton.me/support/bridge-cli-guide",
+      "https://proton.me/support/imap-smtp-and-pop3-setup",
+      "https://proton.me/mail/pricing",
+      "https://proton.me/support/anti-spoofing-custom-domain",
+      "https://proton.me/support/cname-problems",
+      "https://proton.me/support/custom-domain"
+    ],
+    "gaps": "How to export Bridge's certificate, and the names it holds, are not stated on the pages read: a certificate that does not name 127.0.0.1 is refused. Bridge's default security and its headless use on a server are not stated."
+  }
+}

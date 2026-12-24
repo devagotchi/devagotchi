@@ -4,57 +4,117 @@
   "kind": "email",
   "name": "Amazon SES",
   "vendor": "amazon",
-  "summary": "Sends the product's email through Amazon Simple Email Service's SMTP interface in the AWS Region you choose.",
+  "summary": "Sends the service's email through Amazon SES's API v2 in the AWS Region you choose, each call signed with an IAM user's access key.",
   "website": "https://aws.amazon.com/ses/",
-  "pricing": "$0.10 per 1,000 outbound emails. New AWS customers receive up to $200 in AWS Free Tier credits.",
-  "requirements": "New accounts start in the SES sandbox, separately in each Region: mail goes only to verified addresses and domains (or the mailbox simulator), at most 200 messages per 24 hours and 1 a second, until production access is granted (AWS answers a request within 96 hours). Every From, Source, Sender and Return-Path identity must be verified, in production too.",
+  "pricing": "$0.10 per 1,000 emails, $0.12 per GB of attachments. New AWS customers receive up to $200 in Free Tier credits.",
+  "requirements": "New accounts start in the SES sandbox, separately in each Region: mail goes only to verified addresses (or the mailbox simulator), at most 200 messages per 24 hours and 1 a second, until production access is granted (AWS answers within 96 hours). Every From identity is verified in the Region.",
   "credentials": [
     {
       "id": "region",
       "label": "AWS Region",
       "secret": false,
-      "hint": "The Region the SMTP credentials were made in, such as us-east-1. SES has no SMTP endpoint in af-south-1, ap-south-2, ap-southeast-3, ap-southeast-5, ca-west-1, eu-central-2, eu-south-1, il-central-1, me-central-1 or me-south-1."
+      "hint": "The Region the identities are verified in, such as us-east-1."
     },
     {
-      "id": "smtp_username",
-      "label": "SMTP user name",
+      "id": "access_key_id",
+      "label": "Access key ID",
       "secret": false,
-      "hint": "A 20-character string of letters and numbers. SMTP credentials are not your AWS access keys and are valid in one Region only."
+      "hint": "An IAM user's, allowed ses:SendEmail (and ses:GetAccount for the check)."
     },
     {
-      "id": "smtp_password",
-      "label": "SMTP password",
+      "id": "secret_access_key",
+      "label": "Secret access key",
       "secret": true,
-      "hint": "Shown once, when the SMTP credentials are created."
+      "hint": "Shown once, when the access key is created."
     }
   ],
   "get_credentials": {
-    "url": "https://console.aws.amazon.com/ses/",
+    "url": "https://console.aws.amazon.com/iam/",
     "steps": [
-      "Open the Amazon SES console in the Region this service will send from. Your IAM user needs iam:CreateUser, iam:CreateGroup, iam:PutGroupPolicy, iam:AddUserToGroup and iam:CreateAccessKey.",
-      "Choose SMTP settings in the left navigation pane, then Create SMTP Credentials; the IAM console opens.",
-      "Name the SMTP user (or keep the default name) and choose Create user.",
-      "Choose Show under SMTP password and copy the user name and password, or download the .csv file: they cannot be shown again."
+      "In the IAM console, make a user for this service with a policy allowing ses:SendEmail on its identities, and ses:GetAccount.",
+      "Open the user's Security credentials › Access keys › Create access key, use case Other.",
+      "Copy the access key ID and the secret access key: the secret is shown only now."
     ]
   },
-  "connect": {
-    "via": "smtp",
-    "host": "email-smtp.{region}.amazonaws.com",
-    "port": 587,
-    "tls": "starttls",
-    "username": "{smtp_username}",
-    "password": "{smtp_password}"
+  "links": {
+    "sign-up": {
+      "url": "https://signin.aws.amazon.com/signup?request_type=register",
+      "label": "Create an AWS account",
+      "docs": "https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-creating.html",
+      "read": "2026-12-23",
+      "params": [
+        "request_type"
+      ]
+    },
+    "create": {
+      "url": "https://console.aws.amazon.com/iam/",
+      "label": "Create an access key for an IAM user allowed ses:SendEmail",
+      "docs": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-key-self-managed.html",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://docs.aws.amazon.com/ses/latest/dg/setting-up.html",
+      "label": "Setting up Amazon SES",
+      "docs": "https://docs.aws.amazon.com/ses/latest/dg/setting-up.html",
+      "read": "2026-12-23"
+    }
   },
+  "connect": {
+    "via": "api",
+    "base": "https://email.{region}.amazonaws.com",
+    "auth": {
+      "type": "aws-sigv4",
+      "access_key": "{access_key_id}",
+      "secret_key": "{secret_access_key}",
+      "region": "{region}",
+      "service": "ses"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/v2/email/account",
+      "limited": {
+        "status": 403,
+        "says": "AccessDenied"
+      }
+    }
+  },
+  "domain_records": [
+    {
+      "purpose": "dkim",
+      "type": "CNAME",
+      "name": "*._domainkey.{domain}",
+      "note": "Easy DKIM makes three CNAMEs, <token>._domainkey → <token>.dkim.amazonses.com: copy them from the identity's Authentication tab."
+    },
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "AWS's getting-started guide adds v=DMARC1; p=none; when the domain has none."
+    }
+  ],
   "verification": {
     "level": "docs",
-    "on": "2026-12-17",
+    "on": "2026-12-23",
     "docs": [
-      "https://docs.aws.amazon.com/ses/latest/dg/smtp-credentials.html",
-      "https://docs.aws.amazon.com/ses/latest/dg/smtp-connect.html",
-      "https://docs.aws.amazon.com/general/latest/gr/ses.html",
+      "https://docs.aws.amazon.com/ses/latest/APIReference-V2/API_SendEmail.html",
+      "https://docs.aws.amazon.com/ses/latest/APIReference-V2/API_GetAccount.html",
+      "https://docs.aws.amazon.com/ses/latest/APIReference-V2/CommonErrors.html",
+      "https://docs.aws.amazon.com/ses/latest/APIReference-V2/CommonParameters.html",
+      "https://docs.aws.amazon.com/ses/latest/dg/troubleshoot-error-messages.html",
+      "https://docs.aws.amazon.com/ses/latest/dg/manage-sending-quotas-errors.html",
+      "https://docs.aws.amazon.com/ses/latest/dg/control-user-access.html",
+      "https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html",
+      "https://docs.aws.amazon.com/ses/latest/dg/mail-from.html",
       "https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html",
+      "https://docs.aws.amazon.com/ses/latest/dg/setting-up.html",
+      "https://docs.aws.amazon.com/general/latest/gr/ses.html",
+      "https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonsimpleemailservicev2.html",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-key-self-managed.html",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv-troubleshooting.html",
+      "https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-creating.html",
       "https://aws.amazon.com/ses/pricing/"
     ],
-    "gaps": "AWS now recommends Mail Manager SMTP credentials; this entry uses the IAM-based SMTP credentials against the Region's email-smtp endpoint. The FIPS (email-smtp-fips) and dual-stack (.api.aws) hosts are not offered. Ports 2587 (STARTTLS) and 465/2465 (TLS Wrapper) also work; 587 is used. Charges beyond the base per-email rate (attachments, dedicated IPs, add-ons) are not recorded."
+    "gaps": "No page states the API v2's signing name outright: ses is AWS's SMTP-password derivation's and the IAM prefix's. A key allowed only ses:SendEmail is answered 403 AccessDeniedException by GetAccount, which proves AWS knows it; that is the check. The error body's shape is not stated (the hub reads x-amzn-ErrorType, __type, code and message); whether quota throttling is 429 or a 400 ThrottlingException is not stated (both are tried again). A custom MAIL FROM's MX and SPF are optional and not listed. The FIPS and dual-stack hosts are not offered."
   }
 }

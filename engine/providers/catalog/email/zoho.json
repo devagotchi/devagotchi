@@ -1,0 +1,107 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "zoho",
+  "kind": "email",
+  "name": "Zoho Mail",
+  "vendor": "zoho",
+  "summary": "Sends the service's email from a Zoho Mail account over SMTP.",
+  "website": "https://www.zoho.com/mail/",
+  "pricing": "Mail Lite sends to 250 recipients a day, Mail Premium to 500.",
+  "requirements": "The sender must be the account or one of its aliases, else Zoho answers 553 Relaying disallowed. An app password when two-factor sign-in is on. Zoho's free plan lists no IMAP, POP or ActiveSync; whether it sends over SMTP is not stated.",
+  "credentials": [
+    {
+      "id": "host",
+      "label": "SMTP host",
+      "secret": false,
+      "hint": "smtppro.zoho.com for a paid organization's domain address, smtp.zoho.com for a personal or free one; your data center's exact host is under Settings › Mail Accounts › Server Configurations Details.",
+      "default": "smtppro.zoho.com"
+    },
+    {
+      "id": "username",
+      "label": "Address",
+      "secret": false,
+      "hint": "The account's full email address."
+    },
+    {
+      "id": "password",
+      "label": "Password",
+      "secret": true,
+      "hint": "The account's password, or an app password when two-factor sign-in is on."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://accounts.zoho.com/home#security/app_password",
+    "steps": [
+      "In Zoho Accounts, open Security › App passwords and choose Generate New Password.",
+      "Name it for this service and choose Generate; copy it without spaces: it is shown once."
+    ]
+  },
+  "links": {
+    "sign-up": {
+      "url": "https://mail.zoho.com/signup?type=org&plan=free",
+      "label": "Sign up for Zoho Mail (the free organization plan; Lite and Premium on the pricing page)",
+      "docs": "https://www.zoho.com/mail/zohomail-pricing.html",
+      "read": "2026-12-23",
+      "params": [
+        "type",
+        "plan"
+      ]
+    },
+    "create": {
+      "url": "https://accounts.zoho.com/home#security/app_password",
+      "label": "Generate an app password (Security › App passwords)",
+      "docs": "https://www.zoho.com/mail/help/adminconsole/two-factor-authentication.html",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://www.zoho.com/mail/help/zoho-smtp.html",
+      "label": "Zoho's SMTP settings",
+      "docs": "https://www.zoho.com/mail/help/zoho-smtp.html",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "smtp",
+    "host": "{host}",
+    "port": 465,
+    "tls": "implicit",
+    "username": "{username}",
+    "password": "{password}"
+  },
+  "domain_records": [
+    {
+      "purpose": "spf",
+      "type": "TXT",
+      "name": "{domain}",
+      "value": "include:zohomail.com"
+    },
+    {
+      "purpose": "dkim",
+      "type": "TXT",
+      "name": "*._domainkey.{domain}",
+      "note": "The selector is the one you name in the Admin Console › Domains › Email Configuration › DKIM; copy its value there, then Verify and Enable."
+    },
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "Zoho: a phased rollout, SPF and DKIM first."
+    }
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.zoho.com/mail/help/zoho-smtp.html",
+      "https://www.zoho.com/mail/help/imap-access.html",
+      "https://www.zoho.com/mail/help/adminconsole/two-factor-authentication.html",
+      "https://www.zoho.com/mail/zohomail-pricing.html",
+      "https://www.zoho.com/mail/how-to/create-mailing-list.html",
+      "https://www.zoho.com/mail/help/adminconsole/spf-configuration.html",
+      "https://www.zoho.com/mail/help/adminconsole/dkim-configuration.html",
+      "https://www.zoho.com/mail/help/adminconsole/dmarc-policy.html"
+    ],
+    "gaps": "Zoho's pages name no regional SMTP host (.eu, .in, .com.au, .jp): the operator types the one their account shows. Port 587 (STARTTLS) also works; 465 is used. The AUTH mechanisms are not stated; the app password page names POP, IMAP and ActiveSync, not SMTP, explicitly. Regional SPF includes are not stated; include:one.zoho.com covers several Zoho services."
+  }
+}

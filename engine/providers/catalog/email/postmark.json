@@ -4,44 +4,104 @@
   "kind": "email",
   "name": "Postmark",
   "vendor": "postmark",
-  "summary": "Sends the product's transactional email (sign-in links, password resets, receipts) over SMTP with one server API token.",
+  "summary": "Sends the service's transactional email (sign-in links, password resets, receipts) through Postmark's Email API with one server API token.",
   "recommended": true,
   "website": "https://postmarkapp.com",
-  "pricing": "Free developer plan: 100 emails a month. Basic plan from $15 a month, starting at 10,000 emails a month.",
-  "requirements": "SMTP access is enabled in the server's Settings. Until Postmark approves the account (only an Account Owner can request approval), mail goes only to addresses in the domains you have added and verified; a message to any other domain is refused with error 412.",
+  "pricing": "Free developer plan: 100 emails a month. Basic from $15 a month, starting at 10,000 emails a month.",
+  "requirements": "The From address is a confirmed sender signature or on a verified domain. Until Postmark approves the account (only its owner asks, from the dashboard), mail goes only to the domains it has verified (ErrorCode 412).",
   "credentials": [
     {
       "id": "server_token",
       "label": "Server API token",
       "secret": true,
-      "hint": "The server's API token, not the Account API token. Postmark takes it as both the SMTP username and the password."
+      "hint": "The server's API token (its API Tokens tab), not the Account API token."
     }
   ],
   "get_credentials": {
     "url": "https://account.postmarkapp.com",
     "steps": [
-      "Sign in to Postmark and open the server this service sends from.",
-      "In the server's Settings, make sure SMTP access is enabled.",
-      "Open the server's API Tokens tab and copy the Server API token."
+      "Sign in to Postmark and open Servers, then the server this service sends from.",
+      "Open its API Tokens tab and copy the Server API token."
     ]
   },
-  "connect": {
-    "via": "smtp",
-    "host": "smtp.postmarkapp.com",
-    "port": 587,
-    "tls": "starttls",
-    "username": "{server_token}",
-    "password": "{server_token}"
+  "links": {
+    "sign-up": {
+      "url": "https://account.postmarkapp.com/sign_up",
+      "label": "Sign up for Postmark (free developer plan, no card)",
+      "docs": "https://postmarkapp.com/pricing",
+      "read": "2026-12-23"
+    },
+    "create": {
+      "url": "https://account.postmarkapp.com",
+      "label": "Open Servers › your server › API Tokens and copy the Server API token",
+      "docs": "https://postmarkapp.com/support/article/1008-what-are-the-account-and-server-api-tokens",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://postmarkapp.com/developer",
+      "label": "Postmark's developer guide",
+      "docs": "https://postmarkapp.com/developer",
+      "read": "2026-12-23"
+    }
   },
+  "connect": {
+    "via": "api",
+    "base": "https://api.postmarkapp.com",
+    "auth": {
+      "type": "headers",
+      "headers": [
+        {
+          "name": "X-Postmark-Server-Token",
+          "value": "{server_token}"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ]
+    },
+    "check": {
+      "method": "GET",
+      "path": "/server"
+    }
+  },
+  "domain_records": [
+    {
+      "purpose": "dkim",
+      "type": "TXT",
+      "name": "*._domainkey.{domain}",
+      "note": "Postmark's DKIM host ends in pm._domainkey and its value is the domain's: copy both from Sender Signatures › the domain › DNS Settings."
+    },
+    {
+      "purpose": "return-path",
+      "type": "CNAME",
+      "name": "pm-bounces.{domain}",
+      "value": "pm.mtasv.net",
+      "note": "Optional, for DMARC's SPF alignment; Postmark passes SPF without your own SPF record."
+    },
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "Postmark: start with p=none."
+    }
+  ],
   "verification": {
     "level": "docs",
-    "on": "2026-12-17",
+    "on": "2026-12-23",
     "docs": [
-      "https://postmarkapp.com/developer/user-guide/send-email-with-smtp",
       "https://postmarkapp.com/developer/api/overview",
+      "https://postmarkapp.com/developer/api/email-api",
+      "https://postmarkapp.com/developer/api/server-api",
+      "https://postmarkapp.com/developer/api/domains-api",
+      "https://postmarkapp.com/support/article/1008-what-are-the-account-and-server-api-tokens",
       "https://postmarkapp.com/support/article/1084-how-does-the-account-approval-process-work",
-      "https://postmarkapp.com/pricing"
+      "https://postmarkapp.com/support/article/1102-why-is-it-not-required-to-include-postmark-in-our-own-custom-spf-record",
+      "https://postmarkapp.com/support/article/how-do-i-verify-a-domain",
+      "https://postmarkapp.com/pricing",
+      "https://postmarkapp.com/developer"
     ],
-    "gaps": "Postmark lists ports 25, 2525 and 587 with STARTTLS and says nothing of implicit TLS. No X-PM-Message-Stream header is sent, so mail goes to the default \"outbound\" transactional stream. Postmark's per-stream SMTP Token (access key as username, secret key as password) is not modelled. The account app's exact page for a server's tokens was not given beyond the account.postmarkapp.com host."
+    "gaps": "Postmark's pages disagree on the return path's default host: pm-bounces (its Domains API's example) against pm_bounces (a help article); pm-bounces is listed. No rate limit or Retry-After is stated beyond 429. The dashboard's own URL for a server's tokens is not given beyond account.postmarkapp.com. Mail goes to the default outbound (transactional) stream."
   }
 }

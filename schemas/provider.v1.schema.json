@@ -192,6 +192,18 @@
             "null"
           ]
         },
+        "limited": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Limited"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The refusal that still proves the credentials: a key limited to what the hub needs (only\nsending) answered by a read it may not make, in the vendor's documented words."
+        },
         "method": {
           "type": "string"
         },
@@ -236,8 +248,16 @@
         },
         {
           "additionalProperties": false,
-          "description": "SMTP submission, its username and password templates of the credentials.",
+          "description": "SMTP submission, its host, username and password templates of the credentials (a\nusername or password naming an optional credential the operator left out: no AUTH), its\nport and security fixed or a credential's.",
           "properties": {
+            "certificate": {
+              "default": null,
+              "description": "A template of the credential holding the one certificate (PEM) the server's must\nchain to, in place of the platform's roots: a local bridge's own, a private CA's.\nLeft empty by the operator, the platform's roots are used.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "host": {
               "type": "string"
             },
@@ -245,13 +265,10 @@
               "type": "string"
             },
             "port": {
-              "format": "uint16",
-              "maximum": 65535,
-              "minimum": 0,
-              "type": "integer"
+              "$ref": "#/$defs/Port"
             },
             "tls": {
-              "$ref": "#/$defs/Tls"
+              "$ref": "#/$defs/Security"
             },
             "username": {
               "type": "string"
@@ -364,6 +381,22 @@
       "additionalProperties": false,
       "description": "One thing the operator gives the hub to use a provider: an API token, an account id.",
       "properties": {
+        "choices": {
+          "default": [],
+          "description": "The values it may take, when it is one of a few (a custom mail server's port and\nsecurity, a vendor's regional host): the operator picks one; none, it is typed.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "default": {
+          "default": null,
+          "description": "Its value when the operator gives none (one of `choices`, when it has them).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "hint": {
           "default": null,
           "description": "What it looks like or which permission it needs, as the vendor says.",
@@ -393,6 +426,55 @@
         "id",
         "label",
         "secret"
+      ],
+      "type": "object"
+    },
+    "DomainRecord": {
+      "additionalProperties": false,
+      "description": "A DNS record the domain mail is sent from publishes for this provider's mail to be delivered\nand pass SPF, DKIM and DMARC, as the vendor's own pages ask for it.",
+      "properties": {
+        "name": {
+          "description": "Its name, `{domain}` standing for the sending domain (`pm-bounces.{domain}`,\n`_dmarc.{domain}`). A label the vendor makes for each account is `*`\n(`*._domainkey.{domain}`): the vendor's dashboard gives it.",
+          "type": "string"
+        },
+        "note": {
+          "default": null,
+          "description": "What the operator does about it, in the vendor's words: where a value is found, when it\nis needed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "priority": {
+          "default": null,
+          "description": "An MX record's preference.",
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "purpose": {
+          "$ref": "#/$defs/RecordPurpose"
+        },
+        "type": {
+          "$ref": "#/$defs/RecordType"
+        },
+        "value": {
+          "default": null,
+          "description": "What it holds, `{domain}` and the entry's credentials as templates (`{region}`); for\nSPF, the mechanism the domain's one SPF record includes. None: the vendor's dashboard\ngives it for each account.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "purpose",
+        "type",
+        "name"
       ],
       "type": "object"
     },
@@ -523,6 +605,27 @@
         }
       ]
     },
+    "Limited": {
+      "additionalProperties": false,
+      "description": "A vendor's answer to a key it knows that may not make the check's call.",
+      "properties": {
+        "says": {
+          "default": "",
+          "description": "Text the answer holds; empty: any answer of that status.",
+          "type": "string"
+        },
+        "status": {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
     "Link": {
       "additionalProperties": false,
       "description": "A page of the vendor's that the operator opens, keyed in [`Provider::links`] by what it is\nfor: `create` (where the credential is made, pre-filled where the vendor documents how),\n`read` (for an entry with no vendor of its own: what to set up on the operator's own service),\nor a purpose of the entry's own (`registry-token`, `webhook`). The setup plan names one as\n`catalog:<kind>/<id>#<link-id>` (`deploy/setup.json`), never by its URL.",
@@ -559,6 +662,20 @@
       ],
       "type": "object"
     },
+    "Port": {
+      "anyOf": [
+        {
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "An SMTP entry's port: fixed (a preset's), or a template of the credential that gives it\n(a custom server's, `{port}`)."
+    },
     "Proof": {
       "description": "How far an entry has been proven.",
       "oneOf": [
@@ -574,17 +691,72 @@
         }
       ]
     },
+    "RecordPurpose": {
+      "description": "What a DNS record a sending domain publishes is for.",
+      "oneOf": [
+        {
+          "const": "spf",
+          "description": "SPF (RFC 7208): which servers may send as the domain. The domain has one SPF record; an\nentry gives the mechanism it adds to it (`include:spf.mtasv.net`).",
+          "type": "string"
+        },
+        {
+          "const": "dkim",
+          "description": "DKIM (RFC 6376): the key receivers check each message's signature against.",
+          "type": "string"
+        },
+        {
+          "const": "dmarc",
+          "description": "DMARC (RFC 7489): what receivers do with mail that fails SPF and DKIM, and where they\nreport it.",
+          "type": "string"
+        },
+        {
+          "const": "return-path",
+          "description": "The return path (bounce or MAIL FROM domain): where bounces go, aligned with the domain.",
+          "type": "string"
+        },
+        {
+          "const": "verification",
+          "description": "A record the vendor checks to prove the domain is the account's.",
+          "type": "string"
+        }
+      ]
+    },
+    "RecordType": {
+      "description": "A DNS record's type, as a mail vendor asks for it.",
+      "enum": [
+        "TXT",
+        "CNAME",
+        "MX"
+      ],
+      "type": "string"
+    },
+    "Security": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Tls"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "An SMTP entry's security: fixed (a preset's), or a template of the credential that gives it\n(a custom server's, `{security}`), whose value is one of [`Tls`]'s names."
+    },
     "Tls": {
       "description": "How an SMTP connection is secured.",
       "oneOf": [
         {
           "const": "starttls",
-          "description": "Plain, then STARTTLS (port 587).",
+          "description": "Plain, then STARTTLS (port 587, RFC 6409; STARTTLS required, never skipped).",
           "type": "string"
         },
         {
           "const": "implicit",
-          "description": "TLS from the first byte (port 465).",
+          "description": "TLS from the first byte (port 465, RFC 8314).",
+          "type": "string"
+        },
+        {
+          "const": "none",
+          "description": "No TLS at all: only to this machine's own loopback (a local relay or bridge, a test's\nserver); the hub refuses it for any other host.",
           "type": "string"
         }
       ]
@@ -641,6 +813,14 @@
     "credentials": {
       "items": {
         "$ref": "#/$defs/Credential"
+      },
+      "type": "array"
+    },
+    "domain_records": {
+      "default": [],
+      "description": "For email: the records the sending domain publishes for this provider's mail (SPF, DKIM,\nDMARC, the return path), which the hub checks in DNS and can set through the DNS provider.",
+      "items": {
+        "$ref": "#/$defs/DomainRecord"
       },
       "type": "array"
     },

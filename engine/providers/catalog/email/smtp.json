@@ -2,51 +2,106 @@
   "schema": "devagotchi.provider/v1",
   "id": "smtp",
   "kind": "email",
-  "name": "Any SMTP server",
+  "name": "Custom SMTP server",
   "vendor": "smtp",
-  "summary": "Sends the product's email through any mail server that accepts authenticated message submission on port 587 with STARTTLS.",
+  "summary": "Sends the service's email through any mail server that takes authenticated submission: STARTTLS on 587, TLS from the first byte on 465, or a relay or bridge on this server.",
   "website": "https://www.rfc-editor.org/rfc/rfc6409",
-  "requirements": "The server accepts message submission (RFC 6409) on port 587, upgraded with STARTTLS, and authenticates the sender with a username and password.",
+  "requirements": "A server that takes message submission (RFC 6409) with STARTTLS, or TLS from the first byte on 465 (RFC 8314), and a login when it asks for one. Without TLS only to this machine's own loopback. A server whose certificate the platform does not trust (a private CA's, a local bridge's) is reached only when its certificate is given.",
   "credentials": [
     {
       "id": "host",
       "label": "SMTP host",
       "secret": false,
-      "hint": "The submission host your mail provider names, such as smtp.example.com."
+      "hint": "The submission host your mail provider names, such as smtp.example.com; 127.0.0.1 for a relay or bridge on this server."
+    },
+    {
+      "id": "port",
+      "label": "Port",
+      "secret": false,
+      "hint": "587 for STARTTLS, 465 for TLS from the first byte, or the port your provider names.",
+      "default": "587"
+    },
+    {
+      "id": "security",
+      "label": "Security",
+      "secret": false,
+      "hint": "STARTTLS (587), TLS from the first byte (465), or none: only to this machine's loopback.",
+      "choices": [
+        "starttls",
+        "implicit",
+        "none"
+      ],
+      "default": "starttls"
     },
     {
       "id": "username",
       "label": "Username",
-      "secret": false
+      "secret": false,
+      "optional": true,
+      "hint": "Usually the full address; empty for a server on this machine that takes no login."
     },
     {
       "id": "password",
       "label": "Password",
-      "secret": true
+      "secret": true,
+      "optional": true,
+      "hint": "The account's password or app password; empty when there is no login."
+    },
+    {
+      "id": "certificate",
+      "label": "Server certificate",
+      "secret": false,
+      "optional": true,
+      "hint": "Only for a server whose certificate is its own (a private CA's, a local bridge's): its PEM, -----BEGIN CERTIFICATE----- to -----END CERTIFICATE-----. Empty: the platform's roots."
     }
   ],
   "get_credentials": {
     "url": "https://www.rfc-editor.org/rfc/rfc6409",
     "steps": [
-      "Ask your mail provider or administrator for the SMTP submission host, and confirm it accepts port 587 with STARTTLS.",
-      "Get the username and password of the account this service sends as."
+      "Ask your mail provider or administrator for the submission host, its port and its security (587 with STARTTLS, or 465 with TLS).",
+      "Get the username and password (or app password) of the account this service sends as."
     ]
+  },
+  "links": {
+    "create": {
+      "url": "https://www.rfc-editor.org/rfc/rfc6409",
+      "label": "Ask your mail provider for its submission host, port and login: what submission is",
+      "docs": "https://www.rfc-editor.org/rfc/rfc6409",
+      "read": "2026-12-23"
+    },
+    "docs": {
+      "url": "https://www.rfc-editor.org/rfc/rfc8314",
+      "label": "Why TLS on 465 is preferred to STARTTLS on 587",
+      "docs": "https://www.rfc-editor.org/rfc/rfc8314",
+      "read": "2026-12-23"
+    }
   },
   "connect": {
     "via": "smtp",
     "host": "{host}",
-    "port": 587,
-    "tls": "starttls",
+    "port": "{port}",
+    "tls": "{security}",
     "username": "{username}",
-    "password": "{password}"
+    "password": "{password}",
+    "certificate": "{certificate}"
   },
+  "domain_records": [
+    {
+      "purpose": "dmarc",
+      "type": "TXT",
+      "name": "_dmarc.{domain}",
+      "value": "v=DMARC1; p=none",
+      "note": "Start with p=none and move to quarantine or reject once the reports show only your own mail."
+    }
+  ],
   "verification": {
     "level": "docs",
-    "on": "2026-12-17",
+    "on": "2026-12-23",
     "docs": [
       "https://www.rfc-editor.org/rfc/rfc6409",
-      "https://www.rfc-editor.org/rfc/rfc8314"
+      "https://www.rfc-editor.org/rfc/rfc8314",
+      "https://www.rfc-editor.org/rfc/rfc7489"
     ],
-    "gaps": "There is no vendor: the host, account, limits and sender rules are the operator's mail provider's. RFC 8314 prefers implicit TLS on port 465; this entry fixes port 587 with STARTTLS, so a server that offers only 465 is not covered."
+    "gaps": "There is no vendor: the host, account, limits and sender rules are the operator's mail provider's, and so are the SPF and DKIM records its domain needs, which only that provider can say; the hub lists DMARC alone. The hub offers AUTH PLAIN, then LOGIN; a server that asks for OAuth (XOAUTH2) is not reached."
   }
 }
