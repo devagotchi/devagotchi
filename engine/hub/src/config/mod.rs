@@ -237,6 +237,8 @@ pub struct HubConfig {
 }
 
 impl HubConfig {
+    /// `parse_with` and no environment: what a test reads a config with.
+    #[cfg(test)]
     pub fn parse(text: &str) -> BridgeResult<Self> {
         Self::parse_with(text, |_| None)
     }
