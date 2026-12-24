@@ -3,6 +3,28 @@
 
 import type { Endpoint } from "../call.ts";
 
+/**  One request, as staff read it. */
+export type ExpertRequest = {
+	id: string,
+	kind: RequestKind,
+	name: string,
+	email: string,
+	company: string | null,
+	/**  How they build today, in their words. */
+	builds: string | null,
+	message: string,
+	status: RequestStatus,
+	/**  When they asked, in Unix seconds. */
+	asked_at: number,
+	/**  Who on staff answered or closed it, by name, and when. */
+	answered_by: string | null,
+	answered_at: number | null,
+	/**  What staff answered. */
+	reply: string | null,
+	/**  The answer went to the visitor by email. */
+	mailed: boolean,
+};
+
 /**  What the feedback page shows and the tool answers. */
 export type FeedbackDraft = {
 	/**
@@ -32,6 +54,64 @@ export type FeedbackKind =
 /**  Any other `https://` form: the page opens it, and the person pastes the text. */
 "web";
 
+/**
+ *  `POST /api/v1/feedback/requests/answer`: staff's answer to request `id`, emailed to the visitor
+ *  when `mail` (the hub must send mail), else kept as what was answered elsewhere.
+ */
+export type RequestAnswer = {
+	id: string,
+	reply: string,
+	mail: boolean,
+};
+
+/**  `POST /api/v1/feedback/requests/close`: request `id` closed without an answer. */
+export type RequestClose = {
+	id: string,
+};
+
+/**  What kind of help a visitor asks for. */
+export type RequestKind = 
+/**  Help getting started: an account, an AI app, a first machine. */
+"setup" | 
+/**  A hub the service runs for them. */
+"managed" | 
+/**  Help running the product on their own server. */
+"own_server" | 
+/**  Anything else. */
+"question";
+
+/**  Where a request stands. */
+export type RequestStatus = 
+/**  Nobody on staff has answered it yet. */
+"new" | 
+/**  Staff answered it (their words are kept, and say whether they went by email). */
+"answered" | 
+/**  Staff closed it without an answer: spam, a duplicate, nothing to do. */
+"closed";
+
+/**  `GET /api/v1/feedback/requests`: every request kept, newest first, and what the reader may do. */
+export type RequestsAnswer = {
+	requests: ExpertRequest[],
+	/**  Whether the reader answers and closes them (`requests:answer`). */
+	can_answer: boolean,
+	/**
+	 *  Whether the hub sends mail now: a new request is emailed to its owner address, and an
+	 *  answer can go to the visitor by email.
+	 */
+	mail: boolean,
+	/**
+	 *  Whether a new request is emailed to the hub's owner address (mail, and an address set in
+	 *  Settings).
+	 */
+	notifies: boolean,
+};
+
+/**  What a change did, in the words the audit chain has, and every request as it now stands. */
+export type RequestsChanged = {
+	recorded: string,
+	answer: RequestsAnswer,
+};
+
 /** `GET /api/v1/feedback` */
 export const feedbackGet: Endpoint<void, FeedbackDraft> = {
   name: "feedback_get",
@@ -40,4 +120,31 @@ export const feedbackGet: Endpoint<void, FeedbackDraft> = {
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "unavailable"],
   ai: { kind: "tool", tool: "give_feedback", scope: null, effect: "read", anchor: "feedback.page.open" },
   needs: "account",
+};
+/** `GET /api/v1/feedback/requests` */
+export const feedbackRequestsList: Endpoint<void, RequestsAnswer> = {
+  name: "feedback_requests_list",
+  method: "GET",
+  path: "/api/v1/feedback/requests",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "request_damaged", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "a visitor's request carries their name, email and words: a person on the staff reads and answers it" },
+  needs: "requests:read",
+};
+/** `POST /api/v1/feedback/requests/answer` */
+export const feedbackRequestAnswer: Endpoint<RequestAnswer, RequestsChanged> = {
+  name: "feedback_request_answer",
+  method: "POST",
+  path: "/api/v1/feedback/requests/answer",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_reply", "too_long", "request_not_found", "already_settled", "no_mail", "mail_failed", "request_damaged", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "a visitor's request carries their name, email and words: a person on the staff reads and answers it" },
+  needs: "requests:answer",
+};
+/** `POST /api/v1/feedback/requests/close` */
+export const feedbackRequestClose: Endpoint<RequestClose, RequestsChanged> = {
+  name: "feedback_request_close",
+  method: "POST",
+  path: "/api/v1/feedback/requests/close",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_reply", "too_long", "request_not_found", "already_settled", "no_mail", "mail_failed", "request_damaged", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "a visitor's request carries their name, email and words: a person on the staff reads and answers it" },
+  needs: "requests:answer",
 };

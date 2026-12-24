@@ -319,7 +319,11 @@ export type Purpose =
 /**  A space let in from early access. */
 "admitted" | 
 /**  A test the operator sent from Settings › Email or the server's command line. */
-"test";
+"test" | 
+/**  A visitor's request on the site's Talk to an expert page, to the hub's owner address. */
+"expert_request" | 
+/**  Staff's answer to such a request, to the visitor. */
+"expert_reply";
 
 /**  `GET /api/v1/notify/push`: what the person's browser needs to turn notifications on. */
 export type PushAnswer = {

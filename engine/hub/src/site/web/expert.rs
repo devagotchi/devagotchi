@@ -126,11 +126,12 @@ pub async fn ask(
     crate::web::routes::see_other(&format!("{PAGE_PATH}?sent=1"), &[])
 }
 
-/// After sending: what happens next.
+/// After sending: what happens next, where the form was (its heading's id, which the form posts
+/// to and the answer's address keeps).
 fn sent(ctx: &Ctx, words: &ExpertCopy) -> String {
     format!(
-        "<section class=\"expert-sent\" role=\"status\" aria-labelledby=\"expert-sent\">\
-<h2 id=\"expert-sent\">{}</h2><p>{}</p><p>{}</p></section>",
+        "<section class=\"expert-sent\" role=\"status\" aria-labelledby=\"expert-form\">\
+<h2 id=\"expert-form\">{}</h2><p>{}</p><p>{}</p></section>",
         escape(&ctx.plain(&words.sent_title)),
         ctx.inline(&words.sent),
         ctx.inline(&words.sent_next),
@@ -195,7 +196,7 @@ maxlength=\"{}\" value=\"{}\"{required}{described}>",
 }
 
 /// The form, filled with `ask` (what was typed, or the kind the address names), and `refused`,
-/// the site's words for why it was not kept.
+/// the site's words for why it was not kept. It posts to its own heading, so a refusal opens on it.
 fn form(ctx: &Ctx, words: &ExpertCopy, ask: &Ask, refused: Option<&str>) -> String {
     let notice = refused
         .map(|why| {
@@ -276,7 +277,7 @@ fn form(ctx: &Ctx, words: &ExpertCopy, ask: &Ask, refused: Option<&str>) -> Stri
     .collect();
     format!(
         "<section class=\"expert\" aria-labelledby=\"expert-form\"><h2 id=\"expert-form\">{}</h2>{notice}\
-<form class=\"expert-form\" method=\"post\" action=\"{PAGE_PATH}\">\
+<form class=\"expert-form\" method=\"post\" action=\"{PAGE_PATH}#expert-form\">\
 <fieldset class=\"expert-kinds\"><legend>{}</legend>{kinds}</fieldset>{fields}\
 <div class=\"expert-trap\" aria-hidden=\"true\"><label for=\"expert-leave-empty\">{}</label>\
 <input type=\"text\" name=\"leave_empty\" id=\"expert-leave-empty\" tabindex=\"-1\" autocomplete=\"off\" value=\"\"></div>\

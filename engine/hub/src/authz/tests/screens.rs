@@ -365,7 +365,8 @@ async fn nobody_gives_takes_or_makes_a_role_past_their_own_permissions() {
         &owner,
         json!({ "name": "Support lead",
                 "permissions": ["service:read", "customers:read", "staff:read", "staff:manage",
-                                "roles:manage", "audit:read", "support:access"] }),
+                                "roles:manage", "audit:read", "support:access",
+                                "requests:read", "requests:answer"] }),
     )
     .await;
     assert!(role(&roles, "support-lead").is_some(), "{roles}");

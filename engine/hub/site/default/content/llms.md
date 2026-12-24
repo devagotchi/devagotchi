@@ -69,6 +69,8 @@ with the computer, and sets up Claude Code, Codex and Claude Desktop where it fi
 - [Docs]({site}/docs): what {product} is, how to connect an AI app, and every tool
 - [Everything in one file]({site}/llms-full.txt): this file with every page below inlined
 - [Support]({site}/support): where to get help and report a problem
+- [About]({site}/about): who {product} is for and what it does today
+- [Talk to an expert]({site}/expert): where a person asks for help getting set up, a hub run for them, or a question
 
 ## Optional
 

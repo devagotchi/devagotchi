@@ -55,7 +55,7 @@ export const content = {
     submit: "Answer",
     submitLabel: (name: string) => `Answer ${name}'s request`,
     close: "Close without answering",
-    closeLabel: (name: string) => `Close ${name}'s request without answering`,
+    closeLabel: (name: string) => `Close without answering: ${name}'s request`,
   },
   reply: {
     mailed: (who: string, when: string) => `${who} answered by email, ${when} UTC`,

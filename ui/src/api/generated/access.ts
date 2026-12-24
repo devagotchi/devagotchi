@@ -6,7 +6,7 @@
 import type { Permission } from "./identity.ts";
 
 /** Every permission the engine checks, in the roles screen's order (`authz::model::Permission`). */
-export const PERMISSIONS: readonly Permission[] = ["service:read", "service:manage", "settings:manage", "customers:read", "customers:manage", "invites:manage", "plans:manage", "billing:read", "billing:manage", "providers:read", "providers:manage", "staff:read", "staff:manage", "roles:manage", "insights:read", "audit:read", "support:access", "support:act-as", "content:read", "content:manage"];
+export const PERMISSIONS: readonly Permission[] = ["service:read", "service:manage", "settings:manage", "customers:read", "customers:manage", "invites:manage", "plans:manage", "billing:read", "billing:manage", "providers:read", "providers:manage", "staff:read", "staff:manage", "roles:manage", "insights:read", "audit:read", "support:access", "support:act-as", "requests:read", "requests:answer", "content:read", "content:manage"];
 
 /** Who may call an endpoint, as the access matrix decides (`authz::matrix`): anyone, any signed-in account on its own things, an app's API key alone, or staff holding the permission. */
 export type Needs = "anyone" | "account" | "key" | Permission;

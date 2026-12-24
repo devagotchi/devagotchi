@@ -26,6 +26,8 @@ The owner holds every permission without a role. A staff member holds roles besi
 | Measurements and audit | `audit:read` | Read the record of every change. | yes | no | yes | yes | yes |
 | Support | `support:access` | Open a customer's space with their consent, for a time. | yes | no | yes | no | no |
 | Support | `support:act-as` | Act as a customer for a ticket and a reason, for a time, as they see. | no | no | no | no | no |
+| Support | `requests:read` | See what visitors asked for on the site's Talk to an expert page: their name, email and words. | yes | no | yes | no | yes |
+| Support | `requests:answer` | Answer those requests, by email when the hub sends mail, and close them. | yes | no | yes | no | no |
 | The site's content | `content:read` | See the site's posts, guides, help and videos, drafts included. | yes | no | no | no | yes |
 | The site's content | `content:manage` | Write, publish, schedule, unpublish and delete the site's posts, guides, help and videos. | yes | no | no | no | no |
 
@@ -44,7 +46,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 
 ## Who may call each endpoint
 
-127 endpoints: 13 answer anyone, 52 any signed-in account on its own things, 61 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 14 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
+130 endpoints: 13 answer anyone, 52 any signed-in account on its own things, 64 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 14 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
 
 | Endpoint | Method and path | Needs | Flag | Entitlement | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -122,6 +124,9 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 | `input_submit` | `POST /api/v1/input/submit` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `asks_list` | `GET /api/v1/asks` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `feedback_get` | `GET /api/v1/feedback` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
+| `feedback_requests_list` | `GET /api/v1/feedback/requests` | `requests:read` | — | — | no | no | yes | no | yes | no | yes | yes |
+| `feedback_request_answer` | `POST /api/v1/feedback/requests/answer` | `requests:answer` | — | — | no | no | yes | no | yes | no | no | yes |
+| `feedback_request_close` | `POST /api/v1/feedback/requests/close` | `requests:answer` | — | — | no | no | yes | no | yes | no | no | yes |
 | `events_list` | `GET /api/v1/activity` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `tenancy_address_get` | `GET /api/v1/tenancy/address` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `tenancy_username_take` | `POST /api/v1/tenancy/address/username` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |

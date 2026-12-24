@@ -22,12 +22,8 @@ pub(crate) async fn hosted() -> Option<Hosted> {
 }
 
 async fn neutral() -> Option<Hosted> {
-    let dir = site::tests::neutral_dir();
-    hosted_with(
-        None,
-        move |_, _| json!({ "site": { "dir": dir.to_string_lossy() } }),
-    )
-    .await
+    let config = json!({ "site": { "dir": site::tests::neutral_dir().to_string_lossy() } });
+    hosted_with(None, move |_, _| config).await
 }
 
 /// The built-in site's marketing domain: where its public pages live.
@@ -100,7 +96,9 @@ fn meta<'a>(html: &'a str, kind: &str, key: &str) -> Option<&'a str> {
 }
 
 /// The public pages, by path.
-pub(super) const PUBLIC: [&str; 6] = ["/", "/docs", "/privacy", "/terms", "/support", "/connect"];
+pub(super) const PUBLIC: [&str; 8] = [
+    "/", "/docs", "/privacy", "/terms", "/support", "/about", "/expert", "/connect",
+];
 
 #[tokio::test]
 async fn every_route_answers_with_its_type_and_no_sign_in() {

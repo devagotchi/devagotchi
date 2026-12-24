@@ -87,7 +87,12 @@ async fn staff_read_and_answer_requests_by_their_roles_and_nobody_else_sees_them
     assert_eq!(answered["status"], "answered");
     assert_eq!(answered["reply"], "Yes, it is.");
     assert_eq!(answered["mailed"], false);
-    assert_eq!(answered["answered_by"], support_id.as_str());
+    // Who answered, by the name their account goes by (its id when it has none).
+    let support_name = match hub.accounts.get(&support_id).await.unwrap() {
+        Some(account) if !account.name.is_empty() => account.name,
+        _ => support_id.clone(),
+    };
+    assert_eq!(answered["answered_by"], support_name.as_str());
     assert!(answered["answered_at"].as_u64().is_some());
     refused(
         &change(&hub, "answer", &support, body).await,

@@ -13,7 +13,7 @@ async fn a_visitors_request_is_kept_listed_for_staff_and_mailed_to_the_owner() {
     assert_eq!(status, 200, "{page}");
     assert!(page.contains("<h1>Talk to an expert</h1>"), "{page}");
     assert!(
-        page.contains("method=\"post\" action=\"/expert\""),
+        page.contains("method=\"post\" action=\"/expert#expert-form\""),
         "{page}"
     );
     for kind in ["setup", "managed", "own_server", "question"] {
@@ -136,8 +136,9 @@ async fn a_refused_request_shows_the_page_again_with_what_was_typed_and_keeps_no
         .unwrap();
     assert_eq!(response.status().as_u16(), 403);
     let cross = response.text().await.unwrap();
+    // Escaped as every value is: the apostrophe is `&#39;`.
     assert!(
-        cross.contains("only sends from this site's own page"),
+        cross.contains("only sends from this site&#39;s own page"),
         "{cross}"
     );
 

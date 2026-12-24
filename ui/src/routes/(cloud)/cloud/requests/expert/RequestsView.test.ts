@@ -53,7 +53,7 @@ describe("RequestsView", () => {
   it("shows what was answered and closed, by whom", () => {
     render(RequestsView, { view: { kind: "shown", requests: fixtures.some } });
     const done = within(screen.getByRole("region", { name: content.settled.title }));
-    expect(done.getByText(/Add the address in Cursor/)).toBeTruthy();
+    expect(done.getByText(/add the address in Cursor/)).toBeTruthy();
     expect(done.getByText(/^Katherine answered by email/)).toBeTruthy();
     expect(done.getByText(/^Katherine closed it/)).toBeTruthy();
   });
@@ -62,7 +62,7 @@ describe("RequestsView", () => {
     render(RequestsView, { view: { kind: "shown", requests: fixtures.readOnly } });
     expect(screen.getByText(content.readOnly)).toBeTruthy();
     expect(screen.queryAllByLabelText(content.answer.label)).toHaveLength(0);
-    expect(screen.queryAllByRole("button", { name: /^Close/ })).toHaveLength(0);
+    expect(screen.queryAllByRole("button", { name: /^Close without answering/ })).toHaveLength(0);
   });
 
   it("says when nothing is waiting", () => {

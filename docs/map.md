@@ -21,7 +21,7 @@ come last.
 | [`content`](../engine/hub/src/content/mod.rs) | Content: the site's blog posts, guides, how-tos, videos, changelog entries and help articles, one typed model for all six (`schema`), seeded from the site's own files (`seed`), written, scheduled and published from Cloud Admin › Content, and served for people and search engines (`web`): each section's index, a page per item and per tag, the Atom feed, the sitemap's lines, titles, descriptions, canonical addresses, Open Graph cards and structured data. | 0 | 0 | 1 | 0 |
 | [`dns`](../engine/hub/src/dns/mod.rs) | DNS: the service's own names, kept at the DNS provider the operator connected (POA&M 96, platform-foundations P5's DNS). | 3 | 0 | 0 | 2 |
 | [`events`](../engine/hub/src/events/mod.rs) | Events: one stream of what happened, per account (ADR 0008), worded once so every surface that shows it (the dashboard, the phone app, an AI app through the plugin, email) says the same: "Machine laptop responded". | 1 | 0 | 1 | 0 |
-| [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/agenticff/plans/agenticff-factory-flow.md`; plan `.ai/ops/archive/telemetry-and-feedback.md` T7). | 1 | 1 | 2 | 1 |
+| [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/agenticff/plans/agenticff-factory-flow.md`; plan `.ai/ops/archive/telemetry-and-feedback.md` T7). | 1 | 1 | 4 | 1 |
 | [`flags`](../engine/hub/src/flags/mod.rs) | Flags: whether something is on for a caller's context (ADR 0027 point 1, platform-foundations F1, `.ai/patterns/measurement.md`'s feature flags, OpenFeature's model). | 2 | 0 | 2 | 3 |
 | [`hosts`](../engine/hub/src/hosts/mod.rs) | Hosts: the service's own names, held in one list, and the paths that are the boundaries of its parts (ADR 0011). | 4 | 0 | 2 | 0 |
 | [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 27 | 0 | 54 | 54 |
@@ -40,7 +40,7 @@ come last.
 | [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 18 | 0 | 21 | 19 |
 | [`updates`](../engine/hub/src/updates/mod.rs) | Updates: the hub's own updates as the operator sees and steers them from Cloud Admin › Settings › Updates ([the plan](../.ai/deployment/plans/operator-controlled-updates.md), ADR 0010). | 3 | 0 | 0 | 0 |
 | [`workflows`](../engine/hub/src/workflows/mod.rs) | Workflows with direct links (increment 68): the AI does the work, its person just clicks. | 0 | 5 | 1 | 6 |
-| [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 4 | 1 |
+| [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 5 | 1 |
 | [`cli`](../engine/hub/src/cli/mod.rs) | `devagotchi hub …`: the hub's command line. | 0 | 0 | 0 | 1 |
 | [`serve`](../engine/hub/src/serve/mod.rs) | `devagotchi hub serve`: the running hub. | 0 | 0 | 0 | 1 |
 | [`store`](../engine/hub/src/store/mod.rs) | The hub's store: the Postgres engine `devagotchi-store` (`platform/store`), re-exported so the hub's code names it `crate::store`, with what the hub's database holds: the hub's own tables (`engine/hub/migrations`, history in `_sqlx_migrations`), then AgenticFF's (`devagotchi_agenticff::migrations`, history of its own). | 0 | 0 | 8 | 1 |
@@ -141,10 +141,10 @@ Events: one stream of what happened, per account (ADR 0008), worded once so ever
 
 Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/agenticff/plans/agenticff-factory-flow.md`; plan `.ai/ops/archive/telemetry-and-feedback.md` T7).
 
-- Files: `http.rs`, `mcp.rs`, `mod.rs`, `model.rs`, `service.rs`, `tests.rs`
+- Files: `http.rs`, `mcp.rs`, `mod.rs`, `model.rs`, `requests/`, `service.rs`, `tests.rs`
 - Endpoints: `feedback_get`
 - MCP tools: `give_feedback`
-- Tables named: `audit_entries`, `hub_settings`
+- Tables named: `audit_entries`, `feedback_request_sources`, `feedback_requests`, `hub_settings`
 - Open entries: `shape.tests-per-subject` 1
 
 ## flags
@@ -334,7 +334,7 @@ The hub's typed API: every domain's endpoints, gathered in one list.
 - Files: `mod.rs`, `tests.rs`
 - Endpoints: `fixture_add`
 - MCP tools: none
-- Tables named: `authz_roles`, `observe_errors`, `observe_levels`, `observe_traces`
+- Tables named: `authz_roles`, `feedback_requests`, `observe_errors`, `observe_levels`, `observe_traces`
 - Open entries: `shape.tests-per-subject` 1
 
 ## cli (wiring)

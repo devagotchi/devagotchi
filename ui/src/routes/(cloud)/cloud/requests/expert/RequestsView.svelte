@@ -49,7 +49,7 @@
     <div>
       <dt>{t.email}</dt>
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a new email to the visitor, not a page -->
-      <dd><a href={writeTo(request, t.writeSubject)}>{request.email}</a></dd>
+      <dd><a class="way" href={writeTo(request, t.writeSubject)}>{request.email}</a></dd>
     </div>
     {#if request.company}
       <div><dt>{t.company}</dt><dd>{request.company}</dd></div>
@@ -159,7 +159,7 @@
 
   .facts {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24ch), 1fr));
     gap: var(--cl-space-xs) var(--cl-space-s);
     margin: 0;
   }
@@ -174,6 +174,11 @@
   .facts dd {
     margin: 0;
     overflow-wrap: anywhere;
+  }
+
+  .way {
+    color: var(--cl-color-accent-fg);
+    font-weight: var(--cl-weight-medium);
   }
 
   .label {

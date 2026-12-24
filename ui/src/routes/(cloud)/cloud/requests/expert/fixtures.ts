@@ -23,11 +23,12 @@ const request = (extra: Partial<ExpertRequest>): ExpertRequest => ({
 });
 
 const requests: ExpertRequest[] = [
-  request({ id: "req_00000000000000a3", name: "Grace Hopper", kind: "managed", company: null, builds: null, message: "Can you run a hub for me?", asked_at: NOW - 600 }),
+  request({ id: "req_00000000000000a3", name: "Grace Hopper", email: "grace@example.org", kind: "managed", company: null, builds: null, message: "Can you run a hub for me?", asked_at: NOW - 600 }),
   request({ asked_at: NOW - 7_200 }),
   request({
     id: "req_00000000000000a1",
     name: "Alan Turing",
+    email: "alan@example.org",
     kind: "question",
     message: "Does it work with Cursor?",
     status: "answered",

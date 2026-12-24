@@ -443,7 +443,11 @@ export type Permission = "service:read" | "service:manage" | "customers:read" | 
 /**  See the site's posts, guides, videos, changelog and help, drafts included. */
 "content:read" | 
 /**  Write, publish, schedule, unpublish and delete them (`crate::content`). */
-"content:manage";
+"content:manage" | 
+/**  See what visitors asked for on the site's Talk to an expert page (`feedback::requests`). */
+"requests:read" | 
+/**  Answer those requests and close them. */
+"requests:answer";
 
 /**
  *  A person, as the master-account and sign-up forms give them: a username AND an email, both
