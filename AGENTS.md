@@ -85,8 +85,8 @@ running it. The commercial edition (`devagotchi/devagotchi-cloud`) uses the same
 
 ## Architecture and development references
 
-- [The platform, module by module](docs/platform.md), [performance budgets](.ai/engine/plans/performance-and-experience.md),
-  [board contract](docs/agent-board.md), [development environment](deploy/devspace/README.md),
+- [The architecture](docs/architecture.md), [the platform, module by module](docs/platform.md),
+  [performance budgets](.ai/engine/plans/performance-and-experience.md), [board contract](docs/agent-board.md), [development environment](deploy/devspace/README.md),
   [security baseline](docs/security-baseline.md).
 - Commits small and on `main`. Preserve license/notices and approval
   boundaries. Accepted decision rows/ADRs are not silently reopened.
