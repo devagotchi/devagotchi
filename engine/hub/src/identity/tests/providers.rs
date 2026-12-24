@@ -18,10 +18,10 @@ use crate::tenancy::tests::tenants::{Hosted, hosted_with, query_param, set_cooki
 
 /// Who the stub says is signing in, and what it should get wrong on purpose.
 #[derive(Clone, Default)]
-struct Person {
-    sub: String,
-    email: Option<String>,
-    verified: bool,
+pub(super) struct Person {
+    pub(super) sub: String,
+    pub(super) email: Option<String>,
+    pub(super) verified: bool,
     wrong_audience: bool,
 }
 
@@ -175,13 +175,13 @@ async fn stub_server(person: Person) -> Shared {
     stub
 }
 
-struct World {
-    hub: Hosted,
+pub(super) struct World {
+    pub(super) hub: Hosted,
     stub: Shared,
     mail: crate::notify::mail::tests::stand_in::smtp::Stub,
 }
 
-async fn world(person: Person) -> Option<World> {
+pub(super) async fn world(person: Person) -> Option<World> {
     let stub = stub_server(person).await;
     let mail = crate::notify::mail::tests::stand_in::smtp::start("hub").await;
     let stub_url = stub.lock().unwrap().url.clone();
@@ -220,13 +220,13 @@ async fn world(person: Person) -> Option<World> {
 }
 
 impl World {
-    fn person(&self, person: Person) {
+    pub fn person(&self, person: Person) {
         self.stub.lock().unwrap().person = person;
     }
 
     /// The browser round trip through provider `name`, from a browser holding `cookie`:
     /// the hub's redirect, the provider's, and the hub's callback answer.
-    async fn sign_in(&self, name: &str, cookie: Option<&str>, link: bool) -> reqwest::Response {
+    pub async fn sign_in(&self, name: &str, cookie: Option<&str>, link: bool) -> reqwest::Response {
         let path = format!(
             "/auth/provider/{name}?return_to=%2Faccount{}",
             if link { "&link=1" } else { "" }
@@ -261,14 +261,14 @@ impl World {
             .unwrap()
     }
 
-    async fn account_page(&self, cookie: &str) -> String {
+    pub async fn account_page(&self, cookie: &str) -> String {
         Hosted::text(self.hub.get("/account", Some(cookie)).await)
             .await
             .1
     }
 }
 
-fn google(sub: &str, email: Option<&str>) -> Person {
+pub(super) fn google(sub: &str, email: Option<&str>) -> Person {
     Person {
         sub: sub.into(),
         email: email.map(str::to_string),
@@ -304,12 +304,11 @@ async fn google_and_shippin_sign_a_new_person_in_to_a_tenant_of_their_own() {
         sent[0].as_deref().is_some_and(|a| a.starts_with("Basic ")),
         "{sent:?}"
     );
-    // Shippin (Nomen as a public OpenID Connect client) with the same verified email reaches
-    // the same account; a stranger gets a tenant of their own, not the operator's.
+    // Shippin with that verified email is offered to that account, and reaches it once added there.
     world.person(google("nomen-7", Some("sam@example.com")));
-    let again = world.sign_in("nomen", None, false).await;
-    let second = set_cookie(&again, "dg_session").unwrap();
-    let page = world.account_page(&second).await;
+    assert!(set_cookie(&world.sign_in("nomen", None, false).await, "dg_session").is_none());
+    world.sign_in("nomen", Some(&session), true).await;
+    let page = world.account_page(&session).await;
     assert!(
         page.contains("nomen (sam@example.com)") && page.contains("google (sam@example.com)"),
         "{page}"
@@ -633,7 +632,7 @@ async fn google_for_an_address_with_a_password_account_asks_to_link_it() {
     let (status, page) = Hosted::text(asked).await;
     assert_eq!(status, 200);
     assert!(
-        page.contains("pat@example.com already has an account. Link Google to it?"),
+        page.contains("pat@example.com already has an account here. Add Google to it?"),
         "{page}"
     );
     assert!(
@@ -641,7 +640,7 @@ async fn google_for_an_address_with_a_password_account_asks_to_link_it() {
         "{page}"
     );
     assert!(
-        page.contains("Enter this account&#39;s password to link Google to it.")
+        page.contains("Enter that account&#39;s password to add Google to it.")
             && page.contains("name=\"password\""),
         "{page}"
     );

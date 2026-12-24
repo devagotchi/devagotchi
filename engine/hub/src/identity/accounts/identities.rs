@@ -6,9 +6,11 @@
 //!
 //! - Signing in (`sign_in_identity`): the account it is linked to. Else, when it is one of
 //!   the config's `operators`, the hub's owner (the platform operator), made in the home
-//!   tenant if there is none yet: no claim. Else the account a verified email already
-//!   reaches, linked now. Else, on a hosted hub, a new account in a tenant of its own,
-//!   secured from the start. A one-owner hub makes no account for a stranger.
+//!   tenant if there is none yet: no claim. Else, when its verified email already reaches
+//!   another account, nothing: it is offered to that account's person (`confirm_link`), who
+//!   adds it with that account's password or signed in to it (`identity/web/provider_link.rs`),
+//!   or keeps it apart (`sign_in_identity_apart`). Else, on a hosted hub, a new account in a
+//!   tenant of its own, secured from the start. A one-owner hub makes no account for a stranger.
 //! - Linking (`link_identity`) to the account a browser is signed in to: how an account
 //!   made on first connect is secured (the anonymous-then-link upgrade). A sign-in already
 //!   linked to another account answers `move_guest` when the browser's account is a live
@@ -17,8 +19,9 @@
 //!
 //! An email counts only when the provider says it verified it; only verified ones are kept.
 
+use super::account::{linked_account, reached_by};
 use super::*;
-use crate::identity::model::MOVE_GUEST;
+use crate::identity::model::{CONFIRM_LINK, MOVE_GUEST};
 use crate::{ops::analytics::funnel, store::Lookup};
 
 /// A sign-in a provider proved.
@@ -33,6 +36,15 @@ pub struct Proven {
     pub verified_email: Option<String>,
     /// What to call a new account.
     pub name: Option<String>,
+}
+
+/// Where a sign-in linked to no account may land.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Landing<'a> {
+    /// As the module says, from a browser signed in to this account, if any.
+    From(Option<&'a str>),
+    /// Kept apart by its person from the account its verified address reaches.
+    Apart,
 }
 
 /// What an account is called until someone gives it a name: a label, not a name.
@@ -87,37 +99,6 @@ pub struct Linked {
     pub email: Option<String>,
 }
 
-/// The account a sign-in is linked to, inside the caller's transaction, which is scoped to
-/// that account's tenant (to none when the sign-in is linked to nothing).
-async fn linked_account(
-    accounts: &Accounts,
-    connection: &mut AnyConnection,
-    proven: &Proven,
-) -> Result<Option<Account>, Failed> {
-    if accounts
-        .enter(
-            connection,
-            Lookup::Identity(&proven.provider, &proven.subject),
-        )
-        .await?
-        .is_none()
-    {
-        return Ok(None);
-    }
-    let found: Option<String> =
-        sqlx::query("SELECT account FROM auth_identities WHERE provider = $1 AND subject = $2")
-            .bind(&proven.provider)
-            .bind(&proven.subject)
-            .fetch_optional(&mut *connection)
-            .await?
-            .map(|row| row.try_get(0))
-            .transpose()?;
-    match found {
-        Some(id) => Ok(account_in(connection, &id).await?),
-        None => Ok(None),
-    }
-}
-
 pub(super) async fn insert_identity(
     connection: &mut AnyConnection,
     account: &Account,
@@ -166,7 +147,7 @@ impl Accounts {
     pub async fn sign_in_identity(&self, proven: &Proven) -> BridgeResult<Account> {
         self.sign_in_identity_at(
             proven,
-            None,
+            Landing::From(None),
             crate::machines::random::<16>(),
             crate::machines::random::<16>(),
             now_secs(),
@@ -184,7 +165,20 @@ impl Accounts {
     ) -> BridgeResult<Account> {
         self.sign_in_identity_at(
             proven,
-            current,
+            Landing::From(current),
+            crate::machines::random::<16>(),
+            crate::machines::random::<16>(),
+            now_secs(),
+        )
+        .await
+    }
+
+    /// `sign_in_identity` for a sign-in its person keeps apart from the account its verified
+    /// address reaches (Keep separate): never that account; on a hosted hub, one of its own.
+    pub async fn sign_in_identity_apart(&self, proven: &Proven) -> BridgeResult<Account> {
+        self.sign_in_identity_at(
+            proven,
+            Landing::Apart,
             crate::machines::random::<16>(),
             crate::machines::random::<16>(),
             now_secs(),
@@ -195,7 +189,7 @@ impl Accounts {
     pub(crate) async fn sign_in_identity_at(
         &self,
         proven: &Proven,
-        current: Option<&str>,
+        landing: Landing<'_>,
         tenant_random: [u8; 16],
         account_random: [u8; 16],
         now: u64,
@@ -205,7 +199,7 @@ impl Accounts {
             self.sign_in_identity_in(
                 connection,
                 proven,
-                current,
+                landing,
                 tenant_random,
                 account_random,
                 now,
@@ -224,11 +218,15 @@ impl Accounts {
         &self,
         connection: &mut AnyConnection,
         proven: &Proven,
-        current: Option<&str>,
+        landing: Landing<'_>,
         tenant_random: [u8; 16],
         account_random: [u8; 16],
         now: u64,
     ) -> Result<Account, Failed> {
+        let (current, apart) = match landing {
+            Landing::From(current) => (current, false),
+            Landing::Apart => (None, true),
+        };
         let operator = self.is_operator_identity(proven);
         let multi = self.tenancy.multi();
         let fresh_id = new_account_id(account_random);
@@ -260,29 +258,17 @@ impl Accounts {
                 insert_identity(connection, &owner, proven, self.counting, now).await?;
                 return Ok(owner);
             }
-            // The first account a verified email reached, in whichever tenant holds it.
-            if let Some(email) = &email
-                && self
-                    .enter(connection, Lookup::Email(email))
-                    .await?
-                    .is_some()
+            // An address another account already has: this sign-in joins that account only
+            // once its person confirms, and reaches nothing before (unless kept apart).
+            if !apart
+                && let Some(email) = &email
+                && reached_by(self, connection, email).await?.is_some()
             {
-                let reached: Option<String> = sqlx::query(
-                    "SELECT account FROM auth_identities WHERE email = $1
-                     ORDER BY created_at, provider, subject LIMIT 1",
+                return Err(BridgeError::new(
+                    CONFIRM_LINK,
+                    "that address already has an account here: sign in to it, then add this sign-in",
                 )
-                .bind(email)
-                .fetch_optional(&mut *connection)
-                .await?
-                .map(|row| row.try_get(0))
-                .transpose()?;
-                if let Some(id) = reached
-                    && let Some(account) = account_in(connection, &id).await?
-                    && account.disabled_at.is_none()
-                {
-                    insert_identity(connection, &account, proven, self.counting, now).await?;
-                    return Ok(account);
-                }
+                .into());
             }
             if let Some(current) = current
                 && self

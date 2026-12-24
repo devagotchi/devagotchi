@@ -479,8 +479,7 @@ pub struct Landing {
     /// What a new hub shows under the hero: how to claim it.
     pub claim: StepsBand,
     pub how: StepsBand,
-    /// Another product beside this one, row by row: a site may add one; the built-in
-    /// site has none.
+    /// Another product beside this one, row by row: a site may add one; the built-in site has none.
     #[serde(default)]
     pub compare: Compare,
     pub features: Features,
@@ -1189,13 +1188,13 @@ pub struct SignInMessages {
     pub reset_sent: String,
     pub reset_unavailable: String,
     pub set_password: String,
-    /// The page when a Google sign-in's address already has an account: `{email}`.
+    /// The page when a new sign-in's address already has an account (`{email}`, `{provider}`):
+    /// its password links (`link_password`, refused with `link_wrong`), else `link_sign_in_first`.
     pub link_title: String,
     pub link: String,
     pub keep_separate: String,
-    /// Above the Link form's password field: linking takes the account's password.
     pub link_password: String,
-    /// The Link form's refusal: only a password was typed there, the address is known.
+    pub link_sign_in_first: String,
     pub link_wrong: String,
 }
 
@@ -1226,10 +1225,11 @@ impl Default for SignInMessages {
                 "Password reset isn't available by email on this hub. Sign in with a method this hub offers, or ask its operator.",
             ),
             set_password: s("Set a password"),
-            link_title: s("{email} already has an account. Link Google to it?"),
+            link_title: s("{email} already has an account here. Add {provider} to it?"),
             link: s("Link"),
             keep_separate: s("Keep separate"),
-            link_password: s("Enter this account's password to link Google to it."),
+            link_password: s("Enter that account's password to add {provider} to it."),
+            link_sign_in_first: s("Sign in to it first, then add {provider} on your account page."),
             link_wrong: s("That password is wrong."),
         }
     }

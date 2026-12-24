@@ -267,7 +267,11 @@ The flow (`web/providers.rs`):
      60 s leeway; and `nonce`.
 
    The result is `Proven{provider, subject = sub, verified_email}`.
-3. `finish()` links or signs in, then `session::open_and_return()`.
+3. `finish()` links or signs in, then `session::open_and_return()`. A sign-in linked to no
+   account whose verified email another account already has signs in to nothing
+   (`confirm_link`): the link page (`web/provider_link.rs`) offers it to that account, linked
+   with its password there, or, when it has none, added from the account page once its person
+   signs in to it; Keep separate signs in apart from it (P5).
 
 ### Rules
 
@@ -527,21 +531,6 @@ Re-verified at main 2b3feec. Line numbers are given where they help find the spo
   so nothing was saved: {why}". Point the test at the stub issuer from
   `identity/tests/providers.rs` (`stub_server`), and add a case where an unreachable issuer saves
   nothing.
-
-### P5 and P3: linking by email
-
-- `engine/hub/src/identity/web/providers.rs` (`finish`, :692) with
-  `engine/hub/src/identity/accounts/identities.rs` (`sign_in_identity_in`, the email branch at
-  :259-282, and the module doc): only `proven.provider == "google"` gets the link page, and only
-  for a password account. Any other provider whose verified email another sign-in already
-  carries is linked to the first such account without proof -> drop the provider condition;
-  generalize `password_account_for` (`identity/accounts/passwords/mod.rs`) into
-  `account_for_email(proven) -> Option<(account, proof)>`, where the proof is a password, a
-  passkey or another linked sign-in; show the link page for every provider ("Sign in to that
-  account first, then add this sign-in" when there is no password); remove the silent link and
-  correct the module doc (G11); add GitHub and OIDC cases next to
-  `google_for_an_address_with_a_password_account_asks_to_link_it` in
-  `identity/tests/providers.rs`.
 
 ### P3: no provider name in flow code
 

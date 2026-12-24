@@ -2,6 +2,7 @@ mod apps;
 mod consent;
 mod id_token;
 mod keys;
+mod link_consent;
 mod me;
 mod move_guest;
 mod move_guest_http;

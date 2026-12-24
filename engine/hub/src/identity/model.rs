@@ -310,6 +310,11 @@ pub use super::security::model::{
 /// another account: what would move, and where to decide (`identity::service::move_guest_offer`).
 pub const MOVE_GUEST: &str = "move_guest";
 
+/// The answer to a sign-in that reaches no account while its verified address reaches
+/// another: it joins that account only once the account's person confirms (the identity
+/// pattern's P5, `identity::web::provider_link`), and until then signs in to nothing.
+pub const CONFIRM_LINK: &str = "confirm_link";
+
 /// Where the person decides about a move: the move screen (plan M4).
 pub const MOVE_GUEST_PATH: &str = "/account/move-guest";
 

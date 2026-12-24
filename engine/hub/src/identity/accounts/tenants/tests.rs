@@ -413,18 +413,18 @@ async fn linking_a_sign_in_secures_an_account_made_on_first_connect() {
         assert!(!linked.provisional);
         let stored = accounts.get(&account.id).await.unwrap().unwrap();
         assert!(!stored.provisional && accounts.lapses_at(&stored).is_none());
-        // The same sign-in later is that account; so is another provider with the same
-        // verified email.
+        // The same sign-in later is that account; another provider with the same verified
+        // email reaches nothing until the account's person confirms it (`confirm_link`).
         let back = accounts
             .sign_in_identity(&proven("google", "g-9", None))
             .await
             .unwrap();
         assert_eq!(back.id, account.id);
-        let github = accounts
-            .sign_in_identity(&proven("github", "77", Some("SAM@example.com")))
-            .await
-            .unwrap();
-        assert_eq!(github.id, account.id);
+        let github = proven("github", "77", Some("SAM@example.com"));
+        let unconfirmed = accounts.sign_in_identity(&github).await.unwrap_err();
+        assert_eq!(unconfirmed.code, crate::identity::model::CONFIRM_LINK);
+        assert_eq!(accounts.linked_to(&github).await.unwrap(), None);
+        accounts.link_identity(&account.id, &github).await.unwrap();
         let kinds: Vec<String> = accounts
             .identities_of(&account.id)
             .await

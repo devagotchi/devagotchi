@@ -317,10 +317,11 @@
     "reset_sent": "Check your email for a sign-in link.",
     "reset_unavailable": "Password reset isn't available by email on this hub. Sign in with a method this hub offers, or ask its operator.",
     "set_password": "Set a password",
-    "link_title": "{email} already has an account. Link Google to it?",
+    "link_title": "{email} already has an account here. Add {provider} to it?",
     "link": "Link",
     "keep_separate": "Keep separate",
-    "link_password": "Enter this account's password to link Google to it.",
+    "link_password": "Enter that account's password to add {provider} to it.",
+    "link_sign_in_first": "Sign in to it first, then add {provider} on your account page.",
     "link_wrong": "That password is wrong."
   },
   "app": {

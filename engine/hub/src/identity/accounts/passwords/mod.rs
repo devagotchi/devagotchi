@@ -120,7 +120,7 @@ impl Accounts {
                 .sign_in_identity_in(
                     connection,
                     &proven,
-                    None,
+                    super::identities::Landing::From(None),
                     tenant_random,
                     account_random,
                     now,

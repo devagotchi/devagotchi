@@ -1,6 +1,10 @@
-//! Linking a proven sign-in to the account signed in here (`POST /auth/provider/link`): the
-//! page that asks, the sealed cookie the sign-in waits in, and the answer. The sign-in itself
-//! is `providers.rs`.
+//! A new sign-in whose verified address another account already has joins that account only
+//! with its person's consent (the identity pattern's P5): the page that offers it, the sealed
+//! cookie the sign-in waits in, and the answer (`POST /auth/provider/link`). Until they confirm,
+//! the sign-in reaches nothing. They confirm with that account's password here, or, when it has
+//! none, by signing in to it and adding the sign-in from their account page (`link=1`, as any
+//! sign-in is added). Keep separate signs in apart from that account. The refusals every
+//! sign-in answers with are here too ([`refused`]); the sign-in itself is `providers.rs`.
 
 use std::sync::Arc;
 
@@ -10,13 +14,14 @@ use axum::{
     response::Response,
 };
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+use devagotchi_contracts::BridgeError;
 use serde::{Deserialize, Serialize};
 
 use super::providers::failed;
 use crate::web::{cookie_value_up_to, pages};
 use crate::{
     AppState,
-    identity::{accounts::identities::Proven, web::passkeys::HubSignIn},
+    identity::{accounts::identities::Proven, model::CONFIRM_LINK, web::passkeys::HubSignIn},
     machines::now_secs,
 };
 
@@ -43,14 +48,22 @@ fn link_cookie(hub: &HubSignIn) -> &'static str {
     }
 }
 
-/// "<email> already has an account. Link Google to it?": Link (with that account's
-/// password), or Keep separate. `notice` is why it is shown again (a wrong password).
-pub(super) fn link_page(
+/// "<email> already has an account here. Add <provider> to it?": with that account's
+/// password, Link; when it has none, how to add it from that account. Keep separate either
+/// way. `notice` is why it is shown again (a wrong password).
+pub(super) async fn link_page(
     hub: &Arc<HubSignIn>,
     proven: &Proven,
     return_to: &str,
     notice: Option<&str>,
 ) -> Response {
+    let password = match hub.accounts().password_account_for(proven).await {
+        Ok(account) => account.is_some(),
+        Err(error) => {
+            tracing::error!(target: "hub", "account store: {}", error.message);
+            return crate::web::routes::unavailable();
+        }
+    };
     let waiting = Waiting {
         p: proven.provider.clone(),
         s: proven.subject.clone(),
@@ -66,27 +79,48 @@ pub(super) fn link_page(
         URL_SAFE_NO_PAD.encode(&json),
         URL_SAFE_NO_PAD.encode(tag)
     );
-    let words = &hub.site().messages.sign_in;
+    let site = hub.site();
+    let words = &site.messages.sign_in;
+    // What the sign-in page calls it (the email link has no provider entry: its own name).
+    let fallback = match hub.providers.get(&proven.provider) {
+        Some(provider) => provider.config.label(),
+        None => proven.provider.clone(),
+    };
+    let label = site.label(&proven.provider, &fallback).to_string();
     let email = proven.verified_email.as_deref().unwrap_or_default();
-    let title = words.link_title.replace("{email}", email);
+    let fill = |text: &str| text.replace("{email}", email).replace("{provider}", &label);
+    let title = fill(&words.link_title);
     let e = pages::escape;
     let notice = notice.map(|text| format!("<p class=\"notice\" role=\"alert\">{}</p>", e(text)));
-    let body = format!(
-        "<h1>{title}</h1>{notice}<p>{explain}</p><form method=\"post\" action=\"/auth/provider/link\">\
+    let confirm = if password {
+        format!(
+            "<p>{explain}</p><form method=\"post\" action=\"/auth/provider/link\">\
 <input type=\"hidden\" name=\"decision\" value=\"link\">\
 <label>{password} for {email} <input type=\"password\" name=\"password\" required autocomplete=\"current-password\"></label>\
-<p class=\"actions\"><button class=\"button primary\" type=\"submit\">{link}</button></p></form>\
+<p class=\"actions\"><button class=\"button primary\" type=\"submit\">{link}</button></p></form>",
+            explain = e(&fill(&words.link_password)),
+            password = e(&words.password),
+            email = e(email),
+            link = e(&words.link),
+        )
+    } else {
+        format!("<p>{}</p>", e(&fill(&words.link_sign_in_first)))
+    };
+    let forgot = if password {
+        format!(
+            "<p><a href=\"/auth/password/forgot\">{}</a></p>",
+            e(&words.forgot)
+        )
+    } else {
+        String::new()
+    };
+    let body = format!(
+        "<h1>{title}</h1>{notice}{confirm}\
 <form method=\"post\" action=\"/auth/provider/link\"><input type=\"hidden\" name=\"decision\" value=\"separate\">\
-<p class=\"actions\"><button class=\"button\" type=\"submit\">{separate}</button></p></form>\
-<p><a href=\"/auth/password/forgot\">{forgot}</a></p>",
+<p class=\"actions\"><button class=\"button\" type=\"submit\">{separate}</button></p></form>{forgot}",
         title = e(&title),
         notice = notice.unwrap_or_default(),
-        explain = e(&words.link_password),
-        password = e(&words.password),
-        email = e(email),
-        link = e(&words.link),
         separate = e(&words.keep_separate),
-        forgot = e(&words.forgot),
     );
     let mut response = pages::html(StatusCode::OK, &title, &body);
     super::session::form_may_return(&mut response, return_to);
@@ -111,8 +145,9 @@ pub struct LinkDecision {
     password: String,
 }
 
-/// `POST /auth/provider/link`: the link page's answer. Link adds the sign-in to the password
-/// account its address has; Keep separate signs in as any new sign-in does.
+/// `POST /auth/provider/link`: the link page's answer. Link adds the sign-in to the account
+/// its address has, when that account's password is right; Keep separate signs in apart from
+/// that account (on a hosted hub, an account of its own).
 pub async fn link(
     State(state): State<AppState>,
     headers: HeaderMap,
@@ -155,49 +190,45 @@ pub async fn link(
     let done = match form.decision.as_str() {
         "link" => match accounts.password_account_for(&proven).await {
             // Linking takes the password: whoever signed up with this address first may not
-            // be the person Google just proved it for.
+            // be the person the provider just proved it for.
             Ok(Some(account)) => {
                 let email = proven.verified_email.as_deref().unwrap_or_default();
                 match accounts.sign_in_password(email, &form.password).await {
                     Ok(holder) if holder.id == account => {
                         accounts.link_identity(&account, &proven).await
                     }
-                    Ok(_) => Err(devagotchi_contracts::BridgeError::new(
-                        "password_wrong",
-                        "wrong",
-                    )),
+                    Ok(_) => Err(BridgeError::new("password_wrong", "wrong")),
                     Err(error) => Err(error),
                 }
             }
-            Ok(None) => accounts.sign_in_identity_from(&proven, None).await,
+            // No password to confirm with here: its person signs in to it and adds this.
+            Ok(None) => Err(BridgeError::new(CONFIRM_LINK, "sign in to it first")),
             Err(error) => Err(error),
         },
-        _ => accounts.sign_in_identity_from(&proven, None).await,
-    };
-    let words = hub.site().messages.sign_in.clone();
-    let again = |status: StatusCode, notice: &str| {
-        let mut page = link_page(&hub, &proven, &waiting.r, Some(notice));
-        *page.status_mut() = status;
-        page
-    };
-    let account = match done {
-        Ok(account) => account,
-        Err(error) if error.code == "password_wrong" => {
-            return again(StatusCode::BAD_REQUEST, &words.link_wrong);
-        }
-        Err(error) if error.code == "slow_down" => {
-            return again(StatusCode::TOO_MANY_REQUESTS, &words.slow_down);
-        }
-        Err(error) if error.code == "account_disabled" => {
+        "separate" => accounts.sign_in_identity_apart(&proven).await,
+        _ => {
             return failed(
-                StatusCode::FORBIDDEN,
-                "This account is disabled",
-                "Ask the hub's owner.",
+                StatusCode::BAD_REQUEST,
+                "Choose Link or Keep separate",
+                "Answer on the page that asked.",
             );
         }
+    };
+    let words = hub.site().messages.sign_in.clone();
+    let account = match done {
+        Ok(account) => account,
         Err(error) => {
-            tracing::error!(target: "hub", "account store: {}", error.message);
-            return crate::web::routes::unavailable();
+            let (status, notice) = match error.code.as_str() {
+                "password_wrong" => (StatusCode::BAD_REQUEST, &words.link_wrong),
+                "slow_down" => (StatusCode::TOO_MANY_REQUESTS, &words.slow_down),
+                code if code == CONFIRM_LINK => {
+                    (StatusCode::BAD_REQUEST, &words.link_sign_in_first)
+                }
+                _ => return refused(&error),
+            };
+            let mut page = link_page(&hub, &proven, &waiting.r, Some(notice)).await;
+            *page.status_mut() = status;
+            return page;
         }
     };
     let cookies = [
@@ -205,4 +236,36 @@ pub async fn link(
         super::sign_in::fresh_cookie(&hub, &waiting.r),
     ];
     super::session::open_and_return(&hub, None, &account, &waiting.r, &cookies).await
+}
+
+/// The page a sign-in that was refused answers with: what the person can do about it, or, for a
+/// failure of the store, that the hub is unavailable.
+pub(super) fn refused(error: &BridgeError) -> Response {
+    let (status, title, text) = match error.code.as_str() {
+        "no_account" => (
+            StatusCode::FORBIDDEN,
+            "No account here for that sign-in",
+            "This hub has no account for it. Ask its owner, or sign in another way.",
+        ),
+        "identity_taken" => (
+            StatusCode::CONFLICT,
+            "That sign-in is someone else's here",
+            "It already reaches another account on this hub, so it was not added to yours.",
+        ),
+        "operator_identity" => (
+            StatusCode::CONFLICT,
+            "That is the operator's sign-in",
+            "It signs in as this hub's operator. Sign out, then sign in with it.",
+        ),
+        "account_disabled" => (
+            StatusCode::FORBIDDEN,
+            "This account is disabled",
+            "Ask the hub's owner.",
+        ),
+        _ => {
+            tracing::error!(target: "hub", "account store: {}", error.message);
+            return crate::web::routes::unavailable();
+        }
+    };
+    failed(status, title, text)
 }

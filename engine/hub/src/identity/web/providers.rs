@@ -649,18 +649,6 @@ pub(crate) async fn finish(
 ) -> Response {
     let current = hub.who(headers).await.ok().flatten();
     let accounts = hub.accounts().clone();
-    // A new Google sign-in whose address already has a password account, with nobody
-    // signed in: ask whether to link it there (spec first-connect, A2).
-    if !link && current.is_none() && proven.provider == "google" {
-        match accounts.password_account_for(proven).await {
-            Ok(Some(_)) => return link_page(hub, proven, return_to, None),
-            Ok(None) => {}
-            Err(error) => {
-                tracing::error!(target: "hub", "account store: {}", error.message);
-                return crate::web::routes::unavailable();
-            }
-        }
-    }
     let done = match (&current, link) {
         (Some(current), true) => accounts.link_identity(&current.id, proven).await,
         (None, true) => {
@@ -681,35 +669,11 @@ pub(crate) async fn finish(
         Err(error) if error.code == crate::identity::model::MOVE_GUEST => {
             return super::move_guest::offer(hub, current.as_ref(), proven).await;
         }
-        Err(error) => {
-            let (status, title, text) = match error.code.as_str() {
-                "no_account" => (
-                    StatusCode::FORBIDDEN,
-                    "No account here for that sign-in",
-                    "This hub has no account for it. Ask its owner, or sign in another way.",
-                ),
-                "identity_taken" => (
-                    StatusCode::CONFLICT,
-                    "That sign-in is someone else's here",
-                    "It already reaches another account on this hub, so it was not added to yours.",
-                ),
-                "operator_identity" => (
-                    StatusCode::CONFLICT,
-                    "That is the operator's sign-in",
-                    "It signs in as this hub's operator. Sign out, then sign in with it.",
-                ),
-                "account_disabled" => (
-                    StatusCode::FORBIDDEN,
-                    "This account is disabled",
-                    "Ask the hub's owner.",
-                ),
-                _ => {
-                    tracing::error!(target: "hub", "account store: {}", error.message);
-                    return crate::web::routes::unavailable();
-                }
-            };
-            return failed(status, title, text);
+        // Its address is another account's: offered to that account's person, linked to nothing.
+        Err(error) if error.code == crate::identity::model::CONFIRM_LINK => {
+            return link_page(hub, proven, return_to, None).await;
         }
+        Err(error) => return super::provider_link::refused(&error),
     };
     super::session::open_and_return(hub, current.as_ref(), &account, return_to, extra_cookies).await
 }

@@ -1,9 +1,14 @@
-//! Making and reading one account: a new one (and the owner, one per hub), finding one, and the checks on its id and name.
+//! Making and reading one account: a new one (and the owner, one per hub), finding one (by
+//! id, by the sign-in linked to it, by a verified address it has), and the checks on its id
+//! and name.
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
-use sqlx::AnyConnection;
+use sqlx::{AnyConnection, Row};
 
-use super::{Account, Accounts, account_in, new_account_id, owner_in, tenants, valid_account_id};
+use super::{
+    Account, Accounts, account_in, identities::Proven, new_account_id, owner_in, tenants,
+    valid_account_id,
+};
 use crate::{
     machines::now_secs,
     store::{Failed, Lookup, Store, secs, transaction},
@@ -151,4 +156,73 @@ pub(super) async fn create_in(
     };
     tenants::record_in(connection, tenant, id, event, "", now).await?;
     Ok(())
+}
+
+/// The account a sign-in is linked to, inside the caller's transaction, which is scoped to
+/// that account's tenant (to none when the sign-in is linked to nothing).
+pub(super) async fn linked_account(
+    accounts: &Accounts,
+    connection: &mut AnyConnection,
+    proven: &Proven,
+) -> Result<Option<Account>, Failed> {
+    if accounts
+        .enter(
+            connection,
+            Lookup::Identity(&proven.provider, &proven.subject),
+        )
+        .await?
+        .is_none()
+    {
+        return Ok(None);
+    }
+    let found: Option<String> =
+        sqlx::query("SELECT account FROM auth_identities WHERE provider = $1 AND subject = $2")
+            .bind(&proven.provider)
+            .bind(&proven.subject)
+            .fetch_optional(&mut *connection)
+            .await?
+            .map(|row| row.try_get(0))
+            .transpose()?;
+    match found {
+        Some(id) => Ok(account_in(connection, &id).await?),
+        None => Ok(None),
+    }
+}
+
+/// The account a verified address already reaches, unless it is disabled: the first sign-in
+/// linked with that address, else the address's own password or email link (`email:<it>`).
+pub(super) async fn reached_by(
+    accounts: &Accounts,
+    connection: &mut AnyConnection,
+    email: &str,
+) -> Result<Option<Account>, Failed> {
+    let mut reached = None;
+    if accounts
+        .enter(connection, Lookup::Email(email))
+        .await?
+        .is_some()
+    {
+        let first: Option<String> = sqlx::query(
+            "SELECT account FROM auth_identities WHERE email = $1
+             ORDER BY created_at, provider, subject LIMIT 1",
+        )
+        .bind(email)
+        .fetch_optional(&mut *connection)
+        .await?
+        .map(|row| row.try_get(0))
+        .transpose()?;
+        if let Some(id) = first {
+            reached = account_in(connection, &id).await?;
+        }
+    }
+    if reached.is_none() {
+        let own = Proven {
+            provider: "email".into(),
+            subject: email.to_string(),
+            verified_email: None,
+            name: None,
+        };
+        reached = linked_account(accounts, connection, &own).await?;
+    }
+    Ok(reached.filter(|account| account.disabled_at.is_none()))
 }
