@@ -19,12 +19,14 @@ use std::sync::OnceLock;
 
 mod catalog;
 mod links;
+mod mail;
 mod model;
 mod registrars;
 #[cfg(test)]
 mod tests;
 
 pub use links::*;
+pub use mail::*;
 pub use model::*;
 pub use registrars::*;
 

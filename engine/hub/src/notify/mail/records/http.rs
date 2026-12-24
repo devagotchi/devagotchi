@@ -91,7 +91,7 @@ fn reach<'a>(
             Some(subject),
         ),
         may_set: can(state, &subject.id, Permission::ServiceManage),
-        base: state.hub.dns.provider_base(),
+        base: state.hub.dns.base(),
     }
 }
 
