@@ -10,7 +10,7 @@ with passwordless sudo and Docker inside, `docker run --privileged`), gives it a
 points every deploy command at it through an SSH configuration file of the test's own
 (DEVAGOTCHI_DEPLOY_SSH_CONFIG). The plan is the one this build carries (deploy/setup.json) with
 one change, said in the run as its source (DEVAGOTCHI_DEPLOY_PLAN): the self-hosted install line
-adds `--edge external --no-timer --hub-bind 0.0.0.0 --public-url http://127.0.0.1:<hub-port>`, as
+adds `--edge external --no-timer --hub-bind 0.0.0.0 --public-url http://127.0.0.1:<hub-port> --rp-id 127.0.0.1`, as
 CI's tests/deploy_scripts.sh installs, since the container has neither systemd nor ports 80 and 443
 of its own.
 
@@ -52,6 +52,10 @@ started = time.time()
 def say(ok, what, detail=""):
     print(("PASS " if ok else "FAIL ") + what + (f": {detail}" if detail else ""), flush=True)
     if not ok:
+        if "stop_broker" in globals():
+            stop_broker()
+        if "container" in globals() and not args.keep:
+            subprocess.run(["docker", "rm", "-f", container], capture_output=True)
         raise SystemExit(1)
 
 
@@ -78,7 +82,9 @@ config.write_text(
 container = f"dvg-deploy-target-{os.getpid()}"
 subprocess.run(["docker", "rm", "-f", container], capture_output=True)
 run = subprocess.run(
-    ["docker", "run", "-d", "--privileged", "--name", container,
+    # Docker inside keeps its images on a volume: overlayfs on the container's own overlay cannot
+    # convert an image layer's whiteouts.
+    ["docker", "run", "-d", "--privileged", "--name", container, "-v", "/var/lib/docker",
      "-p", f"127.0.0.1:{args.target_port}:22", "-p", f"127.0.0.1:{args.hub_port}:8787",
      "-e", "AUTHORIZED_KEY=" + (key.with_suffix(".pub")).read_text().strip(), "dvg-deploy-target:test"],
     capture_output=True, text=True)
@@ -89,7 +95,7 @@ plan = json.loads((ROOT / "deploy" / "setup.json").read_text(encoding="utf-8"))
 for step in plan["steps"]:
     if step["id"] == "install":
         line = step["run"]["self-hosted"]
-        step["run"]["self-hosted"] = line + f" --edge external --no-timer --hub-bind 0.0.0.0 --public-url http://127.0.0.1:{args.hub_port}"
+        step["run"]["self-hosted"] = line + f" --edge external --no-timer --hub-bind 0.0.0.0 --public-url http://127.0.0.1:{args.hub_port} --rp-id 127.0.0.1"
 plan_file = home / "plan.json"
 plan_file.write_text(json.dumps(plan, indent=2), encoding="utf-8")
 
@@ -98,12 +104,26 @@ env = dict(os.environ)
 env.update({
     "DEVAGOTCHI_STATE_DIR": str(home / "state"),
     "DEVAGOTCHI_CONFIG_DIR": str(home / "config"),
+    # The broker's config of this run's own, never the machine's (an environment may name one).
+    "DEVAGOTCHI_BROKER_CONFIG": str(home / "config" / "broker.json"),
     "DEVAGOTCHI_DEPLOY_PLAN": str(plan_file),
     "DEVAGOTCHI_DEPLOY_SSH_CONFIG": config.as_posix(),
 })
 if os.name == "nt":
     # The system's OpenSSH (it reads Windows paths), ahead of any other ssh on PATH.
     env["PATH"] = r"C:\Windows\System32\OpenSSH;" + env["PATH"]
+
+
+def stop_broker():
+    """Stop the broker `devagotchi mcp --deploy` started in this run's state folder, and only it."""
+    state_dir = str(home / "state")
+    if os.name == "nt":
+        script = ("Get-CimInstance Win32_Process -Filter \"Name='devagotchi.exe'\" | "
+                  f"Where-Object {{ $_.CommandLine -like '*{state_dir}*' }} | "
+                  "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }")
+        subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True)
+    else:
+        subprocess.run(["pkill", "-f", f"devagotchi start --state-dir {state_dir}"], capture_output=True)
 
 
 class Client:
@@ -171,7 +191,7 @@ tools = ai.rpc("tools/list")["result"]["tools"]
 names = sorted(t["name"] for t in tools)
 say("deploy_operator_act" not in names and "deploy_run_watch" not in names,
     "a plain MCP client is not given the operator's buttons", ", ".join(names))
-say(all("command" not in json.dumps(t["inputSchema"]["properties"]) for t in tools),
+say(all("command" not in json.dumps(t["inputSchema"].get("properties", {})) for t in tools),
     "no deploy tool takes a command from the AI")
 start_tool = next(t for t in tools if t["name"] == "deploy_run_start")
 say(start_tool["_meta"]["ui"]["resourceUri"] == "ui://devagotchi/deploy", "deploy_run_start names the view")
@@ -317,6 +337,7 @@ if browser:
     browser.close()
     playwright.stop()
 ai.close()
+stop_broker()
 if not args.keep:
     subprocess.run(["docker", "rm", "-f", container], capture_output=True)
 print(f"PASS the server was set up through the deploy tools to its claim, in {round(time.time() - started)} s")

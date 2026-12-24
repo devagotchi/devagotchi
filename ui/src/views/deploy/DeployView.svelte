@@ -70,7 +70,7 @@
   {/if}
 {/snippet}
 
-<PageShell title={t.title} summary={t.summary} width="reading">
+<PageShell title={t.title} summary={t.summary} width="full">
   {#snippet status()}
     {#if run}
       <Badge tone={runTone(run.state)}>{t.state[run.state]}</Badge>
@@ -128,12 +128,12 @@
       {/if}
 
       {#if refused}
-        <Notice tone="danger" title={t.refused} live>{refused.message} {refused.next}</Notice>
+        <Notice tone="danger" title={t.refused} live><span class="words">{refused.message} {refused.next}</span></Notice>
       {/if}
 
       {#if failed}
         <Notice tone="danger" title={`${t.failed.title}: ${failed.title}`} live>
-          {failed.reason}
+          <span class="words">{failed.reason}</span>
           {#snippet next()}
             <p class="next">{failed.next}</p>
             <div class="buttons">
@@ -142,7 +142,7 @@
             </div>
           {/snippet}
         </Notice>
-      {:else}
+      {:else if !run.acts.includes("approve_plan")}
         <Notice tone={run.turn === "operator" ? "warning" : run.state === "finished" ? "success" : "info"} title={t.turn[run.turn]}>{run.next}</Notice>
       {/if}
 
@@ -170,6 +170,7 @@
           <a class="link" href={`/deploy/${run.run}/record`} target="_blank" rel="noopener noreferrer">{t.record.open}</a>
         {/if}
         <p class="quiet">{t.source(run.plan_source)}</p>
+        {#if run.ssh_config}<p class="quiet">{t.sshConfig(run.ssh_config)}</p>{/if}
         {#if run.acts.includes("stop")}
           <Button tone="danger" icon={Square} onclick={() => (stopping = true)}>{t.controls.stop}</Button>
         {/if}
@@ -202,6 +203,7 @@
     margin: 0;
     color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
+    overflow-wrap: anywhere;
   }
 
   .driver {
@@ -251,6 +253,7 @@
   .link {
     display: inline-flex;
     flex-wrap: wrap;
+    overflow-wrap: anywhere;
     gap: var(--cl-space-2xs);
     align-items: center;
     min-block-size: var(--cl-size-target);
@@ -275,16 +278,24 @@
 
   .instead {
     margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .unavailable {
     margin: 0;
+    overflow-wrap: anywhere;
     color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
   }
 
   .next {
     margin: 0 0 var(--cl-space-xs);
+    overflow-wrap: anywhere;
+  }
+
+  /* A reason may hold a hash or a path with no place to break: it breaks anywhere. */
+  .words {
+    overflow-wrap: anywhere;
   }
 
   .buttons {

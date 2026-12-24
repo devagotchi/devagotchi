@@ -109,7 +109,7 @@ describe("DeployView", () => {
     await userEvent.click(screen.getByRole("button", { name: content.controls.stop }));
     expect(onact).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: content.stop.yes }));
-    expect(onact).toHaveBeenCalledWith("stop", undefined);
+    expect(onact).toHaveBeenCalledWith("stop");
   });
 });
 

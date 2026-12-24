@@ -36,6 +36,46 @@
   const main = (action: Act) => action === "confirm" || action === "retry" || (action === "run" && step.state !== "next");
 </script>
 
+{#snippet detail()}
+  {#if step.what}<p class="what">{step.what}</p>{/if}
+  {#if step.preview.length > 0}
+    <section class="commands" aria-label={t.preview}>
+      <p class="label">{t.preview}</p>
+      {#each step.preview as line, n (n)}
+        <Code code={line} language="shell" />
+      {/each}
+    </section>
+  {/if}
+
+  {#if step.upload && step.state !== "skipped"}
+    <Disclosure label={t.upload.title(step.upload.folder)} detail={t.upload.count(step.upload.files.length)}>
+      <ul class="sums">
+        {#each step.upload.files as file (file.name)}
+          <li><span class="name">{file.name}</span> <Code code={file.sha256} display="inline" language="sha256" /></li>
+        {/each}
+      </ul>
+    </Disclosure>
+  {/if}
+
+  {#if step.operator_runs}
+    <p class="label">{t.yours.runIt}</p>
+    <Code code={step.operator_runs} language="shell" copyLabel={t.yours.copy} copiedLabel={t.yours.copied} copyFailedLabel={t.yours.copyFailed} />
+  {/if}
+  {#if step.links.length > 0 || step.paste_on}
+    <ul class="links">
+      {#each step.links as item (item.label)}
+        <li>{@render link(item)}</li>
+      {/each}
+      {#if step.paste_on && !step.links.some((item) => item.purpose === "paste")}
+        <li>{@render link(step.paste_on)}</li>
+      {/if}
+    </ul>
+  {:else if step.no_link && step.kind === "operator"}
+    <p class="quiet">{step.no_link}</p>
+  {/if}
+  {#if step.checked && step.acts.includes("confirm") && !step.asks}<p class="quiet">{t.yours.checked}</p>{/if}
+{/snippet}
+
 <article class="step" data-step={step.id} data-state={step.state} aria-labelledby={`step-${step.id}`}>
   <header>
     <h3 id={`step-${step.id}`}>{step.title}</h3>
@@ -47,7 +87,6 @@
 
   {#if step.only_when}<p class="quiet">{t.onlyWhen(step.only_when)}</p>{/if}
   {#if step.optional}<p class="quiet">{t.optional}</p>{/if}
-  {#if step.what && (step.state !== "done" && step.state !== "skipped")}<p class="what">{step.what}</p>{/if}
   {#if step.note}<p class="note">{step.note}</p>{/if}
 
   {#if step.asks && step.state === "awaiting_operator"}
@@ -69,25 +108,6 @@
     <Notice tone="warning" title={t.approve.title}>{t.approve.body}</Notice>
   {/if}
 
-  {#if step.preview.length > 0 && step.state !== "done" && step.state !== "skipped"}
-    <section class="commands" aria-label={t.preview}>
-      <p class="label">{t.preview}</p>
-      {#each step.preview as line, n (n)}
-        <Code code={line} language="shell" />
-      {/each}
-    </section>
-  {/if}
-
-  {#if step.upload && step.state !== "skipped"}
-    <Disclosure label={t.upload.title(step.upload.folder)} detail={t.upload.count(step.upload.files.length)}>
-      <ul class="sums">
-        {#each step.upload.files as file (file.name)}
-          <li><span class="name">{file.name}</span> <Code code={file.sha256} display="inline" language="sha256" /></li>
-        {/each}
-      </ul>
-    </Disclosure>
-  {/if}
-
   {#if step.commands.length > 0 && step.state !== "done" && step.state !== "skipped"}
     <section class="commands" aria-label={t.commands.title}>
       {#each step.commands as command, n (n)}
@@ -101,7 +121,7 @@
       {/each}
     </section>
   {:else if step.commands.some(printed)}
-    <Disclosure label={t.commands.output} detail={step.commands.length === 1 ? (step.commands[0]?.label ?? "") : `${step.commands.length}`}>
+    <Disclosure label={t.commands.output} detail={t.commands.count(step.commands.length)}>
       {#each step.commands as command, n (n)}
         <p class="label">{command.label}{command.exit_code !== undefined && command.exit_code !== null ? ` (${t.commands.exit(command.exit_code)})` : ""}</p>
         <Code code={command.shown} language="shell" />
@@ -111,24 +131,12 @@
     </Disclosure>
   {/if}
 
-  {#if step.state !== "done" && step.state !== "skipped"}
-    {#if step.operator_runs}
-      <p class="label">{t.yours.runIt}</p>
-      <Code code={step.operator_runs} language="shell" copyLabel={t.yours.copy} copiedLabel={t.yours.copied} copyFailedLabel={t.yours.copyFailed} />
-    {/if}
-    {#if step.links.length > 0 || step.paste_on}
-      <ul class="links">
-        {#each step.links as item (item.label)}
-          <li>{@render link(item)}</li>
-        {/each}
-        {#if step.paste_on && !step.links.some((item) => item.purpose === "paste")}
-          <li>{@render link(step.paste_on)}</li>
-        {/if}
-      </ul>
-    {:else if step.no_link && step.kind === "operator"}
-      <p class="quiet">{step.no_link}</p>
-    {/if}
-    {#if step.checked && step.acts.includes("confirm") && !step.asks}<p class="quiet">{t.yours.checked}</p>{/if}
+  {#if step.state === "waiting"}
+    <Disclosure label={t.later} detail={step.preview.length > 0 ? t.commands.count(step.preview.length) : t.kind[step.kind]}>
+      {@render detail()}
+    </Disclosure>
+  {:else if step.state !== "done" && step.state !== "skipped"}
+    {@render detail()}
   {/if}
 
   {#if step.acts.length > 0}
@@ -183,6 +191,7 @@
   .what,
   .note {
     margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .note {
@@ -192,6 +201,7 @@
   .quiet,
   .label {
     margin: 0;
+    overflow-wrap: anywhere;
     color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
   }

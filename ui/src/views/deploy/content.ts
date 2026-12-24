@@ -63,12 +63,13 @@ export const content = {
   shownFirst: "Shown to you before it runs",
   plan: {
     title: "Read the whole plan, then approve it",
-    body: "Nothing reaches your server until you do. Each step below shows what it will run, filled in with your answers, and every file copied to your server is this program's own, checked there by its SHA-256. Your AI runs only these steps.",
+    body: "Nothing reaches your server until you do. Open each step below to see what it will run, filled in with your answers. Every file copied to your server is this program's own, checked there by its SHA-256, and your AI runs only these steps.",
     button: "Approve the plan",
   },
   approve: { title: "Read it, then say yes", body: "Nothing runs until you press Run it." },
   run: { shown: "Run it", next: "Run it now", check: "Run its check" },
   preview: "What it will run",
+  later: "What it will do",
   upload: {
     title: (folder: string) => `Copied to your server from this program: ${folder}`,
     count: (n: number) => (n === 1 ? "1 file, checked by SHA-256" : `${n} files, each checked by SHA-256`),
@@ -88,7 +89,7 @@ export const content = {
     skip: "Not for my server",
     checked: "When you press it, the AI runs a check that it is done.",
   },
-  commands: { title: "What runs", output: "What it printed", nothing: "Nothing printed yet.", cut: "The start is not shown: the run's record has it all.", exit: (code: number) => `exit code ${code}` },
+  commands: { count: (n: number) => (n === 1 ? "1 command" : `${n} commands`), title: "What runs", output: "What it printed", nothing: "Nothing printed yet.", cut: "The start is not shown: the run's record has it all.", exit: (code: number) => `exit code ${code}` },
   purpose: {
     create: "Make it",
     paste: "Paste it",
@@ -113,5 +114,6 @@ export const content = {
     open: "Open the record",
   },
   source: (source: string) => `Plan: ${source}`,
+  sshConfig: (path: string) => `Every ssh and scp reads this SSH configuration: ${path}`,
   refused: "That did not go through",
 };

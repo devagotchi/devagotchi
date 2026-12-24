@@ -185,6 +185,8 @@ export type RunView = {
 	record: string,
 	/**  Where the plan came from: the one this build carries, or a file named for a test. */
 	plan_source: string,
+	/**  The SSH configuration file every command reads (`ssh -F`), when one was named for a test. */
+	ssh_config?: string | null,
 	started_at: number,
 	updated_at: number,
 	/**  Every change moves it: a watcher passes it back as `after`. */

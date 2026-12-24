@@ -64,7 +64,7 @@ export function answersOf(run: RunView, step: StepView): Array<{ id: string; pro
   if (!step.asks || !step.answered) return [];
   return run.inputs
     .filter((input) => input.value !== undefined && input.value !== null && input.class !== "exposed")
-    .map((input) => ({ id: input.id, prompt: input.prompt ?? input.id, value: input.value ?? "" }));
+    .map((input) => ({ id: input.id, prompt: input.prompt ?? input.id.replaceAll("_", " "), value: input.value ?? "" }));
 }
 
 /** Seconds since `at` (milliseconds), never negative. */
