@@ -1,10 +1,12 @@
 //! A DNS question and its answer in the wire format (RFC 1035 §4.1, with EDNS(0), RFC 6891):
-//! what a lookup sends, and what it reads back. No IO here.
+//! what a lookup sends, and what it reads back (addresses, CNAME, NS and TXT records). No IO here.
 
 use std::net::{Ipv4Addr, Ipv6Addr};
 
 /// The record types a lookup asks for or reads.
 pub const A: u16 = 1;
+/// A zone's nameservers (RFC 1035 §3.3.11).
+pub const NS: u16 = 2;
 pub const CNAME: u16 = 5;
 pub const TXT: u16 = 16;
 pub const AAAA: u16 = 28;
@@ -25,6 +27,8 @@ pub enum Data {
     A(Ipv4Addr),
     Aaaa(Ipv6Addr),
     Cname(String),
+    /// A nameserver's name, lowercase, without the trailing dot.
+    Ns(String),
     /// A TXT record's strings, joined (RFC 7208 §3.3 reads a long record so).
     Txt(String),
     Other,
@@ -164,6 +168,7 @@ pub fn parse(id: u16, message: &[u8]) -> Result<Answer, String> {
                 Data::Aaaa(Ipv6Addr::from(octets))
             }
             (CNAME, _) => Data::Cname(name_at(message, start)?.0),
+            (NS, _) => Data::Ns(name_at(message, start)?.0),
             (TXT, _) => Data::Txt(text_of(data)?),
             _ => Data::Other,
         };

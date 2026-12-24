@@ -1,5 +1,7 @@
 //! Asking a recursive resolver: over UDP first, over TCP when the answer was truncated, each
-//! server in turn until one answers, with a deadline on each try.
+//! server in turn until one answers, with a deadline on each try. It answers a name's TXT
+//! strings, its addresses and its nameservers (the DNS domain's `domain` reads who answers a
+//! domain's DNS from them).
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::time::Duration;
@@ -7,7 +9,7 @@ use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpStream, UdpSocket};
 
-use super::model::{self, AAAA, Answer, Data, NOERROR, NXDOMAIN, TXT};
+use super::model::{self, AAAA, Answer, Data, NOERROR, NS, NXDOMAIN, TXT};
 
 /// The resolvers to ask (deploy-time): addresses, comma separated, each with a port or on 53.
 pub const RESOLVERS_ENV: &str = "DEVAGOTCHI_HUB_RESOLVERS";
@@ -71,6 +73,23 @@ impl Resolver {
             .into_iter()
             .filter_map(|record| match record.data {
                 Data::Txt(text) => Some(text),
+                _ => None,
+            })
+            .collect())
+    }
+
+    /// The nameservers `name` is delegated to, when it is a zone's apex (its NS records, in the
+    /// order answered); none when it is not one or does not exist. A CNAME the resolver followed
+    /// does not count: only NS records owned by `name` itself.
+    pub async fn ns(&self, name: &str) -> Result<Vec<String>, String> {
+        let owner = name.trim_end_matches('.').to_ascii_lowercase();
+        let answer = self.ask(name, NS).await?;
+        Ok(answer
+            .records
+            .into_iter()
+            .filter(|record| record.name == owner)
+            .filter_map(|record| match record.data {
+                Data::Ns(server) => Some(server),
                 _ => None,
             })
             .collect())

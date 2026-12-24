@@ -9,7 +9,8 @@
 //!
 //! # Serves
 //!
-//! [`service::Resolver`], to `super::service`: a name's TXT strings and its addresses.
+//! [`service::Resolver`], to `super::service`: a name's TXT strings and its addresses; and to
+//! `crate::dns::domain`, a zone's nameservers.
 //!
 //! # Settings
 //!

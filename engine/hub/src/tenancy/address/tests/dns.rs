@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, UdpSocket};
 
-use super::super::lookup::model::{self, A, AAAA, Data, TXT};
+use super::super::lookup::model::{self, A, AAAA, Data, NS, TXT};
 use super::super::lookup::service::Resolver;
 
 type Table = Arc<Mutex<HashMap<(String, u16), Vec<Vec<u8>>>>>;
@@ -87,6 +87,23 @@ impl StandIn {
         } else {
             table.insert((name.to_string(), kind), data);
         }
+    }
+
+    /// `name` is a zone's apex, delegated to `servers` (none: it is not one).
+    pub(crate) fn ns(&self, name: &str, servers: &[&str]) {
+        let data = servers
+            .iter()
+            .map(|server| {
+                let mut data = Vec::new();
+                for label in server.trim_end_matches('.').split('.') {
+                    data.push(label.len() as u8);
+                    data.extend_from_slice(label.as_bytes());
+                }
+                data.push(0);
+                data
+            })
+            .collect();
+        self.put(name, NS, data);
     }
 
     /// `name`'s TXT records are `texts` (none: it has none).

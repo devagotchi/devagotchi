@@ -4,7 +4,7 @@
 //! its records through the space's own DNS connection against a stand-in provider (`provider`),
 //! signing in on it (`handoff`), and all of it behind its release flag (`flags`). No real DNS, DNS provider or certificate authority is called.
 
-mod dns;
+pub(crate) mod dns;
 mod domains;
 mod flags;
 mod handoff;
