@@ -22,6 +22,7 @@ Recorded in other categories, and governing this one too:
 
 ## Plans
 
+- [Mail is one native domain: every sender through it, SMTP built in, every big sender's API, and Settings › Email](plans/mail.md): plan, active, updated 2026-12-23
 - [Devagotchi as a plugin for Claude, Codex and Grok](plans/plugins.md): plan, active, updated 2026-12-22
 
 ## Research

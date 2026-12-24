@@ -31,6 +31,7 @@ Recorded in other categories, and governing this one too:
 ## Research
 
 - [Gates inventory, 2026-12-22: who may, what is on and what the plan includes, screen by screen and endpoint by endpoint](research/2026-12-22-gates-inventory.md): research, active, updated 2026-12-22
+- [Mail providers, 2026-12-23: the mailbox providers' SMTP and the big senders' APIs, from their own pages](research/2026-12-23-mail-providers.md): research, active, updated 2026-12-23
 
 ## Patterns
 

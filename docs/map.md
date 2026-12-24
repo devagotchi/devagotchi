@@ -31,7 +31,7 @@ come last.
 | [`login`](../engine/hub/src/login/mod.rs) | The account this machine signs in with: `devagotchi login`, `logout`, `whoami` (D22). | 0 | 0 | 0 | 7 |
 | [`machines`](../engine/hub/src/machines/mod.rs) | Machines: the computers, servers and devspaces that reach this hub, and everything the hub does to reach them (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 5 | 48 | 15 | 97 |
 | [`mcp`](../engine/hub/src/mcp/mod.rs) | MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the machines and operations tools routed to each machine's broker, `whoami` and `machines`, with each domain's own tools mounted on the same router (AgenticFF's boards, workflows, offers, connections) (free-edition R2, `.ai/engine/patterns/layout.md`). | 0 | 6 | 0 | 13 |
-| [`notify`](../engine/hub/src/notify/mod.rs) | Notify: how the hub reaches people and other systems when something happens: Web Push to their phones and browsers, email, and the signal stream to the operator's sinks (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 4 | 0 | 6 | 6 |
+| [`notify`](../engine/hub/src/notify/mod.rs) | Notify: how the hub reaches people and other systems when something happens: Web Push to their phones and browsers, email, and the signal stream to the operator's sinks (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 9 | 0 | 7 | 4 |
 | [`offers`](../engine/hub/src/offers/mod.rs) | The site's offers (increment 73): the network a site belongs to and its free offerings (`site.json` `offers`, `site/offers.rs`), offered by the AI once, in the chat, and taken up with one word. | 0 | 2 | 1 | 5 |
 | [`ops`](../engine/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 15 | 1 | 21 | 16 |
 | [`providers`](../engine/hub/src/providers/mod.rs) | Providers: the hub's own accounts at the services it runs on (DNS, email, text messages, sign-in, payments, telemetry), each a provider from the catalog (`engine/providers`), its credentials proven by the provider before they are kept (platform-foundations P3). | 5 | 0 | 1 | 0 |
@@ -241,11 +241,11 @@ MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the m
 
 Notify: how the hub reaches people and other systems when something happens: Web Push to their phones and browsers, email, and the signal stream to the operator's sinks (structure-cleanup S4, `.ai/engine/patterns/layout.md`).
 
-- Files: `http.rs`, `mail.rs`, `mod.rs`, `model.rs`, `push/`, `signal_sinks.rs`, `signals/`, `tests/`, `web/`
-- Endpoints: `notify_push_get`, `notify_push_subscribe`, `notify_push_test`, `notify_push_unsubscribe`
+- Files: `http.rs`, `mail/`, `mod.rs`, `model.rs`, `push/`, `signal_sinks.rs`, `signals/`, `tests/`, `web/`
+- Endpoints: `notify_mail_get`, `notify_mail_records_get`, `notify_mail_records_set`, `notify_mail_save`, `notify_mail_test`, `notify_push_get`, `notify_push_subscribe`, `notify_push_test`, `notify_push_unsubscribe`
 - MCP tools: none
-- Tables named: `board_events`, `push_subscriptions`, `signal_cursors`, `signal_sinks`, `tenancy_events`, `tenancy_tenants`
-- Open entries: `layout.file-size-cap` 2, `naming.domain-role-files` 3, `shape.tests-per-subject` 1
+- Tables named: `board_events`, `mail_sends`, `push_subscriptions`, `signal_cursors`, `signal_sinks`, `tenancy_events`, `tenancy_tenants`
+- Open entries: `layout.file-size-cap` 1, `naming.domain-role-files` 2, `shape.tests-per-subject` 1
 
 ## offers
 
