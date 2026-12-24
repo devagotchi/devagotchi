@@ -12,7 +12,8 @@ Status: **partly built.** DOC1 exists: the crate with its front doors, `package/
 and `render/`, the bounds in `platform/contracts/src/documents/`, the bounded child
 (`engine/machine-engine/src/execution/platform/bounded/`, a folder of its own because the
 platform's `linux.rs` and `windows.rs` sit at their size-cap baselines), `devagotchi render`,
-and the font pack with its delivery (release archives, both installers, the hub image).
+and the font pack, embedded in the binary (DOC1c, D8), so every way of installing or running
+Devagotchi has it.
 DOC2 built PDF on the local surface (`devagotchi mcp`): `read_pdf`, `write_pdf`, `edit_pdf`.
 It is the exemplar: `platform/contracts/src/documents/pdf.rs`; `engine/documents/src/pdf/`
 (`read.rs`, `write.rs`, `edit.rs`, `world.rs`, the Typst `World`) with `src/markdown/` and

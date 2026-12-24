@@ -60,7 +60,7 @@ Recorded for every category:
 
 ## Plans
 
-- [Components first: one shell, one component set, every screen built from them](../../../.ai/ui/plans/components.md): plan, active, updated 2026-12-21
+- [Components first: one shell, one component set, every screen built from them](../../../.ai/ui/plans/components.md): plan, active, updated 2026-12-24
 - [Knowledge beside the product: Terms, KnowledgeDrops and DidYouKnow](../../../.ai/ui/plans/knowledge-beside-the-screens.md): plan, active, updated 2026-12-04
 - [Launch: the Devagotchi look, claim in the UI, machines through the plugin, the chat overlay](../../../.ai/ui/plans/launch-ui.md): plan, active, updated 2026-12-19
-- [The phone: the tailored mobile experience](../../../.ai/ui/plans/mobile-experience.md): plan, active, updated 2026-12-22
+- [The phone: the tailored mobile experience](../../../.ai/ui/plans/mobile-experience.md): plan, active, updated 2026-12-24

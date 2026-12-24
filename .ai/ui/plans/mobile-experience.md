@@ -2,7 +2,7 @@
 status: active
 category: ui
 type: plan
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # The phone: the tailored mobile experience
@@ -27,6 +27,10 @@ updated: 2026-12-22
   edges (iOS Back) and never in something that scrolls sideways or is `[data-no-swipe]`.
 - Server-rendered pages that work without JavaScript; the script only adds. One CSP, no inline
   script or style. Tap targets at least 44 px; text fields 16 px so the phone does not zoom.
+  (Noted 2026-12-24: the first sentence contradicts accepted
+  [ADR 0019](../decisions/0019-one-phone-shell-the-portal-with-the-assistant-as-one-surface.md)
+  point 1, one shell, the SvelteKit app, with the server-drawn frame going, and
+  [ui.md](../patterns/ui.md) U1. The ADR holds; this rule waits for its owner to rewrite it.)
 - No sideways scroll at 390 px, checked in CI (`tests/app_browser.py`).
 
 ## Which phone first (recovered 2026-12-22)
