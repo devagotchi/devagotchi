@@ -414,6 +414,9 @@ async fn mail_save(
     if let Err(refusal) = audited(&state, &subject.id, NOTIFY_MAIL_SAVE.audit_name()).await {
         return refusal;
     }
+    // Its line in the log (POA&M 194): the provider mail goes through now, never what was typed.
+    let (actor, provider) = (subject.id.as_str(), provider.id.as_str());
+    tracing::info!(target: "hub", kind = "mail.chosen", actor, provider, "act");
     match answer(&state, &subject.id).await {
         Ok(answer) => answer_with(MailSaved {
             message: check.message,

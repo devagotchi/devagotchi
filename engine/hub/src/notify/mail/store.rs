@@ -89,7 +89,20 @@ pub async fn insert(
             .execute(connection)
             .await?;
     }
+    acted(new);
     Ok(())
+}
+
+/// The send's line in the hub's log (POA&M 194), `info` once its transaction commits: what it
+/// was, through which provider, and why it was refused; never the recipient, even masked.
+fn acted(new: &Row) {
+    let kind = if new.ok { "mail.sent" } else { "mail.refused" };
+    let (purpose, provider) = (new.purpose.clone(), new.provider.clone());
+    let failure = new.failure.clone().unwrap_or_default();
+    devagotchi_store::after_commit(move || {
+        tracing::info!(target: "hub", kind, purpose = purpose.as_str(),
+            provider = provider.as_str(), failure = failure.as_str(), "act");
+    });
 }
 
 /// The newest `count` sends, newest first.

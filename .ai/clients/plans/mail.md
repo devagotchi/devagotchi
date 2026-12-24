@@ -83,7 +83,10 @@ email); the records set with `service:manage`, as every DNS change is (`dns_fix`
   only send, so its check is a message in test mode.
 - The sender (`mail.from`) and the per-address limit are live settings (ADR 0022), shown on `/admin`
   too; the install's `auth.email` stays the deploy-time seed.
-- Each send is kept with the recipient masked (`a…@example.com`), never whole.
+- Each send is kept with the recipient masked (`a…@example.com`), never whole. Its line in the
+  hub's log (POA&M 194's `act`, once the row commits: `mail.sent` or `mail.refused`, with the
+  purpose, the provider and the failure) names no recipient at all; choosing a provider writes
+  `mail.chosen`; a record set is on the home tenant's chain, which logs its own.
 - `/admin`'s saved mail server is deleted by migration 0075 (pre-release, no conversion): an install
   that used it chooses its provider again on Settings › Email.
 - No release flag for untried mail adapters (DNS has `dns.untried_adapters`): a refused send is
