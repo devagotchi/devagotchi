@@ -28,7 +28,7 @@ fn check() -> Check {
 fn skilled() -> String {
     format!(
         "{SMALL}\n[skills]\nfolders = [\".claude/skills\", \".agents/skills\"]\n\
-         per_category = \"work-on-\"\nlists = [\"plans\"]\nreading = [\"The card.\"]\n"
+         per_category = \"work-on-\"\nlists = [\"plans\"]\ncurrent = [\"proposed\", \"active\", \"accepted\"]\nreading = [\"The card.\"]\n"
     )
 }
 

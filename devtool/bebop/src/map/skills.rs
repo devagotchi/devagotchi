@@ -135,21 +135,30 @@ fn category_skill(
         .iter()
         .map(|c| format!("`{}`", c.trim_end_matches('/')))
         .collect();
-    // The documents of each kind the skill lists, for the kinds the category has any of.
-    let listed: Vec<(&Kind, Vec<&str>)> = skills
-        .lists
-        .iter()
-        .filter_map(|list| taxonomy.kind(list))
-        .map(|kind| {
-            let documents = tree
-                .child_files(&format!("{folder}/{}", kind.folder))
-                .into_iter()
-                .filter(|path| tree::name(path) != "README.md")
-                .collect::<Vec<_>>();
-            (kind, documents)
-        })
-        .filter(|(_, documents)| !documents.is_empty())
-        .collect();
+    // Current or not, by status (ADR 0035 point 6): a document whose `status` is one of
+    // `skills.current`, or that has none, is listed under its kind; any other is listed apart.
+    let current = |status: &str| status.is_empty() || skills.current.iter().any(|s| s == status);
+    let mut apart: Vec<String> = Vec::new();
+    let mut listed: Vec<(&Kind, Vec<String>)> = Vec::new();
+    for kind in skills.lists.iter().filter_map(|list| taxonomy.kind(list)) {
+        let mut lines = Vec::new();
+        for path in tree.child_files(&format!("{folder}/{}", kind.folder)) {
+            let name = tree::name(path);
+            if name == "README.md" {
+                continue;
+            }
+            let shown = file_line(tree, path, Some(kind))?;
+            let line = shown.replacen(&format!("]({name})"), &format!("]({})", link(path)), 1);
+            if current(&status(tree, path)?) {
+                lines.push(line);
+            } else {
+                apart.push(line);
+            }
+        }
+        if !lines.is_empty() {
+            listed.push((kind, lines));
+        }
+    }
     let kinds: Vec<&Kind> = listed.iter().map(|(kind, _)| *kind).collect();
     let mut lines = vec![
         front_matter(
@@ -177,15 +186,25 @@ fn category_skill(
     }
     for kind in taxonomy.kinds.iter().filter(|k| k.numbered) {
         let name = category.name.as_str();
-        let own: Vec<&Decision> = decisions.iter().filter(|d| d.home == name).collect();
-        let named: Vec<&Decision> = decisions
+        let (own, own_apart): (Vec<&Decision>, Vec<&Decision>) = decisions
+            .iter()
+            .filter(|d| d.home == name)
+            .partition(|d| current(&d.status));
+        let (named, named_apart): (Vec<&Decision>, Vec<&Decision>) = decisions
             .iter()
             .filter(|d| d.home != name && !d.everywhere && d.governs.iter().any(|g| g == name))
-            .collect();
+            .partition(|d| current(&d.status));
         let every: Vec<&Decision> = decisions
             .iter()
-            .filter(|d| d.home != name && d.everywhere)
+            .filter(|d| d.home != name && d.everywhere && current(&d.status))
             .collect();
+        apart.splice(
+            0..0,
+            own_apart
+                .iter()
+                .chain(&named_apart)
+                .map(|d| decisions::line(d, &link(&d.path))),
+        );
         lines.extend([
             String::new(),
             format!("## {}", capital(&kind.title)),
@@ -222,13 +241,31 @@ fn category_skill(
             format!("## {}", capital(&kind.title)),
             String::new(),
         ]);
-        for path in documents {
-            let shown = file_line(tree, path, Some(kind))?;
-            let name = tree::name(path);
-            lines.push(shown.replacen(&format!("]({name})"), &format!("]({})", link(path)), 1));
-        }
+        lines.extend(documents);
+    }
+    if !apart.is_empty() {
+        lines.extend([
+            String::new(),
+            "## Listed apart".to_owned(),
+            String::new(),
+            "Not current, by its status: read one only when a live document points to it."
+                .to_owned(),
+            String::new(),
+        ]);
+        lines.extend(apart);
     }
     Ok(lines.join("\n") + "\n")
+}
+
+/// The `status` of the document `path` (empty when it has none).
+fn status(tree: &Tree, path: &str) -> Result<String, String> {
+    if !path.ends_with(".md") {
+        return Ok(String::new());
+    }
+    let text = markdown::lf(&tree.read(path)?);
+    Ok(markdown::front_matter(&text)
+        .and_then(|fields| fields.get("status").cloned())
+        .unwrap_or_default())
 }
 
 /// The body of a document's skill: the document, its front matter left out, its links made

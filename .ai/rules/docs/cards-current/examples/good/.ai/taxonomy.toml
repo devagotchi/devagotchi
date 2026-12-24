@@ -53,6 +53,7 @@ code = ["ui"]
 folders = [".claude/skills", ".agents/skills"]
 per_category = "work-on-"
 lists = ["plans"]
+current = ["proposed", "accepted", "active", "implemented"]
 reading = ["[The card](.ai/ui/README.md) of the category, then each decision below."]
 
 [[skills.documents]]

@@ -17,6 +17,7 @@ fn taxonomy() -> String {
 folders = [\".claude/skills\", \".agents/skills\"]
 per_category = \"work-on-\"
 lists = [\"plans\"]
+current = [\"proposed\", \"accepted\", \"active\"]
 reading = [\"[AGENTS.md](AGENTS.md) first.\", \"Then the card.\"]
 
 [[skills.documents]]
@@ -108,6 +109,41 @@ fn a_category_skill_hands_over_its_card_code_reading_order_decisions_and_documen
         "its own every-category record, with what it decides: {engine}"
     );
     assert!(!engine.contains("Recorded for every category"), "{engine}");
+}
+
+/// By status, not by folder (ADR 0035 point 6): a superseded plan and a superseded decision are
+/// listed apart, and a kind with no current document is not promised in the description.
+#[test]
+fn a_document_that_is_not_current_is_listed_apart() {
+    let taxonomy = taxonomy();
+    let mut all = files(&taxonomy);
+    all.retain(|(path, _)| *path != ".ai/identity/plans/sign-in.md");
+    all.extend([
+        (
+            ".ai/identity/plans/sign-in.md",
+            "---\nstatus: superseded\ncategory: identity\ntype: plan\nupdated: 2026-12-20\nsuperseded-by: .ai/identity/plans/passkeys.md\n---\n\n# Sign-in\n",
+        ),
+        (
+            ".ai/identity/decisions/0003-two-accounts.md",
+            "---\nstatus: superseded\ncategories: [identity]\ndecides: Two accounts.\n---\n\n# ADR 0003: two accounts\n",
+        ),
+    ]);
+    let pages = pages(&all);
+    let identity = text(&pages, ".claude/skills/work-on-identity/SKILL.md");
+    assert!(
+        identity.ends_with(
+            "## Listed apart\n\n\
+             Not current, by its status: read one only when a live document points to it.\n\n\
+             - [ADR 0003: two accounts](../../../.ai/identity/decisions/0003-two-accounts.md): superseded. Two accounts.\n\
+             - [Sign-in](../../../.ai/identity/plans/sign-in.md): plan, superseded, updated 2026-12-20\n"
+        ),
+        "{identity}"
+    );
+    assert!(!identity.contains("## Plans"), "{identity}");
+    assert!(
+        identity.contains("It hands over its card, its decisions, and the order"),
+        "{identity}"
+    );
 }
 
 #[test]

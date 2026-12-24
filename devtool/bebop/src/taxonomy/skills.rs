@@ -27,6 +27,9 @@ pub struct Skills {
     pub per_category: String,
     /// The kinds a category's skill lists after its decisions, in this order.
     pub lists: Vec<String>,
+    /// The statuses of a current document (ADR 0035 point 6): a decision or a listed document
+    /// with one of them, or with no status, is listed in its place; any other is listed apart.
+    pub current: Vec<String>,
     /// What a category's skill says to read first, in order: a line of Markdown each, whose
     /// links are paths from the repository root.
     pub reading: Vec<String>,
@@ -86,6 +89,9 @@ impl Skills {
                 Some(_) => {}
                 None => problems.push(format!("skills.lists: `{list}` is not a kind")),
             }
+        }
+        if self.current.is_empty() || self.current.iter().any(|s| s.trim().is_empty()) {
+            problems.push("skills.current: at least one status, none empty".to_owned());
         }
         if self.reading.is_empty() {
             problems.push("skills.reading: at least one line".to_owned());

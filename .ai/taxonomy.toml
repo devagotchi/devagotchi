@@ -296,6 +296,11 @@ folders = [".claude/skills", ".agents/skills"]
 per_category = "work-on-"
 # What a category's skill lists after its decisions, kind by kind.
 lists = ["patterns", "plans"]
+# What a skill lists in its place, by a document's `status` (ADR 0035 point 6, proposed): a
+# decision or a listed document with one of these, or with no status (a pattern), is current; any
+# other (superseded, withdrawn, rejected, deprecated) is listed apart, to read only when a live
+# document points to it.
+current = ["proposed", "accepted", "active", "implemented"]
 # What a category's skill says to read first, in order: ADR 0025 point 8, in a few lines. Each
 # link is a path from the repository root, which bebop makes from the skill's folder.
 reading = [

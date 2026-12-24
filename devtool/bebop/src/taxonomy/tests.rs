@@ -121,7 +121,7 @@ fn a_taxonomy_that_names_a_folder_twice_or_not_in_kebab_case_is_refused() {
 fn skilled(extra: &str) -> String {
     format!(
         "{SMALL}\n[skills]\nfolders = [\".claude/skills\", \".agents/skills\"]\n\
-         per_category = \"work-on-\"\nlists = [\"plans\"]\nreading = [\"Read.\"]\n{extra}"
+         per_category = \"work-on-\"\nlists = [\"plans\"]\ncurrent = [\"active\"]\nreading = [\"Read.\"]\n{extra}"
     )
 }
 
@@ -163,7 +163,7 @@ fn skills_the_specification_or_the_taxonomy_refuses_stop_the_reading() {
         "`work-on-identity` is named twice",
     );
     refused(
-        skilled("").replace("\"plans\"]\nreading", "\"decisions\"]\nreading"),
+        skilled("").replace("\"plans\"]\ncurrent", "\"decisions\"]\ncurrent"),
         "`decisions` is listed whole by a skill already",
     );
     refused(
