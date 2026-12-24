@@ -147,9 +147,45 @@ fn key_path(dir: &Path) -> PathBuf {
     dir.join("device.key")
 }
 
+/// Write `link.json` whole or not at all: the new text goes to a temporary file beside it,
+/// reaches the disk, and is renamed over the old one, so a crash or a power cut at any
+/// moment leaves either the old enrollment or the new one, never a torn file.
 pub fn save_config(dir: &Path, config: &LinkConfig) -> BridgeResult<()> {
     let text = serde_json::to_string_pretty(config).map_err(|e| state_error("config", e))?;
-    std::fs::write(config_path(dir), text).map_err(|e| state_error("write link.json", e))
+    let staged = stage(dir, text.as_bytes()).map_err(|e| state_error("write link.json", e))?;
+    let renamed = std::fs::rename(&staged, config_path(dir));
+    if renamed.is_err() {
+        let _ = std::fs::remove_file(&staged);
+    }
+    renamed.map_err(|e| state_error("replace link.json", e))?;
+    // The rename itself reaches the disk once the directory does (POSIX; Windows has no
+    // directory handle to flush, and its rename is already durable on NTFS).
+    #[cfg(unix)]
+    std::fs::File::open(dir)
+        .and_then(|directory| directory.sync_all())
+        .map_err(|e| state_error("flush the state dir", e))?;
+    Ok(())
+}
+
+/// `bytes` in a new temporary file in `dir`, flushed to the disk: the first half of
+/// [`save_config`]. Its name is new each time, so a write a crash cut short is never reused.
+fn stage(dir: &Path, bytes: &[u8]) -> std::io::Result<PathBuf> {
+    use std::io::Write;
+    let mut tag = [0u8; 8];
+    getrandom::fill(&mut tag).map_err(std::io::Error::other)?;
+    let path = dir.join(format!(".link.json.{}.tmp", hex::encode(tag)));
+    let written = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&path)
+        .and_then(|mut file| file.write_all(bytes).and_then(|()| file.sync_all()));
+    match written {
+        Ok(()) => Ok(path),
+        Err(error) => {
+            let _ = std::fs::remove_file(&path);
+            Err(error)
+        }
+    }
 }
 
 pub fn load_config(dir: &Path) -> BridgeResult<LinkConfig> {
@@ -360,5 +396,54 @@ mod tests {
             ..config
         };
         assert!(bad.validate().is_err());
+    }
+
+    fn enrollment(device: &str) -> LinkConfig {
+        #[cfg(unix)]
+        let broker = "/run/broker.sock";
+        #[cfg(windows)]
+        let broker = r"\\.\pipe\devagotchi-broker-x";
+        LinkConfig {
+            hub: "https://hub.example".into(),
+            device: device.into(),
+            broker: broker.into(),
+        }
+    }
+
+    /// The files in `dir` besides `link.json`.
+    fn others(dir: &Path) -> Vec<String> {
+        std::fs::read_dir(dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .filter(|name| name != "link.json")
+            .collect()
+    }
+
+    #[test]
+    fn saving_replaces_link_json_whole_and_leaves_no_temporary_file() {
+        let (_parent, real) = temp_parent();
+        let dir = real.join("s");
+        prepare(&dir).unwrap();
+        save_config(&dir, &enrollment("first")).unwrap();
+        save_config(&dir, &enrollment("second")).unwrap();
+        assert_eq!(load_config(&dir).unwrap(), enrollment("second"));
+        assert_eq!(others(&dir), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_write_cut_short_before_its_rename_leaves_the_enrollment_as_it_was() {
+        let (_parent, real) = temp_parent();
+        let dir = real.join("s");
+        prepare(&dir).unwrap();
+        save_config(&dir, &enrollment("before")).unwrap();
+        // What a crash between the write and the rename leaves: the new text beside the old.
+        let text = serde_json::to_string_pretty(&enrollment("after")).unwrap();
+        let cut = stage(&dir, text.as_bytes()).unwrap();
+        assert_eq!(load_config(&dir).unwrap(), enrollment("before"));
+        // The next save is not held up by what the cut one left, and takes a new name.
+        save_config(&dir, &enrollment("after")).unwrap();
+        assert_eq!(load_config(&dir).unwrap(), enrollment("after"));
+        let cut = cut.file_name().unwrap().to_string_lossy().into_owned();
+        assert_eq!(others(&dir), vec![cut]);
     }
 }

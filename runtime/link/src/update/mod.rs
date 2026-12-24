@@ -170,9 +170,12 @@ impl Updater {
         let (archive, installer) =
             handoff::files().ok_or("the hub has no build for this machine")?;
         let base = format!("{}/dist", self.hub.trim_end_matches('/'));
+        // The hub serves `/dist` itself: an answer that sends the download anywhere else is
+        // refused, never followed.
         let client = reqwest::Client::builder()
             .connect_timeout(Duration::from_secs(15))
             .timeout(Duration::from_secs(15 * 60))
+            .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|e| format!("http client: {e}"))?;
         let sums = String::from_utf8_lossy(fetch(&client, &base, "SHA256SUMS").await?.as_ref())
@@ -215,6 +218,8 @@ impl Updater {
     }
 }
 
+/// One file from the hub's `/dist`: only a success counts, and a refusal says the status
+/// alone, never what the answer carried.
 async fn fetch(
     client: &reqwest::Client,
     base: &str,
@@ -226,12 +231,11 @@ async fn fetch(
         .send()
         .await
         .map_err(failed)?;
-    let bytes = response
-        .error_for_status()
-        .map_err(failed)?
-        .bytes()
-        .await
-        .map_err(failed)?;
+    let status = response.status();
+    if !status.is_success() {
+        return Err(format!("download {name}: the hub answered {status}"));
+    }
+    let bytes = response.bytes().await.map_err(failed)?;
     Ok(bytes)
 }
 

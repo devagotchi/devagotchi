@@ -149,3 +149,71 @@ async fn a_container_refuses_every_update_and_says_so() {
     let plain = crate::update::Updater::new(&config, state.path(), "main-abc1234", false);
     assert_eq!(plain.kind(), None);
 }
+
+/// A stand-in on loopback that answers every request with `answer`, and how many it was sent.
+async fn answering(answer: String) -> (String, Arc<AtomicUsize>) {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let asked = Arc::new(AtomicUsize::new(0));
+    let counted = asked.clone();
+    tokio::spawn(async move {
+        while let Ok((mut socket, _)) = listener.accept().await {
+            counted.fetch_add(1, Ordering::SeqCst);
+            let answer = answer.clone();
+            tokio::spawn(async move {
+                let mut request = [0u8; 4096];
+                let _ = socket.read(&mut request).await;
+                let _ = socket.write_all(answer.as_bytes()).await;
+                let _ = socket.shutdown().await;
+            });
+        }
+    });
+    (url, asked)
+}
+
+fn http_answer(status: &str, headers: &str, body: &str) -> String {
+    format!(
+        "HTTP/1.1 {status}\r\n{headers}Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    )
+}
+
+/// The hub serves its builds itself: a download it answers with a redirect is refused, the
+/// place it points to is never asked, nothing is written under `updates/`, and the refusal
+/// says the status alone, not what the answer carried.
+#[tokio::test]
+async fn a_download_the_hub_redirects_is_refused_and_writes_nothing() {
+    let (elsewhere, asked_elsewhere) =
+        answering(http_answer("200 OK", "", "0000  install-devagotchi.sh\n")).await;
+    let carried = "what the redirect carried";
+    let (hub, asked_hub) = answering(http_answer(
+        "302 Found",
+        &format!("Location: {elsewhere}/dist/SHA256SUMS\r\n"),
+        carried,
+    ))
+    .await;
+    let state = tempfile::tempdir().unwrap();
+    let config = crate::state::LinkConfig {
+        hub,
+        device: "laptop".into(),
+        broker: "/state/broker/broker.sock".into(),
+    };
+    let updater = crate::update::Updater::new(&config, state.path(), "main-abc1234", false);
+    let refused = updater.download("main-def5678").await.unwrap_err();
+    assert!(
+        refused.contains("SHA256SUMS") && refused.contains("302"),
+        "{refused}"
+    );
+    assert!(!refused.contains(carried), "{refused}");
+    assert_eq!(asked_hub.load(Ordering::SeqCst), 1);
+    assert_eq!(
+        asked_elsewhere.load(Ordering::SeqCst),
+        0,
+        "a redirect is never followed"
+    );
+    assert!(
+        !state.path().join("updates").exists(),
+        "nothing was written"
+    );
+}
