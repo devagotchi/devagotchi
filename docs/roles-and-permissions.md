@@ -44,7 +44,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 
 ## Who may call each endpoint
 
-121 endpoints: 13 answer anyone, 52 any signed-in account on its own things, 55 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 14 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
+122 endpoints: 13 answer anyone, 52 any signed-in account on its own things, 56 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 14 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
 
 | Endpoint | Method and path | Needs | Flag | Entitlement | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -136,6 +136,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 | `updates_act` | `POST /api/v1/updates/act` | `service:manage` | — | — | no | no | yes | no | no | yes | no | yes |
 | `dns_get` | `GET /api/v1/dns` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
 | `dns_fix` | `POST /api/v1/dns/fix` | `service:manage` | — | — | no | no | yes | no | no | yes | no | yes |
+| `dns_domain_get` | `GET /api/v1/dns/domain` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
 | `hosts_list` | `GET /api/v1/hosts` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
 | `hosts_add` | `POST /api/v1/hosts/add` | `service:manage` | — | — | no | no | yes | no | no | yes | no | yes |
 | `hosts_check` | `POST /api/v1/hosts/check` | `service:manage` | — | — | no | no | yes | no | no | yes | no | yes |
