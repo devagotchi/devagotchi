@@ -87,6 +87,8 @@ pub const TABLE: &[Row] = &[
     row("identity_master_make", Account),
     row("identity_sign_up_get", Anyone),
     row("identity_invite_check", Anyone),
+    // An invite taken into the account signed in: its own space (POA&M 316).
+    row("identity_invite_accept", Account),
     row("identity_sign_up", Anyone),
     row("identity_propagation_get", Account),
     row("identity_propagation_set", Account),
@@ -201,6 +203,8 @@ pub const TABLE: &[Row] = &[
     row("tenancy_invites_list", Staff(CustomersRead)),
     row("tenancy_invite_make", Staff(InvitesManage)),
     row("tenancy_invite_revoke", Staff(InvitesManage)),
+    // What an invite to a person would say (POA&M 316): drafted by whoever makes invites.
+    row("tenancy_invite_preview", Staff(InvitesManage)),
     row("tenancy_plans_get", Staff(BillingRead)),
     row("tenancy_plans_set", Staff(PlansManage)),
     row("tenancy_service_get", Staff(ServiceRead)),

@@ -12,6 +12,7 @@
 //! | In-process events | record nothing | billing usage, chat |
 //! | Extra routes | none | its own pages, beside the hub's, asking the hub through [`HubHandle`] |
 //! | Payments | none | its billing ([`Extensions::with_billing`]), which Cloud Admin is told of |
+//! | An invite's offers | kept on the tenant that took it | applied by its billing ([`HubHandle::offers`]) |
 //!
 //! Board and account events already leave through signal sinks and, when configured,
 //! ClickHouse. Those stay. `EventHook` is an in-process listener for the same process,
@@ -25,6 +26,8 @@ use axum::{
     response::Response,
 };
 use devagotchi_contracts::BridgeResult;
+
+use crate::tenancy::invites::model::TenantOffers;
 
 /// How many of one kind a tenant may hold. `Unset` leaves the hub's own config.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -228,6 +231,15 @@ impl HubHandle {
             ends_at: None,
         };
         hub.accounts().set_grant(tenant, &grant, by).await
+    }
+
+    /// The offers `tenant` took with an invite, and that invite (POA&M 316): coupon terms for the
+    /// edition's billing to apply; this core keeps them and never applies them.
+    pub async fn offers(&self, tenant: &str) -> BridgeResult<Option<TenantOffers>> {
+        match &self.state.passkeys {
+            Some(hub) => hub.accounts().offers_of(tenant).await,
+            None => Ok(None),
+        }
     }
 }
 
@@ -462,22 +474,11 @@ mod tests {
         let addr = listener.local_addr().unwrap();
         tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
         let http = reqwest::Client::new();
-        let health = http
-            .get(format!("http://{addr}/healthz"))
-            .send()
-            .await
-            .unwrap()
-            .text()
-            .await
-            .unwrap();
-        let billing = http
-            .get(format!("http://{addr}/billing/health"))
-            .send()
-            .await
-            .unwrap()
-            .text()
-            .await
-            .unwrap();
+        let text = |path: &str| {
+            let request = http.get(format!("http://{addr}{path}"));
+            async move { request.send().await.unwrap().text().await.unwrap() }
+        };
+        let (health, billing) = (text("/healthz").await, text("/billing/health").await);
         assert_eq!((health.as_str(), billing.as_str()), ("hub", "ok"));
     }
 

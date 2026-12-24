@@ -80,6 +80,9 @@ fn single(plan: Option<&str>) -> InviteMake {
         days: 7,
         plan: plan.map(str::to_string),
         grant: None,
+        email: None,
+        note: None,
+        offers: Default::default(),
     }
 }
 

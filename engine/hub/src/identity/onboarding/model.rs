@@ -191,6 +191,31 @@ pub struct InviteCheck {
     pub plan_name: Option<String>,
     pub age: u8,
     pub cohort: Option<String>,
+    /// What a live invite says to its person (POA&M 316), as the engine wrote it from its plan,
+    /// grant and the site's words: what they receive, the team's note, its offers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub receives: Option<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offers: Option<Vec<String>>,
+    /// The one address it was sent to, which alone may take it; told only to whoever holds it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+    /// Whether that address has an account here already, which takes it by signing in
+    /// (`identity_invite_accept`), and whether the caller is signed in to that account.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub yours: Option<bool>,
+}
+
+/// `POST /api/v1/identity/sign-up/invite/accept`: an invite taken into the account signed in, its
+/// plan, grant and offers on that account's own space; where the browser goes now.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct InviteTaken {
+    pub next: String,
 }
 
 /// `GET /api/v1/identity/builtin`: the built-in account as Cloud Admin shows it.

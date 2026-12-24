@@ -314,8 +314,17 @@ impl Accounts {
                 }
                 None => None,
             };
+            // An invite sent to one person is theirs alone (POA&M 316).
+            if let Some(email) = invited.as_ref().and_then(|invited| invited.email.as_ref())
+                && *email != checked.email
+            {
+                return Err(crate::tenancy::invites::service::for_another().into());
+            }
             self.make_tenant_in(connection, &tenant, "sign-up", invited.as_ref(), now)
                 .await?;
+            if let Some(invited) = &invited {
+                crate::tenancy::access::store::keep_offers_in(connection, &tenant, invited).await?;
+            }
             create_in(
                 &self.store,
                 connection,

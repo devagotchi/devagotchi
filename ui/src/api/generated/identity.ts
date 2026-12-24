@@ -307,11 +307,34 @@ export type InviteCheck = {
 	plan_name: string | null,
 	age: number,
 	cohort: string | null,
+	/**
+	 *  What a live invite says to its person (POA&M 316), as the engine wrote it from its plan,
+	 *  grant and the site's words: what they receive, the team's note, its offers.
+	 */
+	receives?: string[] | null,
+	note?: string | null,
+	offers?: string[] | null,
+	/**  The one address it was sent to, which alone may take it; told only to whoever holds it. */
+	email?: string | null,
+	/**
+	 *  Whether that address has an account here already, which takes it by signing in
+	 *  (`identity_invite_accept`), and whether the caller is signed in to that account.
+	 */
+	account?: boolean | null,
+	yours?: boolean | null,
 };
 
 /**  `POST /api/v1/identity/sign-up/invite`: a code to check before the form is sent. */
 export type InviteCheckIn = {
 	code: string,
+};
+
+/**
+ *  `POST /api/v1/identity/sign-up/invite/accept`: an invite taken into the account signed in, its
+ *  plan, grant and offers on that account's own space; where the browser goes now.
+ */
+export type InviteTaken = {
+	next: string,
 };
 
 /**
@@ -869,12 +892,21 @@ export const identityInviteCheck: Endpoint<InviteCheckIn, InviteCheck> = {
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
   needs: "anyone",
 };
+/** `POST /api/v1/identity/sign-up/invite/accept` */
+export const identityInviteAccept: Endpoint<InviteCheckIn, InviteTaken> = {
+  name: "identity_invite_accept",
+  method: "POST",
+  path: "/api/v1/identity/sign-up/invite/accept",
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "sign_in_required", "invite_invalid", "invite_for_another", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "account",
+};
 /** `POST /api/v1/identity/sign-up` */
 export const identitySignUp: Endpoint<SignUpIn, AccountMade> = {
   name: "identity_sign_up",
   method: "POST",
   path: "/api/v1/identity/sign-up",
-  refusals: ["invalid_username", "username_reserved", "username_taken", "invalid_email", "email_taken", "invalid_name", "too_young", "password_short", "password_weak", "not_found", "not_from_this_hub", "invalid_request", "sign_up_closed", "invite_invalid", "issuer_unavailable"],
+  refusals: ["invalid_username", "username_reserved", "username_taken", "invalid_email", "email_taken", "invalid_name", "too_young", "password_short", "password_weak", "not_found", "not_from_this_hub", "invalid_request", "sign_up_closed", "invite_invalid", "invite_for_another", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
   needs: "anyone",
 };

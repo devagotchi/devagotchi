@@ -467,6 +467,7 @@ impl Accounts {
 pub mod model;
 mod plans;
 pub use plans::plan_for;
+pub(crate) mod store;
 
 #[cfg(test)]
 mod tests;

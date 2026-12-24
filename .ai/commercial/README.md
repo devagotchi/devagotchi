@@ -35,7 +35,7 @@ Recorded in other categories, and governing this one too:
 
 ## Plans
 
-- [Billing: payment providers connected from the console, subscriptions that move plans](plans/billing.md): plan, active, updated 2026-12-11
+- [Billing: payment providers connected from the console, subscriptions that move plans](plans/billing.md): plan, active, updated 2026-12-24
 - [The cloud edition: a private repository with this one as a submodule](plans/cloud-edition.md): plan, active, updated 2026-12-23
 - [Editions: what is core and what is cloud](plans/editions.md): decision, active, updated 2026-12-23
 - [Tenancy to the cloud repository: ADR 0007 M2, slice by slice](plans/tenancy-to-cloud.md): plan, active, updated 2026-12-21

@@ -15,6 +15,9 @@ fn make() -> InviteMake {
         days: 7,
         plan: None,
         grant: None,
+        email: None,
+        note: None,
+        offers: Default::default(),
     }
 }
 

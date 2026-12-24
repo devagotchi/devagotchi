@@ -1,14 +1,35 @@
-//! Invites as Postgres keeps them (`tenancy_invites`, `tenancy_invite_uses`, migration 0071): the
-//! hub's own rows, not a tenant's, so no row security; only each code's SHA-256. Every change is an
-//! event on the home tenant's chain (`invite.made`, `invite.revoked`, `invite.used`).
+//! Invites as Postgres keeps them (`tenancy_invites`, `tenancy_invite_uses`, migrations 0071 and
+//! 0076): the hub's own rows, not a tenant's, so no row security; only each code's SHA-256. Every
+//! change is an event on the home tenant's chain (`invite.made`, `invite.sent`, `invite.revoked`,
+//! `invite.used`). An accepted invite's plan, grant and offers are the tenant's own access
+//! (`tenancy::access::store`). The statements added for POA&M 316 are SeaQuery's (ADR 0023 point 3).
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
+use sea_query::{Expr, ExprTrait, Iden, PostgresQueryBuilder, Query};
+use sea_query_sqlx::SqlxBinder;
 use sqlx::{AnyConnection, Row, any::AnyRow};
 
-use super::model::{InviteState, InviteUse, Invited};
+use super::model::{InviteOffer, InviteState, InviteUse, Invited};
 use crate::identity::accounts::tenants;
 use crate::store::{Failed, Store, secs, transaction, unsecs};
 use crate::tenancy::access::Basis;
+
+#[derive(Iden)]
+enum TenancyInvites {
+    Table,
+    Id,
+    Hash,
+    SentVia,
+    SentAt,
+    OpenedAt,
+}
+
+use TenancyInvites as I;
+
+/// A statement SeaQuery wrote: its text from the builder alone, every value a bound parameter.
+fn built(sql: String) -> sqlx::AssertSqlSafe<String> {
+    sqlx::AssertSqlSafe(sql)
+}
 
 /// One invite as kept.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26,6 +47,14 @@ pub struct Stored {
     pub created_by: String,
     pub created_at: u64,
     pub revoked_at: Option<u64>,
+    /// The one person it is for, the team's note, its offers, how it went out and when its link
+    /// was first opened (POA&M 316).
+    pub email: Option<String>,
+    pub note: String,
+    pub offers: Vec<InviteOffer>,
+    pub sent_via: Option<String>,
+    pub sent_at: Option<u64>,
+    pub opened_at: Option<u64>,
 }
 
 impl Stored {
@@ -50,21 +79,34 @@ impl Stored {
             basis: self.basis,
             cohort: self.cohort.clone(),
             ends_at: self.grant_ends_at,
+            email: self.email.clone(),
+            offers: self.offers.clone(),
         }
     }
 }
 
 const COLUMNS: &str = "id, hint, label, uses_max, uses, expires_at, plan, basis, cohort, \
-grant_ends_at, created_by, created_at, revoked_at";
+grant_ends_at, created_by, created_at, revoked_at, email, note, offers, sent_via, sent_at, \
+opened_at";
+
+/// Offers as kept: a JSON array of [`InviteOffer`]; anything else is a damaged row, said so.
+pub(crate) fn offers_of(kept: &str) -> Result<Vec<InviteOffer>, sqlx::Error> {
+    serde_json::from_str(kept).map_err(|error| sqlx::Error::Decode(Box::new(error)))
+}
+
+/// Offers as they are kept.
+pub(crate) fn kept_offers(offers: &[InviteOffer]) -> String {
+    serde_json::to_string(offers).unwrap_or_else(|_| "[]".into())
+}
 
 fn stored_row(row: &AnyRow) -> Result<Stored, sqlx::Error> {
-    let count = |value: Option<i32>| value.map(|n| n.max(0) as u32);
+    let count = |value: Option<i32>| value.map(|n| Ord::max(n, 0) as u32);
     Ok(Stored {
         id: row.try_get(0)?,
         hint: row.try_get(1)?,
         label: row.try_get(2)?,
         uses_max: count(row.try_get(3)?),
-        uses: row.try_get::<i32, _>(4)?.max(0) as u32,
+        uses: Ord::max(row.try_get::<i32, _>(4)?, 0) as u32,
         expires_at: row.try_get::<Option<i64>, _>(5)?.map_or(0, unsecs),
         plan: row.try_get(6)?,
         basis: Basis::parse(&row.try_get::<String, _>(7)?).unwrap_or_default(),
@@ -73,6 +115,12 @@ fn stored_row(row: &AnyRow) -> Result<Stored, sqlx::Error> {
         created_by: row.try_get(10)?,
         created_at: unsecs(row.try_get(11)?),
         revoked_at: row.try_get::<Option<i64>, _>(12)?.map(unsecs),
+        email: row.try_get(13)?,
+        note: row.try_get(14)?,
+        offers: offers_of(&row.try_get::<String, _>(15)?)?,
+        sent_via: row.try_get(16)?,
+        sent_at: row.try_get::<Option<i64>, _>(17)?.map(unsecs),
+        opened_at: row.try_get::<Option<i64>, _>(18)?.map(unsecs),
     })
 }
 
@@ -95,8 +143,8 @@ pub async fn insert(store: &Store, invite: &Stored, hash: &str) -> BridgeResult<
     transaction!(store, |connection| {
         sqlx::query(
             "INSERT INTO tenancy_invites (id, hash, hint, label, uses_max, uses, expires_at, plan,
-               basis, cohort, grant_ends_at, created_by, created_at)
-             VALUES ($1, $2, $3, $4, $5, 0, $6, $7, $8, $9, $10, $11, $12)",
+               basis, cohort, grant_ends_at, created_by, created_at, email, note, offers)
+             VALUES ($1, $2, $3, $4, $5, 0, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
         )
         .bind(&invite.id)
         .bind(hash)
@@ -114,6 +162,9 @@ pub async fn insert(store: &Store, invite: &Stored, hash: &str) -> BridgeResult<
         .bind(invite.grant_ends_at.map(secs))
         .bind(&invite.created_by)
         .bind(secs(invite.created_at))
+        .bind(&invite.email)
+        .bind(&invite.note)
+        .bind(kept_offers(&invite.offers))
         .execute(&mut *connection)
         .await?;
         chain_in(
@@ -138,7 +189,7 @@ pub async fn list(store: &Store) -> BridgeResult<Vec<(Stored, Vec<InviteUse>)>> 
         .fetch_all(&mut *connection)
         .await?;
         let uses = sqlx::query(
-            "SELECT invite_id, username, tenant_id, used_at FROM tenancy_invite_uses
+            "SELECT invite_id, username, tenant_id, used_at, account_id FROM tenancy_invite_uses
              ORDER BY used_at DESC, account_id",
         )
         .fetch_all(&mut *connection)
@@ -149,10 +200,14 @@ pub async fn list(store: &Store) -> BridgeResult<Vec<(Stored, Vec<InviteUse>)>> 
             let mut used = Vec::new();
             for one in &uses {
                 if one.try_get::<String, _>(0)? == invite.id {
+                    let tenant: String = one.try_get(2)?;
+                    let account: String = one.try_get(4)?;
+                    let made = accepted_in(store, connection, &tenant, &account).await?;
                     used.push(InviteUse {
                         username: one.try_get(1)?,
-                        tenant: one.try_get(2)?,
+                        tenant,
                         used_at: unsecs(one.try_get(3)?),
+                        made,
                     });
                 }
             }
@@ -264,4 +319,77 @@ pub async fn note_use_in(
         now,
     )
     .await
+}
+
+/// What accepting an invite left on `tenant` for `account`, read back in a transaction scoped to
+/// it (the plan's name is the site's, `service::row`'s to fill): `None` when the space is gone.
+async fn accepted_in(
+    store: &Store,
+    connection: &mut AnyConnection,
+    tenant: &str,
+    account: &str,
+) -> Result<Option<super::model::InviteAccepted>, sqlx::Error> {
+    let Some(space) = tenants::store::tenant_in(connection, tenant).await? else {
+        return Ok(None);
+    };
+    store.scope(connection, tenant).await?;
+    let Some((access, home)) = crate::tenancy::access::read_in(connection, tenant).await? else {
+        return Ok(None);
+    };
+    let offers = crate::tenancy::access::store::offers_in(connection, tenant)
+        .await?
+        .map(|taken| taken.offers)
+        .unwrap_or_default();
+    Ok(Some(super::model::InviteAccepted {
+        account: account.to_string(),
+        space_made_at: space.created_at,
+        home,
+        admitted: !access.waiting,
+        plan: access.plan,
+        plan_name: String::new(),
+        basis: access.basis.as_str().to_string(),
+        cohort: access.cohort,
+        ends_at: access.ends_at,
+        offers,
+    }))
+}
+
+/// Note how invite `id` went out, `email` or `link` (shown to staff to hand over), by `by`: on the
+/// home tenant's chain too (`invite.sent`).
+pub async fn sent(store: &Store, id: &str, via: &str, by: &str, now: u64) -> BridgeResult<()> {
+    transaction!(store, |connection| {
+        let (sql, values) = Query::update()
+            .table(I::Table)
+            .values([(I::SentVia, via.into()), (I::SentAt, secs(now).into())])
+            .and_where(Expr::col(I::Id).eq(id))
+            .build_sqlx(PostgresQueryBuilder);
+        sqlx::query_with(built(sql), values)
+            .execute(&mut *connection)
+            .await?;
+        chain_in(
+            store,
+            connection,
+            by,
+            "invite.sent",
+            &format!("{id}: {via}"),
+            now,
+        )
+        .await
+    })
+}
+
+/// Note that the invite kept under `hash` was opened at `now`, the first time only.
+pub async fn opened(store: &Store, hash: &str, now: u64) -> BridgeResult<()> {
+    transaction!(store, |connection| {
+        let (sql, values) = Query::update()
+            .table(I::Table)
+            .values([(I::OpenedAt, secs(now).into())])
+            .and_where(Expr::col(I::Hash).eq(hash))
+            .and_where(Expr::col(I::OpenedAt).is_null())
+            .build_sqlx(PostgresQueryBuilder);
+        sqlx::query_with(built(sql), values)
+            .execute(&mut *connection)
+            .await?;
+        Ok(())
+    })
 }

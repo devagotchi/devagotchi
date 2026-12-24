@@ -17,6 +17,9 @@ pub struct EarlyAccess {
     pub note: String,
     #[serde(default)]
     pub cta: Option<Action>,
+    /// What an invite sent to a person says (POA&M 316), the team's note among it.
+    #[serde(default)]
+    pub invite: crate::tenancy::invites::model::InviteCopy,
 }
 
 /// The sign-up buttons' label on the landing (`{sign_up}`) by who may sign up

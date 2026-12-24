@@ -19,6 +19,8 @@ pub(crate) struct Hosted {
     pub(crate) hub: Hub,
     /// Its sign-in, with the hub's one sender (`notify::mail`), for what a test points elsewhere.
     pub(crate) passkeys: Option<Arc<identity::web::passkeys::HubSignIn>>,
+    /// The state the router serves, for what an edition is handed (`extensions::HubHandle`).
+    pub(crate) state: AppState,
     pub(crate) dir: tempfile::TempDir,
 }
 
@@ -224,6 +226,7 @@ async fn hosted_as(
     )
     .await
     .unwrap();
+    let served = state.clone();
     let app = serve::http::router(state);
     tokio::spawn(async move {
         axum::serve(
@@ -244,6 +247,7 @@ async fn hosted_as(
         config,
         hub,
         passkeys,
+        state: served,
         dir,
     })
 }

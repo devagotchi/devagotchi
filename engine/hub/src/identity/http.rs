@@ -81,6 +81,7 @@ pub const ENDPOINTS: &[Endpoint] = &[
     super::onboarding::http::IDENTITY_MASTER_MAKE,
     super::onboarding::signup::http::IDENTITY_SIGN_UP_GET,
     super::onboarding::signup::http::IDENTITY_INVITE_CHECK,
+    super::onboarding::signup::http::IDENTITY_INVITE_ACCEPT,
     super::onboarding::signup::http::IDENTITY_SIGN_UP,
     super::onboarding::http::IDENTITY_BUILTIN_GET,
     super::onboarding::propagation::http::IDENTITY_PROPAGATION_GET,

@@ -5,13 +5,15 @@
 use devagotchi_contracts::{BridgeError, BridgeResult};
 
 use super::model::{
-    DAYS_MAX, InviteMade, InviteMake, InvitePlan, InviteRow, InviteState, LABEL_MAX,
+    DAYS_MAX, InviteMade, InviteMake, InviteOffer, InvitePlan, InviteRow, InviteState, LABEL_MAX,
+    MONTHS_MAX, NOTE_MAX, OFFERS_MAX, OfferDuration, OfferIn, TenantOffers,
 };
 use super::store::{self, Stored};
 use crate::identity::accounts::Accounts;
 use crate::identity::accounts::claim::{crockford, crockford_normalized};
 use crate::machines::now_secs;
 use crate::site::Site;
+use crate::store::transaction;
 use crate::tenancy::access::{Basis, model as access_model};
 
 /// A code's random bytes: 80 bits, sixteen characters in four groups.
@@ -41,6 +43,29 @@ pub(super) fn checked(site: &Site, make: &InviteMake, by: &str, now: u64) -> Bri
     if make.uses == Some(0) {
         return Err(invalid("an invite is used at least once"));
     }
+    let email = match make
+        .email
+        .as_deref()
+        .map(str::trim)
+        .filter(|e| !e.is_empty())
+    {
+        None => None,
+        Some(typed) => Some(
+            crate::identity::accounts::email::normalize_email(typed)
+                .ok_or_else(|| invalid(format!("{typed:?} is not an email address")))?,
+        ),
+    };
+    if email.is_some() && make.uses != Some(1) {
+        return Err(invalid("an invite to one person is used once"));
+    }
+    let note = match &make.note {
+        None => site.info.early_access.invite.note.clone(),
+        Some(note) => note.trim().to_string(),
+    };
+    if note.chars().count() > NOTE_MAX {
+        return Err(invalid(format!("a note is at most {NOTE_MAX} characters")));
+    }
+    let offers = checked_offers(site, &make.offers)?;
     if !(1..=DAYS_MAX).contains(&make.days) {
         return Err(invalid(format!(
             "an invite stays live 1 to {DAYS_MAX} days"
@@ -94,7 +119,61 @@ pub(super) fn checked(site: &Site, make: &InviteMake, by: &str, now: u64) -> Bri
         created_by: by.to_string(),
         created_at: now,
         revoked_at: None,
+        email,
+        note,
+        offers,
+        sent_via: None,
+        sent_at: None,
+        opened_at: None,
     })
+}
+
+/// An invite's offers held to what they may be, each labelled in `site`'s words: at most
+/// [`OFFERS_MAX`], each 1 to 100 percent off, a repeating one for 1 to [`MONTHS_MAX`] months and
+/// no other one for a number of months.
+fn checked_offers(site: &Site, offers: &[OfferIn]) -> BridgeResult<Vec<InviteOffer>> {
+    if offers.len() > OFFERS_MAX {
+        return Err(invalid(format!(
+            "an invite carries at most {OFFERS_MAX} offers"
+        )));
+    }
+    let copy = &site.info.early_access.invite;
+    offers
+        .iter()
+        .map(|offer| {
+            if !(1..=100).contains(&offer.percent_off) {
+                return Err(invalid("an offer is 1 to 100 percent off"));
+            }
+            let percent = ("percent", offer.percent_off.to_string());
+            let (months, words) = match (offer.duration, offer.months) {
+                (OfferDuration::Repeating, Some(months)) if (1..=MONTHS_MAX).contains(&months) => {
+                    let words = if months == 1 {
+                        &copy.repeating_one
+                    } else {
+                        &copy.repeating
+                    };
+                    (Some(months), words)
+                }
+                (OfferDuration::Repeating, _) => {
+                    return Err(invalid(format!(
+                        "a repeating offer lasts 1 to {MONTHS_MAX} months"
+                    )));
+                }
+                (OfferDuration::Once, None) => (None, &copy.once),
+                (OfferDuration::Forever, None) => (None, &copy.forever),
+                (OfferDuration::Once | OfferDuration::Forever, Some(_)) => {
+                    return Err(invalid("only a repeating offer lasts a number of months"));
+                }
+            };
+            let fill = [percent, ("months", months.unwrap_or(0).to_string())];
+            Ok(InviteOffer {
+                percent_off: offer.percent_off,
+                duration: offer.duration,
+                months,
+                label: filled(site, words, &fill),
+            })
+        })
+        .collect()
 }
 
 /// An invite's id: `inv_` and 16 lowercase base32 characters.
@@ -130,11 +209,26 @@ pub async fn make(
     )
     .await?;
     let link = format!("{}{SIGN_UP_PATH}#invite={code}", base.trim_end_matches('/'));
+    let message = (invite.email.is_some() || !invite.note.is_empty() || !invite.offers.is_empty())
+        .then(|| message(&site, &invite, &link, make.days));
     Ok(InviteMade {
         invite: row(&site, &invite, Vec::new(), &invite.created_by, now),
         code,
         link,
+        message,
+        email_error: None,
     })
+}
+
+/// What invite `make` would say, by `by`, before it is made: its link stands in as words.
+pub fn preview(
+    accounts: &Accounts,
+    make: &InviteMake,
+    by: &str,
+) -> BridgeResult<super::model::InviteMessage> {
+    let site = accounts.site();
+    let invite = checked(&site, make, by, now_secs())?;
+    Ok(message(&site, &invite, "(the invite's link)", make.days))
 }
 
 /// `invite` as Cloud Admin lists it, made by `by_name`.
@@ -168,7 +262,21 @@ pub fn row(
         created_by: by_name.to_string(),
         created_at: invite.created_at,
         revoked_at: invite.revoked_at,
-        used_by,
+        used_by: used_by
+            .into_iter()
+            .map(|mut used| {
+                if let Some(made) = &mut used.made {
+                    made.plan_name = name_of_plan(site, made.plan.as_deref());
+                }
+                used
+            })
+            .collect(),
+        email: invite.email.clone(),
+        note: Some(invite.note.clone()),
+        offers: Some(invite.offers.clone()),
+        sent_via: invite.sent_via.clone(),
+        sent_at: invite.sent_at,
+        opened_at: invite.opened_at,
     }
 }
 
@@ -196,4 +304,185 @@ pub async fn live(accounts: &Accounts, code: &str) -> BridgeResult<Option<Stored
     Ok(store::find(accounts.store(), &hash)
         .await?
         .filter(|invite| invite.state(now) == InviteState::Live))
+}
+
+/// The name of plan `id` in `site` (`None`, or a plan it no longer lists: its default plan's).
+pub fn name_of_plan(site: &Site, id: Option<&str>) -> String {
+    let (plan, _) = site.plan_for(id);
+    plan.map_or_else(String::new, |plan| {
+        crate::site::Ctx::new(site).plain(&plan.name)
+    })
+}
+
+/// `text` with each `{name}` of `fill` in place, the product's name for `{product}`.
+fn filled(site: &Site, text: &str, fill: &[(&str, String)]) -> String {
+    let mut out = text.replace("{product}", site.name());
+    for (name, value) in fill {
+        out = out.replace(&format!("{{{name}}}"), value);
+    }
+    out
+}
+
+/// What `invite` says to its person, in `site`'s words (`site.json` `early_access.invite`): what
+/// they receive (its plan, the plan's features and its grant), the team's note, its offers, and
+/// `link` to accept it within `days`. The whole message is `body`, as it is emailed or copied.
+pub fn message(site: &Site, invite: &Stored, link: &str, days: u32) -> super::model::InviteMessage {
+    let copy = &site.info.early_access.invite;
+    let (plan, _) = site.plan_for(invite.plan.as_deref());
+    let ctx = crate::site::Ctx::new(site);
+    let mut receives = Vec::new();
+    if let Some(plan) = plan {
+        let fill = [
+            ("plan", ctx.plain(&plan.name)),
+            ("price", ctx.plain(&plan.price)),
+        ];
+        receives.push(filled(site, &copy.plan, &fill));
+        receives.extend(plan.features.iter().map(|feature| ctx.plain(feature)));
+    }
+    if invite.basis == Basis::Comped {
+        let cohort = ("cohort", invite.cohort.clone());
+        receives.push(match invite.grant_ends_at {
+            Some(ends) => {
+                let day = ("day", access_model::date_of(ends));
+                filled(site, &copy.grant_ends, &[cohort, day])
+            }
+            None => filled(site, &copy.grant, &[cohort]),
+        });
+    }
+    let offers: Vec<String> = invite
+        .offers
+        .iter()
+        .map(|offer| offer.label.clone())
+        .collect();
+    let mut body = vec![filled(site, &copy.opening, &[])];
+    if !invite.note.is_empty() {
+        body.push(invite.note.clone());
+    }
+    if !receives.is_empty() {
+        let lines: Vec<String> = receives.iter().map(|line| format!("- {line}")).collect();
+        body.push(format!("{}\n{}", copy.receives, lines.join("\n")));
+    }
+    if !offers.is_empty() {
+        let lines: Vec<String> = offers.iter().map(|line| format!("- {line}")).collect();
+        body.push(format!("{}\n{}", copy.offers, lines.join("\n")));
+    }
+    let accept = filled(site, &copy.accept, &[("days", days.to_string())]);
+    body.push(format!("{accept}\n{link}"));
+    body.push(filled(site, &copy.signature, &[]));
+    super::model::InviteMessage {
+        to: invite.email.clone(),
+        subject: filled(site, &copy.subject, &[]),
+        receives,
+        note: invite.note.clone(),
+        offers,
+        body: body.join("\n\n") + "\n",
+    }
+}
+
+fn invite_invalid() -> BridgeError {
+    BridgeError::new(
+        "invite_invalid",
+        "that invite is not one this service made, or it was used up, expired or revoked",
+    )
+}
+
+/// Refused when an invite names an address the account taking it does not sign in with.
+pub(crate) fn for_another() -> BridgeError {
+    BridgeError::new(
+        "invite_for_another",
+        "This invite was sent to another address: sign in with the account it was sent to, or ask \
+for one to yours.",
+    )
+}
+
+impl Accounts {
+    /// The offers `tenant` took with an invite, and that invite's id: `None` when it took none.
+    pub async fn offers_of(&self, tenant: &str) -> BridgeResult<Option<TenantOffers>> {
+        transaction!(&self.store, |connection| {
+            self.store.scope(connection, tenant).await?;
+            Ok(crate::tenancy::access::store::offers_in(connection, tenant).await?)
+        })
+    }
+
+    /// Take invite `code` into `account`, an account this hub has (POA&M 316: the owner inviting
+    /// their own address, or a customer invited by the address they sign in with), in one
+    /// transaction: its one use spent, its plan, grant and offers on the account's own space (the
+    /// owner's is the home tenant), its use noted on the invite and on both chains. Its space.
+    /// `invite_invalid` for a code that is not live, `invite_for_another` when it names an address
+    /// this account does not sign in with or the account is the built-in one.
+    pub async fn accept_invite(&self, account: &str, code: &str) -> BridgeResult<String> {
+        let hash = kept(code).ok_or_else(invite_invalid)?;
+        let now = now_secs();
+        let invite = store::find(&self.store, &hash)
+            .await?
+            .filter(|invite| invite.state(now) == InviteState::Live)
+            .ok_or_else(invite_invalid)?;
+        if self.is_builtin(account).await? {
+            return Err(for_another());
+        }
+        if let Some(email) = &invite.email {
+            let reached = self.reset_target(email).await?;
+            if reached.is_none_or(|target| target.account != account) {
+                return Err(for_another());
+            }
+        }
+        let holder = self
+            .get(account)
+            .await?
+            .ok_or_else(|| BridgeError::new("no_account", "this account is gone"))?;
+        let username = self
+            .profile(account)
+            .await?
+            .and_then(|profile| profile.username)
+            .unwrap_or_else(|| holder.name.clone());
+        let site = self.site();
+        let default_plan = site.default_plan().map(|plan| plan.id.clone());
+        let tenant = holder.tenant.clone();
+        transaction!(&self.store, |connection| {
+            let invited = store::redeem_in(connection, &hash, now).await?;
+            self.store.scope(connection, &tenant).await?;
+            let access = crate::tenancy::access::store::take_in(
+                connection,
+                &tenant,
+                &invited,
+                default_plan.as_deref(),
+                now,
+            )
+            .await?;
+            if !access {
+                return Err(
+                    BridgeError::new("unknown_tenant", "this account's space is gone").into(),
+                );
+            }
+            crate::tenancy::access::store::keep_offers_in(connection, &tenant, &invited).await?;
+            crate::identity::accounts::tenants::record_in(
+                connection,
+                &tenant,
+                account,
+                "tenant.invite_taken",
+                &invited.id,
+                now,
+            )
+            .await?;
+            crate::events::service::access_changed_in(
+                &self.store,
+                connection,
+                account,
+                crate::events::service::AccessWhy::Plan,
+                now,
+            )
+            .await?;
+            store::note_use_in(
+                &self.store,
+                connection,
+                &invited.id,
+                account,
+                &tenant,
+                &username,
+                now,
+            )
+            .await
+        })?;
+        Ok(tenant)
+    }
 }

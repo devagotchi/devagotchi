@@ -311,6 +311,8 @@ pub enum Purpose {
     Ask,
     /// A space let in from early access.
     Admitted,
+    /// An invite sent to a person from Cloud Admin.
+    Invite,
     /// A test the operator sent from Settings › Email or the server's command line.
     Test,
     /// A visitor's request on the site's Talk to an expert page, to the hub's owner address.
@@ -327,6 +329,7 @@ impl Purpose {
             Purpose::ClaimLink => "claim_link",
             Purpose::Ask => "ask",
             Purpose::Admitted => "admitted",
+            Purpose::Invite => "invite",
             Purpose::Test => "test",
             Purpose::ExpertRequest => "expert_request",
             Purpose::ExpertReply => "expert_reply",
@@ -340,6 +343,7 @@ impl Purpose {
             Purpose::ClaimLink,
             Purpose::Ask,
             Purpose::Admitted,
+            Purpose::Invite,
             Purpose::Test,
             Purpose::ExpertRequest,
             Purpose::ExpertReply,

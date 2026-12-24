@@ -65,6 +65,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<identity::SignUpIn>()
                 .register::<identity::InviteCheckIn>()
                 .register::<identity::InviteCheck>()
+                .register::<identity::InviteTaken>()
                 .register::<identity::BuiltinAnswer>()
                 .register::<identity::PropagationAnswer>()
                 .register::<identity::PropagationSet>()
@@ -257,7 +258,8 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<tenancy::InvitesAnswer>()
                 .register::<tenancy::InviteMake>()
                 .register::<tenancy::InviteMade>()
-                .register::<tenancy::InviteRevoke>())
+                .register::<tenancy::InviteRevoke>()
+                .register::<tenancy::InviteMessage>())
         }
         "content" => {
             use devagotchi_hub::api::models::{content, content_editor};

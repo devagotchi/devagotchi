@@ -1,8 +1,9 @@
 //! Invites' typed endpoints (`.ai/engine/patterns/api.md`), listed with the operator's
 //! (`tenancy::operator::http::ENDPOINTS`), one `tenancy` client: Cloud Admin › Sign-ups › Invites.
 //! Each passes the one gate (`crate::authz::http::allowed`): the list asks `customers:read`, a new
-//! invite and a revoked one `invites:manage`. Each change is on the home tenant's chain
-//! (`store.rs`).
+//! invite, its preview and a revoked one `invites:manage`. Each change is on the home tenant's
+//! chain (`store.rs`). An invite to one person (POA&M 316) is emailed to them when the hub sends
+//! mail, and otherwise its link and its whole message are answered to hand over.
 
 use axum::{
     Json, Router,
@@ -13,7 +14,7 @@ use axum::{
 };
 use devagotchi_contracts::{Ai, BridgeError, Endpoint, HttpMethod};
 
-use super::model::{INVITES_PATH, InviteMake, InviteRevoke, InvitesAnswer};
+use super::model::{INVITES_PATH, InviteMade, InviteMake, InviteRevoke, InvitesAnswer};
 use super::{service, store};
 use crate::AppState;
 use crate::authz::http::{allowed, can, refuse};
@@ -55,6 +56,18 @@ pub const TENANCY_INVITE_MAKE: Endpoint = Endpoint {
     path: "/api/v1/tenancy/invites",
     input: Some("InviteMake"),
     output: "InviteMade",
+    refusals: REFUSALS,
+    ai: STAFF_ONLY,
+    gate: None,
+};
+
+/// `tenancy_invite_preview`: what an invite would say to its person, before it is made.
+pub const TENANCY_INVITE_PREVIEW: Endpoint = Endpoint {
+    name: "tenancy_invite_preview",
+    method: HttpMethod::Post,
+    path: "/api/v1/tenancy/invites/preview",
+    input: Some("InviteMake"),
+    output: "InviteMessage",
     refusals: REFUSALS,
     ai: STAFF_ONLY,
     gate: None,
@@ -133,6 +146,8 @@ async fn list_for(state: &AppState, me: &Subject) -> Result<InvitesAnswer, Bridg
             .to_string(),
         invites,
         plans: service::plans(&site),
+        note: Some(site.info.early_access.invite.note.clone()),
+        mail: Some(hub.mail().available()),
     })
 }
 
@@ -167,11 +182,75 @@ pub async fn tenancy_invite_make(
     };
     // The link names the app on the name this request came on (ADR 0011).
     let base = state.hub.config.app_url();
-    match service::make(hub.accounts(), &input, &me.id, &base).await {
-        Ok(mut made) => {
-            made.invite.created_by = me.name.clone().unwrap_or(me.id);
-            answer(made)
+    let mut made = match service::make(hub.accounts(), &input, &me.id, &base).await {
+        Ok(made) => made,
+        Err(error) => return refused(&error),
+    };
+    if let Err(error) = deliver(hub, &mut made, &me.id).await {
+        return refused(&error);
+    }
+    made.invite.created_by = me.name.clone().unwrap_or(me.id);
+    answer(made)
+}
+
+/// Send a new invite to its person: by email when the hub sends mail, else its link and message
+/// stay in the answer for staff to hand over; how it went is kept (`store::sent`). A mail server's
+/// refusal is said in the answer (`email_error`), and the invite is handed over by its link.
+async fn deliver(
+    hub: &crate::identity::web::passkeys::HubSignIn,
+    made: &mut InviteMade,
+    by: &str,
+) -> Result<(), BridgeError> {
+    let (Some(to), Some(message)) = (made.invite.email.clone(), made.message.clone()) else {
+        return Ok(());
+    };
+    let mail = hub.mail();
+    let via = if mail.available() {
+        let sent = mail
+            .send(
+                crate::notify::mail::model::Purpose::Invite,
+                &to,
+                &message.subject,
+                &message.body,
+            )
+            .await;
+        match sent {
+            Ok(_) => "email",
+            Err(error) => {
+                tracing::warn!(target: "hub", "an invite was not emailed: {error}");
+                made.email_error = Some(error.to_string());
+                "link"
+            }
         }
+    } else {
+        "link"
+    };
+    let now = crate::machines::now_secs();
+    store::sent(hub.accounts().store(), &made.invite.id, via, by, now).await?;
+    made.invite.sent_via = Some(via.to_string());
+    made.invite.sent_at = Some(now);
+    Ok(())
+}
+
+/// [`TENANCY_INVITE_PREVIEW`].
+pub async fn tenancy_invite_preview(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    input: Result<Json<InviteMake>, JsonRejection>,
+) -> Response {
+    let me = match allowed(&state, &headers, Permission::InvitesManage).await {
+        Ok(me) => me,
+        Err(refusal) => return refusal,
+    };
+    let Json(input) = match input {
+        Ok(input) => input,
+        Err(rejection) => return invalid(rejection),
+    };
+    let Some(hub) = &state.passkeys else {
+        return crate::web::routes::unavailable();
+    };
+    match service::preview(hub.accounts(), &input, &me.id) {
+        Ok(message) => answer(message),
         Err(error) => refused(&error),
     }
 }
@@ -216,4 +295,5 @@ pub(crate) fn routes() -> Router<AppState> {
             get(tenancy_invites_list).post(tenancy_invite_make),
         )
         .route(TENANCY_INVITE_REVOKE.path, post(tenancy_invite_revoke))
+        .route(TENANCY_INVITE_PREVIEW.path, post(tenancy_invite_preview))
 }

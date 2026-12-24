@@ -46,7 +46,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 
 ## Who may call each endpoint
 
-130 endpoints: 13 answer anyone, 52 any signed-in account on its own things, 64 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 14 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
+132 endpoints: 13 answer anyone, 53 any signed-in account on its own things, 65 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 14 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
 
 | Endpoint | Method and path | Needs | Flag | Entitlement | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -68,6 +68,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 | `identity_master_make` | `POST /api/v1/identity/master` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `identity_sign_up_get` | `GET /api/v1/identity/sign-up` | anyone | — | — | yes | yes | yes | yes | yes | yes | yes | yes |
 | `identity_invite_check` | `POST /api/v1/identity/sign-up/invite` | anyone | — | — | yes | yes | yes | yes | yes | yes | yes | yes |
+| `identity_invite_accept` | `POST /api/v1/identity/sign-up/invite/accept` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `identity_sign_up` | `POST /api/v1/identity/sign-up` | anyone | — | — | yes | yes | yes | yes | yes | yes | yes | yes |
 | `identity_propagation_get` | `GET /api/v1/identity/propagation` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `identity_propagation_set` | `POST /api/v1/identity/propagation` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
@@ -159,6 +160,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 | `tenancy_invites_list` | `GET /api/v1/tenancy/invites` | `customers:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
 | `tenancy_invite_make` | `POST /api/v1/tenancy/invites` | `invites:manage` | — | — | no | no | yes | no | no | no | no | yes |
 | `tenancy_invite_revoke` | `POST /api/v1/tenancy/invites/revoke` | `invites:manage` | — | — | no | no | yes | no | no | no | no | yes |
+| `tenancy_invite_preview` | `POST /api/v1/tenancy/invites/preview` | `invites:manage` | — | — | no | no | yes | no | no | no | no | yes |
 | `tenancy_plans_get` | `GET /api/v1/tenancy/plans` | `billing:read` | — | — | no | no | yes | yes | no | no | yes | yes |
 | `tenancy_plans_set` | `POST /api/v1/tenancy/plans` | `plans:manage` | — | — | no | no | yes | yes | no | no | no | yes |
 | `tenancy_service_get` | `GET /api/v1/tenancy/service` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |

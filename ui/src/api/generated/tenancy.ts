@@ -181,11 +181,34 @@ export type EarlyGrant = {
 	ends?: string,
 };
 
+/**  What an accepted invite left, as kept: the account, its space, its plan and grant, its offers. */
+export type InviteAccepted = {
+	account: string,
+	/**
+	 *  When its space was made (seconds); an invite accepted into an older account names its
+	 *  space's own beginning.
+	 */
+	space_made_at: number,
+	/**  Whether that space is the hub's home tenant: the owner's own. */
+	home: boolean,
+	admitted: boolean,
+	plan: string | null,
+	plan_name: string,
+	basis: string,
+	cohort: string,
+	ends_at: number | null,
+	offers: InviteOffer[],
+};
+
 /**  A new invite, its code shown this once, and the sign-up link that carries it. */
 export type InviteMade = {
 	invite: InviteRow,
 	code: string,
 	link: string,
+	/**  What it says to its person, its link in it. */
+	message?: InviteMessage | null,
+	/**  Why the email to its person was not sent, when the hub tried and the mail server refused. */
+	email_error?: string | null,
 };
 
 /**  `POST /api/v1/tenancy/invites`: a new invite. */
@@ -203,6 +226,47 @@ export type InviteMake = {
 	plan: string | null,
 	/**  An early-adopter grant on that plan; `None`: the plan held as any other. */
 	grant: EarlyGrant | null,
+	/**
+	 *  The one person it is for: emailed to them when the hub sends mail, else its link shown to
+	 *  hand over; only that address may take it, once. `None`: a code for anyone who has it.
+	 */
+	email?: string | null,
+	/**
+	 *  The team's note in it, as the person reads it; `None`: the site's (`site.json`
+	 *  `early_access.invite.note`); empty: none.
+	 */
+	note?: string | null,
+	/**  The offers it carries, at most [`OFFERS_MAX`]: their labels are the engine's. */
+	offers?: OfferIn[],
+};
+
+/**
+ *  What an invite says to its person, made by the engine from the invite, its plan and grant and
+ *  the site's words: never typed by hand. `body` is the whole message, as emailed or copied.
+ */
+export type InviteMessage = {
+	to: string | null,
+	subject: string,
+	/**  What they receive: the plan, its features and its grant, one line each. */
+	receives: string[],
+	note: string,
+	/**  The offers, one line each. */
+	offers: string[],
+	body: string,
+};
+
+/**
+ *  An offer an invite carries, and once accepted its tenant, as terms (POA&M 316): a coupon's, as
+ *  a payment provider takes them directly (Stripe's `percent_off`, `duration` and
+ *  `duration_in_months`, `months` here), and its label in the site's words, a coupon's `name`
+ *  ("50% off for your first 3 months", "20% off for life"). This core keeps them; billing applies
+ *  them (the commercial edition, ADR 0007, reads a tenant's with `extensions::HubHandle::offers`).
+ */
+export type InviteOffer = {
+	percent_off: number,
+	duration: OfferDuration,
+	months: number | null,
+	label: string,
 };
 
 /**  A plan an invite may give. */
@@ -242,6 +306,15 @@ export type InviteRow = {
 	revoked_at: number | null,
 	/**  Who signed up with it, newest first. */
 	used_by: InviteUse[],
+	/**  The one person it is for, the team's note and its offers (POA&M 316). */
+	email?: string | null,
+	note?: string | null,
+	offers?: InviteOffer[] | null,
+	/**  How it went out: `email`, or `link` (shown to staff to hand over); `None`: a code. */
+	sent_via?: string | null,
+	sent_at?: number | null,
+	/**  When its link was first opened, as its page checked it. */
+	opened_at?: number | null,
 };
 
 /**  Where an invite stands. */
@@ -252,6 +325,8 @@ export type InviteUse = {
 	username: string,
 	tenant: string,
 	used_at: number,
+	/**  What accepting it made, read back from the database: `None` when its space is gone. */
+	made?: InviteAccepted | null,
 };
 
 /**
@@ -264,6 +339,25 @@ export type InvitesAnswer = {
 	sign_up: string,
 	invites: InviteRow[],
 	plans: InvitePlan[],
+	/**  The team's note a new invite starts with: the site's. */
+	note?: string | null,
+	/**  Whether the hub sends mail now, so an invite to a person is emailed. */
+	mail?: boolean | null,
+};
+
+/**
+ *  How long an offer applies, as a payment provider's coupon says it (Stripe's `duration`): the
+ *  first payment only, a number of months, or for as long as the account pays.
+ */
+export type OfferDuration = "once" | "repeating" | "forever";
+
+/**  An offer as staff give it on an invite: a percentage off, for how long (POA&M 316). */
+export type OfferIn = {
+	/**  1 to 100. */
+	percent_off: number,
+	duration: OfferDuration,
+	/**  For a `repeating` offer only: 1 to [`MONTHS_MAX`] months. */
+	months?: number | null,
 };
 
 /**  Whether the space may take something on this page, and if not, why. */
@@ -731,6 +825,15 @@ export const tenancyInviteRevoke: Endpoint<InviteRevoke, InvitesAnswer> = {
   name: "tenancy_invite_revoke",
   method: "POST",
   path: "/api/v1/tenancy/invites/revoke",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "unknown_plan", "unknown_invite"],
+  ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
+  needs: "invites:manage",
+};
+/** `POST /api/v1/tenancy/invites/preview` */
+export const tenancyInvitePreview: Endpoint<InviteMake, InviteMessage> = {
+  name: "tenancy_invite_preview",
+  method: "POST",
+  path: "/api/v1/tenancy/invites/preview",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "unknown_plan", "unknown_invite"],
   ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
   needs: "invites:manage",

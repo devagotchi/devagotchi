@@ -494,5 +494,6 @@ impl Accounts {
 pub const UNSECURED_NAME: &str = "New account";
 
 mod chain;
+pub(crate) mod store;
 #[cfg(test)]
 mod tests;

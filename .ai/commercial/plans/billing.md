@@ -2,7 +2,7 @@
 status: active
 category: commercial
 type: plan
-updated: 2026-12-11
+updated: 2026-12-24
 ---
 
 # Billing: payment providers connected from the console, subscriptions that move plans
@@ -38,6 +38,15 @@ updated: 2026-12-11
   table: providers, price maps (plan ↔ provider price), subscriptions, events (each webhook
   event id kept once).
 - **Plans move through core** (`HubHandle::set_plan`, basis `paid`, by `billing:<provider>`).
+- **An invite's offers are coupons billing applies** (POA&M 316): staff give an invite up to three
+  offers, each Stripe's coupon terms (`percent_off` 1 to 100, `duration` `once`, `repeating` with
+  `months`, or `forever`) and a `label` in the site's words; core keeps them on the invite
+  (`tenancy_invites.offers`) and, once it is accepted, on the tenant (`tenancy_access.offers`,
+  `offers_invite`), and never charges or applies them. Billing reads a tenant's with
+  `HubHandle::offers(tenant) -> BridgeResult<Option<TenantOffers>>` (`TenantOffers { invite,
+  offers: Vec<InviteOffer { percent_off, duration, months, label }> }`, named
+  `devagotchi_hub::api::models::tenancy::{TenantOffers, InviteOffer, OfferDuration}`) and makes
+  each a coupon at checkout (B3).
 - **UI**: a `billing/` route folder the cloud lays into core's app at build (deploy/Dockerfile
   copies core's `ui/` then the cloud's routes), so the navigation shows it from its `meta.ts`
   with tabs Overview, Providers, Plans & prices, Subscriptions, Invoices, Events; a customer's
@@ -50,7 +59,7 @@ updated: 2026-12-11
 | B0 | Core's seams for an edition (`HubHandle`): the person signed in and their tenant, the store, the vault (`seal`, `open`), the plans and `set_plan`; `Extensions::with_migrations`, the edition's own tables made at start after the hub's; `api_codegen::client`, an edition's typed browser client written as core's are | none | `tenancy::web::tests::edition` on Postgres | done locally (increment 379) |
 | B1 | Cloud: `billing` providers connected from the console (Stripe, PayPal), checked with the provider, keys sealed; the `billing/` UI folder laid into core's app at build; Overview and Providers tabs | B0 | provider tests against recorded answers; the UI's checks; the image in core's stack | next |
 | B2 | Plans & prices: the site's plans mapped to each provider's prices | B1 | the same | planned |
-| B3 | Checkout and the customer portal; the customer's Plan page | B2 | the same | planned |
+| B3 | Checkout and the customer portal; the customer's Plan page; a tenant's invite offers (`HubHandle::offers`) applied as the provider's coupons | B2 | the same | planned |
 | B4 | Webhooks (verified, once each) moving plans; Subscriptions and Events tabs | B3 | webhook tests with the providers' signatures | planned |
 | B5 | Invoices, for the operator and the customer | B4 | the same | planned |
 

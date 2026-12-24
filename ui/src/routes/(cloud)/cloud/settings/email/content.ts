@@ -130,6 +130,7 @@ export const email = {
       claim_link: "A claim link",
       ask: "Something waiting",
       admitted: "Early access: let in",
+      invite: "An invite",
       test: "A test",
       expert_request: "A visitor's request for an expert",
       expert_reply: "An answer to a visitor's request",

@@ -318,6 +318,8 @@ export type Purpose =
 "ask" | 
 /**  A space let in from early access. */
 "admitted" | 
+/**  An invite sent to a person from Cloud Admin. */
+"invite" | 
 /**  A test the operator sent from Settings › Email or the server's command line. */
 "test" | 
 /**  A visitor's request on the site's Talk to an expert page, to the hub's owner address. */

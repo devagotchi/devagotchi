@@ -65,6 +65,7 @@ pub const ENDPOINTS: &[Endpoint] = &[
     crate::tenancy::invites::http::TENANCY_INVITES_LIST,
     crate::tenancy::invites::http::TENANCY_INVITE_MAKE,
     crate::tenancy::invites::http::TENANCY_INVITE_REVOKE,
+    crate::tenancy::invites::http::TENANCY_INVITE_PREVIEW,
 ];
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.

@@ -2,8 +2,12 @@
 //! with an invite code or by the sign-up rule, each field held to every account's rules.
 //!
 //! - [`IDENTITY_SIGN_UP_GET`]: the rule now, and the age and password it asks for.
-//! - [`IDENTITY_INVITE_CHECK`]: what a code gives, before the form is sent.
+//! - [`IDENTITY_INVITE_CHECK`]: what a code gives, before the form is sent: for an invite sent to
+//!   a person (POA&M 316), what it says to them, and whether their address has an account already;
+//!   its first check is kept as its opening.
 //! - [`IDENTITY_SIGN_UP`]: the account, made and signed in.
+//! - [`IDENTITY_INVITE_ACCEPT`]: an invite taken into the account signed in (the owner inviting
+//!   their own address, or a customer by theirs): its plan, grant and offers on that account's space.
 
 use axum::{
     Json, Router,
@@ -16,7 +20,7 @@ use devagotchi_contracts::{BridgeError, Endpoint, HttpMethod};
 
 use super::super::http::{AI, answer, answer_setting, audited, invalid, own, refused};
 use super::super::model::{
-    AccountMade, InviteCheck, InviteCheckIn, SIGN_UP_PATH, SignUpAnswer, SignUpIn,
+    AccountMade, InviteCheck, InviteCheckIn, InviteTaken, SIGN_UP_PATH, SignUpAnswer, SignUpIn,
 };
 use super::super::service;
 use crate::AppState;
@@ -51,6 +55,26 @@ pub const IDENTITY_INVITE_CHECK: Endpoint = Endpoint {
     gate: None,
 };
 
+/// `identity_invite_accept`.
+pub const IDENTITY_INVITE_ACCEPT: Endpoint = Endpoint {
+    name: "identity_invite_accept",
+    method: HttpMethod::Post,
+    path: "/api/v1/identity/sign-up/invite/accept",
+    input: Some("InviteCheckIn"),
+    output: "InviteTaken",
+    refusals: &[
+        "not_found",
+        "not_from_this_hub",
+        "invalid_request",
+        "sign_in_required",
+        "invite_invalid",
+        "invite_for_another",
+        "issuer_unavailable",
+    ],
+    ai: AI,
+    gate: None,
+};
+
 /// `identity_sign_up`.
 pub const IDENTITY_SIGN_UP: Endpoint = Endpoint {
     name: "identity_sign_up",
@@ -73,6 +97,7 @@ pub const IDENTITY_SIGN_UP: Endpoint = Endpoint {
         "invalid_request",
         "sign_up_closed",
         "invite_invalid",
+        "invite_for_another",
         "issuer_unavailable",
     ],
     ai: AI,
@@ -109,31 +134,106 @@ pub async fn identity_invite_check(
         Err(rejection) => return invalid(rejection, SIGN_UP_PATH),
     };
     let accounts = hub.accounts();
-    match crate::tenancy::invites::service::live(accounts, &input.code).await {
-        Ok(Some(invite)) => {
-            let site = accounts.site();
-            let plan_name = invite.plan.as_ref().and_then(|id| {
-                site.info
-                    .plans
-                    .iter()
-                    .find(|plan| &plan.id == id)
-                    .map(|plan| crate::site::Ctx::new(&site).plain(&plan.name))
+    let invite = match crate::tenancy::invites::service::live(accounts, &input.code).await {
+        Ok(Some(invite)) => invite,
+        Ok(None) => {
+            return answer(InviteCheck {
+                live: false,
+                plan_name: None,
+                age: accounts.age_for_plan(None),
+                cohort: None,
+                receives: None,
+                note: None,
+                offers: None,
+                email: None,
+                account: None,
+                yours: None,
             });
-            answer(InviteCheck {
-                live: true,
-                plan_name,
-                age: accounts.age_for_plan(invite.plan.as_deref()),
-                cohort: (!invite.cohort.is_empty()).then(|| invite.cohort.clone()),
-            })
         }
-        Ok(None) => answer(InviteCheck {
-            live: false,
-            plan_name: None,
-            age: accounts.age_for_plan(None),
-            cohort: None,
-        }),
-        Err(error) => refused(&error, SIGN_UP_PATH),
+        Err(error) => return refused(&error, SIGN_UP_PATH),
+    };
+    let site = accounts.site();
+    let plan_name = invite.plan.as_ref().and_then(|id| {
+        site.info
+            .plans
+            .iter()
+            .find(|plan| &plan.id == id)
+            .map(|plan| crate::site::Ctx::new(&site).plain(&plan.name))
+    });
+    // Whether the address it was sent to has an account, and whether the caller is it.
+    let (account, yours) = match &invite.email {
+        Some(email) => {
+            let reached = match accounts.reset_target(email).await {
+                Ok(reached) => reached,
+                Err(error) => return refused(&error, SIGN_UP_PATH),
+            };
+            let me = hub.who(&headers).await.ok().flatten().map(|me| me.id);
+            let yours = reached
+                .as_ref()
+                .is_some_and(|target| Some(&target.account) == me.as_ref());
+            (Some(reached.is_some()), Some(yours))
+        }
+        None => (None, None),
+    };
+    let now = crate::machines::now_secs();
+    if let Some(hash) = crate::tenancy::invites::service::kept(&input.code)
+        && let Err(error) =
+            crate::tenancy::invites::store::opened(accounts.store(), &hash, now).await
+    {
+        return refused(&error, SIGN_UP_PATH);
     }
+    let message = crate::tenancy::invites::service::message(&site, &invite, "", 0);
+    answer(InviteCheck {
+        live: true,
+        plan_name,
+        age: accounts.age_for_plan(invite.plan.as_deref()),
+        cohort: (!invite.cohort.is_empty()).then(|| invite.cohort.clone()),
+        receives: Some(message.receives),
+        note: Some(message.note),
+        offers: Some(message.offers),
+        email: invite.email.clone(),
+        account,
+        yours,
+    })
+}
+
+/// [`IDENTITY_INVITE_ACCEPT`].
+pub async fn identity_invite_accept(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    input: Result<Json<InviteCheckIn>, JsonRejection>,
+) -> Response {
+    let hub = match own(&state, &headers, true, SIGN_UP_PATH) {
+        Ok(hub) => hub,
+        Err(refusal) => return refusal,
+    };
+    // Who first: a caller signed in to no account is told so whatever it sent.
+    let me = match hub.who(&headers).await {
+        Ok(Some(me)) => me,
+        Ok(None) => {
+            return crate::identity::http::refuse(
+                axum::http::StatusCode::UNAUTHORIZED,
+                "sign_in_required",
+                "Sign in with the account this invite was sent to, then open it again.",
+                "/auth/login",
+            );
+        }
+        Err(()) => return unavailable(),
+    };
+    let Json(input) = match input {
+        Ok(input) => input,
+        Err(rejection) => return invalid(rejection, SIGN_UP_PATH),
+    };
+    match hub.accounts().accept_invite(&me.id, &input.code).await {
+        Ok(_) => {}
+        Err(error) => return refused(&error, SIGN_UP_PATH),
+    }
+    if let Err(refusal) = audited(&state, &me.id, "invite", "account.invite_taken").await {
+        return refusal;
+    }
+    answer(InviteTaken {
+        next: crate::web::ROOT.to_string(),
+    })
 }
 
 /// [`IDENTITY_SIGN_UP`].
@@ -201,4 +301,5 @@ pub(crate) fn routes() -> Router<AppState> {
             axum::routing::get(identity_sign_up_get).post(identity_sign_up),
         )
         .route(IDENTITY_INVITE_CHECK.path, post(identity_invite_check))
+        .route(IDENTITY_INVITE_ACCEPT.path, post(identity_invite_accept))
 }
