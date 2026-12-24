@@ -5,9 +5,10 @@
 //!
 //! Nothing stored: the pages are generated, and CI checks they are current (`bebop map --check`,
 //! and `the_map_is_current` in `tests/workspace.rs`), as it checks the UI's API client. Beside
-//! the map, `cards` writes the generated block of every folder's card under the taxonomy's
-//! root and of the root's own (ADR 0025, and ADR 0034), from the taxonomy the rule
-//! `cards_current` names, and lends them to that rule's engine.
+//! the map, from the taxonomy the rule `cards_current` names: `cards` writes the generated block
+//! of every folder's card under the taxonomy's root and of the root's own (ADR 0025, and ADR
+//! 0034); `skills` the Agent Skills the taxonomy names (POA&M 265, 266); and `crates`, when the
+//! rule names its page, the crate map (POA&M 264). They lend their pages to that rule's engine.
 //!
 //! # Serves
 //!
@@ -27,16 +28,22 @@
 //!
 //! `crate::checks` (the workspace and its rules), `crate::tree`,
 //! `crate::engines::table_prefix`, which reads the migrations' tables for both,
-//! `crate::engines::markdown`, which reads the documents for the cards, and `crate::taxonomy`.
+//! `crate::engines::markdown`, which reads the documents for the cards and the skills, and
+//! `crate::taxonomy`.
 
 pub(crate) mod cards;
+pub(crate) mod crates;
+pub(crate) mod decisions;
+pub(crate) mod page;
+pub(crate) mod skills;
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::checks::{Broken, Workspace};
 use crate::engines::table_prefix;
-use crate::rules::Check;
+use crate::rules::{Check, CrateMap};
 use crate::taxonomy::Taxonomy;
+use crate::tree::Tree;
 
 /// The page's path, from the repository root.
 pub const PAGE: &str = "docs/map.md";
@@ -101,28 +108,8 @@ fn first_sentence(text: &str) -> String {
 
 /// `sentence`, written in the file `from`, with each relative link made from the map's folder.
 fn rebased(from: &str, sentence: &str) -> String {
-    let page = PAGE.rsplit_once('/').map_or("", |(folder, _)| folder);
-    let mut out = String::new();
-    let mut rest = sentence;
-    while let Some(at) = rest.find("](") {
-        out.push_str(&rest[..at + 2]);
-        rest = &rest[at + 2..];
-        let end = rest.find(')').unwrap_or(rest.len());
-        let target = &rest[..end];
-        match crate::engines::markdown::local(target)
-            .and_then(|path| crate::engines::markdown::resolve(from, path))
-        {
-            Some(to) => {
-                let anchor = target.find('#').map_or("", |at| &target[at..]);
-                out.push_str(&cards::relative(page, &to));
-                out.push_str(anchor);
-            }
-            None => out.push_str(target),
-        }
-        rest = &rest[end..];
-    }
-    out.push_str(rest);
-    out
+    let folder = crate::tree::parent(PAGE);
+    page::rebase(from, sentence, &|to| page::relative(folder, to))
 }
 
 /// Whether `word` appears in `text` with no identifier character on either side.
@@ -189,21 +176,46 @@ pub struct Generated {
     pub text: String,
 }
 
-/// Every page `bebop map` writes: the map, then every card of the taxonomy that the rule
-/// `cards_current` names (none when no rule names one).
+/// Every page made from the taxonomy in `taxonomy_file`: its cards, its skills and, when
+/// `crates` is given, the crate map; each with its text now and its text regenerated.
+pub(crate) fn from_taxonomy(
+    tree: &Tree,
+    taxonomy_file: &str,
+    crates: Option<&CrateMap>,
+) -> Result<Vec<page::Page>, Vec<String>> {
+    let taxonomy = Taxonomy::read(tree, taxonomy_file).map_err(|e| vec![e])?;
+    let mut problems = Vec::new();
+    let mut pages = Vec::new();
+    let mut keep = |made: Result<Vec<page::Page>, Vec<String>>| match made {
+        Ok(made) => pages.extend(made),
+        Err(found) => problems.extend(found),
+    };
+    keep(cards::pages(tree, &taxonomy, taxonomy_file));
+    keep(skills::pages(tree, &taxonomy, taxonomy_file));
+    if let Some(crates) = crates {
+        keep(crates::page(tree, &taxonomy, crates).map(|page| vec![page]));
+    }
+    if problems.is_empty() {
+        Ok(pages)
+    } else {
+        Err(problems)
+    }
+}
+
+/// Every page `bebop map` writes: the map, then every page made from the taxonomy that the
+/// rule `cards_current` names (none when no rule names one).
 pub fn pages(workspace: &Workspace) -> Result<Vec<Generated>, Broken> {
     let mut pages = vec![Generated {
         path: PAGE.to_owned(),
         text: build(workspace)?,
     }];
     let named = workspace.rules.iter().find_map(|rule| match &rule.check {
-        Check::CardsCurrent { taxonomy } => Some(taxonomy.clone()),
+        Check::CardsCurrent { taxonomy, crates } => Some((taxonomy.clone(), crates.clone())),
         _ => None,
     });
-    if let Some(file) = named {
-        let taxonomy = Taxonomy::read(&workspace.tree, &file).map_err(Broken::one)?;
-        let cards = cards::pages(&workspace.tree, &taxonomy, &file).map_err(Broken)?;
-        pages.extend(cards.into_iter().map(|page| Generated {
+    if let Some((file, crates)) = named {
+        let made = from_taxonomy(&workspace.tree, &file, crates.as_ref()).map_err(Broken)?;
+        pages.extend(made.into_iter().map(|page| Generated {
             path: page.path,
             text: page.fresh,
         }));

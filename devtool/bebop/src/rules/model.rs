@@ -160,13 +160,22 @@ pub enum Check {
     /// `updated`, and a `superseded-by` that names a path in the tree.
     FrontMatter { taxonomy: String },
     /// Every file in a numbered sub-folder of the taxonomy in `taxonomy` is a numbered decision
-    /// record, numbered once, with its status, the categories it governs and what it decides.
-    DecisionRecords { taxonomy: String },
+    /// record, numbered once, with its status, the categories it governs and what it decides;
+    /// from `sections.from` on, with its title line and its sections in order.
+    DecisionRecords {
+        taxonomy: String,
+        sections: Option<Sections>,
+    },
     /// Every relative Markdown link in scope leads to a file or folder in the tree.
     LinksResolve,
     /// Every folder under the taxonomy's root has its card, and every card's generated block is
-    /// what `bebop map` writes (`crate::map::cards`).
-    CardsCurrent { taxonomy: String },
+    /// what `bebop map` writes (`crate::map::cards`); so is every skill the taxonomy names
+    /// (`crate::map::skills`), and the crate map when `crates` names its page
+    /// (`crate::map::crates`).
+    CardsCurrent {
+        taxonomy: String,
+        crates: Option<CrateMap>,
+    },
     /// No document in scope links into a folder `folder` (a glob) matches, except in its
     /// generated blocks.
     NoLinksInto { folder: String },
@@ -175,6 +184,33 @@ pub enum Check {
     Taxonomy { file: String },
     /// Every path a file in scope mentions that starts with one of `prefixes` exists.
     MentionsResolve { prefixes: Vec<String> },
+}
+
+/// The page whose generated block maps every crate of the workspace (`[check.crates]`).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CrateMap {
+    /// The page, from the repository root; its layers table names each layer as `` | `<layer>/` | ``.
+    pub page: String,
+    /// The workspace's manifest, whose `[workspace] members` are the crates.
+    pub manifest: String,
+}
+
+/// The sections a decision record holds from a number on (`[check.sections]`).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Sections {
+    /// The first record number held to them; the records before it keep their own shapes.
+    pub from: u32,
+    /// What the title line starts with after `# `, `{number}` the record's four digits.
+    pub title: String,
+    /// The `## ` sections, in their order.
+    pub order: Vec<String>,
+    /// The sections of `order` that appear only when they apply.
+    #[serde(default)]
+    pub optional: Vec<String>,
+    /// A `## ` heading after the sections that starts with this is an amendment.
+    pub amendment: String,
 }
 
 /// Where a file in scope must be listed: in `file`, as `text` with `{folder}` filled.

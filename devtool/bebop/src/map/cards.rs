@@ -18,33 +18,11 @@
 
 use std::collections::BTreeMap;
 
+use super::decisions::{self, Decision};
+use super::page::{Page, fill, kept, relative};
 use crate::engines::markdown::{self, BEGIN, END};
 use crate::taxonomy::{Kind, Taxonomy};
 use crate::tree::{self, Tree};
-
-/// One generated page: its path from the root, its text now (empty when it does not exist) and
-/// its text regenerated, both with `\n` line endings.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct Page {
-    pub path: String,
-    pub kept: String,
-    pub fresh: String,
-}
-
-/// One decision record.
-#[derive(Debug, Clone)]
-struct Decision {
-    /// Its path from the repository root.
-    path: String,
-    number: String,
-    title: String,
-    status: String,
-    decides: String,
-    /// The category whose folder holds it.
-    home: String,
-    /// The categories its `categories` names (every category for the taxonomy's `every`).
-    governs: Vec<String>,
-}
 
 /// The first line of a block this module writes into a new card.
 fn begin_line(taxonomy_file: &str) -> String {
@@ -53,76 +31,8 @@ fn begin_line(taxonomy_file: &str) -> String {
     )
 }
 
-/// Every decision record, by number.
-fn decisions(tree: &Tree, taxonomy: &Taxonomy) -> Result<Vec<Decision>, String> {
-    let mut found = Vec::new();
-    for category in &taxonomy.categories {
-        for kind in taxonomy.kinds.iter().filter(|k| k.numbered) {
-            let folder = format!("{}/{}/{}", taxonomy.root, category.name, kind.folder);
-            for path in tree.child_files(&folder) {
-                let name = tree::name(path);
-                if !name.ends_with(".md") || name == "README.md" {
-                    continue;
-                }
-                let text = markdown::lf(&tree.read(path)?);
-                let fields = markdown::front_matter(&text).unwrap_or_default();
-                let field = |key: &str| fields.get(key).cloned().unwrap_or_default();
-                let named = field("categories");
-                let mut governs: Vec<String> = named
-                    .split(|c: char| !(c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'))
-                    .filter(|word| !word.is_empty())
-                    .map(str::to_owned)
-                    .collect();
-                if governs.contains(&taxonomy.every) {
-                    governs = taxonomy.categories.iter().map(|c| c.name.clone()).collect();
-                }
-                found.push(Decision {
-                    path: path.to_owned(),
-                    number: name.split('-').next().unwrap_or(name).to_owned(),
-                    title: markdown::title(&text).unwrap_or(name).to_owned(),
-                    status: field("status"),
-                    decides: field("decides"),
-                    home: category.name.clone(),
-                    governs,
-                });
-            }
-        }
-    }
-    found.sort_by(|a, b| a.number.cmp(&b.number).then(a.path.cmp(&b.path)));
-    Ok(found)
-}
-
-/// A path from the folder `from` to the repository path `to`.
-pub(crate) fn relative(from: &str, to: &str) -> String {
-    let from: Vec<&str> = from.split('/').filter(|p| !p.is_empty()).collect();
-    let to: Vec<&str> = to.split('/').filter(|p| !p.is_empty()).collect();
-    let common = from.iter().zip(&to).take_while(|(a, b)| a == b).count();
-    let mut parts: Vec<&str> = vec![".."; from.len() - common];
-    parts.extend(&to[common..]);
-    if parts.is_empty() {
-        ".".to_owned()
-    } else {
-        parts.join("/")
-    }
-}
-
-/// A decision's line, as seen from the folder `from`.
-fn decision_line(from: &str, decision: &Decision) -> String {
-    let decides = if decision.decides.is_empty() {
-        String::new()
-    } else {
-        format!(" {}", decision.decides)
-    };
-    format!(
-        "- [{}]({}): {}.{decides}",
-        decision.title,
-        relative(from, &decision.path),
-        decision.status
-    )
-}
-
 /// The line of a document (or any file) in a sub-folder of `kind`, from its own folder.
-fn file_line(tree: &Tree, path: &str, kind: Option<&Kind>) -> Result<String, String> {
+pub(crate) fn file_line(tree: &Tree, path: &str, kind: Option<&Kind>) -> Result<String, String> {
     let name = tree::name(path);
     if !name.ends_with(".md") {
         return Ok(format!("- [{name}]({name}): data"));
@@ -185,13 +95,14 @@ fn listing(tree: &Tree, folder: &str, kind: Option<&Kind>) -> Result<Vec<String>
     Ok(lines)
 }
 
-/// A code path as a card shows it: a link when its path can be one.
-fn code_link(card_folder: &str, code: &str) -> String {
+/// A code path as a page shows it: a link `link` makes from the path, when its path can be
+/// one.
+fn code_link(code: &str, link: &dyn Fn(&str) -> String) -> String {
     let code = code.trim_end_matches('/');
     if code.contains(['(', ')', ' ']) {
         format!("`{code}`")
     } else {
-        format!("[`{code}`]({})", relative(card_folder, code))
+        format!("[`{code}`]({})", link(code))
     }
 }
 
@@ -203,35 +114,11 @@ fn regenerate(
     taxonomy_file: &str,
     body: &[String],
 ) -> Result<String, String> {
-    let text = if text.is_empty() {
-        format!("# {heading}\n\n{}\n{END}\n", begin_line(taxonomy_file))
+    if text.is_empty() {
+        let new = format!("# {heading}\n\n{}\n{END}\n", begin_line(taxonomy_file));
+        fill(path, &new, body)
     } else {
-        text.to_owned()
-    };
-    let begin = text.find(BEGIN).ok_or_else(|| {
-        format!("{path} has no generated block: add a line `{BEGIN}: … -->` and a line `{END}`")
-    })?;
-    let head = text[begin..]
-        .find('\n')
-        .map(|at| begin + at + 1)
-        .ok_or_else(|| format!("{path}: the generated block's first line has no end"))?;
-    let end = text[head..]
-        .find(END)
-        .map(|at| head + at)
-        .ok_or_else(|| format!("{path}: the generated block has no line `{END}`: add it"))?;
-    Ok(format!(
-        "{}{}{}",
-        &text[..head],
-        body.join("\n"),
-        &text[end..]
-    ))
-}
-
-fn kept(tree: &Tree, path: &str) -> Result<String, String> {
-    if tree.is_file(path) {
-        Ok(markdown::lf(&tree.read(path)?))
-    } else {
-        Ok(String::new())
+        fill(path, text, body)
     }
 }
 
@@ -260,7 +147,7 @@ fn category_card(
         let links: Vec<String> = category
             .code
             .iter()
-            .map(|code| code_link(&folder, code))
+            .map(|code| code_link(code, &|to| relative(&folder, to)))
             .collect();
         body.push(format!("Governs: {}.", links.join(", ")));
     }
@@ -281,7 +168,7 @@ fn category_card(
             if own.is_empty() {
                 body.push("- None recorded in this category yet.".to_owned());
             } else {
-                body.extend(own.iter().map(|d| decision_line(&folder, d)));
+                body.extend(own.iter().map(|d| decisions::line_from(&folder, d)));
             }
             if !elsewhere.is_empty() {
                 body.extend([
@@ -289,7 +176,7 @@ fn category_card(
                     "Recorded in other categories, and governing this one too:".to_owned(),
                     String::new(),
                 ]);
-                body.extend(elsewhere.iter().map(|d| decision_line(&folder, d)));
+                body.extend(elsewhere.iter().map(|d| decisions::line_from(&folder, d)));
             }
             continue;
         }
@@ -341,7 +228,7 @@ fn files(n: usize) -> String {
     }
 }
 
-fn capital(word: &str) -> String {
+pub(crate) fn capital(word: &str) -> String {
     let mut chars = word.chars();
     chars.next().map_or_else(String::new, |first| {
         first.to_uppercase().collect::<String>() + chars.as_str()
@@ -449,7 +336,11 @@ fn index(
     if decisions.is_empty() {
         body.push("- None recorded yet.".to_owned());
     }
-    body.extend(decisions.iter().map(|d| decision_line(&taxonomy.root, d)));
+    body.extend(
+        decisions
+            .iter()
+            .map(|d| decisions::line_from(&taxonomy.root, d)),
+    );
     body.extend([String::new(), String::new()]);
     let fresh = regenerate(&path, &kept, "The documents", taxonomy_file, &body)?;
     Ok(Page { path, kept, fresh })
@@ -461,7 +352,7 @@ pub(crate) fn pages(
     taxonomy: &Taxonomy,
     taxonomy_file: &str,
 ) -> Result<Vec<Page>, Vec<String>> {
-    let decisions = decisions(tree, taxonomy).map_err(|e| vec![e])?;
+    let decisions = decisions::decisions(tree, taxonomy).map_err(|e| vec![e])?;
     let mut pages = Vec::new();
     let mut problems = Vec::new();
     let mut keep = |made: Result<Page, String>| match made {

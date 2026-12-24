@@ -50,8 +50,9 @@ How code is written today is a pattern (`patterns/`); the steps of a piece of wo
 ## Its sections, in this order
 
 The shape of [MADR 4.0](https://adr.github.io/madr/), as ADRs 0021 to 0024 and 0027 to 0033 have
-it. Every section is there in every record, except the two marked as appearing only when they
-apply:
+it. Each is a `##` heading in exactly these words, and what goes inside one is `###` or lower.
+Every section is there in every record, except the two marked as appearing only when they
+apply; after the last come only amendments:
 
 1. **Context and problem statement:** what is true today, read from the code (name the commit and
    the date), and the operator's own words, quoted with their date.
@@ -93,7 +94,9 @@ pending the operator's word).
 
 ## After writing it
 
-1. `cargo run -p devagotchi-bebop -- map`: the category's card and `.ai/README.md` list it.
-2. `cargo run -p devagotchi-bebop -- check --all`: its name, front matter, links and mentions.
+1. `cargo run -p devagotchi-bebop -- map`: the category's card, its skill and `.ai/README.md`
+   list it.
+2. `cargo run -p devagotchi-bebop -- check --all`: its name, front matter, title, sections,
+   links and mentions.
 3. Commit it with the POA&M items it proposes and any pattern it changes. This repository is
    public: no private repository, path, server name or address outside the documentation ranges.

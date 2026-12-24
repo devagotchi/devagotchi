@@ -4,9 +4,9 @@ Who reads what, in which order: [ADR 0025](decisions/0025-context-that-does-not-
 
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
-Holds: How the work is done: the lifecycle, delivery, capture, the agents' adapters, where documents live and the work order's rules.
+Holds: How the work is done: the lifecycle, delivery, capture, the agents' adapters and skills, where documents live and the work order's rules.
 
-Governs: [`AGENTS.md`](../../AGENTS.md), [`CLAUDE.md`](../../CLAUDE.md), [`.claude`](../../.claude).
+Governs: [`AGENTS.md`](../../AGENTS.md), [`CLAUDE.md`](../../CLAUDE.md), [`.claude`](../../.claude), [`.agents/skills`](../../.agents/skills).
 
 ## Decisions
 

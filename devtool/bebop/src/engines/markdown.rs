@@ -73,22 +73,48 @@ pub(crate) struct Link {
     pub generated: bool,
 }
 
+/// Follows a document's fenced code blocks, line by line.
+#[derive(Debug, Default)]
+pub(crate) struct Fences(Option<(char, usize)>);
+
+impl Fences {
+    /// Whether `line`, the next line of the document, is fenced code: an opening or closing
+    /// fence (three or more backticks or tildes) or a line between them.
+    pub(crate) fn code(&mut self, line: &str) -> bool {
+        let trimmed = line.trim_start();
+        let run = |c: char| trimmed.chars().take_while(|x| *x == c).count();
+        if let Some((c, len)) = self.0 {
+            if run(c) >= len && trimmed.trim_start_matches(c).trim().is_empty() {
+                self.0 = None;
+            }
+            return true;
+        }
+        if let Some(c) = ['`', '~'].into_iter().find(|c| run(*c) >= 3) {
+            self.0 = Some((c, run(c)));
+            return true;
+        }
+        false
+    }
+}
+
+/// The text of every heading of `level` (`## …` for 2) outside fenced code, in order.
+pub(crate) fn headings(text: &str, level: usize) -> Vec<&str> {
+    let marker = format!("{} ", "#".repeat(level));
+    let mut fences = Fences::default();
+    text.lines()
+        .filter(|line| !fences.code(line))
+        .filter_map(|line| line.strip_prefix(marker.as_str()))
+        .map(str::trim)
+        .collect()
+}
+
 /// Every `](target)` outside fenced code blocks and inline code.
 pub(crate) fn links(text: &str) -> Vec<Link> {
     let mut found = Vec::new();
-    let mut fence: Option<(char, usize)> = None;
+    let mut fences = Fences::default();
     let mut generated = false;
     for (number, line) in text.lines().enumerate() {
-        let trimmed = line.trim_start();
-        let run = |c: char| trimmed.chars().take_while(|x| *x == c).count();
-        if let Some((c, len)) = fence {
-            if run(c) >= len && trimmed.trim_start_matches(c).trim().is_empty() {
-                fence = None;
-            }
-            continue;
-        }
-        if let Some(c) = ['`', '~'].into_iter().find(|c| run(*c) >= 3) {
-            fence = Some((c, run(c)));
+        if fences.code(line) {
             continue;
         }
         if line.contains(BEGIN) {
@@ -108,8 +134,8 @@ pub(crate) fn links(text: &str) -> Vec<Link> {
     found
 }
 
-/// `line` with each inline code span blanked.
-fn outside_code(line: &str) -> String {
+/// `line` with each inline code span blanked, every byte where it was.
+pub(crate) fn outside_code(line: &str) -> String {
     let bytes = line.as_bytes();
     let ticks = |from: usize| bytes[from..].iter().take_while(|b| **b == b'`').count();
     let mut out = String::with_capacity(line.len());
@@ -150,38 +176,34 @@ fn outside_code(line: &str) -> String {
     out
 }
 
-/// The targets of the `](…)` in one line: up to the space before a title or the closing
-/// parenthesis (balanced ones kept), or a whole `<…>`.
+/// The targets of the `](…)` in one line.
 fn targets(line: &str) -> Vec<String> {
     let mut found = Vec::new();
     let mut rest = line;
     while let Some(at) = rest.find("](") {
         rest = &rest[at + 2..];
-        if rest.starts_with('<') {
-            let end = rest.find('>').map_or(rest.len(), |end| end + 1);
-            found.push(rest[..end].to_owned());
-            continue;
-        }
-        let mut depth = 0;
-        let mut end = rest.len();
-        for (i, c) in rest.char_indices() {
-            match c {
-                '(' => depth += 1,
-                ')' if depth == 0 => {
-                    end = i;
-                    break;
-                }
-                ')' => depth -= 1,
-                c if c.is_whitespace() => {
-                    end = i;
-                    break;
-                }
-                _ => {}
-            }
-        }
-        found.push(rest[..end].to_owned());
+        found.push(rest[..target_end(rest)].to_owned());
     }
     found
+}
+
+/// Where the target that starts `rest` (what follows a `](`) ends: after a whole `<…>`, or at
+/// the space before a title or the closing parenthesis (balanced ones kept).
+pub(crate) fn target_end(rest: &str) -> usize {
+    if rest.starts_with('<') {
+        return rest.find('>').map_or(rest.len(), |end| end + 1);
+    }
+    let mut depth = 0;
+    for (i, c) in rest.char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' if depth == 0 => return i,
+            ')' => depth -= 1,
+            c if c.is_whitespace() => return i,
+            _ => {}
+        }
+    }
+    rest.len()
 }
 
 /// The path a link names in the tree, without its `#fragment`; `None` for what is not a path

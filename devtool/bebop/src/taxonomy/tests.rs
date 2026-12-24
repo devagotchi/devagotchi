@@ -116,3 +116,58 @@ fn a_taxonomy_that_names_a_folder_twice_or_not_in_kebab_case_is_refused() {
     );
     assert!(Taxonomy::parse("t.toml", "root = 3").is_err());
 }
+
+/// `SMALL` with skills, `extra` lines added to its `[skills]`.
+fn skilled(extra: &str) -> String {
+    format!(
+        "{SMALL}\n[skills]\nfolders = [\".claude/skills\", \".agents/skills\"]\n\
+         per_category = \"work-on-\"\nlists = [\"plans\"]\nreading = [\"Read.\"]\n{extra}"
+    )
+}
+
+#[test]
+fn the_skills_are_read_with_the_names_and_descriptions_the_specification_allows() {
+    let t = Taxonomy::parse("t.toml", &skilled("")).unwrap();
+    let skills = t.skills.unwrap();
+    assert_eq!(skills.of_category("identity"), "work-on-identity");
+    for bad in ["Work-on", "-work", "work-", "work--on", &"a".repeat(65), ""] {
+        assert!(skills::name_problem(bad).is_some(), "{bad:?}");
+    }
+    assert!(skills::name_problem(&"a".repeat(64)).is_none());
+    assert!(skills::description_problem("").is_some());
+    assert!(skills::description_problem(&"a".repeat(1025)).is_some());
+    assert!(skills::description_problem(&"a".repeat(1024)).is_none());
+}
+
+#[test]
+fn skills_the_specification_or_the_taxonomy_refuses_stop_the_reading() {
+    let document = |name: &str, description: &str| {
+        format!(
+            "\n[[skills.documents]]\nname = \"{name}\"\nsource = \"a.md\"\ndescription = \"{description}\"\n"
+        )
+    };
+    let refused = |text: String, expected: &str| {
+        let problem = Taxonomy::parse("t.toml", &text).unwrap_err();
+        assert!(problem.contains(expected), "{expected}\n{problem}");
+    };
+    refused(
+        skilled(&document("Write-A-Plan", "Use it.")),
+        "`Write-A-Plan` is not a skill's name",
+    );
+    refused(
+        skilled(&document("write-a-plan", "")),
+        "a description holds 1 to 1024 characters, and this one 0",
+    );
+    refused(
+        skilled(&document("work-on-identity", "Use it.")),
+        "`work-on-identity` is named twice",
+    );
+    refused(
+        skilled("").replace("\"plans\"]\nreading", "\"decisions\"]\nreading"),
+        "`decisions` is listed whole by a skill already",
+    );
+    refused(
+        skilled("").replace("\".agents/skills\"", "\"skills\""),
+        "every folder sits at the same depth",
+    );
+}

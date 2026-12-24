@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, de::DeserializeOwned};
 
-use super::model::{Case, Check, Listing};
+use super::model::{Case, Check, CrateMap, Listing, Sections};
 use crate::tree;
 
 #[derive(Deserialize)]
@@ -81,6 +81,22 @@ struct Roles {
 #[serde(deny_unknown_fields)]
 struct TaxonomyFile {
     taxonomy: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Records {
+    taxonomy: String,
+    #[serde(default)]
+    sections: Option<Sections>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Cards {
+    taxonomy: String,
+    #[serde(default)]
+    crates: Option<CrateMap>,
 }
 
 #[derive(Deserialize)]
@@ -184,16 +200,16 @@ pub(super) fn parse_check(mut table: toml::Table) -> Result<Check, String> {
             Check::FrontMatter { taxonomy }
         }
         "decision_records" => {
-            let TaxonomyFile { taxonomy } = params(table, &engine)?;
-            Check::DecisionRecords { taxonomy }
+            let Records { taxonomy, sections } = params(table, &engine)?;
+            Check::DecisionRecords { taxonomy, sections }
         }
         "links_resolve" => {
             let NoParams {} = params(table, &engine)?;
             Check::LinksResolve
         }
         "cards_current" => {
-            let TaxonomyFile { taxonomy } = params(table, &engine)?;
-            Check::CardsCurrent { taxonomy }
+            let Cards { taxonomy, crates } = params(table, &engine)?;
+            Check::CardsCurrent { taxonomy, crates }
         }
         "no_links_into" => {
             let Folder { folder } = params(table, &engine)?;
@@ -280,12 +296,26 @@ pub(super) fn check_params(check: &Check) -> Vec<String> {
             problems.push("check.prefix: empty".to_owned());
         }
         Check::LayerFolders { allowed } => nonempty("allowed", allowed),
-        Check::FrontMatter { taxonomy }
-        | Check::DecisionRecords { taxonomy }
-        | Check::CardsCurrent { taxonomy }
-            if taxonomy.trim().is_empty() =>
-        {
+        Check::FrontMatter { taxonomy } if taxonomy.trim().is_empty() => {
             problems.push("check.taxonomy: empty".to_owned());
+        }
+        Check::DecisionRecords { taxonomy, sections } => {
+            if taxonomy.trim().is_empty() {
+                problems.push("check.taxonomy: empty".to_owned());
+            }
+            if let Some(sections) = sections {
+                problems.extend(sections_problems(sections));
+            }
+        }
+        Check::CardsCurrent { taxonomy, crates } => {
+            if taxonomy.trim().is_empty() {
+                problems.push("check.taxonomy: empty".to_owned());
+            }
+            if let Some(crates) = crates
+                && (crates.page.trim().is_empty() || crates.manifest.trim().is_empty())
+            {
+                problems.push("check.crates: `page` and `manifest` each name a file".to_owned());
+            }
         }
         Check::Taxonomy { file } if file.trim().is_empty() => {
             problems.push("check.file: empty".to_owned());
@@ -309,6 +339,31 @@ pub(super) fn check_params(check: &Check) -> Vec<String> {
             nonempty("allowed_dirs", allowed_dirs);
         }
         _ => {}
+    }
+    problems
+}
+
+/// What is wrong with `[check.sections]`.
+fn sections_problems(sections: &Sections) -> Vec<String> {
+    let mut problems = Vec::new();
+    if sections.from == 0 {
+        problems.push("check.sections.from: a record number, at least 1".to_owned());
+    }
+    if !sections.title.contains("{number}") {
+        problems.push("check.sections.title: names the record's `{number}`".to_owned());
+    }
+    if sections.order.is_empty() || sections.order.iter().any(|s| s.trim().is_empty()) {
+        problems.push("check.sections.order: empty, or holds an empty entry".to_owned());
+    }
+    for optional in &sections.optional {
+        if !sections.order.contains(optional) {
+            problems.push(format!(
+                "check.sections.optional: `{optional}` is not one of `order`"
+            ));
+        }
+    }
+    if sections.amendment.trim().is_empty() {
+        problems.push("check.sections.amendment: empty".to_owned());
     }
     problems
 }

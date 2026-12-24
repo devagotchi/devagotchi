@@ -7,7 +7,11 @@ governs (categories, or `every`) and the one sentence it `decides` in its front 
 front matter is routing: it may change in an accepted record, as the targets of its links may when \
 files move. Its words change only by a dated amendment under its own heading (as in ADRs 0001, \
 0003, 0011 and 0020) or a dated redaction of a private name; a change of decision is a new \
-record (ADR 0034 point 9, proposed, enforced pending the operator's word)."""
+record (ADR 0034 point 9, proposed, enforced pending the operator's word). From ADR 0035 on, a \
+record's title line is `# ADR NNNN: <the decision, as a sentence>` and its `##` sections are \
+those of `.ai/process/patterns/decision-record.md`, in its order, with only amendments after \
+them; the records before it keep their own shapes (POA&M 265, proposed, enforced pending the \
+operator's word)."""
 why = """
 ADR 0009 (accepted 2026-12-21), point 2's numbering, and ADR 0034 points 3, 5 and 9: decisions \
 had lived in two places, then in one folder (26 records, and 6 more in `decisions/deployment/`) no \
@@ -15,7 +19,12 @@ reader could map to the boundary they govern. A number used once is how a decisi
 architecture decisions", 2011; MADR 4.0's front matter); a log split by package with one global \
 numbering is how log4brains keeps a monorepo's decisions; and the one sentence a decision \
 decides is what its category's card shows, so a reader knows which record to open. The \
-categories come from `.ai/taxonomy.toml`, never from bebop's code."""
+categories come from `.ai/taxonomy.toml`, never from bebop's code. The sections: the records \
+since 0021 follow MADR 4.0's, the earlier ones three other shapes, and nothing held a new one to \
+any (POA&M 265); one order in every record is what lets a reader find the decision, its \
+drivers and its confirmation without reading the rest, as MADR's template does. The list is \
+this rule's data (`[check.sections]`), written once in prose in the pattern; the records before \
+0035 are not rewritten (ADR 0034 point 9)."""
 sources = [
   "https://adr.github.io/madr/",
   "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
@@ -23,7 +32,7 @@ sources = [
 ]
 severity = "error"
 status = "enforced"
-version = 2
+version = 3
 
 [scope]
 include = [".ai/**"]
@@ -32,15 +41,37 @@ include = [".ai/**"]
 engine = "decision_records"
 taxonomy = ".ai/taxonomy.toml"
 
+# The sections of `.ai/process/patterns/decision-record.md`, which says what each holds.
+[check.sections]
+from = 35
+title = "ADR {number}: "
+order = [
+  "Context and problem statement",
+  "Decision drivers",
+  "Decision",
+  "Considered options",
+  "Consequences",
+  "Confirmation",
+  "The work it creates",
+  "For the operator to decide",
+  "Accepted with",
+  "Sources",
+]
+optional = ["For the operator to decide", "Accepted with"]
+amendment = "Amendment"
+
 [guidance]
 expected = """
 `{file}` is a decision record named `NNNN-<kebab-case>.md` with a number of its own and front \
-matter holding `status`, `categories: [..]` (each one of {categories}) and `decides`."""
+matter holding `status`, `categories: [..]` (each one of {categories}) and `decides`; from ADR \
+0035 on, with its title line and its sections in the order of \
+`.ai/process/patterns/decision-record.md`."""
 fix = """
 `{file}`: {problem}. A decision that replaces another gets a new number, and the old one's \
-status says `superseded`."""
+status says `superseded`; the sections, and what each holds, are in \
+`.ai/process/patterns/decision-record.md`."""
 example = ".ai/process/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md"
 
 [approval]
-by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\"); the taxonomy on the operator's instruction of 2026-12-23 (\".ai folder ... organized taxonomy links standardized naming self describing\")"
+by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\"); the taxonomy on the operator's instruction of 2026-12-23 (\".ai folder ... organized taxonomy links standardized naming self describing\"); the sections from ADR 0035 on (version 3), proposed, enforced pending the operator's word, written for his request of 2026-12-23: \"an ADR should be be fully read and strictly authored with a dedicated skill that can trigger\" (POA&M 265)"
 date = "2026-12-23"

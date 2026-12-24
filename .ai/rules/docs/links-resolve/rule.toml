@@ -1,8 +1,9 @@
 id = "docs.links-resolve"
 category = "docs"
 statement = """
-Every relative link in `.ai/` and in the instruction files (`AGENTS.md` and `CLAUDE.md`, at the \
-root and in every folder) leads to a file or folder that exists."""
+Every relative link in `.ai/`, `docs/`, the instruction files (`AGENTS.md` and `CLAUDE.md`, at \
+the root and in every folder) and the skills (`.claude/skills/`, `.agents/skills/`) leads to a \
+file or folder that exists."""
 why = """
 ADR 0009 (accepted 2026-12-21), points 7 and 8: instruction files route and `.ai/` holds the map \
 an agent follows, so a link that leads nowhere sends it to guess, or to start a new document \
@@ -10,7 +11,9 @@ beside the one it could not find. When 117 plans were moved by area every link w
 keeps them so. A knowledge base that agents read is checked mechanically in CI, not by memory \
 (AGENTS.md as a map; OpenAI, "Harness engineering", 2026), as link checkers such as lychee do for \
 documentation. Links inside fenced code, absolute URLs, anchors, `/…` paths and `<…>` or `{…}` \
-templates are not paths in the tree and are left alone."""
+templates are not paths in the tree and are left alone. The skills (POA&M 265, 266) are what \
+an AI loads as it starts on a category or a decision, and each links the documents it hands \
+over, from its own folder."""
 sources = [
   "https://agents.md/",
   "https://github.com/lycheeverse/lychee",
@@ -18,10 +21,17 @@ sources = [
 ]
 severity = "error"
 status = "enforced"
-version = 1
+version = 2
 
 [scope]
-include = [".ai/**/*.md", "docs/**/*.md", "**/AGENTS.md", "**/CLAUDE.md"]
+include = [
+  ".ai/**/*.md",
+  "docs/**/*.md",
+  "**/AGENTS.md",
+  "**/CLAUDE.md",
+  ".claude/skills/**/*.md",
+  ".agents/skills/**/*.md",
+]
 exclude = ["**/node_modules", "**/target", "agenticff"]
 
 [check]
@@ -37,5 +47,5 @@ named (every document is in `.ai/<category>/<kind>/`, and the cards list them), 
 example = ".ai/README.md"
 
 [approval]
-by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\")"
-date = "2026-12-21"
+by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\"); the skill folders (version 2), proposed, enforced pending the operator's word, written for his requests of 2026-12-23: \"an ADR should be be fully read and strictly authored with a dedicated skill that can trigger\" (POA&M 265) and \"we should have clear skills once our plumbing is established for each major taxonomy\" (POA&M 266)"
+date = "2026-12-23"

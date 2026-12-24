@@ -1,14 +1,14 @@
-//! `cards_current` and the cards it holds (`crate::map::cards`): every folder under the
-//! taxonomy's root has its card, a category's lists its code, its decisions (its own, and those
-//! of other categories that name it), its plans and the way into its archive; a sub-folder's
-//! lists every file; the root's lists the categories and every decision by number; a missing or
-//! stale card is found.
+//! `cards_current` and the pages it holds (`crate::map`): every folder under the taxonomy's
+//! root has its card, a category's lists its code, its decisions (its own, and those of other
+//! categories that name it), its plans and the way into its archive; a sub-folder's lists every
+//! file; the root's lists the categories and every decision by number; a missing or stale card
+//! is found, and so is a missing, stale or stray skill and a stale crate map.
 
 use std::fs;
 
 use super::*;
-use crate::map::cards;
-use crate::taxonomy::Taxonomy;
+use crate::map;
+use crate::rules::CrateMap;
 use crate::taxonomy::tests::SMALL;
 
 const BEGIN: &str = "<!-- bebop:generated begin: from .ai/taxonomy.toml; do not edit -->";
@@ -17,13 +17,25 @@ const END: &str = "<!-- bebop:generated end -->";
 fn check() -> Check {
     Check::CardsCurrent {
         taxonomy: ".ai/taxonomy.toml".to_owned(),
+        crates: Some(CrateMap {
+            page: "docs/architecture.md".to_owned(),
+            manifest: "Cargo.toml".to_owned(),
+        }),
     }
+}
+
+/// The small taxonomy, its skills written into two folders.
+fn skilled() -> String {
+    format!(
+        "{SMALL}\n[skills]\nfolders = [\".claude/skills\", \".agents/skills\"]\n\
+         per_category = \"work-on-\"\nlists = [\"plans\"]\nreading = [\"The card.\"]\n"
+    )
 }
 
 fn files() -> Vec<(&'static str, String)> {
     let card = |title: &str| format!("# {title}\n\nIn its own words.\n\n{BEGIN}\n{END}\n");
     vec![
-        (".ai/taxonomy.toml", SMALL.to_owned()),
+        (".ai/taxonomy.toml", skilled()),
         (".ai/README.md", card("The documents")),
         (".ai/identity/README.md", card("Identity")),
         (".ai/engine/README.md", card("Engine")),
@@ -43,16 +55,27 @@ fn files() -> Vec<(&'static str, String)> {
                 .to_owned(),
         ),
         ("engine/hub/src/identity/mod.rs", "//! Identity.\n".to_owned()),
+        (
+            "Cargo.toml",
+            "[workspace]\nmembers = [\"engine/hub\"]\n".to_owned(),
+        ),
+        ("engine/hub/src/lib.rs", "//! The hub.\n".to_owned()),
+        (
+            "docs/architecture.md",
+            format!("# Architecture\n\n| `engine/` |\n\n{BEGIN}\n{END}\n"),
+        ),
     ]
 }
 
-/// The tree of `files`, with every card `bebop map` writes written.
+/// The tree of `files`, with every page `bebop map` writes from the taxonomy written.
 fn generated() -> tempfile::TempDir {
     let owned = files();
     let borrowed: Vec<(&str, &str)> = owned.iter().map(|(p, t)| (*p, t.as_str())).collect();
     let (dir, tree) = tree(&borrowed);
-    let taxonomy = Taxonomy::read(&tree, ".ai/taxonomy.toml").unwrap();
-    for page in cards::pages(&tree, &taxonomy, ".ai/taxonomy.toml").unwrap() {
+    let Check::CardsCurrent { crates, .. } = check() else {
+        unreachable!()
+    };
+    for page in map::from_taxonomy(&tree, ".ai/taxonomy.toml", crates.as_ref()).unwrap() {
         let path = dir.path().join(&page.path);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(path, page.fresh).unwrap();
@@ -62,7 +85,13 @@ fn generated() -> tempfile::TempDir {
 
 fn found_in(dir: &tempfile::TempDir) -> Vec<Finding> {
     let tree = Tree::walk(dir.path(), true).unwrap();
-    match run(&check(), &tree, &scope(&[".ai/**"], &[])).unwrap() {
+    let all = [
+        ".ai/**",
+        ".claude/skills/**",
+        ".agents/skills/**",
+        "docs/architecture.md",
+    ];
+    match run(&check(), &tree, &scope(&all, &[])).unwrap() {
         Outcome::Found(found) => found,
         Outcome::Measured(_) => panic!("cards_current finds"),
     }
@@ -125,7 +154,7 @@ fn a_missing_card_and_a_stale_block_are_found() {
         found[0]
             .var("problem")
             .unwrap()
-            .starts_with("its generated block is stale: line")
+            .starts_with("it is stale: line")
     );
     assert!(
         found[1]
@@ -133,4 +162,49 @@ fn a_missing_card_and_a_stale_block_are_found() {
             .unwrap()
             .starts_with("it is missing")
     );
+}
+
+#[test]
+fn a_missing_stale_or_stray_skill_and_a_stale_crate_map_are_found() {
+    let dir = generated();
+    let at = |path: &str| dir.path().join(path);
+    assert_eq!(
+        fs::read(at(".claude/skills/work-on-identity/SKILL.md")).unwrap(),
+        fs::read(at(".agents/skills/work-on-identity/SKILL.md")).unwrap()
+    );
+    assert!(
+        fs::read_to_string(at("docs/architecture.md"))
+            .unwrap()
+            .contains("| [`engine/hub`](../engine/hub/src/lib.rs) | The hub. |")
+    );
+    fs::remove_file(at(".agents/skills/work-on-engine/SKILL.md")).unwrap();
+    let skill = at(".claude/skills/work-on-identity/SKILL.md");
+    let edited = fs::read_to_string(&skill)
+        .unwrap()
+        .replace("The card.", "A card.");
+    fs::write(&skill, edited).unwrap();
+    fs::create_dir_all(at(".claude/skills/by-hand")).unwrap();
+    fs::write(
+        at(".claude/skills/by-hand/SKILL.md"),
+        "---\nname: by-hand\n---\n",
+    )
+    .unwrap();
+    fs::write(at("engine/hub/src/lib.rs"), "//! The hub, renamed.\n").unwrap();
+    let found = found_in(&dir);
+    let problem = |file: &str| {
+        found
+            .iter()
+            .find(|f| f.file == file)
+            .and_then(|f| f.var("problem"))
+            .unwrap_or_else(|| panic!("{file} is not found: {found:?}"))
+            .to_owned()
+    };
+    assert_eq!(found.len(), 4, "{found:?}");
+    assert!(problem(".agents/skills/work-on-engine/SKILL.md").starts_with("it is missing"));
+    assert!(problem(".claude/skills/work-on-identity/SKILL.md").starts_with("it is stale: line"));
+    assert!(
+        problem(".claude/skills/by-hand/SKILL.md")
+            .starts_with("no skill of `.ai/taxonomy.toml` is this file")
+    );
+    assert!(problem("docs/architecture.md").starts_with("it is stale: line"));
 }

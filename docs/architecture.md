@@ -85,5 +85,63 @@ about ([the taxonomy](../.ai/taxonomy.toml), [ADR 0034](../.ai/process/decisions
 
 ## The crates
 
+Each crate of the workspace, by layer: its front door, the first sentence that door says of it,
+and the category whose documents govern it (its card lists its decisions and plans).
+
 <!-- bebop:generated begin: from the workspace's Cargo.toml and each crate's front door; do not edit by hand -->
+
+### `platform/`
+
+| Crate | What it is | Category |
+|---|---|---|
+| [`platform/contracts`](../platform/contracts/src/lib.rs) | Canonical wire types. | [Engine](../.ai/engine/README.md) |
+| [`platform/diagnostics`](../platform/diagnostics/src/lib.rs) | Diagnostics every Devagotchi process shares (`.ai/ops/archive/dev-build-and-diagnostics.md`). | [Ops](../.ai/ops/README.md) |
+| [`platform/ipc`](../platform/ipc/src/lib.rs) | Private per-user local IPC. | [Machines](../.ai/machines/README.md) |
+| [`platform/store`](../platform/store/src/lib.rs) | The Devagotchi store (`devagotchi-store`): the Postgres engine the hub and AgenticFF share (ADR 0001). | [Engine](../.ai/engine/README.md) |
+
+### `engine/`
+
+| Crate | What it is | Category |
+|---|---|---|
+| [`engine/connectors`](../engine/connectors/src/lib.rs) | How each AI client connects to a Devagotchi hub, as data. | [Clients](../.ai/clients/README.md) |
+| [`engine/deploy`](../engine/deploy/src/lib.rs) | A server's deployment, run step by step from the runbook's data and shown live to the person it is for, whichever AI drives it. | [Deployment](../.ai/deployment/README.md) |
+| [`engine/documents`](../engine/documents/src/lib.rs) | Devagotchi's document formats: PDF, Excel and Word read, written and edited as bytes in and bytes out (`.ai/machines/patterns/documents.md`). | [Machines](../.ai/machines/README.md) |
+| [`engine/hub`](../engine/hub/src/lib.rs) | `devagotchi hub`: the bastion. | by folder: [Site](../.ai/site/README.md), [Deployment](../.ai/deployment/README.md), [Ops](../.ai/ops/README.md), [Identity](../.ai/identity/README.md), [Commercial](../.ai/commercial/README.md), [Engine](../.ai/engine/README.md), [Machines](../.ai/machines/README.md), [Clients](../.ai/clients/README.md), [Connections](../.ai/connections/README.md), [UI](../.ai/ui/README.md), [AgenticFF](../.ai/agenticff/README.md) |
+| [`engine/kernel`](../engine/kernel/src/lib.rs) | The Devagotchi kernel: the one home for Devagotchi's own AI-specific code. | [Engine](../.ai/engine/README.md) |
+| [`engine/machine-engine`](../engine/machine-engine/src/lib.rs) | The Devagotchi machine engine: admission and operation lifecycle (`broker`), native process supervision (`execution`), the durable SQLite journal, the running per-user service (`service`: `devagotchi start`, `devagotchi broker run`). | [Machines](../.ai/machines/README.md) |
+| [`engine/providers`](../engine/providers/src/lib.rs) | The services a Devagotchi deployment runs on, as data: one catalog per kind (DNS, email, text messages, sign-in, payments, telemetry), one JSON file per provider under `catalog/<kind>/<id>.json`, one schema generated from the types here (`schemas/provider.v1.schema.json`). | [Ops](../.ai/ops/README.md) |
+
+### `interfaces/`
+
+| Crate | What it is | Category |
+|---|---|---|
+| [`interfaces/mcp`](../interfaces/mcp/src/lib.rs) | Thin MCP stdio adapter. | [Clients](../.ai/clients/README.md) |
+
+### `runtime/`
+
+| Crate | What it is | Category |
+|---|---|---|
+| [`runtime/devagotchi`](../runtime/devagotchi/src/main.rs) | `devagotchi`: the one binary. | [Deployment](../.ai/deployment/README.md) |
+| [`runtime/link`](../runtime/link/src/lib.rs) | `devagotchi link`: lets a Devagotchi hub reach the broker on this machine without opening any port here. | [Machines](../.ai/machines/README.md) |
+| [`runtime/root-helper`](../runtime/root-helper/src/lib.rs) | The root helper (root steps, C6; plan `.ai/machines/archive/root-steps.md`). | [Machines](../.ai/machines/README.md) |
+
+### `agenticff/`
+
+| Crate | What it is | Category |
+|---|---|---|
+| [`agenticff`](../agenticff/src/lib.rs) | AgenticFF, the Agentic Factory Flow (`devagotchi-agenticff`, formerly AgentHub): the agents' board. | [AgenticFF](../.ai/agenticff/README.md) |
+
+### `apps/`
+
+| Crate | What it is | Category |
+|---|---|---|
+| [`apps/desktop/src-tauri`](../apps/desktop/src-tauri/src/lib.rs) | A small native inspector. | [Machines](../.ai/machines/README.md) |
+
+### `devtool/`
+
+| Crate | What it is | Category |
+|---|---|---|
+| [`devtool/api-codegen`](../devtool/api-codegen/src/lib.rs) | The UI's typed API client, generated from the hub's Rust: for each domain in `devagotchi_hub::api::domains()`, one file `ui/src/api/generated/<domain>.ts` with the domain's wire types (from its model, through specta) and one typed constant per endpoint (from its `http::ENDPOINTS`), carrying how an AI may call it and, for an endpoint that is also an MCP tool, who fills each field of its input (`ai.rs`). | [Engine](../.ai/engine/README.md) |
+| [`devtool/bebop`](../devtool/bebop/src/lib.rs) | bebop, the rules devtool (`.ai/product/archive/program.md`, §6), phase B0. | [Engine](../.ai/engine/README.md) |
+
 <!-- bebop:generated end -->

@@ -14,7 +14,8 @@
 //! - [`checks`]: a rule against the tree and its baseline, its examples, and baseline upkeep;
 //! - [`reports`]: one finding, two forms (XML and text);
 //! - [`taxonomy`]: where every document lives, read from the repository's `taxonomy.toml`;
-//! - [`map`]: every domain of the hub, read from the tree, as `docs/map.md`, and the cards;
+//! - [`map`]: every domain of the hub, read from the tree, as `docs/map.md`, the cards, the
+//!   skills and the crate map;
 //! - [`scaffold`]: a new domain of the hub, written from the template and registered;
 //! - [`cli`]: the `bebop` command line.
 

@@ -3,8 +3,9 @@
 # Written down in ADR 0034 (process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md,
 # accepted 2026-12-23), which gives the reasons and the practices it follows. bebop reads this file:
 # `docs.taxonomy` holds the folder to it, `docs.front-matter` and `docs.decision-records` read
-# the kinds and categories from it, and `bebop map` writes every folder's card from it. bebop's
-# code names no category, kind or product: they are this file's.
+# the kinds and categories from it, and `bebop map` writes every folder's card and every skill
+# of `[skills]` from it. bebop's code names no category, kind, skill or product: they are this
+# file's.
 #
 # Shape: `.ai/<category>/<kind>/<document>`. A category is a major boundary of the product and
 # of its code (its `code` lists the folders it governs, so a domain's code and its documents
@@ -222,7 +223,7 @@ code = [
   "plugins",
   ".claude-plugin",
   ".codex",
-  ".agents",
+  ".agents/plugins",
   "ui/src/routes/(app)/notify",
 ]
 
@@ -277,5 +278,39 @@ code = [
 [[categories]]
 name = "process"
 title = "Process"
-holds = "How the work is done: the lifecycle, delivery, capture, the agents' adapters, where documents live and the work order's rules"
-code = ["AGENTS.md", "CLAUDE.md", ".claude"]
+holds = "How the work is done: the lifecycle, delivery, capture, the agents' adapters and skills, where documents live and the work order's rules"
+code = ["AGENTS.md", "CLAUDE.md", ".claude", ".agents/skills"]
+
+# The Agent Skills `bebop map` writes (POA&M 265 and 266; the format is
+# https://agentskills.io/specification, and the clients' pages are
+# https://code.claude.com/docs/en/skills and https://learn.chatgpt.com/docs/build-skills, each
+# read 2026-12-24), each into every folder of `folders`,
+# byte-identical: Claude Code reads `.claude/skills/`, Codex `.agents/skills/`. One skill per
+# category, named `per_category` and the category's name, because Codex (0.176 and later)
+# chooses a skill by its name alone; and one per `[[skills.documents]]`, whose body is that
+# document. A name holds at most 64 lowercase letters, digits and single hyphens, a description
+# 1 to 1024 characters; Claude Code chooses a skill by its description. Never edit a skill:
+# edit its source and run `bebop map`.
+[skills]
+folders = [".claude/skills", ".agents/skills"]
+per_category = "work-on-"
+# What a category's skill lists after its decisions, kind by kind.
+lists = ["patterns", "plans"]
+# What a category's skill says to read first, in order: ADR 0025 point 8, in a few lines. Each
+# link is a path from the repository root, which bebop makes from the skill's folder.
+reading = [
+  "[AGENTS.md](AGENTS.md), which your client loads, and [the stage](.ai/README.md).",
+  "Your row in the active sprint of [the work order](.ai/poam.md): work only its items.",
+  "The card above, then each decision below that governs your change, whole: an accepted one binds.",
+  "The `AGENTS.md` of the folder you change, if it has one, then its front door (`mod.rs` or `lib.rs`: *Owns*, *Serves*, *Settings*, *Depends on*).",
+  "[The shared rules](.ai/engine/patterns/shared-rules.md), then the pattern for the kind of change (this category's are below), and the plan for your row.",
+  "After each edit, `cargo run -p devagotchi-bebop -- check --changed <path>`: each finding names its rule, why and the fix.",
+]
+
+[[skills.documents]]
+name = "write-a-decision-record"
+source = ".ai/process/patterns/decision-record.md"
+description = """
+Use when reading the decision records (ADRs) before changing code they govern, or when writing, \
+amending, superseding or accepting a decision record under .ai/*/decisions/: how a record is \
+read, numbered, named, given its front matter and its sections in order, and accepted."""

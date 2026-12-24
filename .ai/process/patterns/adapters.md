@@ -12,6 +12,19 @@ model choice. Canonical code is `engine/kernel/src/capture/mod.rs`; native confi
 | Older VS Code Local / PascalCase configuration | root `AGENTS.md` / Copilot instructions | **Not this camelCase adapter**; its snake_case payload is deliberately rejected rather than guessed | Use an explicit future versioned adapter or manual canonical append/import; no advertised automatic coverage |
 | Claude Desktop / arbitrary hosted chat / other clients | Host-dependent | No lifecycle stub claimed | MCP tool availability does not grant filesystem chat/history access; explicit authorized export/import only |
 
+## Skills
+
+Claude Code loads the skills in `.claude/skills/<name>/SKILL.md` and chooses one by its
+description; Codex loads `.agents/skills/<name>/SKILL.md` and (0.176 and later) chooses one by
+its name alone. Both read the Agent Skills format (`name` and `description` in the front matter).
+`bebop map` writes every skill into both folders, byte-identical, from
+[the taxonomy](../../taxonomy.toml)'s `[skills]`: `work-on-<category>` for each category (its
+card, decisions, patterns and live plans) and `write-a-decision-record` from
+[the decision-record pattern](decision-record.md). Edit the source and run `bebop map`, never a
+skill; `docs.cards-current` fails on a stale, missing or hand-written one (POA&M 265, 266).
+
+## Hooks
+
 `ai hook` validates the requested native event and required session key, checks a supplied
 cwd stays within this checkout, then produces `{}`. Unknown formats/events fail explicitly.
 Capture is independent of board init. Stop/session end never complete tickets, release
@@ -67,6 +80,9 @@ Build/test commands do not change the operator's capture consent.
   native payloads, unstable transcript representation and shutdown time limits.
 - [Claude hooks](https://code.claude.com/docs/en/hooks): settings/import discovery, session
   event distinctions, working-directory behavior and shutdown budgets.
+- [Agent Skills](https://agentskills.io/specification), [Claude Code skills](https://code.claude.com/docs/en/skills)
+  and [Codex skills](https://learn.chatgpt.com/docs/build-skills), read 2026-12-24: the format,
+  each client's folder and how each chooses a skill.
 - [OpenTelemetry GenAI](https://github.com/open-telemetry/semantic-conventions-genai):
   development-stage observability vocabulary, not this durable event contract.
 - [SWE-agent trajectories](https://swe-agent.com/latest/usage/trajectories/): observable

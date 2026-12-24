@@ -35,8 +35,13 @@ repository as the nearest folder up from the working directory with `.ai/rules/`
   every folder under `.ai/` (`README.md`: a category's holds, code, decisions, plans, research,
   patterns and archive; a sub-folder's every file, a decision with the sentence it decides),
   with the categories and every decision by number in `.ai/README.md`, all from
-  `.ai/taxonomy.toml` and the documents' front matter; a folder without a card gets one. It rewrites only between a block's first line and
-  `<!-- bebop:generated end -->`. `--check` writes nothing and fails when a page is stale.
+  `.ai/taxonomy.toml` and the documents' front matter; a folder without a card gets one. Beside
+  them, every Agent Skill the taxonomy's `[skills]` names, the same bytes in `.claude/skills/`
+  and `.agents/skills/` (one per category, `work-on-<category>`, and one per document it names,
+  as `write-a-decision-record` is the decision-record pattern), and the crate map in
+  `docs/architecture.md`, a table per layer from the workspace's `Cargo.toml` and each crate's
+  front door. It rewrites only between a block's first line and `<!-- bebop:generated end -->`,
+  and a skill whole. `--check` writes nothing and fails when a page is stale.
 
 Exit codes: 0 clean, 1 a violation or a failing example, 2 a malformed rule or baseline, or a
 usage error. A rule whose severity is `warning` is reported and never fails: a tree with only
@@ -107,9 +112,9 @@ The engines, all native and structural in B0 (`members_in_build_context`, `forbi
 | `layer_folders` | `allowed` | a top-level folder not in the list |
 | `domain_role_files` | `roots`, `allowed_files`, `allowed_dirs` | a domain file that is not a role file, a sub-domain without `mod.rs` |
 | `front_matter` | `kinds`, `[[roots]]` (`folder`, `statuses`) | a document without front matter, or whose `status`, `area` (its folder), `kind`, `updated` or `superseded-by` is wrong |
-| `decision_records` | `folder`, `statuses`, `areas`, `domains`, `domain_prefix`, `area_folders` | a decision not named `NNNN-<kebab>.md`, a number used twice, a bad `status` or `areas`; an area folder that is not an area |
+| `decision_records` | `taxonomy`, `[check.sections]` (`from`, `title`, `order`, `optional`, `amendment`) | a decision not named `NNNN-<kebab>.md`, a number used twice, a bad `status`, `categories` or `decides`; from `sections.from` on, a title line or `##` sections not as `sections` lists them, in order |
 | `links_resolve` | | a relative Markdown link, outside code, that leads to nothing in the tree |
-| `area_cards_current` | | an area without its card, or a card or `.ai/README.md` whose generated block is not what `bebop map` writes |
+| `cards_current` | `taxonomy`, `[check.crates]` (`page`, `manifest`) | a folder without its card, a card, `.ai/README.md` or the crate map whose generated block is not what `bebop map` writes, a skill missing or stale, or a file in a skills folder that no skill is |
 | `no_links_into` | `folder` | a link into `folder`, outside the generated blocks |
 
 The walk honours `.gitignore`, never walks `.git`, and leaves the rules' own example trees out

@@ -50,8 +50,9 @@ with the rule, why, what good looks like and the fix; --changed keeps the violat
 given paths. rule test runs each rule's examples/bad and examples/good trees. baseline tighten
 lowers numbers and drops resolved entries, and never adds one. baseline seed writes a rule's
 first baseline from today's tree and refuses when it already has one. map writes docs/map.md,
-every domain of the hub read from the tree, and the generated blocks of every folder's card and
-.ai/README.md; --check writes nothing and fails when one is stale.
+every domain of the hub read from the tree, the generated blocks of every folder's card and
+.ai/README.md, the skills of .ai/taxonomy.toml and the crate map; --check writes nothing and
+fails when one is stale.
 new domain writes engine/hub/src/<name>/ from .ai/engine/contracts/domain-template, registers it (its
 mod line, its table prefix in layout rule 8 and its test) and rewrites the map. new endpoint
 writes an endpoint where .ai/engine/patterns/api.md puts each part (a GET, or a POST with --post),
@@ -213,7 +214,10 @@ fn command(args: &[String], cwd: &Path, out: &mut dyn Write) -> Result<i32, Brok
             if flags.is_empty() {
                 let wrote = write_pages(&root)?;
                 let said = if wrote.is_empty() {
-                    format!("bebop map: {} and the cards are current\n", map::PAGE)
+                    format!(
+                        "bebop map: {}, the cards and the skills are current\n",
+                        map::PAGE
+                    )
                 } else {
                     format!("bebop map: wrote {}\n", wrote.join(", "))
                 };
@@ -224,7 +228,10 @@ fn command(args: &[String], cwd: &Path, out: &mut dyn Write) -> Result<i32, Brok
             if stale.is_empty() {
                 write(
                     out,
-                    &format!("bebop map: {} and the cards are current\n", map::PAGE),
+                    &format!(
+                        "bebop map: {}, the cards and the skills are current\n",
+                        map::PAGE
+                    ),
                 )?;
                 Ok(CLEAN)
             } else {

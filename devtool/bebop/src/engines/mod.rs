@@ -132,9 +132,13 @@ pub fn run(check: &Check, tree: &Tree, scope: &Scope) -> Result<Outcome, String>
         Check::ListedIn { listings } => listed_in::run(tree, scope, listings)?,
         Check::TablePrefix { prefixes, .. } => table_prefix::run(tree, scope, prefixes)?,
         Check::FrontMatter { taxonomy } => front_matter::run(tree, scope, taxonomy)?,
-        Check::DecisionRecords { taxonomy } => decision_records::run(tree, scope, taxonomy)?,
+        Check::DecisionRecords { taxonomy, sections } => {
+            decision_records::run(tree, scope, taxonomy, sections.as_ref())?
+        }
         Check::LinksResolve => links::resolve(tree, scope)?,
-        Check::CardsCurrent { taxonomy } => cards_current::run(tree, scope, taxonomy)?,
+        Check::CardsCurrent { taxonomy, crates } => {
+            cards_current::run(tree, scope, taxonomy, crates.as_ref())?
+        }
         Check::NoLinksInto { folder } => links::into(tree, scope, folder)?,
         Check::Taxonomy { file } => taxonomy::run(tree, scope, file)?,
         Check::MentionsResolve { prefixes } => links::mentions(tree, scope, prefixes)?,

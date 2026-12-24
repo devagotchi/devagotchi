@@ -31,21 +31,29 @@ fn the_workspace_keeps_every_enforced_rule() {
 
 /// Every page `bebop map` writes is what it makes of the tree now: the map (`docs/map.md`),
 /// which a change to a domain's files, front door, endpoints, tools or tables, or to a
-/// baseline, regenerates; and each folder card's generated block and the categories block of
+/// baseline, regenerates; each folder card's generated block and the categories block of
 /// `.ai/README.md`, which a document's front matter, a decision's categories or a new category
-/// regenerates (ADR 0025 point 9, ADR 0034).
+/// regenerates (ADR 0025 point 9, ADR 0034); every skill, in both skills folders (POA&M 265,
+/// 266); and the crate map of `docs/architecture.md` (POA&M 264).
 #[test]
 fn the_map_is_current() {
     let pages = devagotchi_bebop::map::pages(&workspace())
         .unwrap_or_else(|broken| panic!("bebop stopped:\n  {}", broken.0.join("\n  ")));
-    assert!(
-        pages
-            .iter()
-            .any(|page| page.path == devagotchi_bebop::map::PAGE)
-            && pages.iter().any(|page| page.path == ".ai/README.md")
-            && pages.iter().any(|page| page.path == ".ai/ui/README.md"),
-        "the map, the index and the cards are all generated"
-    );
+    for path in [
+        devagotchi_bebop::map::PAGE,
+        ".ai/README.md",
+        ".ai/ui/README.md",
+        ".claude/skills/write-a-decision-record/SKILL.md",
+        ".agents/skills/write-a-decision-record/SKILL.md",
+        ".claude/skills/work-on-deployment/SKILL.md",
+        ".agents/skills/work-on-deployment/SKILL.md",
+        "docs/architecture.md",
+    ] {
+        assert!(
+            pages.iter().any(|page| page.path == path),
+            "{path} is not generated"
+        );
+    }
     let stale: Vec<&str> = pages
         .iter()
         .filter(|page| {
@@ -61,6 +69,72 @@ fn the_map_is_current() {
         "{} stale: run `cargo run -p devagotchi-bebop -- map` and commit what it writes",
         stale.join(", ")
     );
+}
+
+/// Every skill `bebop map` writes keeps the Agent Skills specification
+/// (https://agentskills.io/specification): its front matter is `name` and `description` and
+/// nothing else, its name is its folder's and at most 64 lowercase letters, digits and single
+/// hyphens, its description 1 to 1024 characters; and its words are the same in every skills
+/// folder. A category of the taxonomy has its skill.
+#[test]
+fn every_skill_keeps_the_specification_and_every_category_has_one() {
+    use devagotchi_bebop::taxonomy::{Taxonomy, skills};
+    let workspace = workspace();
+    let pages = devagotchi_bebop::map::pages(&workspace)
+        .unwrap_or_else(|broken| panic!("bebop stopped:\n  {}", broken.0.join("\n  ")));
+    let taxonomy = Taxonomy::read(&workspace.tree, ".ai/taxonomy.toml").unwrap();
+    let declared = taxonomy.skills.as_ref().expect("the taxonomy names skills");
+    let skill_pages: Vec<_> = pages
+        .iter()
+        .filter(|page| page.path.ends_with("/SKILL.md"))
+        .collect();
+    assert_eq!(
+        skill_pages.len(),
+        (taxonomy.categories.len() + declared.documents.len()) * declared.folders.len()
+    );
+    for category in &taxonomy.categories {
+        let name = declared.of_category(&category.name);
+        for folder in &declared.folders {
+            let path = format!("{folder}/{name}/SKILL.md");
+            assert!(skill_pages.iter().any(|page| page.path == path), "{path}");
+        }
+    }
+    for page in &skill_pages {
+        let folder = page.path.trim_end_matches("/SKILL.md");
+        let named = folder.rsplit('/').next().unwrap();
+        let front = page
+            .text
+            .strip_prefix("---\n")
+            .and_then(|rest| rest.split_once("\n---\n"))
+            .map(|(front, _)| front)
+            .unwrap_or_else(|| panic!("{}: no front matter", page.path));
+        let lines: Vec<&str> = front.lines().collect();
+        assert_eq!(lines.len(), 2, "{}: only name and description", page.path);
+        let name = lines[0].strip_prefix("name: ").expect("name first");
+        assert_eq!(name, named, "{}: the name is its folder's", page.path);
+        assert_eq!(skills::name_problem(name), None, "{}", page.path);
+        let quoted = lines[1]
+            .strip_prefix("description: \"")
+            .and_then(|rest| rest.strip_suffix('"'))
+            .expect("description second, quoted");
+        let description = quoted.replace("\\\"", "\"").replace("\\\\", "\\");
+        assert_eq!(
+            skills::description_problem(&description),
+            None,
+            "{}",
+            page.path
+        );
+        let first = &declared.folders[0];
+        let twin = pages
+            .iter()
+            .find(|other| other.path == format!("{first}/{named}/SKILL.md"))
+            .unwrap();
+        assert_eq!(
+            page.text, twin.text,
+            "{}: the same in every folder",
+            page.path
+        );
+    }
 }
 
 /// The domain template fills: every placeholder is one `bebop new domain` replaces, and the

@@ -4,7 +4,7 @@
 
 Holds: How AI clients and people reach the hub: the MCP surfaces, the client catalog, the plugins and notifications.
 
-Governs: [`engine/hub/src/mcp`](../../engine/hub/src/mcp), [`engine/hub/src/client_catalog`](../../engine/hub/src/client_catalog), [`engine/hub/src/notify`](../../engine/hub/src/notify), [`engine/connectors`](../../engine/connectors), [`interfaces/mcp`](../../interfaces/mcp), [`plugins`](../../plugins), [`.claude-plugin`](../../.claude-plugin), [`.codex`](../../.codex), [`.agents`](../../.agents), `ui/src/routes/(app)/notify`.
+Governs: [`engine/hub/src/mcp`](../../engine/hub/src/mcp), [`engine/hub/src/client_catalog`](../../engine/hub/src/client_catalog), [`engine/hub/src/notify`](../../engine/hub/src/notify), [`engine/connectors`](../../engine/connectors), [`interfaces/mcp`](../../interfaces/mcp), [`plugins`](../../plugins), [`.claude-plugin`](../../.claude-plugin), [`.codex`](../../.codex), [`.agents/plugins`](../../.agents/plugins), `ui/src/routes/(app)/notify`.
 
 ## Decisions
 

@@ -4,11 +4,15 @@
 //! `NNNN-<kebab-case>.md`, its four-digit number used by no other record in any category, and
 //! its front matter holds `status` (one of its kind's), `categories: [<category>, …]` (the
 //! categories it governs, or the taxonomy's word for every one) and `decides` (the one sentence
-//! it decides, which the cards show). One finding per record.
+//! it decides, which the cards show). From the number `[check.sections]` names on, a record's
+//! title line is `# <title>`, its number filled in, and its `## ` sections are those the rule
+//! lists, in order, the optional ones only when they apply, then only amendments (POA&M 265);
+//! the records before it keep their shapes. One finding per record.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{Finding, is_kebab, markdown};
+use crate::rules::Sections;
 use crate::taxonomy::{Kind, Taxonomy};
 use crate::tree::{self, Scope, Tree};
 
@@ -25,7 +29,12 @@ fn well_named(name: &str) -> bool {
         .is_some_and(|(_, words)| number(name).is_some() && is_kebab(words))
 }
 
-pub fn run(tree: &Tree, scope: &Scope, file: &str) -> Result<Vec<Finding>, String> {
+pub fn run(
+    tree: &Tree,
+    scope: &Scope,
+    file: &str,
+    sections: Option<&Sections>,
+) -> Result<Vec<Finding>, String> {
     let taxonomy = Taxonomy::read(tree, file)?;
     let mut valid: BTreeSet<String> = taxonomy.categories.iter().map(|c| c.name.clone()).collect();
     valid.insert(taxonomy.every.clone());
@@ -73,6 +82,11 @@ pub fn run(tree: &Tree, scope: &Scope, file: &str) -> Result<Vec<Finding>, Strin
         }
         let text = markdown::lf(&tree.read(path)?);
         problems.extend(front_matter(&text, kind, &valid, &listed));
+        if let (Some(sections), Some(n)) = (sections, number(name))
+            && n.parse::<u32>().is_ok_and(|n| n >= sections.from)
+        {
+            problems.extend(shape(&text, n, sections));
+        }
         if !problems.is_empty() {
             found.push(
                 Finding::new(path)
@@ -138,6 +152,57 @@ fn front_matter(text: &str, kind: &Kind, valid: &BTreeSet<String>, listed: &str)
                 ));
             }
         }
+    }
+    problems
+}
+
+/// What a record numbered `number` lacks of its title line and its sections.
+fn shape(text: &str, number: &str, sections: &Sections) -> Vec<String> {
+    let mut problems = Vec::new();
+    let title = sections.title.replace("{number}", number);
+    match markdown::title(text) {
+        Some(found) if found.len() > title.len() && found.starts_with(&title) => {}
+        found => problems.push(format!(
+            "its title line is {}: write `# {title}<the decision, as a sentence>`",
+            found.map_or("missing".to_owned(), |t| format!("`# {t}`"))
+        )),
+    }
+    let order = sections
+        .order
+        .iter()
+        .map(|s| format!("`## {s}`"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let headings = markdown::headings(text, 2);
+    let mut last: Option<usize> = None;
+    let mut amended = false;
+    for heading in &headings {
+        if let Some(at) = sections.order.iter().position(|s| s == heading) {
+            if amended {
+                problems.push(format!(
+                    "`## {heading}` follows an amendment: an amendment comes after the sections"
+                ));
+            } else if last.is_some_and(|last| at <= last) {
+                problems.push(format!(
+                    "`## {heading}` is out of order or written twice: the sections go {order}"
+                ));
+            }
+            last = Some(last.map_or(at, |last| last.max(at)));
+        } else if heading.starts_with(sections.amendment.as_str()) {
+            amended = true;
+        } else {
+            problems.push(format!(
+                "`## {heading}` is not a section of a record: make it a `###` inside the \
+                 section it belongs to; the sections go {order}"
+            ));
+        }
+    }
+    for missing in sections
+        .order
+        .iter()
+        .filter(|s| !sections.optional.contains(s) && !headings.contains(&s.as_str()))
+    {
+        problems.push(format!("it has no `## {missing}`"));
     }
     problems
 }

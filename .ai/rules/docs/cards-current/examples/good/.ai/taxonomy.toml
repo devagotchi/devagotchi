@@ -47,3 +47,15 @@ name = "ui"
 title = "UI"
 holds = "The screens"
 code = ["ui"]
+
+# The skills: one per category, the same in each folder, and one made from a document.
+[skills]
+folders = [".claude/skills", ".agents/skills"]
+per_category = "work-on-"
+lists = ["plans"]
+reading = ["[The card](.ai/ui/README.md) of the category, then each decision below."]
+
+[[skills.documents]]
+name = "write-a-component"
+source = ".ai/ui/plans/components.md"
+description = "Use when writing a component of the screens: how one is planned."

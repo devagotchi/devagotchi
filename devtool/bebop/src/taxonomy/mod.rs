@@ -1,11 +1,12 @@
 //! The taxonomy of the documents' folder (ADR 0034): its categories, the
-//! standard sub-folders every category holds its documents in, and the code each category
-//! governs, read from the repository's own `taxonomy.toml`.
+//! standard sub-folders every category holds its documents in, the code each category
+//! governs and the Agent Skills made from them (`skills`), read from the repository's own
+//! `taxonomy.toml`.
 //!
 //! # Owns
 //!
 //! The shape of `taxonomy.toml` and its reading. Nothing in bebop's code names a category, a
-//! kind of document or the product: they are the file's, so another repository (or a
+//! kind of document, a skill or the product: they are the file's, so another repository (or a
 //! white-label copy of this one) brings its own.
 //!
 //! # Serves
@@ -23,6 +24,7 @@
 //!
 //! `crate::tree` (to read the file), `crate::engines::is_kebab` and `toml`.
 
+pub mod skills;
 #[cfg(test)]
 pub(crate) mod tests;
 
@@ -59,6 +61,9 @@ pub struct Taxonomy {
     /// categories that name folders inside it).
     #[serde(default)]
     pub units: Vec<String>,
+    /// The Agent Skills `bebop map` writes from the taxonomy; none when absent.
+    #[serde(default)]
+    pub skills: Option<skills::Skills>,
 }
 
 /// One standard sub-folder of a category.
@@ -176,6 +181,9 @@ impl Taxonomy {
                     kind.folder
                 ));
             }
+        }
+        if let Some(skills) = &self.skills {
+            problems.extend(skills.problems(&self.categories, &self.kinds));
         }
         problems
     }
