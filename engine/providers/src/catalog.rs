@@ -57,6 +57,10 @@ pub(super) const FILES: &[(&str, &str)] = &[
         "dns/route53.json",
         include_str!("../catalog/dns/route53.json"),
     ),
+    (
+        "dns/vercel.json",
+        include_str!("../catalog/dns/vercel.json"),
+    ),
     ("dns/vultr.json", include_str!("../catalog/dns/vultr.json")),
     (
         "email/amazon-ses.json",

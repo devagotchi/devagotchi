@@ -1,0 +1,95 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "vercel",
+  "kind": "dns",
+  "name": "Vercel",
+  "vendor": "vercel",
+  "summary": "Answers DNS for domains on your Vercel team that use Vercel's nameservers; the hub keeps their records with an access token scoped to that team.",
+  "recommended": false,
+  "website": "https://vercel.com",
+  "requirements": "The domain is on the Vercel team the token reaches (a team-scoped token, or a Full Account token with the team's ID) and is set up on Vercel DNS with Vercel's nameservers, ns1.vercel-dns.com and ns2.vercel-dns.com, at its registrar: Vercel applies the domain's DNS records, and lets them be managed, only then. Records Vercel makes itself for a domain on its nameservers cannot be removed, only overridden by new ones.",
+  "credentials": [
+    {
+      "id": "api_token",
+      "label": "Access token",
+      "secret": true,
+      "hint": "From Account Tokens, scoped to the team that holds the domain with All Projects (or Full Account); it begins with vcp_."
+    },
+    {
+      "id": "team_id",
+      "label": "Team ID",
+      "secret": false,
+      "optional": true,
+      "hint": "Only with a Full Account token and the domain on a team other than your default one: the team's Settings › General › Team ID (team_…). A team-scoped token needs none."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://vercel.com/account/tokens",
+    "steps": [
+      "Open Account Tokens, under the Settings of your personal account.",
+      "Enter a name for the token, open Scope and select the team that holds the domain, then All Projects (a team-scoped token).",
+      "Choose an expiration and select Create.",
+      "Copy the token: Vercel shows it only once."
+    ]
+  },
+  "links": {
+    "create": {
+      "url": "https://vercel.com/account/tokens",
+      "label": "Account Tokens: a token scoped to the domain's team, All Projects",
+      "docs": "https://vercel.com/docs/accounts/access-tokens",
+      "read": "2026-12-23"
+    },
+    "manage": {
+      "url": "https://vercel.com/account/tokens",
+      "label": "Account Tokens: see the token is still listed, or recreate it with an expiration to rotate it",
+      "docs": "https://vercel.com/docs/accounts/access-tokens",
+      "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://vercel.com/dashboard/domains",
+      "label": "Domains › the domain › DNS Records › Set up Vercel DNS, then set ns1 and ns2.vercel-dns.com at the registrar",
+      "docs": "https://vercel.com/docs/domains/managing-dns-records",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.vercel.com",
+    "auth": {
+      "type": "bearer",
+      "credential": "{api_token}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/v5/domains?limit=1"
+    }
+  },
+  "nameservers": [
+    "ns1.vercel-dns.com",
+    "ns2.vercel-dns.com"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://vercel.com/openapi.json",
+      "https://vercel.com/docs/rest-api",
+      "https://vercel.com/docs/rest-api/domains/get-information-for-a-single-domain",
+      "https://vercel.com/docs/rest-api/domains/list-all-the-domains",
+      "https://vercel.com/docs/rest-api/dns/list-existing-dns-records",
+      "https://vercel.com/docs/rest-api/dns/create-a-dns-record",
+      "https://vercel.com/docs/rest-api/dns/update-an-existing-dns-record",
+      "https://vercel.com/docs/rest-api/dns/delete-a-dns-record",
+      "https://vercel.com/docs/rest-api/errors",
+      "https://vercel.com/docs/limits",
+      "https://vercel.com/docs/accounts/access-tokens",
+      "https://vercel.com/docs/accounts",
+      "https://vercel.com/docs/domains",
+      "https://vercel.com/docs/domains/managing-dns-records",
+      "https://vercel.com/docs/domains/managing-nameservers",
+      "https://vercel.com/docs/domains/working-with-nameservers",
+      "https://vercel.com/docs/domains/working-with-domains/add-a-domain"
+    ],
+    "gaps": "The pages read state no price for Vercel DNS. Each endpoint's reference documents 401 'The request is not authorized.' and a 403 without words; the access tokens page says a wrong, expired or deleted token answers 403 with invalidToken true (missingToken true for no token), and the errors page gives Forbidden's body (forbidden, 'Not authorized'): the stand-in joins them. A domain another account or team holds answers 403 forbidden \"You don't have access to\" the domain, with domain set; the hub tries the next parent, and when none is the account's it gives that refusal with the next step (the team's scope or ID). Domain not found is not_found 'Domain name not found' on the errors page, and the reference names 404 without words. That a CNAME is not valid at the apex or beside other records at its name is from Managing DNS Records; the create and update references name 400 and 409 for a refused record without words, and the hub repeats what Vercel answers. The list answers 20 records by default and does not say how large limit may be: the hub asks 100 a page and gives pagination.next as until, as the access tokens page says for its own list. The list's 200 may also be a bare string (its first schema); the hub takes any answer without a records list as an error. Records Vercel makes itself for a domain on its nameservers cannot be removed (the update answers type record-sys for one), and the list does not say which they are: the hub reads them like any record, and a delete of one is refused in Vercel's words. The create reference gives an empty name for the apex, the errors page @: the hub sends the empty name and reads either. The create reference's TXT variant requires name but lists no name field; the hub sends it as for every type. TXT is sent and read as plain text (the reference's example is unquoted). A domain's serviceType zeit.world (DNS handled by Vercel) is said to be active, external pending, na not available; whether serviceType follows the nameservers set at the registrar is not said. The check lists one domain: it proves the token, not that it reaches the domain's team; with a team ID the adapter sends teamId on every call, the check does not. A project-scoped token is denied team-level resources, and the docs do not say whether a domain's records are one: the steps make a team-scoped token. TTL is Vercel's default, 60. Rate limits are per owner: 50 record creations and 50 record updates a minute, and 50 record lists per domain a minute; no limit is listed for a record's delete. A call over one answers 429 with Retry-After in seconds and X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset, its body rate_limited."
+  }
+}

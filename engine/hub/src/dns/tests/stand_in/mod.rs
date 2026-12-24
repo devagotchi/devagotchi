@@ -22,6 +22,7 @@ pub(crate) mod namecom;
 pub(crate) mod ovhcloud;
 pub(crate) mod porkbun;
 pub(crate) mod route53;
+pub(crate) mod vercel;
 pub(crate) mod vultr;
 
 use std::collections::BTreeMap;
@@ -401,6 +402,7 @@ pub(crate) const VENDORS: &[&Kit] = &[
     &ovhcloud::KIT,
     &porkbun::KIT,
     &route53::KIT,
+    &vercel::KIT,
     &vultr::KIT,
 ];
 

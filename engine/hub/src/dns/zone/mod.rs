@@ -52,6 +52,7 @@ pub mod ovhcloud;
 pub mod porkbun;
 pub mod proof;
 pub mod route53;
+pub mod vercel;
 pub mod vultr;
 
 use std::collections::BTreeMap;
@@ -184,6 +185,11 @@ const ADAPTERS: &[Entry] = &[
         id: route53::ID,
         open: route53::open,
         proof: include_str!("route53/proof.json"),
+    },
+    Entry {
+        id: vercel::ID,
+        open: vercel::open,
+        proof: include_str!("vercel/proof.json"),
     },
     Entry {
         id: vultr::ID,
