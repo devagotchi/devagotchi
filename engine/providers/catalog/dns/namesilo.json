@@ -1,0 +1,85 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "namesilo",
+  "kind": "dns",
+  "name": "NameSilo",
+  "vendor": "namesilo",
+  "summary": "Answers DNS for domains registered in your NameSilo account on its own nameservers; the hub keeps their records through NameSilo's Domain API with an API key.",
+  "recommended": false,
+  "website": "https://www.namesilo.com",
+  "pricing": null,
+  "requirements": "The domain is registered in the NameSilo account and uses NameSilo's nameservers (NS1, NS2 and NS3.DNSOWL.COM): NameSilo's DNS works only on them. The key is made in the account's API Manager by the main account (NameSilo's API is not available to sub-accounts). When the API Manager lists IP addresses (at most 5), only calls from them are taken: leave the fields blank or add the hub's public address. NameSilo holds at most 100 records a domain.",
+  "credentials": [
+    {
+      "id": "api_key",
+      "label": "API key",
+      "secret": true,
+      "hint": "Generated in NameSilo's API Manager and shown only once; it reaches every domain in the account."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://www.namesilo.com",
+    "steps": [
+      "Sign in to NameSilo with the main account (not a sub-account) and open the API Manager.",
+      "Leave the IP address fields blank, or enter the hub's public address (at most 5 addresses).",
+      "Choose to generate a new API key and submit the form.",
+      "Copy the key: NameSilo shows it only once, and a forgotten key can only be replaced by a new one."
+    ]
+  },
+  "links": {
+    "create": {
+      "url": "https://www.namesilo.com",
+      "label": "Sign in › API Manager › generate a new API key (shown once), IP fields blank or the hub's address",
+      "docs": "https://www.namesilo.com/support/v2/articles/account-options/api-manager",
+      "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://www.namesilo.com/account_domains.php",
+      "label": "Domain Manager › tick the domain › Change Nameservers › NS1, NS2, NS3.DNSOWL.COM",
+      "docs": "https://www.namesilo.com/support/v2/articles/domain-manager/nameserver-manager",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://www.namesilo.com",
+    "auth": {
+      "type": "query",
+      "params": [
+        {
+          "name": "key",
+          "value": "{api_key}"
+        }
+      ]
+    },
+    "check": {
+      "method": "GET",
+      "path": "/api/getAccountBalance?version=1&type=xml",
+      "expect": "<code>300</code>"
+    }
+  },
+  "nameservers": [
+    "ns1.dnsowl.com",
+    "ns2.dnsowl.com",
+    "ns3.dnsowl.com"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.namesilo.com/api-reference",
+      "https://www.namesilo.com/api-reference/pages?uid=dns/dns-list-records",
+      "https://www.namesilo.com/api-reference/pages?uid=dns/dns-add-record",
+      "https://www.namesilo.com/api-reference/pages?uid=dns/dns-update-record",
+      "https://www.namesilo.com/api-reference/pages?uid=dns/dns-delete-record",
+      "https://www.namesilo.com/api-reference/pages?uid=domains/get-domain-info",
+      "https://www.namesilo.com/api-reference/pages?uid=account/get-account-balance",
+      "https://www.namesilo.com/support/v2/articles/account-options/api-manager",
+      "https://www.namesilo.com/support/v2/articles/domain-manager/dns-manager",
+      "https://www.namesilo.com/support/v2/articles/domain-manager/dns-troubleshooting",
+      "https://www.namesilo.com/support/v2/articles/domain-manager/nameserver-manager",
+      "https://www.namesilo.com/blog/en/api/namesilo-api-rate-limiting-avoiding-429-errors"
+    ],
+    "gaps": "NameSilo's API reference renders with script: its operation pages were read from the data it loads (api-reference/pages?uid=…), its Request Formatting, Standard Response Format and Response Codes from the script it loads. Every operation is a GET with the key in the query (NameSilo: all operations must be invoked via GET), so a change is a GET too. The hub asks for XML: the reference's JSON example of dnsListRecords is not valid JSON (no commas between the records) and does not say whether one record comes as a list; its XML is well-formed and repeats resource_record. The HTTP status of an error is not documented: the hub reads the reply's code whatever the status, 300 is success; 109, 110, 111, 112, 113 and 120 are refusals of the key; 200 ('Domain is not active, or does not belong to this user'), 114 and 267 on a name mean it is not a domain of the account, and its parent is tried. The reference gives words only for 300; a refusal is said with its code and the reply's detail as it comes. What rrhost is for the domain itself is not stated ('there is no need to include the .DOMAIN'): the hub sends an empty one. An update names the record, its host and value (not its type) and gives it a new record_id; the hub reads the records again before each change. Whether a CNAME may share a name with another record is not stated; 280 'DNS modification error' is the one DNS write code, and NameSilo's refusal is said in its words. TXT text is sent as it is ('The Text'): no quoting rule is given. The hub sets NameSilo's default TTL, 7207; NameSilo raises a TTL of 7207 or 3603 to 2 days once the record is two weeks unchanged. Limits: NameSilo recommends at most 1 request a second and 5 connections per IP, as guidelines and not a guarantee, and does not say how a call over them is answered; its code 400 ('Existing API request is still processing - request will need to be re-submitted') and an HTTP 429 are tried again after a short backoff. The API Manager's address is not given, so the steps start at namesilo.com. The key reaches every domain in the account; nothing limits it to one. The zone is said to be active when every nameserver getDomainInfo answers is under dnsowl.com (NameSilo's DNS troubleshooting page names NS1, NS2 and NS3.DNSOWL.COM), pending otherwise. NameSilo's sandbox is given on request and was not used. NameSilo's DNS pricing was not read."
+  }
+}

@@ -70,6 +70,10 @@ pub(crate) const REGISTRAR_FILES: &[(&str, &str)] = &[
         "dnsimple.json",
         include_str!("../../registrars/dnsimple.json"),
     ),
+    (
+        "dynadot.json",
+        include_str!("../../registrars/dynadot.json"),
+    ),
     ("gandi.json", include_str!("../../registrars/gandi.json")),
     (
         "godaddy.json",
@@ -87,6 +91,10 @@ pub(crate) const REGISTRAR_FILES: &[(&str, &str)] = &[
     (
         "namecom.json",
         include_str!("../../registrars/namecom.json"),
+    ),
+    (
+        "namesilo.json",
+        include_str!("../../registrars/namesilo.json"),
     ),
     (
         "ovhcloud.json",

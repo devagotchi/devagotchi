@@ -1,0 +1,30 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "namesilo",
+  "name": "NameSilo",
+  "vendor": "namesilo",
+  "website": "https://www.namesilo.com",
+  "iana_ids": [
+    1479
+  ],
+  "dns": "namesilo",
+  "nameservers": [],
+  "links": {
+    "nameservers": {
+      "url": "https://www.namesilo.com/account_domains.php",
+      "label": "Domain Manager › tick the domain › Change Nameservers › replace the entries in NameServer Entry › submit",
+      "docs": "https://www.namesilo.com/support/v2/articles/domain-manager/nameserver-manager",
+      "read": "2026-12-23"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://www.namesilo.com/support/v2/articles/domain-manager/nameserver-manager",
+      "https://www.namesilo.com/support/v2/articles/domain-manager/dns-troubleshooting"
+    ],
+    "gaps": "NameSilo's page links the Domain Manager (account_domains.php) and names the Change Nameservers icon under 'ACTIONS for Selected Domains'; the button that saves the entries is not named, so the label ends at submitting them. The existing entries are removed before the new ones are entered; 2 are required and up to 13 are allowed, as host names, not addresses. NameSilo applies a change at once, but caches make it take anywhere from 1 to 48 hours. NameSilo's own DNS records work only while the domain is on NS1, NS2 and NS3.DNSOWL.COM. NameSilo, LLC (1479), with RDAP at rdap.namesilo.com, is the one entry under NameSilo's name in IANA's list."
+  }
+}

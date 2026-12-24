@@ -46,6 +46,10 @@ pub(super) const FILES: &[(&str, &str)] = &[
         include_str!("../catalog/dns/namecom.json"),
     ),
     (
+        "dns/namesilo.json",
+        include_str!("../catalog/dns/namesilo.json"),
+    ),
+    (
         "dns/ovhcloud.json",
         include_str!("../catalog/dns/ovhcloud.json"),
     ),

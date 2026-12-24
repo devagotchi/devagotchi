@@ -19,6 +19,7 @@ pub(crate) mod ionos;
 pub(crate) mod linode;
 pub(crate) mod namecheap;
 pub(crate) mod namecom;
+pub(crate) mod namesilo;
 pub(crate) mod ovhcloud;
 pub(crate) mod porkbun;
 pub(crate) mod route53;
@@ -399,6 +400,7 @@ pub(crate) const VENDORS: &[&Kit] = &[
     &linode::KIT,
     &namecheap::KIT,
     &namecom::KIT,
+    &namesilo::KIT,
     &ovhcloud::KIT,
     &porkbun::KIT,
     &route53::KIT,

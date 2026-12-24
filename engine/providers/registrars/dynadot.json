@@ -1,0 +1,60 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "dynadot",
+  "name": "Dynadot",
+  "vendor": "dynadot",
+  "website": "https://www.dynadot.com",
+  "iana_ids": [
+    472,
+    1559,
+    1637,
+    1638,
+    1651,
+    1652,
+    1653,
+    1718,
+    1719,
+    1720,
+    1864,
+    1865,
+    1866,
+    1867,
+    2282,
+    2283,
+    2284,
+    2285,
+    2286,
+    4031,
+    4032,
+    4033,
+    4034,
+    4035
+  ],
+  "dns": null,
+  "nameservers": [
+    "ns1.dyna-ns.net",
+    "ns2.dyna-ns.net"
+  ],
+  "links": {
+    "nameservers": {
+      "url": "https://www.dynadot.com/account/sign-in",
+      "label": "My Domains › Manage Domains › tick the domain › Action › DNS Settings › Name Servers › Save Name Server",
+      "docs": "https://www.dynadot.com/help/question/set-name-servers",
+      "read": "2026-12-23"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://www.dynadot.com/help/question/set-name-servers",
+      "https://www.dynadot.com/help/question/set-up-DNS",
+      "https://www.dynadot.com/help/question/what-is-Dynadot-DNS",
+      "https://www.dynadot.com/forums/domain-name-discussion/names-server-11029",
+      "https://www.dynadot.com/domain/api-document",
+      "https://www.dynadot.com/domain/api-commands"
+    ],
+    "gaps": "dns is null: the hub has no adapter for Dynadot DNS yet. Dynadot's RESTful API (api.dynadot.com/restful/v2, documented as current and in beta) reads and sets a domain's records with GET and POST /domains/{domain_name}/records, which need an X-Signature header beside the bearer key: an HMAC-SHA256, keyed by the API secret, of the key, the path and query, the request id and the body, which the hub's vendor call does not make. Its legacy API (api3.json, the key in the query) is scheduled for retirement and its get_dns answers only the domain's name server type, no records. So a domain on Dynadot DNS is named Dynadot's from its nameservers, and the operator is told to point them at a DNS host the hub has an adapter for. The nameservers come from a Dynadot Support Team reply on Dynadot's forum (2023-03-16: a domain on Dynadot DNS, forwarding or the website builder uses ns1.dyna-ns.net and ns2.dyna-ns.net); Dynadot's help pages say only that a domain on Dynadot DNS is automatically on its name servers. The help page gives the steps from sign-in but no address of Manage Domains, so the link opens the sign-in page; it gives no number of name servers and no time a change takes ('might take some time'). Dynadot asks that email settings be turned off before DNS records are reset. IANA lists Dynadot Inc (472) and 23 numbered Dynadot LLCs (Dynadot0 to Dynadot17, Dynadot1700, Dynadot3184, Dynadot3804, Dynadot5706, Dynadot9266), all with RDAP at rdap.dynadot.com; all are here."
+  }
+}

@@ -48,6 +48,7 @@ pub mod linode;
 pub mod model;
 pub mod namecheap;
 pub mod namecom;
+pub mod namesilo;
 pub mod ovhcloud;
 pub mod porkbun;
 pub mod proof;
@@ -170,6 +171,11 @@ const ADAPTERS: &[Entry] = &[
         id: namecom::ID,
         open: namecom::open,
         proof: include_str!("namecom/proof.json"),
+    },
+    Entry {
+        id: namesilo::ID,
+        open: namesilo::open,
+        proof: include_str!("namesilo/proof.json"),
     },
     Entry {
         id: ovhcloud::ID,
