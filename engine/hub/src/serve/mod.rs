@@ -1,6 +1,7 @@
 //! `devagotchi hub serve`: the running hub. [`run`] reads the config, opens the store and
-//! every domain the config turns on, prints the ready line and listens; [`http::router`]
-//! composes the domains' routes into one router, with `/mcp` behind the bearer check.
+//! every domain the config turns on, prints the ready line and listens until it is asked to
+//! stop, then drains ([`service`]); [`http::router`] composes the domains' routes into one
+//! router, with `/mcp` behind the bearer check.
 
 use std::{env, net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
 
@@ -10,7 +11,9 @@ use rmcp::transport::streamable_http_server::{
     StreamableHttpServerConfig, StreamableHttpService, session::local::LocalSessionManager,
 };
 
+pub(crate) mod cli;
 pub(crate) mod http;
+pub(crate) mod service;
 
 use crate::{
     AppState, agenticff, config, connections, extensions,
@@ -27,6 +30,8 @@ pub(crate) async fn run(
     config_path: PathBuf,
     extensions: extensions::Extensions,
 ) -> BridgeResult<()> {
+    // From the start, so a request to stop while it starts is kept until it serves.
+    let stop = service::Stop::listen()?;
     let mut config = config::read(&config_path)?;
     config.extensions = extensions;
     let url = store::postgres_url(config.storage_url())?;
@@ -471,19 +476,13 @@ pub(crate) async fn run(
             },
         }
     );
-    axum::serve(
-        listener,
-        app.into_make_service_with_connect_info::<SocketAddr>(),
-    )
-    .with_graceful_shutdown(async {
-        let _ = tokio::signal::ctrl_c().await;
-    })
-    .await
-    .map_err(|error| BridgeError::new("serve", error.to_string()))?;
+    // Until a stop is asked for, then the bounded drain, `/readyz` saying so (`service`).
+    let life = service::Lifecycle::new(Some(observe_store));
+    let served = service::serve_until(listener, app, life, stop.requested(), service::DRAIN).await;
     tracing::info!(target: "hub", announce = true, "devagotchi hub stopped");
-    // What is waiting to be exported goes before the process ends.
+    // What is waiting to be exported goes before the process ends, a drain cut short too.
     let _ = tokio::task::spawn_blocking(move || observing.shutdown()).await;
-    Ok(())
+    served
 }
 
 #[cfg(test)]

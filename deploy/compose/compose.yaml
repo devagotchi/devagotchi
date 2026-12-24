@@ -109,6 +109,17 @@ services:
     # container, which a read-only one refuses.)
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+    # Healthy while /readyz answers: the hub takes requests and reaches its Postgres, and is
+    # not stopping. The hub asks it itself (the image has no curl): `devagotchi hub ready`.
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/devagotchi", "hub", "ready", "--config", "/etc/devagotchi/hub.json"]
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
+    # A stop drains within 5 s (engine/hub/src/serve/service.rs); this leaves it the time
+    # before Docker kills it.
+    stop_grace_period: 10s
     # One owner's hub (single, the default) or a hosted one (multi), who operates it, and
     # the sign-in providers' ids and secrets: from .env, which install.sh writes 0600 from
     # its flags and the secret store. Empty means unset. Nothing here names a provider.

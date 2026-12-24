@@ -603,7 +603,7 @@ into the image ("The hub's site", above).
 ## Checking it
 
 ```bash
-docker compose ps                                   # all three healthy or running
+docker compose ps                                   # all healthy or running (the hub's own healthcheck asks /readyz)
 curl -fsS https://<DEVAGOTCHI_DOMAIN>/healthz       # the hub answers
 docker compose logs hub | grep "ready"              # "devagotchi hub ready: … auth hub accounts"
 curl -fsS https://<DEVAGOTCHI_DOMAIN>/ | grep -o "Claim this hub\|Get started\|Sign in" | head -1

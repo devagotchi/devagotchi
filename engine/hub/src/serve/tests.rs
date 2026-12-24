@@ -1,4 +1,5 @@
-//! What `run` builds for each auth mode, short of listening, and the router it serves.
+//! What `run` builds for each auth mode, short of listening, the router it serves, and how it
+//! stops (`service`): the drain, `/readyz`, and a drain past its bound.
 
 use super::*;
 use axum::http::StatusCode;
@@ -238,4 +239,209 @@ async fn app_builds_in_every_auth_mode() {
             "{mode}: admin settings"
         );
     }
+}
+
+/// A router served as `run` serves the hub (`service::serve_until`): `/slow` says it began and
+/// holds its answer until released, `/events` is an event stream that never ends by itself,
+/// `/plain` answers at once.
+struct Draining {
+    base: String,
+    stop: Option<tokio::sync::oneshot::Sender<()>>,
+    entered: tokio::sync::mpsc::Receiver<()>,
+    release: Arc<tokio::sync::Notify>,
+    served: tokio::task::JoinHandle<BridgeResult<()>>,
+}
+
+impl Draining {
+    async fn start(store: Option<store::Store>, drain: Duration) -> Self {
+        use axum::response::sse::{Event, Sse};
+        let release = Arc::new(tokio::sync::Notify::new());
+        let (entered_tx, entered) = tokio::sync::mpsc::channel(4);
+        let held = release.clone();
+        let app = Router::new()
+            .route(
+                "/slow",
+                get(move || {
+                    let (held, entered_tx) = (held.clone(), entered_tx.clone());
+                    async move {
+                        let _ = entered_tx.send(()).await;
+                        held.notified().await;
+                        "done"
+                    }
+                }),
+            )
+            .route("/plain", get(|| async { "plain" }))
+            .route(
+                "/events",
+                get(|| async {
+                    Sse::new(futures_util::stream::pending::<
+                        Result<Event, std::convert::Infallible>,
+                    >())
+                }),
+            );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let (stop, stopped) = tokio::sync::oneshot::channel::<()>();
+        let life = service::Lifecycle::new(store);
+        let served = tokio::spawn(service::serve_until(
+            listener,
+            app,
+            life,
+            async move {
+                let _ = stopped.await;
+                "the test"
+            },
+            drain,
+        ));
+        Self {
+            base,
+            stop: Some(stop),
+            entered,
+            release,
+            served,
+        }
+    }
+
+    fn stop(&mut self) {
+        let _ = self.stop.take().unwrap().send(());
+    }
+
+    async fn status(&self, path: &str) -> StatusCode {
+        reqwest::get(format!("{}{path}", self.base))
+            .await
+            .unwrap()
+            .status()
+    }
+
+    /// `/readyz`'s answer once it is `status`, within a deadline.
+    async fn ready_turns(&self, status: StatusCode) {
+        let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+        while self.status(service::READY_PATH).await != status {
+            assert!(
+                tokio::time::Instant::now() < deadline,
+                "readyz never {status}"
+            );
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    }
+}
+
+/// On a request to stop, `/readyz` turns 503 at once, a new request is refused with 503 and
+/// its connection closed, the request already in flight is answered in full, and the hub
+/// stops within its drain.
+#[tokio::test]
+async fn a_stop_turns_readyz_503_refuses_new_requests_and_finishes_the_one_in_flight() {
+    let mut hub = Draining::start(None, service::DRAIN).await;
+    let ready = reqwest::get(format!("{}{}", hub.base, service::READY_PATH))
+        .await
+        .unwrap();
+    assert_eq!(ready.status(), StatusCode::OK);
+    assert_eq!(ready.text().await.unwrap(), r#"{"ok":true}"#);
+    let slow = tokio::spawn(reqwest::get(format!("{}/slow", hub.base)));
+    hub.entered.recv().await.expect("the slow request began");
+
+    let asked = tokio::time::Instant::now();
+    hub.stop();
+    hub.ready_turns(StatusCode::SERVICE_UNAVAILABLE).await;
+    let refused = reqwest::get(format!("{}/plain", hub.base)).await.unwrap();
+    assert_eq!(refused.status(), StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(refused.headers()["retry-after"], "1");
+    assert!(
+        !hub.served.is_finished(),
+        "it waits for the request in flight"
+    );
+
+    hub.release.notify_one();
+    let answered = slow.await.unwrap().unwrap();
+    assert_eq!(answered.status(), StatusCode::OK);
+    assert_eq!(answered.text().await.unwrap(), "done");
+    let served = tokio::time::timeout(service::DRAIN, hub.served)
+        .await
+        .expect("it stops within its drain");
+    assert!(served.unwrap().is_ok(), "a drain that finished is no error");
+    assert!(asked.elapsed() < service::DRAIN);
+}
+
+/// A request still open when the drain's time is up ends the serve with `drain_timeout`, so
+/// the process exits non-zero.
+#[tokio::test]
+async fn a_request_still_open_past_the_drain_ends_it_with_an_error() {
+    let drain = Duration::from_millis(300);
+    let mut hub = Draining::start(None, drain).await;
+    let _slow = tokio::spawn(reqwest::get(format!("{}/slow", hub.base)));
+    hub.entered.recv().await.expect("the slow request began");
+    hub.stop();
+    let served = tokio::time::timeout(Duration::from_secs(5), hub.served)
+        .await
+        .expect("it stops at the end of its drain")
+        .unwrap();
+    assert_eq!(served.unwrap_err().code, "drain_timeout");
+}
+
+/// An event stream stays open until a stop, and ends when the drain begins: it holds the
+/// drain back for none of its time.
+#[tokio::test]
+async fn an_event_stream_ends_when_the_drain_begins() {
+    let mut hub = Draining::start(None, service::DRAIN).await;
+    let events = reqwest::get(format!("{}/events", hub.base)).await.unwrap();
+    assert_eq!(events.status(), StatusCode::OK);
+    let body = tokio::spawn(events.bytes());
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert!(!body.is_finished(), "the stream is open before the stop");
+    hub.stop();
+    tokio::time::timeout(Duration::from_secs(2), body)
+        .await
+        .expect("the stream ended at the drain")
+        .unwrap()
+        .unwrap();
+    let served = tokio::time::timeout(service::DRAIN, hub.served)
+        .await
+        .expect("it stops within its drain");
+    assert!(served.unwrap().is_ok());
+}
+
+/// `/readyz` is 503 `{"ok":false}` while the store does not answer, and says nothing else.
+#[tokio::test]
+async fn readyz_is_503_while_the_store_does_not_answer() {
+    let closed = devagotchi_store::testing::closed_store().await;
+    let hub = Draining::start(Some(closed), service::DRAIN).await;
+    let ready = reqwest::get(format!("{}{}", hub.base, service::READY_PATH))
+        .await
+        .unwrap();
+    assert_eq!(ready.status(), StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(ready.headers()["cache-control"], "no-store");
+    assert_eq!(ready.text().await.unwrap(), r#"{"ok":false}"#);
+}
+
+/// With the store answering, `/readyz` is 200, and `devagotchi hub ready` says so from the
+/// hub's config; once the hub stops listening it says not ready.
+#[tokio::test]
+async fn hub_ready_asks_readyz_on_the_address_the_config_listens_on() {
+    let store = or_skip!(store::testing::postgres()).store;
+    let mut hub = Draining::start(Some(store), service::DRAIN).await;
+    assert_eq!(hub.status(service::READY_PATH).await, StatusCode::OK);
+    let dir = tempfile::tempdir().unwrap();
+    let config = dir.path().join("hub.json");
+    let listen = hub.base.trim_start_matches("http://").to_string();
+    std::fs::write(
+        &config,
+        serde_json::json!({
+            "listen": listen, "public_url": "http://127.0.0.1:9",
+            "auth": { "mode": "hub" }, "brokers": [], "grants": []
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let asked = config.clone();
+    tokio::task::spawn_blocking(move || cli::ready(&asked))
+        .await
+        .unwrap()
+        .unwrap();
+    hub.stop();
+    let _ = hub.served.await;
+    let refused = tokio::task::spawn_blocking(move || cli::ready(&config))
+        .await
+        .unwrap()
+        .unwrap_err();
+    assert_eq!(refused.code, "not_ready");
 }

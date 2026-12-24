@@ -1259,6 +1259,15 @@ Every routed call appends one row to `audit_entries` in the hub's Postgres: time
 how it authenticated, tool, broker, operation id, outcome, `prev_hash`, `hash`. A call that
 cannot be recorded is refused. `GET /healthz` reports each broker's reachability and walks
 the chain (`{"ok": true, "brokers": [...], "audit": {"entries": N, "ok": true, "head": "…"}}`).
+`GET /readyz` answers `{"ok": true}` while the hub takes requests and its store answers within
+a second, and 503 `{"ok": false}` otherwise, nothing more: what a load balancer or a container's
+healthcheck asks (`devagotchi hub ready --config ABS_JSON` asks it on the hub's own host).
+
+On SIGTERM or Ctrl-C (and on Windows Ctrl-Break, the console closing and the system shutting
+down) the hub drains: `/readyz` turns 503 at once, a new request is answered 503 with
+`Connection: close`, event streams end, and the requests in flight finish; then it stops
+listening, sends what its telemetry holds, and exits 0. A drain still open after 5 s ends the
+hub with `drain_timeout` and a non-zero exit (`serve/service.rs`).
 
 ## Check
 
