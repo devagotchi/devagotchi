@@ -137,8 +137,13 @@ impl Vendor {
                 ))
             })?;
         let status = response.status();
+        let headers = response.headers().clone();
         let text = response.text().await.unwrap_or_default();
-        let answer = Answer { status, text };
+        let answer = Answer {
+            status,
+            text,
+            headers,
+        };
         let json = answer.json();
         let token = json["access_token"]
             .as_str()
@@ -152,7 +157,7 @@ impl Vendor {
             }
             (true, None) => Ok(Err(Answer {
                 status: StatusCode::BAD_GATEWAY,
-                text: answer.text,
+                ..answer
             })),
             (false, _) => Ok(Err(answer)),
         }

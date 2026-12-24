@@ -15,6 +15,7 @@ use axum::{
 use devagotchi_providers::{Kind, find};
 use serde_json::json;
 
+use super::sigv4::encode;
 use super::*;
 
 /// AWS's Signature Version 4 test suite (`aws-sig-v4-test-suite`), signed by its example key
@@ -24,7 +25,7 @@ fn suite(method: &str, url: &str, body: &str) -> String {
 }
 
 fn suite_typed(method: &str, url: &str, body: &str, content_type: Option<&str>) -> String {
-    sigv4(&Sigv4 {
+    sign(&Sigv4 {
         method,
         url,
         body,
