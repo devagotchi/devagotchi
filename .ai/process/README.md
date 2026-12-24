@@ -25,6 +25,7 @@ Recorded in other categories, and governing this one too:
 ## Research
 
 - [Cross-project AI engineering data standard: research and implementation roadmap](research/2026-11-10-cross-project-training-standard.md): research, proposed, updated 2026-12-21
+- [What the 103 archived documents promised, and where each promise stands](research/2026-12-24-what-the-archived-documents-promised.md): research, active, updated 2026-12-24
 
 ## Patterns
 
