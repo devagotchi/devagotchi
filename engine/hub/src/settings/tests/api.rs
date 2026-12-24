@@ -59,7 +59,8 @@ async fn the_app_reads_and_saves_the_hubs_settings_by_the_same_rules_as_its_admi
             "workflows",
             "visits",
             "feedback",
-            "owner"
+            "owner",
+            "email"
         ]
     );
     // The install's owner address: where a fresh claim link is emailed (ADR 0020, amended).

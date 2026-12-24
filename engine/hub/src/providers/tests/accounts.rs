@@ -186,18 +186,20 @@ async fn a_connection_names_what_is_wrong_with_what_was_given() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn an_smtp_account_is_kept_and_says_it_is_proven_by_its_first_mail() {
     for (_store, providers) in providers().await {
-        let postmark = ProviderConnect {
+        // A mailbox over SMTP: nothing to ask before a mail goes (Settings › Email proves the
+        // server itself before it connects one, `notify::mail::tests::http`).
+        let fastmail = ProviderConnect {
             kind: Kind::Email,
-            provider: "postmark".into(),
+            provider: "fastmail".into(),
             label: None,
-            credentials: devagotchi_providers::find(Kind::Email, "postmark")
+            credentials: devagotchi_providers::find(Kind::Email, "fastmail")
                 .unwrap()
                 .credentials
                 .iter()
-                .map(|credential| (credential.id.clone(), "server-token-abcd".to_string()))
+                .map(|credential| (credential.id.clone(), "ada@fastmail.test".to_string()))
                 .collect(),
         };
-        let (account, check) = providers.connect("operator", &postmark).await.unwrap();
+        let (account, check) = providers.connect("operator", &fastmail).await.unwrap();
         assert!(check.ok);
         assert!(check.message.contains("first mail"), "{}", check.message);
         assert!(account.in_use);
