@@ -38,8 +38,8 @@ use serde_json::Value;
 use crate::connections::catalog::{redact, target};
 use sigv4::{Sigv4, amz_date, sign};
 
-#[cfg(test)]
 pub mod sigv4;
+#[cfg(test)]
 mod tests;
 pub mod token;
 
