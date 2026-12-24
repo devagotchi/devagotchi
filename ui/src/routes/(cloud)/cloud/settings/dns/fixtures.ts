@@ -461,12 +461,22 @@ const PB_NS = ["curitiba.ns.porkbun.com", "fortaleza.ns.porkbun.com"];
 export const domainByHand: DomainAnswer = {
   name: "example.com",
   dns: dnsOf({ provider: "porkbun", name: "Porkbun", adapter: true, sets_records: false, in_use: false, connect: null, registrar: null }, PB_NS),
-  registration: registered({ ...godaddy, name: "Porkbun LLC", iana_id: 1861, entry: "porkbun", dns: "porkbun", nameservers: null }, PB_NS, "2027-01-10T00:00:00Z"),
+  registration: registered(
+    {
+      name: "Porkbun LLC",
+      iana_id: 1861,
+      entry: "porkbun",
+      dns: "porkbun",
+      nameservers: { url: "https://porkbun.com", label: "Account › Domain Management › the domain's Details › Nameservers (edit) › Save Nameservers" },
+    },
+    PB_NS,
+    "2027-01-10T00:00:00Z",
+  ),
   next: "by_hand",
   message:
     "example.com's DNS is answered by Porkbun (curitiba.ns.porkbun.com, fortaleza.ns.porkbun.com). It is registered at Porkbun LLC, until 2027-01-10. It expires within thirty days: renew it at Porkbun LLC. The hub cannot set Porkbun's records on this server yet: set them there by hand, or point the nameservers at Cloudflare.",
   why_dns_host: null,
-  moving: toCloudflare("Porkbun LLC", null),
+  moving: toCloudflare("Porkbun LLC", { url: "https://porkbun.com", label: "Account › Domain Management › the domain's Details › Nameservers (edit) › Save Nameservers" }),
 };
 /** Porkbun in use, while Cloudflare answers the domain. */
 export const domainElsewhere: DomainAnswer = {

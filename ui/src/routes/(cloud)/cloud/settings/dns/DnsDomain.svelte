@@ -44,9 +44,11 @@
 
 {#snippet connectActions()}
   {#if answer && host && (answer.next === "connect" || answer.next === "elsewhere")}
-    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Cloud Admin's Providers screen, where the DNS host is connected -->
-    <a class="button" href={t.paths.providers} data-connect={host.provider}>{t.domain.connect(host.name)}</a>
-    {#if host.connect}{@render out(host.connect)}{/if}
+    <div class="actions">
+      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Cloud Admin's Providers screen, where the DNS host is connected -->
+      <a class="button" href={t.paths.providers} data-connect={host.provider}>{t.domain.connect(host.name)}</a>
+      {#if host.connect}{@render out(host.connect)}{/if}
+    </div>
   {/if}
 {/snippet}
 
@@ -57,7 +59,8 @@
     <Notice tone="warning" title={t.domain.refused}>{domain.error.message}</Notice>
   {:else if answer && registration}
     <div class="stack" data-next={answer.next}>
-      <Notice tone={tones[answer.next]} title={t.domain.next[answer.next](host?.name ?? "")} next={connectActions}>{answer.message}</Notice>
+      <Notice tone={tones[answer.next]} title={t.domain.next[answer.next](host?.name ?? "")}>{answer.message}</Notice>
+      {@render connectActions()}
 
       <dl class="facts">
         <dt>{t.domain.dnsAt}</dt>
@@ -154,6 +157,13 @@
     text-decoration: none;
   }
 
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cl-space-xs) var(--cl-space-s);
+  }
+
   .facts {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
@@ -211,7 +221,7 @@
     gap: var(--cl-space-3xs) var(--cl-space-2xs);
   }
 
-  @media (width <= 40ch) {
+  @media (width <= 60ch) {
     .facts {
       grid-template-columns: minmax(0, 1fr);
     }
