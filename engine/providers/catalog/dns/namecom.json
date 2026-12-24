@@ -1,0 +1,83 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "namecom",
+  "kind": "dns",
+  "name": "Name.com",
+  "vendor": "namecom",
+  "summary": "Answers DNS for domains in your name.com account on its default nameservers; the hub keeps their records through the CORE API with your username and an API token.",
+  "recommended": false,
+  "website": "https://www.name.com",
+  "pricing": null,
+  "requirements": "The domain is in the name.com account and uses name.com's default nameservers: name.com manages DNS records only on them (My Domains, the domain, Manage Nameservers, Default Nameservers). If the account uses two-factor authentication, name.com API Access must be turned on in Account Settings › Security, or every call is refused with 403. The token is a production one: a sandbox token works only at api.dev.name.com, with the username ending in -test.",
+  "credentials": [
+    {
+      "id": "username",
+      "label": "Username",
+      "secret": false,
+      "hint": "Your name.com account username (not your email address, unless that is your username)."
+    },
+    {
+      "id": "api_token",
+      "label": "API token",
+      "secret": true,
+      "hint": "A production token from Account Settings › Security › API Tokens; it reaches every domain in the account."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://www.name.com/account/settings/api",
+    "steps": [
+      "Sign in to name.com and open Account Settings, Security, API Tokens.",
+      "Issue a production token (a development token is for the sandbox only) and copy it.",
+      "If the account uses two-factor authentication, turn on name.com API Access under Account Settings, Security.",
+      "Give the hub your name.com username with the token."
+    ]
+  },
+  "links": {
+    "create": {
+      "url": "https://www.name.com/account/settings/api",
+      "label": "Account Settings › Security › API Tokens: issue a production token",
+      "docs": "https://docs.name.com/guides/getting-started.md",
+      "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://www.name.com",
+      "label": "My Domains › the domain › Manage Nameservers › Default Nameservers › Save Changes",
+      "docs": "https://www.name.com/support/articles/205188648-using-name-com-s-default-nameservers",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.name.com",
+    "auth": {
+      "type": "basic",
+      "username": "{username}",
+      "password": "{api_token}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/core/v1/hello"
+    }
+  },
+  "nameservers": [
+    "ns*.name.com"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://namedotcom-cdn.name.tools/api-info/namecom.api.yaml",
+      "https://docs.name.com/",
+      "https://docs.name.com/api/v1/overview.md",
+      "https://docs.name.com/api/v1/reference/dns/list-records.md",
+      "https://docs.name.com/guides/getting-started.md",
+      "https://docs.name.com/guides/authentication.md",
+      "https://docs.name.com/resources/faq.md",
+      "https://www.name.com/support/articles/205188648-using-name-com-s-default-nameservers",
+      "https://www.name.com/support/articles/205934547-changing-nameservers-for-dns-management",
+      "https://cs.name.com/api/v2/help_center/en-us/articles/205188648.json",
+      "https://cs.name.com/api/v2/help_center/en-us/articles/205934547.json"
+    ],
+    "gaps": "The API used is name.com's CORE API v1 (https://api.name.com/core/v1, OpenAPI 'name.com Core API' 1.37.0), which name.com calls its latest version; API v4 (https://api.name.com/v4) is still supported and not deprecated, but gets no new features, so the hub does not use it. Both take HTTP Basic with the account username and an API token. The token reaches every domain in the account: nothing limits it to one. A wrong username or token answers 401 ({\"message\": \"Unauthorized\"}); a 403 ({\"message\": \"Permission denied\", \"details\": \"Failed authentication\"}) comes with two-factor authentication on and API access off, or a token of the other environment. Name.com's records have no filter by name: a domain's records are listed whole (perPage at most 1,000, nextPage while there are more) and the name picked out. No default TTL is stated, only the minimum of 300 seconds, which the hub sets; an update must carry host, type, answer and TTL. TXT text is sent as it is: no quoting rule is given. Whether a CNAME may share a name with another record, and the status of a refused write, are not stated; the stand-in refuses both with 400 Invalid Argument. Calls are limited to 20 a second and 3,000 an hour per account (429 'Rate Limit Exceeded', with X-RateLimit-Reset as a time, not a Retry-After), and tried again after a short backoff. The help center's article pages render their text with script, so their text was read from the help center's article API (cs.name.com). Neither article, nor any other page read, names name.com's default nameservers: the API's own example names ns1.name.com and ns2.name.com, and the pattern ns*.name.com matches those and any other ns… host under name.com. name.com's DNS pricing was not read. The hub does not say a zone is active: name.com's answer for a domain gives its nameservers, not whether its DNS answers."
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "azure-dns",
+  "kind": "dns",
+  "name": "Azure DNS",
+  "vendor": "microsoft",
+  "summary": "Answers DNS for a public DNS zone in your Azure subscription; the hub keeps its records as a Microsoft Entra app given DNS Zone Contributor on the zone's resource group.",
+  "recommended": false,
+  "website": "https://azure.microsoft.com/en-us/products/dns",
+  "pricing": "Billed per hosted DNS zone per month (the first 25 zones at one rate, the rest at another, pro-rated daily) and per million queries (the first billion a month at one rate); the pricing page gives the amounts by region and currency.",
+  "requirements": "A public DNS zone for the domain in the subscription's resource group, with its four Azure DNS name servers set at the registrar, and an app registered in Microsoft Entra ID with a client secret and the DNS Zone Contributor role on that resource group (the hub lists the group's zones, which a role on the zone alone does not allow). A new role assignment can take up to 10 minutes to take effect. An alias record set (one that points at an Azure resource) at one of the service's hosts is left alone.",
+  "credentials": [
+    {
+      "id": "tenant_id",
+      "label": "Directory (tenant) ID",
+      "secret": false,
+      "hint": "On the app registration's Overview in the Microsoft Entra admin center."
+    },
+    {
+      "id": "client_id",
+      "label": "Application (client) ID",
+      "secret": false,
+      "hint": "On the app registration's Overview."
+    },
+    {
+      "id": "client_secret",
+      "label": "Client secret",
+      "secret": true,
+      "hint": "The value shown once when the secret is added under Certificates & secrets."
+    },
+    {
+      "id": "subscription_id",
+      "label": "Subscription ID",
+      "secret": false,
+      "hint": "The ID of the Azure subscription that holds the DNS zone (Subscriptions in the Azure portal)."
+    },
+    {
+      "id": "resource_group",
+      "label": "Resource group",
+      "secret": false,
+      "hint": "The name of the resource group that holds the DNS zone; the app needs DNS Zone Contributor on it."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://portal.azure.com",
+    "steps": [
+      "In the Microsoft Entra admin center (entra.microsoft.com), browse to Entra ID › App registrations › New registration, name the app, choose Accounts in this organizational directory only, and register it.",
+      "On the app's Overview, copy the Directory (tenant) ID and the Application (client) ID.",
+      "Under Certificates & secrets › Client secrets, select New client secret, give it a description and a duration, and copy its value: it is shown only once.",
+      "In the Azure portal, open the resource group that holds the DNS zone, then Access control (IAM) › Add › Add role assignment: choose DNS Zone Contributor and, under Members, User, group, or service principal, select the app.",
+      "Copy the subscription's ID (Subscriptions) and the resource group's name."
+    ]
+  },
+  "links": {
+    "create": {
+      "url": "https://entra.microsoft.com",
+      "label": "Entra ID › App registrations › New registration, then Certificates & secrets › New client secret",
+      "docs": "https://learn.microsoft.com/en-us/entra/identity-platform/howto-create-service-principal-portal",
+      "read": "2026-12-23"
+    },
+    "manage": {
+      "url": "https://entra.microsoft.com",
+      "label": "Entra ID › App registrations › the app › Certificates & secrets: delete the secret or add a new one",
+      "docs": "https://learn.microsoft.com/en-us/entra/identity-platform/howto-create-service-principal-portal",
+      "read": "2026-12-23"
+    },
+    "role": {
+      "url": "https://portal.azure.com",
+      "label": "The zone's resource group › Access control (IAM) › Add role assignment › DNS Zone Contributor for the app",
+      "docs": "https://learn.microsoft.com/en-us/entra/identity-platform/howto-create-service-principal-portal",
+      "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://portal.azure.com",
+      "label": "DNS zones › + Create; the zone's Overview lists the four name servers to set at the registrar",
+      "docs": "https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://management.azure.com",
+    "auth": {
+      "type": "oauth2-token",
+      "token_base": "https://login.microsoftonline.com",
+      "token_path": "/{tenant_id}/oauth2/v2.0/token",
+      "grant": {
+        "type": "client-credentials",
+        "client_id": "{client_id}",
+        "client_secret": "{client_secret}",
+        "scope": "https://management.azure.com/.default"
+      }
+    },
+    "check": {
+      "method": "GET",
+      "path": "/subscriptions/{subscription_id}/resourceGroups/{resource_group}/providers/Microsoft.Network/dnsZones?api-version=2018-05-01&$top=1"
+    }
+  },
+  "nameservers": [
+    "ns1-*.azure-dns.com",
+    "ns2-*.azure-dns.net",
+    "ns3-*.azure-dns.org",
+    "ns4-*.azure-dns.info"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://learn.microsoft.com/en-us/rest/api/dns/zones/list-by-resource-group?view=rest-dns-2018-05-01",
+      "https://learn.microsoft.com/en-us/rest/api/dns/zones/get?view=rest-dns-2018-05-01",
+      "https://learn.microsoft.com/en-us/rest/api/dns/record-sets/list-by-dns-zone?view=rest-dns-2018-05-01",
+      "https://learn.microsoft.com/en-us/rest/api/dns/record-sets/list-by-type?view=rest-dns-2018-05-01",
+      "https://learn.microsoft.com/en-us/rest/api/dns/record-sets/create-or-update?view=rest-dns-2018-05-01",
+      "https://learn.microsoft.com/en-us/rest/api/dns/record-sets/delete?view=rest-dns-2018-05-01",
+      "https://raw.githubusercontent.com/Azure/azure-rest-api-specs/main/specification/dns/resource-manager/Microsoft.Network/Dns/stable/2018-05-01/dns.json",
+      "https://learn.microsoft.com/en-us/azure/dns/dns-zones-records",
+      "https://learn.microsoft.com/en-us/azure/dns/dns-delegate-domain-azure-dns",
+      "https://learn.microsoft.com/en-us/rest/api/azure/",
+      "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow",
+      "https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes",
+      "https://learn.microsoft.com/en-us/entra/identity-platform/howto-create-service-principal-portal",
+      "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/networking",
+      "https://learn.microsoft.com/en-us/azure/role-based-access-control/troubleshooting",
+      "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/request-limits-and-throttling",
+      "https://learn.microsoft.com/en-us/azure/azure-resource-manager/troubleshooting/common-deployment-errors",
+      "https://azure.microsoft.com/en-us/pricing/details/dns/",
+      "https://azure.microsoft.com/en-us/products/dns"
+    ],
+    "gaps": "Microsoft shows its name servers only by example (ns1-37.azure-dns.com, ns2-37.azure-dns.net, ns3-37.azure-dns.org, ns4-37.azure-dns.info; ns1-01 in the reference) and does not publish the range of the number; the patterns match any ns1- to ns4-<n> under those four domains. The API's OpenAPI file marks a record set's name x-ms-skip-url-encoding, so Azure's own libraries send @ and * as they are; the hub sends them as %40 and %2A (its one rule for a name in a path), and that Resource Manager reads them back is not confirmed. A resource group whose name holds parentheses (Azure allows them) is refused by the same rule. The words of a wrong client secret are Microsoft's error table's (AADSTS7000215 'Invalid client secret is provided.'); the token endpoint's whole message, and that invalid_client comes with 401 (as RFC 6749 section 5.2 allows), are not shown. Resource Manager's 401 for a token it does not take (InvalidAuthenticationToken, 'The access token is invalid.') is from users' reports on Microsoft Q&A; the reference shows only the error shape. That a CNAME record set cannot share its name with another set is documented; the code and words of that refusal are not, and the hub repeats what Azure answers. Every read lists the zone's record sets (100 a page, following nextLink's $skipToken) and picks the name out, so a large zone takes several calls. The hub's calls carry no If-Match, so a set is rewritten from what was just read and a change made in between is overwritten. Azure names no default TTL; the hub sets 3600, the reference's examples. A TXT value longer than 255 characters is sent as 255-character strings, as the API requires, and read back joined. Azure does not say whether a zone is delegated to it, so the zone is said to be listed. Throttled calls are 429 with Retry-After (SubscriptionRequestsThrottled): per subscription and service principal 250 reads (refilled 25 a second) and 200 writes (10 a second), and Microsoft.Network's 10,000 reads and 1,000 writes per 5 minutes. The pricing page shows its amounts only in the browser, not in its text."
+  }
+}

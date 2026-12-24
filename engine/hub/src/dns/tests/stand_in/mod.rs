@@ -5,14 +5,20 @@
 //! A vendor's stand-in is a router over the books ([`Kit::router`]); the conformance suite
 //! (`super::conformance`) runs every adapter against its own.
 
+pub(crate) mod azure_dns;
 pub(crate) mod cloudflare;
 pub(crate) mod digitalocean;
+pub(crate) mod gandi;
 pub(crate) mod godaddy;
+pub(crate) mod google_cloud_dns;
 pub(crate) mod hetzner;
 pub(crate) mod ionos;
+pub(crate) mod linode;
 pub(crate) mod namecheap;
+pub(crate) mod namecom;
 pub(crate) mod porkbun;
 pub(crate) mod route53;
+pub(crate) mod vultr;
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
@@ -374,14 +380,20 @@ impl Kit {
 
 /// Every vendor's stand-in, in the catalog's order of ids.
 pub(crate) const VENDORS: &[&Kit] = &[
+    &azure_dns::KIT,
     &cloudflare::KIT,
     &digitalocean::KIT,
+    &gandi::KIT,
     &godaddy::KIT,
+    &google_cloud_dns::KIT,
     &hetzner::KIT,
     &ionos::KIT,
+    &linode::KIT,
     &namecheap::KIT,
+    &namecom::KIT,
     &porkbun::KIT,
     &route53::KIT,
+    &vultr::KIT,
 ];
 
 /// A running stand-in.

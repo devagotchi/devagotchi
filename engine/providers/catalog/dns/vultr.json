@@ -1,0 +1,86 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "vultr",
+  "kind": "dns",
+  "name": "Vultr DNS",
+  "vendor": "vultr",
+  "summary": "Answers DNS for domains added to your Vultr account; the hub keeps their records with a user's personal API key, which Vultr lets you limit to the hub server's address.",
+  "recommended": false,
+  "website": "https://www.vultr.com",
+  "requirements": "API access is enabled for the user whose key it is (Vultr Console › your user name › Manage User › API Access). The key's Access Control List lets the hub's server call: its Any IPv4 and Any IPv6 entries allow every address; once they are disabled only the listed subnets may call, and disabling both with no subnet listed blocks all API access. The domain is added in Network › DNS and its registrar points to ns1.vultr.com and ns2.vultr.com (Vultr DNS does not manage a domain whose name servers are elsewhere).",
+  "credentials": [
+    {
+      "id": "api_key",
+      "label": "Personal API key",
+      "secret": true,
+      "hint": "A user's personal API key. Vultr keys cannot be scoped to a product: it reaches every resource of the account, so limit it to this server's address."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://console.vultr.com",
+    "steps": [
+      "In the Vultr Console, click your user name in the top navigation bar, then Manage User, then API Access.",
+      "For the organization marked Current, click Enable API Access if it is off, or Create API Key under API Keys; name the key and choose whether it expires.",
+      "Click Generate API Key, then Copy to Clipboard: the Console does not show the key again. Confirm you copied it and click Finalize Key Generation.",
+      "To let the key work from this server alone, add the server's public address to the Access Control List (a /32 for one IPv4 address) and disable Any IPv4 and Any IPv6."
+    ]
+  },
+  "links": {
+    "create": {
+      "url": "https://console.vultr.com",
+      "label": "Your user name › Manage User › API Access › Create API Key",
+      "docs": "https://docs.vultr.com/platform/api/current-user/new-api-key",
+      "read": "2026-12-23"
+    },
+    "manage": {
+      "url": "https://console.vultr.com",
+      "label": "Your user name › Manage User › API Access: rotate or delete the key, and its Access Control List",
+      "docs": "https://docs.vultr.com/platform/api/current-user/rotate-api-key",
+      "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://console.vultr.com",
+      "label": "Network › DNS › Add Domain, then point the registrar to ns1.vultr.com and ns2.vultr.com",
+      "docs": "https://docs.vultr.com/products/network/dns/provisioning.md",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.vultr.com",
+    "auth": {
+      "type": "bearer",
+      "credential": "{api_key}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/v2/domains"
+    }
+  },
+  "nameservers": [
+    "ns1.vultr.com",
+    "ns2.vultr.com"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://github.com/vultr/vultr-mcp",
+      "https://github.com/vultr/govultr",
+      "https://github.com/vultr/api-postman-collection",
+      "https://docs.vultr.com/products/network/dns",
+      "https://docs.vultr.com/products/network/dns/provisioning.md",
+      "https://docs.vultr.com/products/network/dns/management/manage-records.md",
+      "https://docs.vultr.com/products/network/dns/point-to-vultr-name-servers.md",
+      "https://docs.vultr.com/products/network/dns/faq.md",
+      "https://docs.vultr.com/support/platform/api/what-rate-limits-apply-to-the-vultr-api.md",
+      "https://docs.vultr.com/support/platform/api/can-i-scope-api-keys-to-specific-products.md",
+      "https://docs.vultr.com/platform/api/manage-api-access-control.md",
+      "https://docs.vultr.com/platform/iam/organizations/manage-user-api-access/how-to-manage-vultr-api-access-control-for-users.md",
+      "https://docs.vultr.com/platform/api/enable-user-api-access",
+      "https://docs.vultr.com/platform/api/current-user/new-api-key",
+      "https://docs.vultr.com/platform/api/current-user/rotate-api-key"
+    ],
+    "gaps": "Vultr's API reference (www.vultr.com/api) answers an automated reader with a browser check, so its published OpenAPI file was read as Vultr keeps it in its own repository (github.com/vultr/vultr-mcp, openapi.json, taken from vultr.com/api on 2026-11-10), beside Vultr's Go client (govultr) for the error object; the API was not called. A key reaches every resource of the account: Vultr keys cannot be scoped to DNS. What a call from an address the Access Control List does not allow is answered is not documented; a 401 or 403 is said as a refusal, with the next step naming the list. A 4xx answer carries an error text, whose words for each refusal are not documented. The status and words for a record beside a CNAME are not documented. A record is created without a TTL, so Vultr applies its default, whose value is not documented. Whether TXT data is sent or answered with quotes is not documented: it is sent plain. The record list's name filter (relative, empty for the domain itself) is used, and the answer is matched by name as well. Vultr says nothing of a domain's state, so the zone is said to be listed. Calls are limited to 30 a second per IP address, past which Vultr answers 429 with Retry-After (an older copy of its spec, in github.com/vultr/api-postman-collection, said 20 a second and 503). The pages read do not say what Vultr DNS costs."
+  }
+}

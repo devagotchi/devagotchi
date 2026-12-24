@@ -1,0 +1,30 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "gandi",
+  "name": "Gandi",
+  "vendor": "gandi",
+  "website": "https://www.gandi.net",
+  "iana_ids": [
+    81
+  ],
+  "dns": "gandi",
+  "nameservers": [],
+  "links": {
+    "nameservers": {
+      "url": "https://admin.gandi.net/",
+      "label": "Domain › the domain › Nameservers › Change › External (type them in) or Gandi's LiveDNS › Save",
+      "docs": "https://docs.gandi.net/en/domain_names/common_operations/changing_nameservers.html",
+      "read": "2026-12-23"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://docs.gandi.net/en/domain_names/common_operations/changing_nameservers.html",
+      "https://api.gandi.net/docs/livedns/"
+    ],
+    "gaps": "Gandi's page gives the steps from its dashboard (admin.gandi.net) but no address of a domain's Nameservers tab, so the link opens the dashboard. Moving back to LiveDNS asks whether to keep custom records or use LiveDNS's default ones. A Premium DNS subscription needs LiveDNS's nameservers: changing them ends it for that domain. Some extensions (.it, .de, .dk, .lu) check the new nameservers' zone before the change is accepted. Gandi SAS (81) is the one entry under Gandi's name in IANA's list."
+  }
+}

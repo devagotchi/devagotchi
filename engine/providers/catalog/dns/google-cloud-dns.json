@@ -1,0 +1,87 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "google-cloud-dns",
+  "kind": "dns",
+  "name": "Google Cloud DNS",
+  "vendor": "google",
+  "summary": "Answers DNS for a public managed zone in your Google Cloud project; the hub changes its record sets with a service account's key.",
+  "recommended": false,
+  "website": "https://cloud.google.com/dns",
+  "pricing": "$0.20 per managed zone per month for the first 25 zones, $0.10 from 25 to 10,000; regular queries $0.40 per million (first billion a month).",
+  "requirements": "A public managed zone for the domain in a Google Cloud project with the Cloud DNS API enabled, its name servers set at the registrar; a service account with the DNS Administrator role (roles/dns.admin) on that project, and a JSON key for it (an organization that enforces iam.disableServiceAccountKeyCreation allows no key). A private zone never answers the domain and is not used; a record set with a routing policy at one of the service's hosts is left alone.",
+  "credentials": [
+    {
+      "id": "project_id",
+      "label": "Project ID",
+      "secret": false,
+      "hint": "The ID of the project that holds the zone (not its name or number), as the console's project picker shows it."
+    },
+    {
+      "id": "service_account_key",
+      "label": "Service account key (JSON)",
+      "secret": true,
+      "hint": "The whole JSON key file, pasted as it was downloaded: it holds client_email and private_key."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://console.cloud.google.com/iam-admin/serviceaccounts",
+    "steps": [
+      "Open IAM & Admin › Service accounts, select the project that holds the zone, and create a service account for this service.",
+      "Grant it the DNS Administrator role (roles/dns.admin) on that project.",
+      "Click its email address, open the Keys tab, click Add key › Create new key, choose JSON and click Create.",
+      "Keep the downloaded file: it cannot be downloaded again. Paste its whole contents as the key."
+    ]
+  },
+  "links": {
+    "create": {
+      "url": "https://console.cloud.google.com/iam-admin/serviceaccounts",
+      "label": "Service accounts › the account › Keys › Add key › Create new key (JSON)",
+      "docs": "https://docs.cloud.google.com/iam/docs/keys-create-delete",
+      "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://console.cloud.google.com/net-services/dns/zones/new/create",
+      "label": "Create a DNS zone: Public, the domain as its DNS name; then set its name servers at the registrar",
+      "docs": "https://docs.cloud.google.com/dns/docs/zones",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://dns.googleapis.com",
+    "auth": {
+      "type": "oauth2-token",
+      "token_base": "https://oauth2.googleapis.com",
+      "token_path": "/token",
+      "grant": {
+        "type": "jwt-bearer",
+        "key": "{service_account_key}",
+        "scope": "https://www.googleapis.com/auth/ndev.clouddns.readwrite"
+      }
+    },
+    "check": {
+      "method": "GET",
+      "path": "/dns/v1/projects/{project_id}/managedZones?maxResults=1"
+    }
+  },
+  "nameservers": [
+    "ns-cloud-*.googledomains.com"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://dns.googleapis.com/$discovery/rest?version=v1",
+      "https://docs.cloud.google.com/dns/docs/reference/rest/v1/managedZones",
+      "https://docs.cloud.google.com/dns/docs/records",
+      "https://docs.cloud.google.com/dns/quotas",
+      "https://docs.cloud.google.com/dns/docs/zones",
+      "https://docs.cloud.google.com/dns/docs/update-name-servers",
+      "https://docs.cloud.google.com/iam/docs/keys-create-delete",
+      "https://docs.cloud.google.com/resource-manager/docs/core_errors",
+      "https://developers.google.com/identity/protocols/oauth2/service-account",
+      "https://cloud.google.com/dns/pricing"
+    ],
+    "gaps": "Google shows its name servers only by example (ns-cloud-a1.googledomains.com to ns-cloud-a4.googledomains.com) and names no range; the pattern matches any ns-cloud-<shard> under googledomains.com, and the zone's own four are read from it. Cloud DNS's words for a change it refuses (a CNAME beside another record) are not shown. The record sets are changed through changes.create (additions and deletions that must match exactly), not resourceRecordSets.patch, whose update mask the reference does not show. A change is answered pending and is not waited for. The key's token_uri is not read: the token endpoint is the one this entry names."
+  }
+}

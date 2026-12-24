@@ -1,0 +1,94 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "linode",
+  "kind": "dns",
+  "name": "Akamai Cloud (Linode) DNS Manager",
+  "vendor": "akamai",
+  "summary": "Answers DNS for domains added to your Akamai Cloud (Linode) account's DNS Manager; the hub keeps their records with a personal access token limited to Domains.",
+  "recommended": false,
+  "website": "https://www.akamai.com/cloud",
+  "pricing": "DNS Manager is available at no charge across all regions.",
+  "requirements": "The domain is a primary domain in the account's DNS Manager (Cloud Manager › Domains › Create Domain), the account has at least one active Linode (without one, DNS Manager serves no records), and the domain's registrar points to ns1.linode.com through ns5.linode.com. DNS Manager does not support DNSSEC: it is turned off at the registrar.",
+  "credentials": [
+    {
+      "id": "api_token",
+      "label": "Personal access token",
+      "secret": true,
+      "hint": "Access: Domains Read/Write (the scope domains:read_write), No Access for everything else."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://cloud.linode.com",
+    "steps": [
+      "Log in to Cloud Manager, click your username at the top of the screen and select API Tokens.",
+      "Click Create a Personal Access Token, enter a Label and choose its Expiry (it cannot be changed later).",
+      "Set Domains to Read/Write and every other product to No Access.",
+      "Click Create Token and copy it: it cannot be viewed again once the window is closed."
+    ]
+  },
+  "links": {
+    "create": {
+      "url": "https://cloud.linode.com",
+      "label": "Your username › API Tokens › Create a Personal Access Token, with Domains Read/Write",
+      "docs": "https://techdocs.akamai.com/cloud-computing/docs/manage-personal-access-tokens",
+      "read": "2026-12-23"
+    },
+    "manage": {
+      "url": "https://cloud.linode.com",
+      "label": "My Profile › API Tokens: revoke the token here, then create another",
+      "docs": "https://techdocs.akamai.com/cloud-computing/docs/manage-personal-access-tokens",
+      "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://cloud.linode.com",
+      "label": "Domains › Create Domain (Primary), then point the registrar to ns1.linode.com through ns5.linode.com",
+      "docs": "https://techdocs.akamai.com/cloud-computing/docs/getting-started-with-dns-manager",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.linode.com",
+    "auth": {
+      "type": "bearer",
+      "credential": "{api_token}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/v4/domains?page_size=25"
+    }
+  },
+  "nameservers": [
+    "ns1.linode.com",
+    "ns2.linode.com",
+    "ns3.linode.com",
+    "ns4.linode.com",
+    "ns5.linode.com"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://github.com/linode/linode-api-openapi",
+      "https://techdocs.akamai.com/linode-api/reference/get-domains",
+      "https://techdocs.akamai.com/linode-api/reference/get-domain-records",
+      "https://techdocs.akamai.com/linode-api/reference/post-domain-record",
+      "https://techdocs.akamai.com/linode-api/reference/put-domain-record",
+      "https://techdocs.akamai.com/linode-api/reference/delete-domain-record",
+      "https://techdocs.akamai.com/linode-api/reference/get-started",
+      "https://techdocs.akamai.com/linode-api/reference/errors",
+      "https://techdocs.akamai.com/linode-api/reference/401.md",
+      "https://techdocs.akamai.com/linode-api/reference/403.md",
+      "https://techdocs.akamai.com/linode-api/reference/404.md",
+      "https://techdocs.akamai.com/linode-api/reference/429.md",
+      "https://techdocs.akamai.com/linode-api/reference/pagination",
+      "https://techdocs.akamai.com/linode-api/reference/rate-limits",
+      "https://techdocs.akamai.com/cloud-computing/docs/manage-personal-access-tokens",
+      "https://techdocs.akamai.com/cloud-computing/docs/getting-started-with-dns-manager",
+      "https://techdocs.akamai.com/cloud-computing/docs/dns-manager",
+      "https://techdocs.akamai.com/cloud-computing/docs/configure-your-domains-authoritative-name-servers",
+      "https://techdocs.akamai.com/cloud-computing/docs/cname-records"
+    ],
+    "gaps": "Read from Linode's OpenAPI file (linode-api-openapi, version 4.229.1) and its reference pages; the API was not called. The domains are listed, 500 a page, and matched by name: the API filters only through an X-Filter header, which the hub's one call does not send. The Domains access reaches every domain of the account, not one. The check (GET /v4/domains) proves read access only; no read proves Read/Write. The error pages name 401, 403, 404 and 429 but give no reason words, so a refusal is repeated in whatever words the answer carries. That a CNAME's hostname must be unique is documented; the status and words for a record refused beside a CNAME are not. A record's TTL is left out, so Linode applies its Default (24 hours, as its CNAME records page says of Default); that leaving it out in the API gives Default is not stated. A record at the domain itself is sent with the domain's own name for A and AAAA (documented: the hostname or FQDN) and with an empty name otherwise (documented only for CAA and MX). Whether TXT text is sent or answered with quotes is not documented: it is sent plain. A domain's status is active or disabled; active means Linode renders it, not that the registrar points to Linode, so the zone is said to be listed. Domains GETs that list are limited to 200 a minute and other calls to 1600 a minute per user, past which Linode answers 429 with Retry-After."
+  }
+}

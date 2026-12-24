@@ -1,0 +1,5 @@
+{
+  "schema": "devagotchi.dns-proof/v1",
+  "provider": "google-cloud-dns",
+  "runs": []
+}

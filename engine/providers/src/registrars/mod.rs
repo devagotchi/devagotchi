@@ -66,6 +66,7 @@ pub(crate) const REGISTRAR_FILES: &[(&str, &str)] = &[
         "cloudflare.json",
         include_str!("../../registrars/cloudflare.json"),
     ),
+    ("gandi.json", include_str!("../../registrars/gandi.json")),
     (
         "godaddy.json",
         include_str!("../../registrars/godaddy.json"),
@@ -78,6 +79,10 @@ pub(crate) const REGISTRAR_FILES: &[(&str, &str)] = &[
     (
         "namecheap.json",
         include_str!("../../registrars/namecheap.json"),
+    ),
+    (
+        "namecom.json",
+        include_str!("../../registrars/namecom.json"),
     ),
     (
         "porkbun.json",

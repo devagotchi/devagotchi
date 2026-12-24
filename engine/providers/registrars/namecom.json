@@ -1,0 +1,32 @@
+{
+  "schema": "devagotchi.registrar/v1",
+  "id": "namecom",
+  "name": "Name.com",
+  "vendor": "namecom",
+  "website": "https://www.name.com",
+  "iana_ids": [
+    625
+  ],
+  "dns": "namecom",
+  "nameservers": [],
+  "links": {
+    "nameservers": {
+      "url": "https://www.name.com",
+      "label": "My Domains › the domain › Manage Nameservers › Delete All, Add each nameserver › Save Changes",
+      "docs": "https://www.name.com/support/articles/205934547-changing-nameservers-for-dns-management",
+      "read": "2026-12-23"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://www.iana.org/assignments/registrar-ids/registrar-ids-1.csv",
+      "https://www.name.com/support/articles/205934547-changing-nameservers-for-dns-management",
+      "https://www.name.com/support/articles/205188648-using-name-com-s-default-nameservers",
+      "https://cs.name.com/api/v2/help_center/en-us/articles/205934547.json",
+      "https://cs.name.com/api/v2/help_center/en-us/articles/205188648.json"
+    ],
+    "gaps": "The help center's article pages render their text with script, so it was read from the help center's article API (cs.name.com). The article gives the steps from My Domains but no address of a domain's page, so the link opens name.com. Old nameservers left beside the new ones break the site and its mail; a domain needs at least two; the change can take about 48 hours. Default Nameservers on the same screen puts name.com's back, which its DNS records need. Name.com, Inc. (625) is the one entry under name.com's name in IANA's list; DomainName.com, Inc. (450) is another company's."
+  }
+}

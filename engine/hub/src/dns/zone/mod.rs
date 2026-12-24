@@ -33,16 +33,22 @@
 //!
 //! `devagotchi-providers` (the entry), `crate::providers::vendor` (the call).
 
+pub mod azure_dns;
 pub mod cloudflare;
 pub mod digitalocean;
+pub mod gandi;
 pub mod godaddy;
+pub mod google_cloud_dns;
 pub mod hetzner;
 pub mod ionos;
+pub mod linode;
 pub mod model;
 pub mod namecheap;
+pub mod namecom;
 pub mod porkbun;
 pub mod proof;
 pub mod route53;
+pub mod vultr;
 
 use std::collections::BTreeMap;
 use std::future::Future;
@@ -91,6 +97,11 @@ struct Entry {
 /// Every adapter, by its entry's id in the DNS catalog.
 const ADAPTERS: &[Entry] = &[
     Entry {
+        id: azure_dns::ID,
+        open: azure_dns::open,
+        proof: include_str!("azure_dns/proof.json"),
+    },
+    Entry {
         id: cloudflare::ID,
         open: cloudflare::open,
         proof: include_str!("cloudflare/proof.json"),
@@ -101,9 +112,19 @@ const ADAPTERS: &[Entry] = &[
         proof: include_str!("digitalocean/proof.json"),
     },
     Entry {
+        id: gandi::ID,
+        open: gandi::open,
+        proof: include_str!("gandi/proof.json"),
+    },
+    Entry {
         id: godaddy::ID,
         open: godaddy::open,
         proof: include_str!("godaddy/proof.json"),
+    },
+    Entry {
+        id: google_cloud_dns::ID,
+        open: google_cloud_dns::open,
+        proof: include_str!("google_cloud_dns/proof.json"),
     },
     Entry {
         id: hetzner::ID,
@@ -116,9 +137,19 @@ const ADAPTERS: &[Entry] = &[
         proof: include_str!("ionos/proof.json"),
     },
     Entry {
+        id: linode::ID,
+        open: linode::open,
+        proof: include_str!("linode/proof.json"),
+    },
+    Entry {
         id: namecheap::ID,
         open: namecheap::open,
         proof: include_str!("namecheap/proof.json"),
+    },
+    Entry {
+        id: namecom::ID,
+        open: namecom::open,
+        proof: include_str!("namecom/proof.json"),
     },
     Entry {
         id: porkbun::ID,
@@ -129,6 +160,11 @@ const ADAPTERS: &[Entry] = &[
         id: route53::ID,
         open: route53::open,
         proof: include_str!("route53/proof.json"),
+    },
+    Entry {
+        id: vultr::ID,
+        open: vultr::open,
+        proof: include_str!("vultr/proof.json"),
     },
 ];
 

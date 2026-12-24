@@ -1,0 +1,80 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "gandi",
+  "kind": "dns",
+  "name": "Gandi LiveDNS",
+  "vendor": "gandi",
+  "summary": "Answers DNS for domains on Gandi's LiveDNS; the hub keeps their record sets through the LiveDNS API with a Personal Access Token.",
+  "recommended": false,
+  "website": "https://www.gandi.net",
+  "pricing": "Gandi says DNS is free with a domain registered at Gandi (\"Free DNS included with your domain name\").",
+  "requirements": "The domain is in the Gandi organization the token belongs to and uses Gandi's LiveDNS nameservers (the domain's Nameservers tab, Gandi's LiveDNS). A Personal Access Token belongs to one organization, may be limited to some of its products, and expires on the day chosen (7 days to 1 year): a new one is made then.",
+  "credentials": [
+    {
+      "id": "api_token",
+      "label": "Personal Access Token",
+      "secret": true,
+      "hint": "Made in the organization that holds the domain, for the whole organization or this domain, with the domains' DNS records permission turned on. It is shown once and expires on the day chosen."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://admin.gandi.net/organizations/account/pat",
+    "steps": [
+      "Sign in to Gandi Admin and open Personal Access Tokens, then click Create a token (or: Organizations, the organization, Sharing, Create a token).",
+      "Choose the organization that holds the domain, a name, and when it expires (7 days to 1 year).",
+      "Under resources choose the whole organization, or restrict it to this domain.",
+      "Turn on the domain names' permission to manage DNS records, then click Create.",
+      "Copy the token: Gandi shows it once."
+    ]
+  },
+  "links": {
+    "create": {
+      "url": "https://admin.gandi.net/organizations/account/pat",
+      "label": "Personal Access Tokens › Create a token in the domain's organization, with the DNS records permission",
+      "docs": "https://api.gandi.net/docs/authentication/",
+      "read": "2026-12-23"
+    },
+    "manage": {
+      "url": "https://admin.gandi.net/",
+      "label": "Organizations › the organization › Sharing: the token's trashcan revokes it at once",
+      "docs": "https://docs.gandi.net/en/managing_an_organization/organizations/personal_access_token.html",
+      "read": "2026-12-23"
+    },
+    "zone": {
+      "url": "https://admin.gandi.net/",
+      "label": "Domain › the domain › Nameservers › Change › Gandi's LiveDNS › Save",
+      "docs": "https://docs.gandi.net/en/domain_names/common_operations/changing_nameservers.html",
+      "read": "2026-12-23"
+    }
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.gandi.net",
+    "auth": {
+      "type": "bearer",
+      "credential": "{api_token}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/v5/livedns/domains?per_page=1"
+    }
+  },
+  "nameservers": [
+    "ns-*-*.gandi.net"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-23",
+    "docs": [
+      "https://api.gandi.net/docs/livedns/",
+      "https://api.gandi.net/docs/authentication/",
+      "https://api.gandi.net/docs/reference/",
+      "https://docs.gandi.net/en/managing_an_organization/organizations/personal_access_token.html",
+      "https://docs.gandi.net/en/domain_names/common_operations/changing_nameservers.html",
+      "https://docs.gandi.net/en/domain_names/common_operations/dns_records.html",
+      "https://docs.gandi.net/en/domain_names/advanced_users/vanity_nameservers.html",
+      "https://www.gandi.net/en/domain/dns"
+    ],
+    "gaps": "Gandi publishes no OpenAPI file; the LiveDNS reference page was read. Authentication: a Personal Access Token sent as a bearer token; Gandi marks the older API key (Authorization: Apikey, one per user, not scoped, managed at account.gandi.net) deprecated without a date, and the hub does not take one. The pages read do not name the token's individual permissions (only that they are set per product family), so the hint says what it must allow, not its label. The reference gives each error's fields (cause, code, message, object) but no example values: the stand-in's words are its own. It documents 403 for a bearer token that has expired, lacks a permission or does not exist and 401 for a wrong API key, while the token help page says a test call answers 401 when something is wrong; the hub takes both as a refusal. It does not document 404 for GET /domains/{fqdn} of a domain LiveDNS does not hold, nor what GET .../records/{rrset_name} answers for a name with no records: the adapter takes a 404 as none at either, and when a candidate zone is refused it tries its parent before saying so. GET /domains lists only the personal organization's domains unless sharing_id is given, so the zone is asked for by name, not looked for in the list; the check (GET /domains?per_page=1) proves the token is accepted, not that it may write. No rule is given for TXT quoting: the create examples send TXT values quoted (\"\\\"v=spf1 …\\\"\"), a read example shows one unquoted; the adapter sends them quoted and reads them as answered. No default TTL is stated (rrset_ttl is optional, 300 to 2592000): a new set is made without one, a changed set keeps its own. Whether a CNAME may share a name with another record is not stated; the stand-in refuses it as other vendors do. The API allows 1,000 requests a minute from one IP address; no throttling status or header is documented, so a 429 is tried again as any vendor's is. Nameservers: the LiveDNS reference names the hashed default pattern ns-{123}-{abc}.gandi.net (ns-154-a.gandi.net, ns-232-b.gandi.net, ns-109-c.gandi.net); the vanity-nameserver page's ns1.gandi.net is an example of a name only and is not matched. Whether LiveDNS hosts a domain registered elsewhere is not said."
+  }
+}

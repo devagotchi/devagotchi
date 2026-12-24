@@ -2,6 +2,10 @@
 
 pub(super) const FILES: &[(&str, &str)] = &[
     (
+        "dns/azure-dns.json",
+        include_str!("../catalog/dns/azure-dns.json"),
+    ),
+    (
         "dns/cloudflare.json",
         include_str!("../catalog/dns/cloudflare.json"),
     ),
@@ -9,9 +13,14 @@ pub(super) const FILES: &[(&str, &str)] = &[
         "dns/digitalocean.json",
         include_str!("../catalog/dns/digitalocean.json"),
     ),
+    ("dns/gandi.json", include_str!("../catalog/dns/gandi.json")),
     (
         "dns/godaddy.json",
         include_str!("../catalog/dns/godaddy.json"),
+    ),
+    (
+        "dns/google-cloud-dns.json",
+        include_str!("../catalog/dns/google-cloud-dns.json"),
     ),
     (
         "dns/hetzner.json",
@@ -19,8 +28,16 @@ pub(super) const FILES: &[(&str, &str)] = &[
     ),
     ("dns/ionos.json", include_str!("../catalog/dns/ionos.json")),
     (
+        "dns/linode.json",
+        include_str!("../catalog/dns/linode.json"),
+    ),
+    (
         "dns/namecheap.json",
         include_str!("../catalog/dns/namecheap.json"),
+    ),
+    (
+        "dns/namecom.json",
+        include_str!("../catalog/dns/namecom.json"),
     ),
     (
         "dns/porkbun.json",
@@ -30,6 +47,7 @@ pub(super) const FILES: &[(&str, &str)] = &[
         "dns/route53.json",
         include_str!("../catalog/dns/route53.json"),
     ),
+    ("dns/vultr.json", include_str!("../catalog/dns/vultr.json")),
     (
         "email/amazon-ses.json",
         include_str!("../catalog/email/amazon-ses.json"),
