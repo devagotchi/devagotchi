@@ -462,7 +462,11 @@ async fn mail_test(
         );
     };
     let public_url = state.hub.config.public_url.clone();
-    let (subject_line, body) = super::service::test_letter(&hub.site().name(), &public_url);
+    let (subject_line, body) = super::service::test_letter(
+        &hub.site().name(),
+        &public_url,
+        "Cloud Admin › Settings › Email",
+    );
     let sent = mail.send(Purpose::Test, &to, &subject_line, &body).await;
     if let Err(refusal) = audited(&state, &subject.id, NOTIFY_MAIL_TEST.audit_name()).await {
         return refusal;

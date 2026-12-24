@@ -202,7 +202,6 @@ engine/hub/src/mcp/schema.rs
 engine/hub/src/mcp/tools/access.rs
 engine/hub/src/mcp/tools/access_caller.rs
 engine/hub/src/mcp/tools/machines.rs
-engine/hub/src/notify/mail.rs
 engine/hub/src/notify/push/subscriptions.rs
 engine/hub/src/notify/signal_sinks.rs
 engine/hub/src/offers/nomen.rs

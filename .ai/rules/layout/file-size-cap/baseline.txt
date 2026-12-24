@@ -13,10 +13,9 @@
 711	engine/hub/src/identity/nomen/tests/mod.rs
 764	engine/hub/src/identity/tests/providers.rs
 549	engine/hub/src/identity/web/oauth.rs
-1039	engine/hub/src/identity/web/passkeys.rs
-756	engine/hub/src/identity/web/providers.rs
-1321	engine/hub/src/identity/web/tests/passkeys.rs
-539	engine/hub/src/notify/mail.rs
+1007	engine/hub/src/identity/web/passkeys.rs
+752	engine/hub/src/identity/web/providers.rs
+1319	engine/hub/src/identity/web/tests/passkeys.rs
 564	engine/hub/src/notify/signals/mod.rs
 844	engine/hub/src/offers/tests.rs
 574	engine/hub/src/ops/analytics/tests.rs

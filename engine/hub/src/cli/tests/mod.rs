@@ -138,7 +138,7 @@ fn check_mail_signs_in_and_sends_the_check_to_one_address() {
     assert_eq!(received.len(), 1);
     assert_eq!(received[0].to, "you@example.com");
     assert!(
-        received[0].data.contains("mail check"),
+        received[0].data.contains("test email"),
         "{}",
         received[0].data
     );

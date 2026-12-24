@@ -426,22 +426,15 @@ pub(crate) fn manage(command: Command) -> BridgeResult<()> {
                     .map_err(|why| BridgeError::new("mail", why.message))?;
                 println!("mail server {server} accepts this hub");
                 if let Some(to) = &to {
-                    let site = config.site();
-                    let product = site.name();
-                    let public_url = config.public_url.trim_end_matches('/');
-                    let body = format!(
-                        "This is the mail check of the {product} hub at {public_url}: it can send email.\n\n\
-It was sent by `devagotchi hub check-mail --to {to}` on the hub's host. If you did not run \
-it, tell whoever operates the hub. Nothing in this email does anything.\n"
+                    let from = format!("`devagotchi hub check-mail --to {to}` on the hub's host");
+                    let (subject, body) = notify::mail::service::test_letter(
+                        &config.site().name(),
+                        &config.public_url,
+                        &from,
                     );
-                    mail.send(
-                        notify::mail::model::Purpose::Test,
-                        to,
-                        &format!("{product} mail check"),
-                        &body,
-                    )
-                    .await
-                    .map_err(|why| BridgeError::new("mail", why.message))?;
+                    mail.send(notify::mail::model::Purpose::Test, to, &subject, &body)
+                        .await
+                        .map_err(|why| BridgeError::new("mail", why.message))?;
                     println!("sent the mail check to {to}: read it there");
                 }
                 Ok::<_, BridgeError>(())

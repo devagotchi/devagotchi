@@ -148,14 +148,14 @@ pub(crate) fn unreachable(why: String) -> MailError {
 }
 
 /// The test a person sends from Settings › Email: its subject and body, saying plainly what it is.
-pub fn test_letter(product: &str, public_url: &str) -> (String, String) {
+pub fn test_letter(product: &str, public_url: &str, sent_from: &str) -> (String, String) {
     let public_url = public_url.trim_end_matches('/');
     (
         format!("{product} test email"),
         format!(
             "This is a test email from {product} at {public_url}: it can send email.\n\n\
-It was sent from Cloud Admin › Settings › Email. If you did not ask for it, tell whoever runs the \
-service. Nothing in this email does anything.\n"
+It was sent from {sent_from}. If you did not ask for it, tell whoever runs the service. Nothing \
+in this email does anything.\n"
         ),
     )
 }
