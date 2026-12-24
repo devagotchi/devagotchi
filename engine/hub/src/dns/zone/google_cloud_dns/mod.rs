@@ -58,6 +58,8 @@
 //!
 //! `crate::providers::vendor` (the call and its token), `super::model`.
 
+mod model;
+
 use reqwest::{Method, StatusCode};
 use serde_json::{Value, json};
 
@@ -67,6 +69,7 @@ use super::model::{
 };
 use super::{Adapter, Pending, not_done};
 use crate::providers::vendor::{self, Answer, Body, Vendor, token};
+use model::{Set, failed, shown, wire};
 
 /// Its id in the DNS catalog.
 pub const ID: &str = "google-cloud-dns";
@@ -113,70 +116,6 @@ pub fn open(api: Vendor) -> Box<dyn Adapter> {
     Box::new(GoogleCloudDns {
         api: api.throttled_when(throttled),
     })
-}
-
-fn failed(message: impl Into<String>) -> ZoneError {
-    ZoneError::Failed(message.into())
-}
-
-/// One record set as Cloud DNS holds it.
-#[derive(Clone)]
-struct Set {
-    name: String,
-    kind: String,
-    ttl: u64,
-    /// As Cloud DNS answers them (a TXT quoted, a CNAME's target with its dot).
-    values: Vec<String>,
-    /// A set with a routing policy: not the hub's to change.
-    plain: bool,
-}
-
-impl Set {
-    fn json(&self) -> Value {
-        json!({ "name": format!("{}.", self.name), "type": self.kind, "ttl": self.ttl,
-            "rrdatas": self.values })
-    }
-}
-
-/// A value as Cloud DNS takes it: a TXT as quoted strings of at most 255 bytes, a CNAME's
-/// target absolute (its trailing dot), anything else as it is.
-fn wire(kind: &str, content: &str) -> String {
-    match kind {
-        "TXT" => txt(content),
-        "CNAME" if !content.ends_with('.') => format!("{content}."),
-        _ => content.to_string(),
-    }
-}
-
-/// `text` as RFC 1035 character-strings: quoted, `"` and `\` escaped, at most 255 bytes each.
-fn txt(text: &str) -> String {
-    let mut parts = vec![String::new()];
-    let mut size = 0;
-    for c in text.chars() {
-        if size + c.len_utf8() > 255 {
-            parts.push(String::new());
-            size = 0;
-        }
-        let part = parts.last_mut().expect("one part");
-        if c == '"' || c == '\\' {
-            part.push('\\');
-        }
-        part.push(c);
-        size += c.len_utf8();
-    }
-    parts
-        .iter()
-        .map(|part| format!("\"{part}\""))
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-
-/// A value as a record shows it: a CNAME's target without its trailing dot.
-fn shown(kind: &str, value: &str) -> String {
-    match kind {
-        "CNAME" => value.trim_end_matches('.').to_string(),
-        _ => value.to_string(),
-    }
 }
 
 impl GoogleCloudDns {
@@ -509,7 +448,7 @@ impl Adapter for GoogleCloudDns {
 
 #[cfg(test)]
 mod tests {
-    use super::{shown, txt, wire};
+    use super::model::{shown, txt, wire};
 
     #[test]
     fn a_txt_value_goes_as_quoted_strings_of_at_most_255_bytes() {
