@@ -329,7 +329,6 @@ The work order requires a row. Each now has one.
 | The signals plan's three choices: who edits the rules, a GitHub App or a webhook per repository, which log sources first | `plan-phone-and-signals.md` | 291 |
 | The two products the ai-sessions plan names "Claude duet" and "Codex dot" | `ai-sessions.md` (S0) | 273 |
 | The binary's +45.9 MB (about 46 MB): accept it, size-tuned packages, or a feature | `documents-plan.md` | 272 |
-| Which of the PDF jobs approved for v1 are built, and which are withdrawn | `write-pdf.md` | 271 |
 | Vibe-coder V6 to V12: keep each as a row or drop it | `vibe-coder.md` | 310 |
 | Android as a machine the AI works on (open since 2026-11-17) | `path.md` (2.5) | 311 |
 | The GitHub App ruling of 2026-11-13 (one public app per account or organisation): confirm it, or replace it with OAuth | `structure-cleanup.md` | 314 |
