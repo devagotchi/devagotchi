@@ -74,13 +74,13 @@ describe("CloudNav", () => {
   it("shows a person only the pages their permissions open, each section going to its first", () => {
     const operator = sectionsFor(sections, staff(everyPermission));
     expect(operator.map((section) => section.folder)).toEqual(sections.map((section) => section.folder));
-    // The Billing role: the service, its DNS, its names and its updates (read), customers to read, revenue
-    // and measurements; no staff list, no providers, no hub settings.
+    // The Billing role: the service, its DNS, its names, its updates and its email (read), customers to
+    // read, revenue and measurements; no staff list, no providers, no hub settings.
     const billing = sectionsFor(sections, staff(["service:read", "customers:read", "plans:manage", "billing:read", "billing:manage", "insights:read"]));
     expect(billing.map((section) => section.folder)).toEqual(["overview", "signups", "customers", "revenue", "insights", "installation", "service", "settings"]);
     expect(billing.find((section) => section.folder === "customers")?.pages.map((page) => page.folder)).toEqual(["accounts"]);
     const settings = billing.find((section) => section.folder === "settings");
-    expect(settings?.pages.map((page) => page.folder)).toEqual(["service", "dns", "domains", "updates", "flags"]);
+    expect(settings?.pages.map((page) => page.folder)).toEqual(["service", "dns", "domains", "updates", "flags", "email"]);
     expect(settings?.href).toBe("/cloud/settings/service");
     // Someone not on staff sees none, whatever the session lists.
     expect(sectionsFor(sections, { ...staff(everyPermission), staff: false })).toEqual([]);
@@ -122,19 +122,20 @@ describe("a page's tabs (navAt)", () => {
       "/cloud/settings/updates",
       "/cloud/settings/flags",
       "/admin#sign-in",
-      "/admin#mail",
+      "/cloud/settings/email",
       "/admin#analytics",
       "/admin",
     ]);
     expect(nav?.tabs.filter((tab) => tab.current).map((tab) => tab.label)).toEqual(["DNS records"]);
-    expect(nav?.tabs.find((tab) => tab.id === "email")?.external).toBe(true);
+    expect(nav?.tabs.find((tab) => tab.id === "sign-in")?.external).toBe(true);
+    expect(nav?.tabs.find((tab) => tab.id === "email")?.external).toBe(false);
     expect(nav?.tabs.find((tab) => tab.id === "dns")?.external).toBe(false);
   });
 
   it("leave out a page the person may not open", () => {
     const support = sectionsFor(sections, staff(["service:read", "customers:read"]));
     expect(navAt(support, "/cloud/customers/accounts")?.tabs.map((tab) => tab.id)).toEqual(["accounts"]);
-    expect(navAt(support, "/cloud/settings/service")?.tabs.map((tab) => tab.id)).toEqual(["service", "dns", "domains", "updates", "flags"]);
+    expect(navAt(support, "/cloud/settings/service")?.tabs.map((tab) => tab.id)).toEqual(["service", "dns", "domains", "updates", "flags", "email"]);
     // A section they may not open at all gives no tabs.
     expect(navAt(support, "/cloud/revenue/plans")).toBeUndefined();
   });

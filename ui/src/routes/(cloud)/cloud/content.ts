@@ -115,11 +115,11 @@ export const content = {
     },
     mail: {
       title: "Set up email",
-      description: "Any SMTP service works: Resend, Postmark, Amazon SES, your own mail server.",
+      description: "Your own mailbox, a sending service or any mail server: the Email page lists each, with where to get its key.",
       steps: [
-        "Create an SMTP login at your email service and verify the address you send from.",
-        "Open this hub's settings, Email, and enter the server, port, login and password, and the From address.",
-        "Save, then send yourself a test from the same card.",
+        "On Settings › Email, choose your mailbox (Gmail, Microsoft 365, Zoho, Fastmail, iCloud, Proton), a sending service (Postmark, Resend, SendGrid, Mailgun, Amazon SES, Brevo, Mailjet, SparkPost) or any SMTP server.",
+        "Make its key or app password on the provider's page the Email page links to, type it there with the address you send as, and save: it is checked before it is kept.",
+        "Send yourself a test from the same page, then set the records your domain needs.",
       ],
       settings: "Open email settings",
     },

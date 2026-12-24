@@ -1,9 +1,11 @@
 // Cloud Admin, Settings: the service's own settings, the providers it runs on, its domain's DNS
 // records, the names it answers to (Domains, ADR 0011), its updates and its feature flags (Flags,
-// ADR 0027's 0027-i: read with service:read, changed with settings:manage) (pages of the app), then
-// what is still only on the hub's settings page, which the engine serves (`/admin`), at the part
-// each link names: sign-in providers, email,
-// measurements, and the rest (commercial-launch 4.5 moves each into the app).
+// ADR 0027's 0027-i: read with service:read, changed with settings:manage) and Email (how the
+// service sends its mail and whether it arrives: read with service:read, changed with
+// settings:manage, its records set with service:manage) (pages of the app), then what is still
+// only on the hub's settings page, which the engine serves (`/admin`), at the part each link
+// names: sign-in providers, measurements, and the rest (commercial-launch 4.5 moves each into the
+// app).
 import type { SectionMeta } from "../../section.ts";
 
 export const meta = {
@@ -19,7 +21,7 @@ export const meta = {
     updates: { label: "Updates", order: 4, access: "service:read" },
     flags: { label: "Flags", order: 4.5, access: "service:read" },
     "sign-in": { label: "Sign-in", order: 5, href: "/admin#sign-in" },
-    email: { label: "Email", order: 6, href: "/admin#mail" },
+    email: { label: "Email", order: 6, access: "service:read" },
     measurements: { label: "Measurements", order: 7, href: "/admin#analytics" },
     hub: { label: "All hub settings", order: 9, href: "/admin" },
   },

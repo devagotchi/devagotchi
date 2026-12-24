@@ -158,7 +158,7 @@
   </ol>
   {#snippet actions()}
     <Button emphasis="quiet" onclick={() => (mailOpen = false)}>{t.close}</Button>
-    <Button tone="accent" onclick={() => onnext?.("/admin#mail")}>{t.mail.settings}</Button>
+    <Button tone="accent" onclick={() => onnext?.("/cloud/settings/email")}>{t.mail.settings}</Button>
   {/snippet}
 </Dialog>
 {/if}

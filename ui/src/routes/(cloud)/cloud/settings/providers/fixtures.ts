@@ -2,7 +2,16 @@
 // slice of the real catalog (engine/providers), and a Cloudflare account in use.
 import type { KindCatalog, ProviderAccountView, ProviderEntry, ProvidersAnswer } from "../../../../../api/generated/providers.ts";
 
-const docs = (url: string) => ({ proof: "docs" as const, checked_on: "2026-12-17", docs: [url], gaps: null });
+// What every entry carries beside its own facts: its proof, and (for these, none) links and records.
+const docs = (url: string) => ({
+  proof: "docs" as const,
+  checked_on: "2026-12-17",
+  docs: [url],
+  gaps: null,
+  links: {},
+  preset: false,
+  domain_records: [],
+});
 
 const cloudflare: ProviderEntry = {
   id: "cloudflare",

@@ -34,6 +34,41 @@ export type Credential = {
 	optional?: boolean,
 	/**  What it looks like or which permission it needs, as the vendor says. */
 	hint?: string | null,
+	/**
+	 *  The values it may take, when it is one of a few (a custom mail server's port and
+	 *  security, a vendor's regional host): the operator picks one; none, it is typed.
+	 */
+	choices?: string[],
+	/**  Its value when the operator gives none (one of `choices`, when it has them). */
+	default?: string | null,
+};
+
+/**
+ *  A DNS record the domain mail is sent from publishes for this provider's mail to be delivered
+ *  and pass SPF, DKIM and DMARC, as the vendor's own pages ask for it.
+ */
+export type DomainRecord = {
+	purpose: RecordPurpose,
+	type: RecordType,
+	/**
+	 *  Its name, `{domain}` standing for the sending domain (`pm-bounces.{domain}`,
+	 *  `_dmarc.{domain}`). A label the vendor makes for each account is `*`
+	 *  (`*._domainkey.{domain}`): the vendor's dashboard gives it.
+	 */
+	name: string,
+	/**
+	 *  What it holds, `{domain}` and the entry's credentials as templates (`{region}`); for
+	 *  SPF, the mechanism the domain's one SPF record includes. None: the vendor's dashboard
+	 *  gives it for each account.
+	 */
+	value?: string | null,
+	/**  An MX record's preference. */
+	priority?: number | null,
+	/**
+	 *  What the operator does about it, in the vendor's words: where a value is found, when it
+	 *  is needed.
+	 */
+	note?: string | null,
 };
 
 /**  Where and how the operator gets the credentials. */
@@ -64,6 +99,32 @@ export type KindCatalog = {
 	kind: Kind,
 	label: string,
 	providers: ProviderEntry[],
+};
+
+/**
+ *  A page of the vendor's that the operator opens, keyed in [`Provider::links`] by what it is
+ *  for: `create` (where the credential is made, pre-filled where the vendor documents how),
+ *  `read` (for an entry with no vendor of its own: what to set up on the operator's own service),
+ *  or a purpose of the entry's own (`registry-token`, `webhook`). The setup plan names one as
+ *  `catalog:<kind>/<id>#<link-id>` (`deploy/setup.json`), never by its URL.
+ */
+export type Link = {
+	/**
+	 *  `https://`, on a host the entry names already (its website, its credentials page or its
+	 *  documentation). `{domain}`, the service's domain, is the one placeholder it may hold.
+	 */
+	url: string,
+	/**  What the operator does there, in one line. */
+	label: string,
+	/**
+	 *  The vendor's page that documents this URL, or the steps that reach it (then `label` gives
+	 *  them, and the entry's `verification.gaps` says so), and each query parameter in `params`.
+	 */
+	docs: string,
+	/**  The day `docs` was read, `YYYY-MM-DD`. */
+	read: string,
+	/**  Every query parameter `url` sets, each as `docs` documents it; none is invented. */
+	params?: string[],
 };
 
 /**  How far an entry has been proven. */
@@ -125,8 +186,19 @@ export type ProviderEntry = {
 	requirements: string | null,
 	credentials: Credential[],
 	get_credentials: Guide,
+	/**
+	 *  The vendor's pages the operator opens (where an account is made, where the key is made,
+	 *  its own guide), by link id.
+	 */
+	links: { [key in string]: Link },
 	via: Via,
+	/**
+	 *  For an SMTP entry: whether it is a vendor's server (a preset, its host fixed) rather than
+	 *  one the operator names.
+	 */
+	preset: boolean,
 	nameservers: string[],
+	domain_records: DomainRecord[],
 	proof: Proof,
 	checked_on: string,
 	docs: string[],
@@ -147,6 +219,28 @@ export type ProvidersChanged = {
 	check: CheckResult | null,
 	accounts: ProviderAccountView[],
 };
+
+/**  What a DNS record a sending domain publishes is for. */
+export type RecordPurpose = 
+/**
+ *  SPF (RFC 7208): which servers may send as the domain. The domain has one SPF record; an
+ *  entry gives the mechanism it adds to it (`include:spf.mtasv.net`).
+ */
+"spf" | 
+/**  DKIM (RFC 6376): the key receivers check each message's signature against. */
+"dkim" | 
+/**
+ *  DMARC (RFC 7489): what receivers do with mail that fails SPF and DKIM, and where they
+ *  report it.
+ */
+"dmarc" | 
+/**  The return path (bounce or MAIL FROM domain): where bounces go, aligned with the domain. */
+"return-path" | 
+/**  A record the vendor checks to prove the domain is the account's. */
+"verification";
+
+/**  A DNS record's type, as a mail vendor asks for it. */
+export type RecordType = "TXT" | "CNAME" | "MX";
 
 /**
  *  A secret credential as it is shown: its name and the last characters it ended with, never

@@ -44,7 +44,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 
 ## Who may call each endpoint
 
-122 endpoints: 13 answer anyone, 52 any signed-in account on its own things, 56 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 14 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
+127 endpoints: 13 answer anyone, 52 any signed-in account on its own things, 61 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 14 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
 
 | Endpoint | Method and path | Needs | Flag | Entitlement | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -104,6 +104,11 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 | `notify_push_subscribe` | `POST /api/v1/notify/push/subscribe` | an account | `notify.push` | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `notify_push_unsubscribe` | `POST /api/v1/notify/push/unsubscribe` | an account | `notify.push` | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `notify_push_test` | `POST /api/v1/notify/push/test` | an account | `notify.push` | — | no | yes | yes | yes | yes | yes | yes | yes |
+| `notify_mail_get` | `GET /api/v1/notify/mail` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
+| `notify_mail_save` | `POST /api/v1/notify/mail` | `settings:manage` | — | — | no | no | yes | no | no | yes | no | yes |
+| `notify_mail_test` | `POST /api/v1/notify/mail/test` | `settings:manage` | — | — | no | no | yes | no | no | yes | no | yes |
+| `notify_mail_records_get` | `GET /api/v1/notify/mail/records` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
+| `notify_mail_records_set` | `POST /api/v1/notify/mail/records` | `service:manage` | — | — | no | no | yes | no | no | yes | no | yes |
 | `agenticff_boards_list` | `GET /api/v1/agenticff/boards` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `agenticff_board_get` | `GET /api/v1/agenticff/boards/{project}` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `agenticff_ticket_get` | `GET /api/v1/agenticff/boards/{project}/tickets/{id}` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |

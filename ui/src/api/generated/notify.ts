@@ -3,6 +3,324 @@
 
 import type { Endpoint } from "../call.ts";
 
+/**  One thing the operator gives the hub to use a provider: an API token, an account id. */
+export type Credential = {
+	/**  `[a-z0-9_]`: how the entry's templates name it (`{api_token}`). */
+	id: string,
+	label: string,
+	/**  Sealed in the hub's vault and never shown again; only a hint (its last characters) is. */
+	secret: boolean,
+	/**  The provider works without it. */
+	optional?: boolean,
+	/**  What it looks like or which permission it needs, as the vendor says. */
+	hint?: string | null,
+	/**
+	 *  The values it may take, when it is one of a few (a custom mail server's port and
+	 *  security, a vendor's regional host): the operator picks one; none, it is typed.
+	 */
+	choices?: string[],
+	/**  Its value when the operator gives none (one of `choices`, when it has them). */
+	default?: string | null,
+};
+
+/**
+ *  A DNS record the domain mail is sent from publishes for this provider's mail to be delivered
+ *  and pass SPF, DKIM and DMARC, as the vendor's own pages ask for it.
+ */
+export type DomainRecord = {
+	purpose: RecordPurpose,
+	type: RecordType,
+	/**
+	 *  Its name, `{domain}` standing for the sending domain (`pm-bounces.{domain}`,
+	 *  `_dmarc.{domain}`). A label the vendor makes for each account is `*`
+	 *  (`*._domainkey.{domain}`): the vendor's dashboard gives it.
+	 */
+	name: string,
+	/**
+	 *  What it holds, `{domain}` and the entry's credentials as templates (`{region}`); for
+	 *  SPF, the mechanism the domain's one SPF record includes. None: the vendor's dashboard
+	 *  gives it for each account.
+	 */
+	value?: string | null,
+	/**  An MX record's preference. */
+	priority?: number | null,
+	/**
+	 *  What the operator does about it, in the vendor's words: where a value is found, when it
+	 *  is needed.
+	 */
+	note?: string | null,
+};
+
+/**  Why mail did not go, as a kind a person can act on. */
+export type Failure = 
+/**  The server or the API refused the login, the key or what it may do. */
+"auth_refused" | 
+/**  TLS could not be set up: the server offers none, or its certificate is not trusted. */
+"tls_failed" | 
+/**  The server will not pass mail on to that recipient for this login. */
+"relay_denied" | 
+/**  The recipient's mailbox refused it, or does not exist. */
+"mailbox_refused" | 
+/**  The address mail is sent as is refused: not verified, not this account's domain. */
+"sender_refused" | 
+/**  The provider is limiting how much is sent; it went on refusing after the tries. */
+"rate_limited" | 
+/**  The provider took the message's request but refused it, or failed on its side. */
+"rejected" | 
+/**  The server or the API could not be reached. */
+"unreachable" | 
+/**  It did not answer within the deadline. */
+"timed_out" | 
+/**  The message itself is not one: a recipient that is not an address. */
+"invalid" | 
+/**  No way of sending mail is set up. */
+"not_set_up";
+
+/**  Where and how the operator gets the credentials. */
+export type Guide = {
+	/**  The vendor's page where they are made. */
+	url: string,
+	/**  What to do there, in order. */
+	steps: string[],
+};
+
+/**  What a provider is for: the catalog it is listed in. */
+export type Kind = 
+/**  Answers a domain's DNS, so the product's hosts and certificates can be set up. */
+"dns" | 
+/**  Sends the product's email: sign-in links, password resets, receipts, alerts. */
+"email" | 
+/**  Sends text messages: sign-in codes and alerts. */
+"sms" | 
+/**  Signs people in with an account they already have. */
+"sign-in" | 
+/**  Takes payments: plans and one-time purchases. */
+"payments" | 
+/**  Receives the service's traces, metrics and logs. */
+"telemetry";
+
+/**
+ *  A page of the vendor's that the operator opens, keyed in [`Provider::links`] by what it is
+ *  for: `create` (where the credential is made, pre-filled where the vendor documents how),
+ *  `read` (for an entry with no vendor of its own: what to set up on the operator's own service),
+ *  or a purpose of the entry's own (`registry-token`, `webhook`). The setup plan names one as
+ *  `catalog:<kind>/<id>#<link-id>` (`deploy/setup.json`), never by its URL.
+ */
+export type Link = {
+	/**
+	 *  `https://`, on a host the entry names already (its website, its credentials page or its
+	 *  documentation). `{domain}`, the service's domain, is the one placeholder it may hold.
+	 */
+	url: string,
+	/**  What the operator does there, in one line. */
+	label: string,
+	/**
+	 *  The vendor's page that documents this URL, or the steps that reach it (then `label` gives
+	 *  them, and the entry's `verification.gaps` says so), and each query parameter in `params`.
+	 */
+	docs: string,
+	/**  The day `docs` was read, `YYYY-MM-DD`. */
+	read: string,
+	/**  Every query parameter `url` sets, each as `docs` documents it; none is invented. */
+	params?: string[],
+};
+
+/**  `notify_mail_get`: what Settings › Email shows. */
+export type MailAnswer = {
+	/**  Whether this person may change it (`settings:manage`). */
+	can_change: boolean,
+	in_use: MailInUse | null,
+	/**  The address mail is sent as (`Name <address>`); empty until it is set. */
+	from: string,
+	/**  The email catalog: every provider and custom SMTP, with its fields, links and records. */
+	providers: ProviderEntry[],
+	/**  The last sends, newest first. */
+	sends: MailSendRow[],
+	/**  Sends in the last 24 hours, and how many of them failed. */
+	sent_today: number,
+	failed_today: number,
+};
+
+/**  The way mail goes out now. */
+export type MailInUse = {
+	source: MailSource,
+	/**  The catalog entry's id (`postmark`, `smtp`); `smtp` for the install's server. */
+	provider: string,
+	provider_name: string,
+	/**  The connected account's id and label; none for the install's. */
+	account: string | null,
+	label: string,
+	/**  How it is reached, in words: a server, its port and security, or the vendor's API. */
+	summary: string,
+	/**  The fields that are not secret, as given. */
+	settings: { [key in string]: string },
+	/**  Each secret as a hint only. */
+	secrets: SecretHint[],
+};
+
+/**  One record, as Settings › Email shows it. */
+export type MailRecord = {
+	/**  `<type> <name>`: what a person asks to set. */
+	key: string,
+	purpose: RecordPurpose,
+	type: RecordType,
+	/**  Its full name, the sending domain in it (`*` for a label the vendor makes). */
+	name: string,
+	/**
+	 *  What it should hold; for SPF, the whole record with the provider's mechanism merged in.
+	 *  None: the vendor's dashboard gives it.
+	 */
+	want: string | null,
+	priority: number | null,
+	/**  What DNS answers at its name now, of its type. */
+	found: string[],
+	state: RecordState,
+	/**  Whether the hub can set it through the DNS provider in use. */
+	settable: boolean,
+	/**  The vendor's words about it. */
+	note: string | null,
+};
+
+/**  `notify_mail_records_get`: the records the sending domain needs for the provider in use. */
+export type MailRecordsAnswer = {
+	/**  The domain mail is sent from (the sender's); none until the sender is set. */
+	domain: string | null,
+	/**  The email provider in use; none when mail goes through the install's server. */
+	provider: string | null,
+	/**  The DNS provider in use, when one is connected. */
+	dns_provider: string | null,
+	/**
+	 *  Whether this person may have the hub set them (`service:manage`) and a DNS provider that
+	 *  sets records is in use.
+	 */
+	can_set: boolean,
+	records: MailRecord[],
+	/**  What the records come to, in one line. */
+	message: string,
+};
+
+/**  `notify_mail_records_set`: set these records (by `key`) through the DNS provider in use. */
+export type MailRecordsSet = {
+	keys: string[],
+};
+
+/**  What a set did, and the records read again after it. */
+export type MailRecordsSetAnswer = {
+	/**  Each change made, in words. */
+	changed: string[],
+	answer: MailRecordsAnswer,
+};
+
+/**
+ *  `notify_mail_save`: send through this provider (or custom SMTP) with these fields, as this
+ *  address. Its credentials are proven before anything is kept.
+ */
+export type MailSave = {
+	/**  The email catalog entry's id. */
+	provider: string,
+	/**  Its fields, by the entry's ids. A secret is typed only on the operator's page. */
+	credentials: { [key in string]: string },
+	/**  The address mail is sent as: an address, or `Name <address>`. */
+	from: string,
+};
+
+/**  What a save did: the provider's verdict on the credentials, and the page as it is now. */
+export type MailSaved = {
+	message: string,
+	answer: MailAnswer,
+};
+
+/**  One send, as the log keeps it. */
+export type MailSendRow = {
+	/**  Unix seconds. */
+	at: number,
+	purpose: Purpose,
+	/**  The provider's name it went through. */
+	provider: string,
+	/**  The recipient, masked: its first letter and its domain. */
+	to: string,
+	ok: boolean,
+	failure: Failure | null,
+	/**  Why it was refused, in the provider's words, scrubbed. */
+	message: string | null,
+};
+
+/**  Where the mail in use was set. */
+export type MailSource = 
+/**  The email provider in use: Settings › Email, or Settings › Providers. */
+"provider" | 
+/**
+ *  The install's mail server (`auth.email` in the hub's config, from its `.env`): used only
+ *  while no provider is.
+ */
+"install";
+
+/**  `notify_mail_test`: one test message to this address, through the mail in use. */
+export type MailTest = {
+	to: string,
+};
+
+/**  What came of a test: sent, or why not; and the send as the log keeps it. */
+export type MailTested = {
+	ok: boolean,
+	message: string,
+	send: MailSendRow,
+};
+
+/**  How far an entry has been proven. */
+export type Proof = 
+/**  Read from the vendor's documentation. */
+"docs" | 
+/**  A real account connected in this repository's tests. */
+"ci";
+
+/**  One provider as the API and the UI show it. */
+export type ProviderEntry = {
+	id: string,
+	kind: Kind,
+	name: string,
+	vendor: string,
+	summary: string,
+	recommended: boolean,
+	website: string,
+	pricing: string | null,
+	requirements: string | null,
+	credentials: Credential[],
+	get_credentials: Guide,
+	/**
+	 *  The vendor's pages the operator opens (where an account is made, where the key is made,
+	 *  its own guide), by link id.
+	 */
+	links: { [key in string]: Link },
+	via: Via,
+	/**
+	 *  For an SMTP entry: whether it is a vendor's server (a preset, its host fixed) rather than
+	 *  one the operator names.
+	 */
+	preset: boolean,
+	nameservers: string[],
+	domain_records: DomainRecord[],
+	proof: Proof,
+	checked_on: string,
+	docs: string[],
+	gaps: string | null,
+};
+
+/**  What a send was for. */
+export type Purpose = 
+/**  A sign-in link (`/auth/email`). */
+"sign_in_link" | 
+/**  A password reset link (`/reset`). */
+"password_reset" | 
+/**  A fresh claim link to the install's owner. */
+"claim_link" | 
+/**  Something that waits for the person (an approval, a question). */
+"ask" | 
+/**  A space let in from early access. */
+"admitted" | 
+/**  A test the operator sent from Settings › Email or the server's command line. */
+"test";
+
 /**  `GET /api/v1/notify/push`: what the person's browser needs to turn notifications on. */
 export type PushAnswer = {
 	/**
@@ -45,6 +363,58 @@ export type PushUnsubscribe = {
 	endpoint: string,
 };
 
+/**  What a DNS record a sending domain publishes is for. */
+export type RecordPurpose = 
+/**
+ *  SPF (RFC 7208): which servers may send as the domain. The domain has one SPF record; an
+ *  entry gives the mechanism it adds to it (`include:spf.mtasv.net`).
+ */
+"spf" | 
+/**  DKIM (RFC 6376): the key receivers check each message's signature against. */
+"dkim" | 
+/**
+ *  DMARC (RFC 7489): what receivers do with mail that fails SPF and DKIM, and where they
+ *  report it.
+ */
+"dmarc" | 
+/**  The return path (bounce or MAIL FROM domain): where bounces go, aligned with the domain. */
+"return-path" | 
+/**  A record the vendor checks to prove the domain is the account's. */
+"verification";
+
+/**  Where a record stands in DNS. */
+export type RecordState = 
+/**  DNS answers what it should. */
+"right" | 
+/**  DNS answers nothing at its name. */
+"missing" | 
+/**  DNS answers something else. */
+"wrong" | 
+/**
+ *  Something is at its name, and its value is one the vendor makes for the account, so only
+ *  the vendor can say it is the right one.
+ */
+"present" | 
+/**  Its name is one the vendor makes for the account: the vendor's dashboard shows it. */
+"at_vendor" | 
+/**  DNS could not be read, or the hub does not read this type. */
+"unread";
+
+/**  A DNS record's type, as a mail vendor asks for it. */
+export type RecordType = "TXT" | "CNAME" | "MX";
+
+/**
+ *  A secret credential as it is shown: its name and the last characters it ended with, never
+ *  the value.
+ */
+export type SecretHint = {
+	credential: string,
+	hint: string,
+};
+
+/**  How the hub reaches a provider, as an answer shows it: the way only, never a template. */
+export type Via = "api" | "smtp" | "oidc" | "oauth2" | "otlp";
+
 /** `GET /api/v1/notify/push` */
 export const notifyPushGet: Endpoint<void, PushAnswer> = {
   name: "notify_push_get",
@@ -84,4 +454,49 @@ export const notifyPushTest: Endpoint<void, PushTested> = {
   ai: { kind: "person_only", why: "a person's notifications are their own browser's, turned on there" },
   needs: "account",
   flag: "notify.push",
+};
+/** `GET /api/v1/notify/mail` */
+export const notifyMailGet: Endpoint<void, MailAnswer> = {
+  name: "notify_mail_get",
+  method: "GET",
+  path: "/api/v1/notify/mail",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "the operator chooses how the service sends mail and types its secrets on Cloud Admin's own page" },
+  needs: "service:read",
+};
+/** `POST /api/v1/notify/mail` */
+export const notifyMailSave: Endpoint<MailSave, MailSaved> = {
+  name: "notify_mail_save",
+  method: "POST",
+  path: "/api/v1/notify/mail",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "issuer_unavailable", "invalid_request", "unknown_provider", "invalid_sender", "invalid_credentials", "credentials_refused", "check_failed", "mail_refused"],
+  ai: { kind: "person_only", why: "the operator chooses how the service sends mail and types its secrets on Cloud Admin's own page" },
+  needs: "settings:manage",
+};
+/** `POST /api/v1/notify/mail/test` */
+export const notifyMailTest: Endpoint<MailTest, MailTested> = {
+  name: "notify_mail_test",
+  method: "POST",
+  path: "/api/v1/notify/mail/test",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "issuer_unavailable", "invalid_request", "mail_not_set_up"],
+  ai: { kind: "person_only", why: "the operator chooses how the service sends mail and types its secrets on Cloud Admin's own page" },
+  needs: "settings:manage",
+};
+/** `GET /api/v1/notify/mail/records` */
+export const notifyMailRecordsGet: Endpoint<void, MailRecordsAnswer> = {
+  name: "notify_mail_records_get",
+  method: "GET",
+  path: "/api/v1/notify/mail/records",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "the operator chooses how the service sends mail and types its secrets on Cloud Admin's own page" },
+  needs: "service:read",
+};
+/** `POST /api/v1/notify/mail/records` */
+export const notifyMailRecordsSet: Endpoint<MailRecordsSet, MailRecordsSetAnswer> = {
+  name: "notify_mail_records_set",
+  method: "POST",
+  path: "/api/v1/notify/mail/records",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "issuer_unavailable", "invalid_request", "mail_no_sender", "unknown_record", "not_settable", "dns_no_provider", "dns_not_supported", "dns_no_zone", "dns_failed"],
+  ai: { kind: "person_only", why: "the operator chooses how the service sends mail and types its secrets on Cloud Admin's own page" },
+  needs: "service:manage",
 };

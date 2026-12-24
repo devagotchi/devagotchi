@@ -185,12 +185,21 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<updates::UpdatesAct>())
         }
         "notify" => {
-            use devagotchi_hub::api::models::notify;
+            use devagotchi_hub::api::models::{notify, notify_mail, notify_mail_records};
             Ok(Registry::default()
                 .register::<notify::PushAnswer>()
                 .register::<notify::PushSubscribe>()
                 .register::<notify::PushUnsubscribe>()
-                .register::<notify::PushTested>())
+                .register::<notify::PushTested>()
+                // Its mail sub-domain's (Cloud Admin › Settings › Email).
+                .register::<notify_mail::MailAnswer>()
+                .register::<notify_mail::MailSave>()
+                .register::<notify_mail::MailSaved>()
+                .register::<notify_mail::MailTest>()
+                .register::<notify_mail::MailTested>()
+                .register::<notify_mail_records::MailRecordsAnswer>()
+                .register::<notify_mail_records::MailRecordsSet>()
+                .register::<notify_mail_records::MailRecordsSetAnswer>())
         }
         "knowledge" => {
             use devagotchi_hub::api::models::knowledge;
