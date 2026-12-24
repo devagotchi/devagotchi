@@ -107,7 +107,9 @@ async fn the_one_answer_says_what_each_caller_holds_and_what_is_on_for_them() {
             "customers:read",
             "staff:read",
             "audit:read",
-            "support:access"
+            "support:access",
+            "requests:read",
+            "requests:answer"
         ])
     );
 
