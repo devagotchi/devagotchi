@@ -9,7 +9,7 @@ catalog entry) to services the hub calls, and holds platform-foundations D1 and 
 [README.md](../../engine/patterns/shared-rules.md) hold here too.
 
 **Exemplar:** DNS. The entries are `engine/providers/catalog/dns/*.json`; the kind's trait and
-its eight adapters are `engine/hub/src/dns/zone/`; the act and its steps are
+its adapters are `engine/hub/src/dns/zone/` (each with its `proof.json`); the act and its steps are
 `engine/hub/src/dns/act/`; the conformance suite and the stand-ins are
 `engine/hub/src/dns/tests/conformance.rs`, `limits.rs` and `stand_in/`.
 
@@ -33,7 +33,12 @@ its eight adapters are `engine/hub/src/dns/zone/`; the act and its steps are
    steps there; `connect.base` is the only origin calls go to; `connect.auth` is how a call
    carries the credentials (`bearer`, `headers`, `basic`, `query`, `body`, `aws-sigv4`);
    `connect.check` is the cheapest call that proves them (a query in its path is split off for
-   the origin check), with `expect` when the vendor answers 200 to a refusal. What an account
+   the origin check), with `expect` when the vendor answers 200 to a refusal. A vendor whose API
+   takes an OAuth 2.0 token says `oauth2-token`: its token endpoint's origin and path and its
+   grant (`client-credentials`, or `jwt-bearer` with a service account's key), which `Vendor`
+   asks before the first call (`providers::vendor::token`). `nameservers` are the host patterns
+   of its authoritative nameservers, from its docs: they name it from a domain's NS records
+   (`dns::domain`). What an account
    must have before the API works goes in `requirements`, in words the operator reads (GoDaddy's
    one domain or a plan; Namecheap's 20 domains or $50 and its IPv4 whitelist; Porkbun's API
    access per domain). What the docs did not confirm, and what the adapter does about it, goes
@@ -97,7 +102,14 @@ its eight adapters are `engine/hub/src/dns/zone/`; the act and its steps are
    after; a throttled call tried again; every DNS entry has an adapter and a stand-in; each
    entry's check accepts its credentials and no other. A vendor's own catches have their own
    tests (`limits.rs`).
-10. **A stand-in replays the vendor's documented answers.** One file per vendor
+10. **An adapter is released by its proof.** Each adapter folder holds `proof.json`
+    (`devagotchi.dns-proof/v1`), and `zone::tried` reads it: a run that passed against the
+    vendor's real service (`devagotchi hub dns prove`, run by the operator with their own
+    credentials; `tests/dns_live.py` records each run without its words), or the operator's
+    release with why. Until then the adapter opens only behind `dns.untried_adapters`. The run
+    itself (one TXT record made, read, changed and deleted) is a conformance claim against every
+    stand-in.
+11. **A stand-in replays the vendor's documented answers.** One file per vendor
     (`dns/tests/stand_in/<vendor>.rs`) over one in-memory zone (`stand_in::Books`), its routes,
     shapes, status codes and refusal codes as the vendor's documentation gives them, the doc
     URLs and the date read at its top; where the docs name a code but not its words, it says so.
@@ -114,13 +126,17 @@ its eight adapters are `engine/hub/src/dns/zone/`; the act and its steps are
 3. Write its stand-in in `<kind>/tests/stand_in/<vendor>.rs` from those pages, with its `Kit`
    (credentials, the one it checks, its refusal words, its next step, its failure words), and
    add it to `VENDORS`.
-4. Write its adapter in `<kind>/<seam>/<vendor>/mod.rs`: a front door naming every endpoint it
-   uses with its URL and the date read, `ID`, `NEXT`, an `open(Vendor)`, the trait implemented
-   over `Vendor::send`; add its line to `ADAPTERS`.
+4. Write its adapter in `<kind>/<seam>/<vendor>/mod.rs` (its record shapes, pure, in `model.rs`
+   when the file would pass 500 lines): a front door naming every endpoint it uses with its URL
+   and the date read, `ID`, `NEXT`, an `open(Vendor)`, the trait implemented over `Vendor::send`;
+   its `proof.json` with no runs; add its `Entry` to `ADAPTERS`. A vendor that is also a
+   registrar gets `engine/providers/registrars/<id>.json` (its IANA Registrar IDs, where its
+   nameservers are changed).
 5. Run the kind's conformance suite and its limits tests until they pass, then the kind's HTTP
    tests on Postgres.
 6. Say in the plan (platform-foundations Status) what was read, what passed, and what was not
-   run against the real vendor.
+   run against the real vendor. The operator proves it against a real account
+   (`tests/dns_live.py --provider <id> --domain <theirs> --record`) and commits its `proof.json`.
 
 ## Anti-patterns
 

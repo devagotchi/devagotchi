@@ -263,6 +263,25 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   level 2 per account at most 24 h, a person's dev stats or support's for a customer, on the chain,
   that account alone at debug; level 3 at most 1 h by `service:manage`). Six endpoints, each with
   its matrix row. Not yet: row-level security on these tables, burn-rate alerts (F4), T2's spans.
+- 2026-12-23: the domain understood, and more DNS hosts (POA&M 256 to 260; the operator: "properly
+  set up and even understand the domain assigned to it ... proper API and broker/connector for the
+  big registrars out there and cloudflare"), on branch `domain-understood`, not pushed. The hub's
+  `dns::domain` finds who answers a domain's DNS (its NS records through the one resolver,
+  `tenancy::address::lookup`, matched to each DNS entry's `nameservers` patterns, or a registrar's
+  own DNS) and where it is registered and until when (RDAP: IANA's bootstrap registry, RFC 9224,
+  then the registry, RFC 9082 and 9083), matched by IANA Registrar ID to a registrar catalog
+  (`engine/providers/registrars/`, `devagotchi.registrar/v1`: the page where nameservers are
+  changed; Squarespace Domains with no DNS API), and says the next step with its pages:
+  `dns_domain_get`, `devagotchi hub dns domain`, Settings › DNS's "Your domain" card. D2 grows a
+  token auth (`Auth::Oauth2Token`: client credentials, or a service account's JWT) for the vendors
+  that take one, and adapters for Gandi, Name.com, Akamai Cloud (Linode), Vultr, Google Cloud DNS
+  and Azure DNS (Dynadot, NameSilo, OVHcloud, DNSimple, deSEC, Bunny and Vercel in progress), each
+  passing the conformance suite against its stand-in, each claim now run per vendor and naming all
+  that fail. An adapter is released by its `proof.json` (a passing `devagotchi hub dns prove` run
+  against the real vendor, which `tests/dns_live.py` records for the operator; Cloudflare's says it
+  was released on 2026-12-21 without one), no longer by a fixed list. Not run against any real
+  registry, resolver or vendor account. Next: the operator's proof runs, and the setup guide, the
+  deployment view and a space's own domain reading the answer (260).
 
 ## Non-goals here
 
