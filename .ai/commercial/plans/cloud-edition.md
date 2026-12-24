@@ -2,7 +2,7 @@
 status: active
 category: commercial
 type: plan
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # The cloud edition: a private repository with this one as a submodule
@@ -200,6 +200,23 @@ every page that signs a person in stays central.
    List submission is the operator's step, written in `deploy/SETUP.md` step 9. Proven by
    `tenancy::hosts::tests::addresses`, `dns::tests::spaces` and `tests/m1_journey_browser.py`
    (steps 3b and 5b, on a bare hub and with `--stack` through the stack's Caddy).
+7. **A friendly address from the invite (POA&M 322, 2026-12-24, branch `friendly-address`).** An
+   invite used once, on a plan whose `usernames` limit is not 0 (today's reading of ADR 0027's
+   `address.kinds` holding `username`, `tenancy::hosts::model::username_included`, the one
+   evaluator the address page uses too), carries a label for the space it makes
+   (`tenancy_invites.address`, migration 0079). Cloud Admin's invite form proposes it from who the
+   invite is for, else their email (`grace-hopper`, then `grace-hopper-2` to `-9` when taken),
+   checked as staff type (`tenancy_invite_address`, `invites:manage`) against the hub's word list,
+   its kept labels and every space's addresses; the preview, the email and the accept page name it
+   whole. Accepting it, by a sign-up or into an account the person has, gives the space that label
+   as its username address on the first suffix, beside its random one, in the transaction that
+   accepts it (`Accounts::invited_address_in`, an edition's `PlanPolicy` asked first); a label
+   taken meanwhile, a plan that no longer includes one, or a space that holds a username already
+   leaves the address it has, and the person is told. Nothing is reserved while the invite waits:
+   the space that takes a label first has it. On the default site, whose one plan (Free) gives a
+   random address only, no invite carries one until a plan that includes one is saved (Cloud Admin
+   › Plans). Proven by `tenancy::invites::address::tests` and `tests/account_browser.py` steps 6
+   and 7.
 
 Not in C12: custom domains (C15), the sign-in hand-off (C14), the edge in front of cells (C17).
 

@@ -83,6 +83,7 @@ fn single(plan: Option<&str>) -> InviteMake {
         email: None,
         note: None,
         offers: Default::default(),
+        address: None,
     }
 }
 
@@ -217,7 +218,8 @@ async fn every_field_is_required_and_held_to_its_rule() {
                 None,
             )
             .await
-            .unwrap();
+            .unwrap()
+            .0;
         let profile = accounts.profile(&teen.id).await.unwrap().unwrap();
         assert_eq!(profile.age_attested.as_deref(), Some("16_or_older"));
         // The same username or address again is taken.
@@ -280,7 +282,8 @@ async fn while_sign_ups_are_closed_only_an_invite_lets_someone_in_on_what_it_giv
                 Some(&code.to_lowercase()),
             )
             .await
-            .unwrap();
+            .unwrap()
+            .0;
         let access = accounts.account_access(&ada.id).await.unwrap().unwrap();
         assert!(!access.waiting, "an invite lets them in at once");
         assert_eq!(access.plan.as_deref(), Some("pro"));
@@ -316,7 +319,8 @@ async fn early_access_waits_without_an_invite_and_lets_in_with_one() {
                 None,
             )
             .await
-            .unwrap();
+            .unwrap()
+            .0;
         assert!(
             accounts
                 .account_access(&waiting.id)
@@ -334,7 +338,7 @@ async fn early_access_waits_without_an_invite_and_lets_in_with_one() {
         )
         .await;
         for (name, email) in [("grace", "grace@example.com"), ("alan", "alan@example.com")] {
-            let account = accounts
+            let (account, _) = accounts
                 .sign_up_person(&person(name, email, AgeBand::EighteenOrOlder), Some(&code))
                 .await
                 .unwrap();

@@ -148,6 +148,8 @@ pub async fn identity_invite_check(
                 email: None,
                 account: None,
                 yours: None,
+                address: None,
+                address_free: None,
             });
         }
         Err(error) => return refused(&error, SIGN_UP_PATH),
@@ -182,7 +184,16 @@ pub async fn identity_invite_check(
     {
         return refused(&error, SIGN_UP_PATH);
     }
-    let message = crate::tenancy::invites::service::message(&site, &invite, "", 0);
+    // The friendly address it proposes (POA&M 322): among what they receive while their space
+    // would get it, else said taken.
+    let address = match accounts.invite_address_now(&invite).await {
+        Ok(address) => address,
+        Err(error) => return refused(&error, SIGN_UP_PATH),
+    };
+    let promised = (address.as_ref())
+        .filter(|(_, free)| *free)
+        .map(|(url, _)| url.as_str());
+    let message = crate::tenancy::invites::service::message(&site, &invite, "", 0, promised);
     answer(InviteCheck {
         live: true,
         plan_name,
@@ -194,6 +205,8 @@ pub async fn identity_invite_check(
         email: invite.email.clone(),
         account,
         yours,
+        address_free: address.as_ref().map(|(_, free)| *free),
+        address: address.map(|(url, _)| url),
     })
 }
 
@@ -224,15 +237,16 @@ pub async fn identity_invite_accept(
         Ok(input) => input,
         Err(rejection) => return invalid(rejection, SIGN_UP_PATH),
     };
-    match hub.accounts().accept_invite(&me.id, &input.code).await {
-        Ok(_) => {}
+    let address = match hub.accounts().accept_invite(&me.id, &input.code).await {
+        Ok((_, address)) => address,
         Err(error) => return refused(&error, SIGN_UP_PATH),
-    }
+    };
     if let Err(refusal) = audited(&state, &me.id, "invite", "account.invite_taken").await {
         return refusal;
     }
     answer(InviteTaken {
         next: crate::web::ROOT.to_string(),
+        address,
     })
 }
 
@@ -258,15 +272,15 @@ pub async fn identity_sign_up(
     // A task of its own, so a dropped connection never leaves half an account; still the
     // request's, so its lines in the log keep its id.
     let done = tokio::spawn(crate::identity::accounts::sessions::carried(async move {
-        let made = accounts.sign_up_person(&person, invite.as_deref()).await?;
+        let (made, address) = accounts.sign_up_person(&person, invite.as_deref()).await?;
         let waiting = accounts
             .account_access(&made.id)
             .await?
             .is_some_and(|access| access.waiting);
-        Ok::<_, BridgeError>((made, waiting, person.username))
+        Ok::<_, BridgeError>((made, waiting, person.username, address))
     }))
     .await;
-    let (made, waiting, username) = match done {
+    let (made, waiting, username, address) = match done {
         Ok(Ok(made)) => made,
         Ok(Err(error)) => return refused(&error, SIGN_UP_PATH),
         Err(_) => return unavailable(),
@@ -289,6 +303,7 @@ pub async fn identity_sign_up(
             username: username.trim().to_ascii_lowercase(),
             waiting,
             next,
+            address,
         },
         &cookies,
     )

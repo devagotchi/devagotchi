@@ -12,6 +12,7 @@ mod tests;
 use self::model::{ADULT_AGE, AgeBand, Attestation, FREE_AGE, Missing, Person, attest, check_part};
 use super::{identities::Proven, *};
 use crate::ops::analytics::funnel;
+use crate::tenancy::invites::address::model::SpaceAddress;
 
 /// A person's fields, checked, and their password hashed.
 struct Checked {
@@ -264,12 +265,14 @@ impl Accounts {
     /// A stranger's account on a hosted hub, with a tenant of its own, signed in by its username
     /// or its email and its password. With `invite` (a code, typed or from its link), in at once
     /// on what the invite gives, whatever the sign-up rule; without one, as the rule is now
-    /// (`sign_up_closed` while it is closed). The age is held to the plan the person gets.
+    /// (`sign_up_closed` while it is closed). The age is held to the plan the person gets. The
+    /// account, and what became of the friendly address its invite proposed (POA&M 322), given to
+    /// its space in the same transaction where it may hold it.
     pub async fn sign_up_person(
         &self,
         person: &Person,
         invite: Option<&str>,
-    ) -> BridgeResult<Account> {
+    ) -> BridgeResult<(Account, Option<SpaceAddress>)> {
         if !self.admission().takes_sign_ups() {
             return Err(BridgeError::new(
                 "sign_up_closed",
@@ -306,7 +309,7 @@ impl Accounts {
             return Err(taken_email());
         }
         let tenant = tenants::new_tenant_id(random::<16>());
-        let account = transaction!(&self.store, |connection| {
+        let made = transaction!(&self.store, |connection| {
             self.free_in(connection, &checked).await?;
             let invited = match &invite {
                 Some(hash) => {
@@ -318,12 +321,16 @@ impl Accounts {
             if let Some(email) = invited.as_ref().and_then(|invited| invited.email.as_ref())
                 && *email != checked.email
             {
-                return Err(crate::tenancy::invites::service::for_another().into());
+                return Err(crate::tenancy::invites::model::for_another().into());
             }
             self.make_tenant_in(connection, &tenant, "sign-up", invited.as_ref(), now)
                 .await?;
+            let mut address = None;
             if let Some(invited) = &invited {
                 crate::tenancy::access::store::keep_offers_in(connection, &tenant, invited).await?;
+                address = self
+                    .invited_address_in(connection, &tenant, invited, now)
+                    .await?;
             }
             create_in(
                 &self.store,
@@ -355,13 +362,14 @@ impl Accounts {
                 )
                 .await?;
             }
-            Ok(Account {
+            let account = Account {
                 name: checked.name.clone(),
                 ..account
-            })
+            };
+            Ok((account, address))
         })?;
         self.extensions.tenant_created(&tenant, "sign-up");
-        Ok(account)
+        Ok(made)
     }
 
     /// The age `account` attests to at its profile gate: 18 for the hub's owner, its staff and the

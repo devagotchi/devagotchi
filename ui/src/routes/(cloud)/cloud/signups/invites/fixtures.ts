@@ -2,7 +2,7 @@
 // stories and the tests.
 
 import { ApiError } from "../../../../../api/call.ts";
-import type { InviteMade, InviteMessage, InviteOffer, InviteRow, InvitesAnswer } from "../../../../../api/generated/tenancy.ts";
+import type { InviteAddress, InviteMade, InviteMessage, InviteOffer, InviteRow, InvitesAnswer } from "../../../../../api/generated/tenancy.ts";
 
 const NOW = 1_800_000_000;
 const row = (extra: Partial<InviteRow>): InviteRow => ({
@@ -25,10 +25,48 @@ const row = (extra: Partial<InviteRow>): InviteRow => ({
   ...extra,
 });
 
+/** Free gives a random address only; Pro includes a friendly one (ADR 0027's `address.kinds`). */
 const plans = [
-  { id: "free", name: "Free", default: true },
-  { id: "pro", name: "Pro", default: false },
+  { id: "free", name: "Free", default: true, address: false },
+  { id: "pro", name: "Pro", default: false, address: true },
 ];
+
+/** The name spaces' addresses go on. */
+const suffix = "hub.example.test";
+const grace = `https://grace-hopper.${suffix}`;
+
+/** What the engine says of the address in the form, in each state. */
+const address = {
+  proposed: {
+    label: "grace-hopper",
+    address: grace,
+    state: "free",
+    message: `${grace} is free: their space gets it when they accept, unless it is taken first.`,
+    proposed: true,
+  },
+  changed: {
+    label: "hopper-labs",
+    address: `https://hopper-labs.${suffix}`,
+    state: "free",
+    message: `https://hopper-labs.${suffix} is free: their space gets it when they accept, unless it is taken first.`,
+    proposed: false,
+  },
+  taken: { label: "grace-hopper", address: grace, state: "taken", message: `${grace} is taken: choose another.`, proposed: false },
+  reserved: {
+    label: "support",
+    address: `https://support.${suffix}`,
+    state: "reserved",
+    message: '"support" is a name this hub keeps; choose another',
+    proposed: false,
+  },
+  invalid: {
+    label: "-grace",
+    address: `https://-grace.${suffix}`,
+    state: "invalid",
+    message: "An address is 3 to 63 lowercase letters, digits and hyphens, starting and ending with a letter or digit.",
+    proposed: false,
+  },
+} satisfies Record<string, InviteAddress>;
 
 /** The site's note a new invite starts with. */
 const note = "If you choose to accept this early access, you will receive full access during early release and testing.";
@@ -37,10 +75,16 @@ const note = "If you choose to accept this early access, you will receive full a
 const message: InviteMessage = {
   to: "grace@example.com",
   subject: "You are invited to the service",
-  receives: ["The Pro plan ($12 a month)", "Every machine you run", "Approvals on your phone", "Free for early-adopters until 2027-03-31"],
+  receives: [
+    "The Pro plan ($12 a month)",
+    "Every machine you run",
+    "Approvals on your phone",
+    "Free for early-adopters until 2027-03-31",
+    `Your own address: ${grace}`,
+  ],
   note,
   offers: ["50% off for your first 3 months", "20% off for life"],
-  body: `You are invited to the service.\n\n${note}\n\nWhat you receive:\n- The Pro plan ($12 a month)\n\nYour offers:\n- 50% off for your first 3 months\n- 20% off for life\n\nAccept it within 14 days with this link; it works once:\nhttps://x.test/signup#invite=9QKD-2M7X-HT4R-WB3C\n\nThe service team\n`,
+  body: `You are invited to the service.\n\n${note}\n\nWhat you receive:\n- The Pro plan ($12 a month)\n- Your own address: ${grace}\n\nYour offers:\n- 50% off for your first 3 months\n- 20% off for life\n\nAccept it within 14 days with this link; it works once:\nhttps://x.test/signup#invite=9QKD-2M7X-HT4R-WB3C\n\nThe service team\n`,
 };
 
 /** 50% off for three months, then 20% off for life, as the engine labels them. */
@@ -64,17 +108,22 @@ const toGrace = row({
   sent_via: "email",
   sent_at: NOW,
   opened_at: NOW + 300,
+  address: grace,
 });
 
 export const fixtures = {
   note,
   message,
-  empty: { can_change: true, sign_up: "closed", invites: [], plans, note, mail: true } satisfies InvitesAnswer,
-  noMail: { can_change: true, sign_up: "closed", invites: [], plans, note, mail: false } satisfies InvitesAnswer,
+  address,
+  empty: { can_change: true, sign_up: "closed", invites: [], plans, note, mail: true, address_suffix: suffix } satisfies InvitesAnswer,
+  noMail: { can_change: true, sign_up: "closed", invites: [], plans, note, mail: false, address_suffix: suffix } satisfies InvitesAnswer,
+  /** A hub that gives spaces no addresses of their own: the form offers none. */
+  noAddresses: { can_change: true, sign_up: "closed", invites: [], plans, note, mail: true } satisfies InvitesAnswer,
   some: {
     can_change: true,
     sign_up: "closed",
     plans,
+    address_suffix: suffix,
     invites: [
       row({}),
       row({
@@ -119,6 +168,37 @@ export const fixtures = {
               cohort: "early-adopters",
               ends_at: null,
               offers,
+              addresses: [`quiet-falcon-17.${suffix}`, `ada.${suffix}`],
+            },
+          },
+        ],
+      }),
+      row({
+        ...toGrace,
+        id: "inv_fghijklmnopqrstu",
+        label: "Katherine Johnson",
+        hint: "R4NT",
+        state: "used_up",
+        uses: 1,
+        email: "katherine@example.com",
+        address: `https://katherine-johnson.${suffix}`,
+        used_by: [
+          {
+            username: "katherine",
+            tenant: "t-4",
+            used_at: NOW + 1200,
+            made: {
+              account: "acct_katherine",
+              space_made_at: NOW + 1200,
+              home: false,
+              admitted: true,
+              plan: "pro",
+              plan_name: "Pro",
+              basis: "comped",
+              cohort: "early-adopters",
+              ends_at: null,
+              offers,
+              addresses: [`brave-heron-42.${suffix}`, `katherine-johnson.${suffix}`],
             },
           },
         ],
@@ -146,6 +226,7 @@ export const fixtures = {
   } satisfies InviteMade,
   madeCode: "9QKD-2M7X-HT4R-WB3C",
   invalid: new ApiError("invalid_invite", "an invite stays live 1 to 365 days", "/cloud/signups/invites", 400),
+  addressTaken: new ApiError("invalid_address", `${grace} is taken: choose another.`, "/cloud/signups/invites", 400),
   store: new ApiError("issuer_unavailable", "The hub could not reach its store.", "Try again in a moment.", 503),
 };
 

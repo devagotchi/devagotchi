@@ -412,6 +412,7 @@ pub async fn identity_master_make(
             username: person.username.trim().to_ascii_lowercase(),
             waiting: false,
             next: crate::web::ROOT.to_string(),
+            address: None,
         },
         &cookies,
     )

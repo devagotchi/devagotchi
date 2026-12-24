@@ -37,6 +37,23 @@ export type AddressRow = {
 	mcp: string,
 };
 
+/**  Where a friendly address stands now. */
+export type AddressState = 
+/**  Nobody holds it: the space gets it when the invite is accepted, unless it is taken first. */
+"free" | 
+/**  Another space holds it. */
+"taken" | 
+/**  A name this hub or its site keeps, or one holding a word it does not allow. */
+"reserved" | 
+/**  Not the shape of an address's first part. */
+"invalid" | 
+/**  The plan gives each space a random address only. */
+"not_in_plan" | 
+/**  Nothing typed, and nothing to propose one from yet. */
+"empty" | 
+/**  This hub gives spaces no addresses of their own. */
+"not_offered";
+
 /**
  *  `POST /api/v1/tenancy/admit`: let these waiting customers in, on this plan if supplied.
  *  Omitting the plan preserves the tenant's current assignment.
@@ -198,6 +215,43 @@ export type InviteAccepted = {
 	cohort: string,
 	ends_at: number | null,
 	offers: InviteOffer[],
+	/**
+	 *  The addresses its space answers at, oldest first (POA&M 322): its random one, and the
+	 *  friendly one when accepting gave it.
+	 */
+	addresses?: string[],
+};
+
+/**
+ *  `tenancy_invite_address`'s answer: the label, the whole address the customer will use, where it
+ *  stands and its words for the field.
+ */
+export type InviteAddress = {
+	/**  The label as it is kept, lowercase: the one typed, or the one proposed; empty for none. */
+	label: string,
+	/**  The whole address: `https://grace-hopper.hub.example.com`; `None` when the label is none. */
+	address: string | null,
+	state: AddressState,
+	/**  The state in words, for the field's hint. */
+	message: string,
+	/**  Whether the engine proposed the label (none was typed). */
+	proposed: boolean,
+};
+
+/**
+ *  `POST /api/v1/tenancy/invites/address`: the friendly address for the space an invite makes, as
+ *  Cloud Admin's invite form asks it while staff type: the label typed, or with none, one proposed
+ *  from who the invite is for.
+ */
+export type InviteAddressIn = {
+	/**  The label typed (`grace-hopper`); empty: propose one from `name`, else from `email`. */
+	label?: string,
+	/**  Who the invite is for, as its label says: a person's name or a company's. */
+	name?: string,
+	/**  Their email, when the invite is sent to them. */
+	email?: string,
+	/**  The plan the invite gives; `None`: the site's default plan. */
+	plan?: string | null,
 };
 
 /**  A new invite, its code shown this once, and the sign-up link that carries it. */
@@ -238,6 +292,12 @@ export type InviteMake = {
 	note?: string | null,
 	/**  The offers it carries, at most [`OFFERS_MAX`]: their labels are the engine's. */
 	offers?: OfferIn[],
+	/**
+	 *  The friendly address for the space it makes (POA&M 322): a label on the hub's names
+	 *  (`grace-hopper` of `grace-hopper.hub.example.com`), for an invite used once, on a plan that
+	 *  includes one, free now. `None` or empty: a random address, as every space has.
+	 */
+	address?: string | null,
 };
 
 /**
@@ -274,6 +334,11 @@ export type InvitePlan = {
 	id: string,
 	name: string,
 	default: boolean,
+	/**
+	 *  Whether a space on it may hold a friendly address (POA&M 322; ADR 0027's `address.kinds`
+	 *  holding `username`); else it has a random address only.
+	 */
+	address?: boolean,
 };
 
 /**  `POST /api/v1/tenancy/invites/revoke`: the invite to end now. */
@@ -315,6 +380,8 @@ export type InviteRow = {
 	sent_at?: number | null,
 	/**  When its link was first opened, as its page checked it. */
 	opened_at?: number | null,
+	/**  The friendly address it proposes for its space, whole (POA&M 322). */
+	address?: string | null,
 };
 
 /**  Where an invite stands. */
@@ -343,6 +410,11 @@ export type InvitesAnswer = {
 	note?: string | null,
 	/**  Whether the hub sends mail now, so an invite to a person is emailed. */
 	mail?: boolean | null,
+	/**
+	 *  The name a friendly address goes on (`hub.example.com`, POA&M 322); `None`: this hub
+	 *  gives spaces no addresses of their own.
+	 */
+	address_suffix?: string | null,
 };
 
 /**
@@ -807,7 +879,7 @@ export const tenancyInvitesList: Endpoint<void, InvitesAnswer> = {
   name: "tenancy_invites_list",
   method: "GET",
   path: "/api/v1/tenancy/invites",
-  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "unknown_plan", "unknown_invite"],
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "invalid_address", "unknown_plan", "unknown_invite"],
   ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
   needs: "customers:read",
 };
@@ -816,7 +888,7 @@ export const tenancyInviteMake: Endpoint<InviteMake, InviteMade> = {
   name: "tenancy_invite_make",
   method: "POST",
   path: "/api/v1/tenancy/invites",
-  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "unknown_plan", "unknown_invite"],
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "invalid_address", "unknown_plan", "unknown_invite"],
   ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
   needs: "invites:manage",
 };
@@ -825,7 +897,7 @@ export const tenancyInviteRevoke: Endpoint<InviteRevoke, InvitesAnswer> = {
   name: "tenancy_invite_revoke",
   method: "POST",
   path: "/api/v1/tenancy/invites/revoke",
-  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "unknown_plan", "unknown_invite"],
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "invalid_address", "unknown_plan", "unknown_invite"],
   ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
   needs: "invites:manage",
 };
@@ -834,7 +906,16 @@ export const tenancyInvitePreview: Endpoint<InviteMake, InviteMessage> = {
   name: "tenancy_invite_preview",
   method: "POST",
   path: "/api/v1/tenancy/invites/preview",
-  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "unknown_plan", "unknown_invite"],
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "invalid_address", "unknown_plan", "unknown_invite"],
+  ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
+  needs: "invites:manage",
+};
+/** `POST /api/v1/tenancy/invites/address` */
+export const tenancyInviteAddress: Endpoint<InviteAddressIn, InviteAddress> = {
+  name: "tenancy_invite_address",
+  method: "POST",
+  path: "/api/v1/tenancy/invites/address",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "invalid_address", "unknown_plan", "unknown_invite"],
   ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
   needs: "invites:manage",
 };

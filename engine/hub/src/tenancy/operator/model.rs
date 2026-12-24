@@ -114,6 +114,9 @@ pub use crate::tenancy::address::model::{
 pub use crate::tenancy::console::model::{
     AdmitIn, ConsoleAnswer, CustomerRow, PlanChoice, PlanSet, RoleLinkIn, RoleLinkMade, SignUpSet,
 };
+pub use crate::tenancy::invites::address::model::{
+    AddressState, InviteAddress, InviteAddressIn, SpaceAddress,
+};
 pub use crate::tenancy::invites::model::{
     EarlyGrant, InviteAccepted, InviteMade, InviteMake, InviteMessage, InviteOffer, InvitePlan,
     InviteRevoke, InviteRow, InviteState, InviteUse, InvitesAnswer, OfferDuration, OfferIn,

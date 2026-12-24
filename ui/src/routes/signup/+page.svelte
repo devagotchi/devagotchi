@@ -1,4 +1,4 @@
-<!-- /signup: making an account on a hosted hub (ADR 0020). The rule now (identity_sign_up_get); an invite code from the link's fragment, which no request carries and which leaves the address bar at once, or typed, checked as it is given (identity_invite_check: what it gives, and whether its address has an account here); then the account (identity_sign_up), which signs the browser in and sends it on: to where an AI app's way back goes (`?return_to=`), else the hub's root. An invite to an address that has an account is taken into it (identity_invite_accept) by that account, signed in. -->
+<!-- /signup: making an account on a hosted hub (ADR 0020). The rule now (identity_sign_up_get); an invite code from the link's fragment, which no request carries and which leaves the address bar at once, or typed, checked as it is given (identity_invite_check: what it gives, and whether its address has an account here); then the account (identity_sign_up), which signs the browser in and sends it on: to where an AI app's way back goes (`?return_to=`), else the hub's root. An invite to an address that has an account is taken into it (identity_invite_accept) by that account, signed in. When the invite proposed a friendly address (POA&M 322), the page stays to say where the space answers, and goes on by its link. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { ApiError, call } from "../../api/call.ts";
@@ -54,8 +54,9 @@
         invite: code || null,
         return_to: returnOf(window.location.search),
       });
-      view = { kind: "made", waiting: made.waiting, next: made.next };
-      if (!made.waiting) window.location.assign(made.next);
+      view = { kind: "made", waiting: made.waiting, next: made.next, address: made.address };
+      // A friendly address its invite proposed is said before going on: given, or why not.
+      if (!made.waiting && !made.address) window.location.assign(made.next);
     } catch (refused) {
       error = asApiError(refused);
     } finally {
@@ -68,8 +69,8 @@
     error = undefined;
     try {
       const taken = await call(identityInviteAccept, { code });
-      view = { kind: "made", waiting: false, next: taken.next };
-      window.location.assign(taken.next);
+      view = { kind: "made", waiting: false, next: taken.next, address: taken.address };
+      if (!taken.address) window.location.assign(taken.next);
     } catch (refused) {
       error = asApiError(refused);
     } finally {

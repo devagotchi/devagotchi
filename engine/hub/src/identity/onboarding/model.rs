@@ -8,6 +8,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::identity::accounts::signup::model::AgeBand;
+use crate::tenancy::invites::address::model::SpaceAddress;
 
 /// The claim page (`ui/src/routes/claim/`) and the sign-up page (`ui/src/routes/signup/`).
 pub const CLAIM_PATH: &str = "/claim";
@@ -158,6 +159,10 @@ pub struct AccountMade {
     pub username: String,
     pub waiting: bool,
     pub next: String,
+    /// What became of the friendly address its invite proposed (POA&M 322); `None`: it proposed
+    /// none, and the space has its random address.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub address: Option<SpaceAddress>,
 }
 
 /// `GET /api/v1/identity/sign-up`: whether this hub takes sign-ups, by which rule, and the age and
@@ -208,6 +213,12 @@ pub struct InviteCheck {
     pub account: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub yours: Option<bool>,
+    /// The friendly address it proposes for their space, whole (POA&M 322), and whether the space
+    /// gets it if they accept now (nobody took it, and its plan still includes one).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub address: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub address_free: Option<bool>,
 }
 
 /// `POST /api/v1/identity/sign-up/invite/accept`: an invite taken into the account signed in, its
@@ -216,6 +227,9 @@ pub struct InviteCheck {
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 pub struct InviteTaken {
     pub next: String,
+    /// What became of the friendly address it proposed (POA&M 322).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub address: Option<SpaceAddress>,
 }
 
 /// `GET /api/v1/identity/builtin`: the built-in account as Cloud Admin shows it.

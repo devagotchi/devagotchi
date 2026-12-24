@@ -3,7 +3,7 @@
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 
-use crate::{identity::Subject, mcp::Hub, site::Cap, store::Store};
+use crate::{identity::Subject, mcp::Hub, store::Store};
 
 impl Hub {
     /// Where the plans are, when `subject`'s plan gives no username (`usernames` is `0`); `None`
@@ -11,7 +11,7 @@ impl Hub {
     /// plans does.
     pub(crate) fn username_plans(&self, subject: &Subject) -> Option<String> {
         match self.plan_cap(subject, "usernames") {
-            Some((_, Cap::AtMost(0))) => {
+            Some((_, cap)) if !super::model::username_included(cap) => {
                 Some(self.config.site().plans_url(&self.config.public_url))
             }
             _ => None,

@@ -3,11 +3,13 @@
 //! and revokes them; a sign-up takes one. An invite may be sent to one person (POA&M 316): their
 //! address, the team's note, what they receive and the offers it carries. The types derive
 //! `specta::Type` under the crate's `typescript` feature, so the UI's `tenancy` client is generated
-//! from them. No IO here.
+//! from them; and the refusals an invite is answered with. No IO here.
 
+use devagotchi_contracts::BridgeError;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::site::Site;
 use crate::tenancy::access::Basis;
 
 /// Where Cloud Admin shows the invites, where every refusal leads.
@@ -35,6 +37,9 @@ pub struct Invited {
     /// The one address it was sent to, which alone may take it; `None`: a code for anyone.
     pub email: Option<String>,
     pub offers: Vec<InviteOffer>,
+    /// The friendly address it proposes for the space it makes, a label on the hub's names
+    /// (POA&M 322); `None`: the space's random address alone.
+    pub address: Option<String>,
 }
 
 /// How long an offer applies, as a payment provider's coupon says it (Stripe's `duration`): the
@@ -125,6 +130,11 @@ pub struct InviteMake {
     /// The offers it carries, at most [`OFFERS_MAX`]: their labels are the engine's.
     #[serde(default)]
     pub offers: Vec<OfferIn>,
+    /// The friendly address for the space it makes (POA&M 322): a label on the hub's names
+    /// (`grace-hopper` of `grace-hopper.hub.example.com`), for an invite used once, on a plan that
+    /// includes one, free now. `None` or empty: a random address, as every space has.
+    #[serde(default)]
+    pub address: Option<String>,
 }
 
 /// What an invite says to its person, made by the engine from the invite, its plan and grant and
@@ -193,6 +203,10 @@ pub struct InviteAccepted {
     #[cfg_attr(feature = "typescript", specta(type = Option<specta_typescript::Number>))]
     pub ends_at: Option<u64>,
     pub offers: Vec<InviteOffer>,
+    /// The addresses its space answers at, oldest first (POA&M 322): its random one, and the
+    /// friendly one when accepting gave it.
+    #[serde(default)]
+    pub addresses: Vec<String>,
 }
 
 /// One invite as Cloud Admin lists it. The code itself is never shown again after it is made:
@@ -241,6 +255,9 @@ pub struct InviteRow {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", specta(type = Option<specta_typescript::Number>))]
     pub opened_at: Option<u64>,
+    /// The friendly address it proposes for its space, whole (POA&M 322).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub address: Option<String>,
 }
 
 /// A plan an invite may give.
@@ -250,6 +267,10 @@ pub struct InvitePlan {
     pub id: String,
     pub name: String,
     pub default: bool,
+    /// Whether a space on it may hold a friendly address (POA&M 322; ADR 0027's `address.kinds`
+    /// holding `username`); else it has a random address only.
+    #[serde(default)]
+    pub address: bool,
 }
 
 /// `GET /api/v1/tenancy/invites`: every invite, newest first, the plans one may give, the sign-up
@@ -268,6 +289,10 @@ pub struct InvitesAnswer {
     /// Whether the hub sends mail now, so an invite to a person is emailed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mail: Option<bool>,
+    /// The name a friendly address goes on (`hub.example.com`, POA&M 322); `None`: this hub
+    /// gives spaces no addresses of their own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub address_suffix: Option<String>,
 }
 
 /// A new invite, its code shown this once, and the sign-up link that carries it.
@@ -287,7 +312,7 @@ pub struct InviteMade {
 
 /// What an invite says, in the site's words (`site.json` `early_access.invite`), these built in
 /// unless the site says them. `{product}`, `{plan}`, `{price}`, `{cohort}`, `{day}`, `{percent}`,
-/// `{months}` and `{days}` are filled in. An offer's words are its label.
+/// `{months}`, `{days}` and `{address}` are filled in. An offer's words are its label.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields, default)]
 pub struct InviteCopy {
@@ -299,6 +324,8 @@ pub struct InviteCopy {
     pub plan: String,
     pub grant: String,
     pub grant_ends: String,
+    /// The friendly address their space gets (POA&M 322), among what they receive.
+    pub address: String,
     pub offers: String,
     pub once: String,
     pub repeating: String,
@@ -321,6 +348,7 @@ impl Default for InviteCopy {
             plan: s("The {plan} plan ({price})"),
             grant: s("Free for {cohort}"),
             grant_ends: s("Free for {cohort} until {day}"),
+            address: s("Your own address: {address}"),
             offers: s("Your offers:"),
             once: s("{percent}% off your first payment"),
             repeating: s("{percent}% off for your first {months} months"),
@@ -330,4 +358,34 @@ impl Default for InviteCopy {
             signature: s("The {product} team"),
         }
     }
+}
+
+/// Refused when an invite asked for cannot be one, and why.
+pub(crate) fn invalid(why: impl Into<String>) -> BridgeError {
+    BridgeError::new("invalid_invite", why)
+}
+
+/// Refused when a code taken is not a live invite.
+pub(crate) fn invite_invalid() -> BridgeError {
+    BridgeError::new(
+        "invite_invalid",
+        "that invite is not one this service made, or it was used up, expired or revoked",
+    )
+}
+
+/// Refused when an invite names an address the account taking it does not sign in with.
+pub(crate) fn for_another() -> BridgeError {
+    BridgeError::new(
+        "invite_for_another",
+        "This invite was sent to another address: sign in with the account it was sent to, or ask \
+for one to yours.",
+    )
+}
+
+/// The name of plan `id` in `site` (`None`, or a plan it no longer lists: its default plan's).
+pub fn name_of_plan(site: &Site, id: Option<&str>) -> String {
+    let (plan, _) = site.plan_for(id);
+    plan.map_or_else(String::new, |plan| {
+        crate::site::Ctx::new(site).plain(&plan.name)
+    })
 }

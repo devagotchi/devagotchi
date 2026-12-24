@@ -1,7 +1,7 @@
-<!-- InvitesView: Cloud Admin › Sign-ups › Invites (ADR 0020, POA&M 316). Make an invite (one person or many, live for some days, a plan, an early-adopter offer; sent to one person, with the team's note and its offers), previewed first, its link and code shown this once and its message emailed or shown to hand over; every invite, newest first, with its state, how it went out and whether it was opened, its uses, and who took it with what that made, as the engine read it back; revoke one. Staff without invites:manage only see. Draws only: +page.svelte calls the engine. -->
+<!-- InvitesView: Cloud Admin › Sign-ups › Invites (ADR 0020, POA&M 316). Make an invite (one person or many, live for some days, a plan, an early-adopter offer; sent to one person, with the team's note and its offers, and the friendly address their space gets, POA&M 322), previewed first, its link and code shown this once and its message emailed or shown to hand over; every invite, newest first, with its state, how it went out and whether it was opened, its uses, and who took it with what that made, as the engine read it back; revoke one. Staff without invites:manage only see. Draws only: +page.svelte calls the engine. -->
 <script lang="ts">
   import type { ApiError } from "../../../../../api/call.ts";
-  import type { InviteAccepted, InviteOffer, InviteRow } from "../../../../../api/generated/tenancy.ts";
+  import type { InviteAccepted, InviteAddress, InviteAddressIn, InviteOffer, InviteRow } from "../../../../../api/generated/tenancy.ts";
   import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
   import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import Badge from "#coldlight/primitives/Badge/Badge.svelte";
@@ -17,13 +17,18 @@
   interface Props {
     view: InvitesState;
     nav?: PageNav;
+    /** The engine's latest answer about the friendly address in the form. */
+    address?: InviteAddress;
+    /** What the form starts with, beside the site's note. */
+    start?: Partial<InviteChoice>;
     onmake?: (choice: InviteChoice) => void;
     onpreview?: (choice: InviteChoice) => void;
     onrevoke?: (id: string) => void;
     onretry?: () => void;
+    onaddress?: (asked: InviteAddressIn) => void;
   }
 
-  let { view, nav, onmake, onpreview, onrevoke, onretry }: Props = $props();
+  let { view, nav, address, start, onmake, onpreview, onrevoke, onretry, onaddress }: Props = $props();
 
   const shown = $derived(view.kind === "shown" ? view.invites : undefined);
   const columns = [
@@ -46,6 +51,7 @@
       made.basis === "comped" ? t.list.early(made.cohort) : "",
       ...offersOf(made.offers),
       made.home ? t.list.ownSpace : t.list.spaceMade(day(made.space_made_at)),
+      made.addresses?.length ? t.list.answers(made.addresses.join(", ")) : "",
       made.admitted ? "" : t.list.waiting,
     ]
       .filter(Boolean)
@@ -73,7 +79,9 @@
   {:else if key === "expires"}
     {day(row.expires_at)}
   {:else if key === "gives"}
-    {[row.plan_name ?? t.form.defaultPlan, row.basis === "comped" ? t.list.early(row.cohort) : "", ...offersOf(row.offers)].filter(Boolean).join(", ")}
+    {[row.plan_name ?? t.form.defaultPlan, row.basis === "comped" ? t.list.early(row.cohort) : "", ...offersOf(row.offers), row.address ? t.list.at(row.address) : ""]
+      .filter(Boolean)
+      .join(", ")}
   {:else if key === "by"}
     {#if row.used_by.length === 0}{t.list.nobody}{/if}
     {#each row.used_by as use (use.tenant + use.used_at)}
@@ -113,7 +121,7 @@
       </Notice>
     {/if}
     {#if view.invites.can_change}
-      <InviteForm invites={view.invites} busy={view.busy} {onmake} {onpreview} />
+      <InviteForm invites={view.invites} busy={view.busy} {address} {start} {onmake} {onpreview} {onaddress} />
       {#if view.preview}<InviteMessage message={view.preview} sent="preview" />{/if}
     {:else}
       <Notice tone="info" title={t.staffOnly} />

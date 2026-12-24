@@ -89,6 +89,7 @@ fn to(email: &str) -> InviteMake {
         email: Some(email.into()),
         note: None,
         offers: offers(),
+        address: None,
     }
 }
 
@@ -148,13 +149,15 @@ async fn an_invite_to_a_person_says_what_they_receive_from_its_plan_grant_note_a
             note: Some(" Grace, this one is for you. ".into()),
             ..to("ada@example.com")
         };
-        let preview = service::preview(&accounts, &edited, "acct_x").unwrap();
+        let preview = service::preview(&accounts, &edited, "acct_x")
+            .await
+            .unwrap();
         assert_eq!(preview.note, "Grace, this one is for you.");
         let quiet = InviteMake {
             note: Some(String::new()),
             ..to("ada@example.com")
         };
-        let quiet = service::preview(&accounts, &quiet, "acct_x").unwrap();
+        let quiet = service::preview(&accounts, &quiet, "acct_x").await.unwrap();
         assert!(quiet.note.is_empty() && !quiet.body.contains("early access"));
         // Nothing is made for anyone by an invite until it is accepted.
         assert_eq!(tenants(&accounts).await, before);
@@ -236,10 +239,11 @@ async fn a_sign_up_with_a_persons_invite_takes_its_plan_grant_and_offers_once_by
             .sign_up_person(&person("mallory", "mallory@example.com"), Some(&made.code))
             .await;
         assert_eq!(other.unwrap_err().code, "invite_for_another");
-        let grace = accounts
+        let (grace, address) = accounts
             .sign_up_person(&person("grace", "grace@example.com"), Some(&made.code))
             .await
             .unwrap();
+        assert_eq!(address, None, "it proposed no friendly address");
         let access = accounts.access_of(&grace.tenant).await.unwrap().unwrap();
         assert!(!access.waiting, "in at once while sign-ups are closed");
         assert_eq!(access.plan.as_deref(), Some("pro"));
@@ -320,13 +324,13 @@ async fn the_owner_takes_an_invite_to_their_own_address_into_their_own_space() {
         let anyone = service::make(&accounts, &anyone, &owner.id, "https://a.test")
             .await
             .unwrap();
-        let stranger = accounts
+        let (stranger, _) = accounts
             .sign_up_person(&person("lin", "lin@example.com"), Some(&anyone.code))
             .await
             .unwrap();
         let refused = accounts.accept_invite(&stranger.id, &made.code).await;
         assert_eq!(refused.unwrap_err().code, "invite_for_another");
-        let space = accounts.accept_invite(&owner.id, &made.code).await.unwrap();
+        let (space, _) = accounts.accept_invite(&owner.id, &made.code).await.unwrap();
         assert_eq!(space, home, "the owner's own space");
         let access = accounts.access_of(&home).await.unwrap().unwrap();
         assert_eq!(access.plan.as_deref(), Some("pro"));
@@ -405,7 +409,7 @@ async fn the_edition_reads_a_tenants_offers_through_its_handle_and_none_for_one_
     )
     .await
     .unwrap();
-    let grace = hub
+    let (grace, _) = hub
         .accounts
         .sign_up_person(&person("grace", "grace@example.com"), Some(&made.code))
         .await
@@ -437,7 +441,7 @@ async fn the_edition_reads_a_tenants_offers_through_its_handle_and_none_for_one_
     let plain = service::make(&hub.accounts, &plain, "acct_x", "https://a.test")
         .await
         .unwrap();
-    let lin = hub
+    let (lin, _) = hub
         .accounts
         .sign_up_person(&person("lin", "lin@example.com"), Some(&plain.code))
         .await

@@ -53,6 +53,6 @@ Recorded for every category:
 ## Plans
 
 - [Billing: payment providers connected from the console, subscriptions that move plans](../../../.ai/commercial/plans/billing.md): plan, active, updated 2026-12-24
-- [The cloud edition: a private repository with this one as a submodule](../../../.ai/commercial/plans/cloud-edition.md): plan, active, updated 2026-12-23
+- [The cloud edition: a private repository with this one as a submodule](../../../.ai/commercial/plans/cloud-edition.md): plan, active, updated 2026-12-24
 - [Editions: what is core and what is cloud](../../../.ai/commercial/plans/editions.md): decision, active, updated 2026-12-23
 - [Tenancy to the cloud repository: ADR 0007 M2, slice by slice](../../../.ai/commercial/plans/tenancy-to-cloud.md): plan, active, updated 2026-12-21

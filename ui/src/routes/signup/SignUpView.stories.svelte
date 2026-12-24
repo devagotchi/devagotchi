@@ -45,3 +45,11 @@
 <Story name="Accepting" args={{ view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: { ...fixtures.toGrace, account: true, yours: true } }, saving: true }} />
 
 <Story name="An invite sent to another address" args={{ view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: fixtures.toGrace }, error: fixtures.forAnother }} />
+
+<Story name="An invite with a friendly address" args={{ view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: fixtures.withAddress } }} />
+
+<Story name="An invite whose address was taken" args={{ view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: fixtures.addressGone } }} />
+
+<Story name="Made at its friendly address" args={{ view: { kind: "made", waiting: false, next: "/", address: fixtures.given } }} />
+
+<Story name="Made with its address taken meanwhile" args={{ view: { kind: "made", waiting: false, next: "/", address: fixtures.kept } }} />

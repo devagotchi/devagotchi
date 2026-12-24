@@ -443,6 +443,16 @@ impl Accounts {
     pub(crate) fn store(&self) -> &Store {
         &self.store
     }
+
+    /// What a hosted edition's plans say of limit `key` for `tenant` (`extensions::PlanPolicy`);
+    /// `None` keeps the site plan's.
+    pub(crate) fn edition_limit(
+        &self,
+        tenant: &str,
+        key: &str,
+    ) -> Option<crate::extensions::Limit> {
+        self.extensions.plan.limit(tenant, key)
+    }
 }
 
 #[cfg(test)]

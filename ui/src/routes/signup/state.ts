@@ -4,7 +4,7 @@
 // `identity_invite_check`); these are the page's around them.
 
 import type { ApiError } from "../../api/call.ts";
-import type { AgeAnswer, InviteCheck, SignUpAnswer } from "../../api/generated/identity.ts";
+import type { AgeAnswer, InviteCheck, SignUpAnswer, SpaceAddress } from "../../api/generated/identity.ts";
 
 export type SignUpView =
   | { kind: "loading" }
@@ -12,8 +12,9 @@ export type SignUpView =
   /** A hub with one owner: nobody signs up, the owner adds people. */
   | { kind: "none"; answer: SignUpAnswer }
   | { kind: "form"; answer: SignUpAnswer; invite: string; check?: InviteCheck }
-  /** Made and signed in: let in now, or waiting to be let in. */
-  | { kind: "made"; waiting: boolean; next: string };
+  /** Made and signed in: let in now, or waiting to be let in; with what became of the friendly
+   * address its invite proposed (POA&M 322), which the page stays to say. */
+  | { kind: "made"; waiting: boolean; next: string; address?: SpaceAddress | null };
 
 /** The person as the form holds them. */
 export interface PersonChoice {

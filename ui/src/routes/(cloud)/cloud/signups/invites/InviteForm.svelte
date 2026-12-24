@@ -1,23 +1,29 @@
-<!-- InviteForm: making an invite (ADR 0020, POA&M 316): who it is for (only staff see it), one person or many, how long it lives, the plan it gives and an early-adopter offer; sent to one person, their address, the team's note (the site's words to start with, edited per invite) and the offers it carries (up to three, each a coupon's terms: a percentage off, once, for some months or for life); previewed before it is made. Draws only: the page asks the engine. -->
+<!-- InviteForm: making an invite (ADR 0020, POA&M 316): who it is for (only staff see it), one person or many, how long it lives, the plan it gives and an early-adopter offer; sent to one person, their address, the team's note (the site's words to start with, edited per invite) and the offers it carries (up to three, each a coupon's terms: a percentage off, once, for some months or for life); the friendly address their space gets (POA&M 322), proposed by the engine from who it is for and checked as staff type, where the hub gives addresses, the invite is for one person and the plan includes one; previewed before it is made. Draws only: the page asks the engine. -->
 <script lang="ts">
-  import type { InvitesAnswer } from "../../../../../api/generated/tenancy.ts";
+  import type { InviteAddress, InviteAddressIn, InvitesAnswer } from "../../../../../api/generated/tenancy.ts";
   import Button from "#coldlight/primitives/Button/Button.svelte";
   import Card from "#coldlight/primitives/Card/Card.svelte";
   import Checkbox from "#coldlight/primitives/Checkbox/Checkbox.svelte";
   import Field from "#coldlight/primitives/Field/Field.svelte";
   import Select from "#coldlight/primitives/Select/Select.svelte";
   import { content } from "./content.ts";
-  import { blankInvite, blankOffer, OFFERS_MAX, type InviteChoice } from "./state.ts";
+  import { addressOffer, askOf, blankInvite, blankOffer, keptLabel, OFFERS_MAX, type InviteChoice } from "./state.ts";
 
   interface Props {
     invites: InvitesAnswer;
     /** What is being done: `make` or `preview`. */
     busy?: string;
+    /** The engine's latest answer about the address; undefined until it is asked. */
+    address?: InviteAddress;
+    /** What the form starts with, beside the site's note. */
+    start?: Partial<InviteChoice>;
     onmake?: (choice: InviteChoice) => void;
     onpreview?: (choice: InviteChoice) => void;
+    /** Who it is for, the plan or the address changed: ask the engine about the address. */
+    onaddress?: (asked: InviteAddressIn) => void;
   }
 
-  let { invites, busy, onmake, onpreview }: Props = $props();
+  let { invites, busy, address, start, onmake, onpreview, onaddress }: Props = $props();
 
   const t = content.form;
   // The site's note to start with; the person's own words from then on.
@@ -25,7 +31,7 @@
   let started = $state(false);
   $effect(() => {
     if (!started) {
-      choice = blankInvite(invites.note ?? "");
+      choice = { ...blankInvite(invites.note ?? ""), ...start };
       started = true;
     }
   });
@@ -37,9 +43,29 @@
   const toPerson = $derived(choice.email.trim() !== "");
   const durations = Object.entries(t.durations).map(([value, label]) => ({ value, label }));
 
+  const offered = $derived(addressOffer(invites, choice));
+  const planName = $derived((choice.plan ? invites.plans.find((plan) => plan.id === choice.plan) : invites.plans.find((plan) => plan.default))?.name ?? t.defaultPlan);
+  // Who it is for, their email, the plan or the label typed changed: the engine is asked.
+  $effect(() => {
+    if (started && offered === "offered") onaddress?.(askOf(choice));
+  });
+  // The engine's label fills the field until staff type their own.
+  $effect(() => {
+    if (address && !choice.addressTyped && address.label !== choice.address) choice.address = address.label;
+  });
+  /** The engine's answer for exactly the label in the field. */
+  const current = $derived(address && address.label === keptLabel(choice.address) ? address : undefined);
+  const refused = $derived(current !== undefined && ["taken", "reserved", "invalid"].includes(current.state));
+  const addressHint = $derived(
+    choice.addressTyped && choice.address.trim() === "" ? t.addressEmpty : refused ? t.addressIntro(invites.address_suffix ?? "") : (current?.message ?? t.addressChecking),
+  );
+
+  /** The choice as sent: its address only where the form offers one. */
+  const chosen = (): InviteChoice => ({ ...choice, address: offered === "offered" ? choice.address : "" });
+
   function make(event: SubmitEvent) {
     event.preventDefault();
-    onmake?.(choice);
+    onmake?.(chosen());
   }
 </script>
 
@@ -64,6 +90,28 @@
         <Field label={t.ends} bind:value={choice.ends} placeholder="YYYY-MM-DD" />
       </div>
     {/if}
+    {#if offered !== "none"}
+      <fieldset class="group">
+        <legend class="legend">{t.addressLegend}</legend>
+        {#if offered === "offered"}
+          <Field
+            label={t.address}
+            bind:value={choice.address}
+            hint={addressHint}
+            error={refused ? current?.message : undefined}
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength={63}
+            oninput={() => (choice.addressTyped = true)}
+          />
+        {:else if offered === "not_in_plan"}
+          <p class="note">{t.addressNotInPlan(planName)}</p>
+        {:else}
+          <p class="note">{t.addressMany}</p>
+        {/if}
+      </fieldset>
+    {/if}
     <fieldset class="group">
       <legend class="legend">{t.offers}</legend>
       <p class="note">{t.offersHint}</p>
@@ -82,7 +130,7 @@
       {/if}
     </fieldset>
     <div class="actions">
-      <Button busy={busy === "preview"} onclick={() => onpreview?.(choice)}>{t.preview}</Button>
+      <Button busy={busy === "preview"} onclick={() => onpreview?.(chosen())}>{t.preview}</Button>
       <Button tone="accent" emphasis="solid" type="submit" busy={busy === "make"}>{toPerson ? t.send : t.submit}</Button>
     </div>
   </form>

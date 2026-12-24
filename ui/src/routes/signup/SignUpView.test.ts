@@ -81,6 +81,27 @@ describe("SignUpView", () => {
     expect((screen.getByLabelText(content.email) as HTMLInputElement).value).toBe("grace@example.com");
   });
 
+  it("shows the friendly address an invite gives among what they receive, or that it cannot be theirs now", () => {
+    const { unmount } = render(SignUpView, { view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: fixtures.withAddress } });
+    expect(screen.getByRole("list", { name: content.receives }).textContent).toContain("Your own address: https://grace-hopper.hub.example.test");
+    expect(screen.queryByText(content.addressGone("https://grace-hopper.hub.example.test"))).toBeNull();
+    unmount();
+    render(SignUpView, { view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: fixtures.addressGone } });
+    expect(screen.getByRole("list", { name: content.receives }).textContent).not.toContain("Your own address");
+    expect(screen.getByText(content.addressGone("https://grace-hopper.hub.example.test"))).toBeTruthy();
+  });
+
+  it("once made, says where the space answers: at its friendly address, or why not", () => {
+    const { unmount } = render(SignUpView, { view: { kind: "made", waiting: false, next: "/", address: fixtures.given } });
+    expect(screen.getByText(content.made.given)).toBeTruthy();
+    expect(screen.getByText(fixtures.given.message)).toBeTruthy();
+    expect(screen.getByRole("link", { name: content.made.open })).toBeTruthy();
+    unmount();
+    render(SignUpView, { view: { kind: "made", waiting: false, next: "/", address: fixtures.kept } });
+    expect(screen.getByText(content.made.kept)).toBeTruthy();
+    expect(screen.getByText(fixtures.kept.message)).toBeTruthy();
+  });
+
   it("takes an invite to an account it has into that account, or asks to sign in to it first", async () => {
     const onaccept = vi.fn();
     const yours = { ...fixtures.toGrace, account: true, yours: true };

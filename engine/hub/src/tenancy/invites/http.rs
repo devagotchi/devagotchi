@@ -3,7 +3,8 @@
 //! Each passes the one gate (`crate::authz::http::allowed`): the list asks `customers:read`, a new
 //! invite, its preview and a revoked one `invites:manage`. Each change is on the home tenant's
 //! chain (`store.rs`). An invite to one person (POA&M 316) is emailed to them when the hub sends
-//! mail, and otherwise its link and its whole message are answered to hand over.
+//! mail, and otherwise its link and its whole message are answered to hand over. The friendly
+//! address the invite form asks while staff type is `address::http`'s (POA&M 322).
 
 use axum::{
     Json, Router,
@@ -21,17 +22,18 @@ use crate::authz::http::{allowed, can, refuse};
 use crate::authz::model::Permission;
 use crate::identity::Subject;
 
-const REFUSALS: &[&str] = &[
+pub(super) const REFUSALS: &[&str] = &[
     "not_found",
     "not_from_this_hub",
     "not_permitted",
     "invalid_request",
     "invalid_invite",
+    "invalid_address",
     "unknown_plan",
     "unknown_invite",
 ];
 
-const STAFF_ONLY: Ai = Ai::PersonOnly(
+pub(super) const STAFF_ONLY: Ai = Ai::PersonOnly(
     "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin",
 );
 
@@ -85,7 +87,7 @@ pub const TENANCY_INVITE_REVOKE: Endpoint = Endpoint {
     gate: None,
 };
 
-fn answer(body: impl serde::Serialize) -> Response {
+pub(super) fn answer(body: impl serde::Serialize) -> Response {
     (
         [(axum::http::header::CACHE_CONTROL, "no-store")],
         Json(body),
@@ -93,9 +95,9 @@ fn answer(body: impl serde::Serialize) -> Response {
         .into_response()
 }
 
-fn refused(error: &BridgeError) -> Response {
+pub(super) fn refused(error: &BridgeError) -> Response {
     match error.code.as_str() {
-        "invalid_invite" | "unknown_plan" | "invalid_request" => refuse(
+        "invalid_invite" | "invalid_address" | "unknown_plan" | "invalid_request" => refuse(
             StatusCode::BAD_REQUEST,
             &error.code,
             &error.message,
@@ -108,7 +110,7 @@ fn refused(error: &BridgeError) -> Response {
     }
 }
 
-fn invalid(rejection: JsonRejection) -> Response {
+pub(super) fn invalid(rejection: JsonRejection) -> Response {
     refuse(
         StatusCode::BAD_REQUEST,
         "invalid_request",
@@ -137,7 +139,16 @@ async fn list_for(state: &AppState, me: &Subject) -> Result<InvitesAnswer, Bridg
             };
             names.insert(by.clone(), name);
         }
-        invites.push(service::row(&site, &invite, used, &names[&by], now));
+        let address =
+            (invite.address.as_deref()).and_then(|label| accounts.invite_address_url(label));
+        invites.push(service::row(
+            &site,
+            &invite,
+            used,
+            &names[&by],
+            now,
+            address,
+        ));
     }
     Ok(InvitesAnswer {
         can_change: can(state, &me.id, Permission::InvitesManage),
@@ -148,6 +159,7 @@ async fn list_for(state: &AppState, me: &Subject) -> Result<InvitesAnswer, Bridg
         plans: service::plans(&site),
         note: Some(site.info.early_access.invite.note.clone()),
         mail: Some(hub.mail().available()),
+        address_suffix: accounts.address_suffix().map(str::to_string),
     })
 }
 
@@ -249,7 +261,7 @@ pub async fn tenancy_invite_preview(
     let Some(hub) = &state.passkeys else {
         return crate::web::routes::unavailable();
     };
-    match service::preview(hub.accounts(), &input, &me.id) {
+    match service::preview(hub.accounts(), &input, &me.id).await {
         Ok(message) => answer(message),
         Err(error) => refused(&error),
     }
@@ -296,4 +308,5 @@ pub(crate) fn routes() -> Router<AppState> {
         )
         .route(TENANCY_INVITE_REVOKE.path, post(tenancy_invite_revoke))
         .route(TENANCY_INVITE_PREVIEW.path, post(tenancy_invite_preview))
+        .merge(super::address::http::routes())
 }

@@ -11,6 +11,11 @@ export type AccountMade = {
 	username: string,
 	waiting: boolean,
 	next: string,
+	/**
+	 *  What became of the friendly address its invite proposed (POA&M 322); `None`: it proposed
+	 *  none, and the space has its random address.
+	 */
+	address?: SpaceAddress | null,
 };
 
 /**  What a person attests about their age, as the forms ask it: never a date of birth. */
@@ -322,6 +327,12 @@ export type InviteCheck = {
 	 */
 	account?: boolean | null,
 	yours?: boolean | null,
+	/**
+	 *  The friendly address it proposes for their space, whole (POA&M 322), and whether the space
+	 *  gets it if they accept now (nobody took it, and its plan still includes one).
+	 */
+	address?: string | null,
+	address_free?: boolean | null,
 };
 
 /**  `POST /api/v1/identity/sign-up/invite`: a code to check before the form is sent. */
@@ -335,6 +346,8 @@ export type InviteCheckIn = {
  */
 export type InviteTaken = {
 	next: string,
+	/**  What became of the friendly address it proposed (POA&M 322). */
+	address?: SpaceAddress | null,
 };
 
 /**
@@ -690,6 +703,21 @@ export type SignUpIn = {
 	 *  (its authorize request), held to this hub's own paths; the hub's root when none.
 	 */
 	return_to?: string | null,
+};
+
+/**
+ *  What became of the friendly address an invite proposed, once it was accepted (POA&M 322): the
+ *  space answers at it, or keeps the address it had, and why.
+ */
+export type SpaceAddress = {
+	/**  The address the invite proposed, whole. */
+	proposed: string,
+	/**  Whether the space answers at it now. */
+	given: boolean,
+	/**  Where the space answers: the address proposed when given, else the one it keeps. */
+	answers: string | null,
+	/**  What happened, in words: where the space answers, and when not at the address proposed, why. */
+	message: string,
 };
 
 /**  Whether a username may be taken by the person asking. */
