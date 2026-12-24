@@ -15,7 +15,8 @@
 //!
 //! # Serves
 //!
-//! - Every request's subject: bearer tokens, API keys and sessions checked (`auth`).
+//! - Every request's subject: bearer tokens, API keys and sessions checked (`auth`); a
+//!   provider's ID token and an issuer's keys checked as OpenID Connect asks (`id_token`).
 //! - Sign-in and the account: `/auth/login`, `/account`, `/signed-out`, `/owner`, `/passkey/*`,
 //!   `/device` (the device grant), the providers' callbacks (`crate::identity::web::sign_in`,
 //!   `crate::identity::web::passkeys`, `crate::identity::web::device`); the claim and sign-up's
@@ -54,6 +55,7 @@ pub(crate) mod cli;
 pub mod connect;
 pub mod consent;
 pub(crate) mod http;
+pub(crate) mod id_token;
 pub mod model;
 pub mod names;
 pub mod nomen;

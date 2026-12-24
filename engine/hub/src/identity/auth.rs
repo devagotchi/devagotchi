@@ -322,12 +322,6 @@ fn read_dev_tokens(path: &str) -> BridgeResult<HashMap<String, String>> {
 }
 
 #[derive(Debug, Deserialize)]
-struct Discovery {
-    issuer: String,
-    jwks_uri: String,
-}
-
-#[derive(Debug, Deserialize)]
 struct Claims {
     sub: String,
     #[serde(default, rename = "urn:nomen:iam:user:resourceowner:id")]
@@ -344,46 +338,27 @@ pub struct OidcVerifier {
 }
 
 impl OidcVerifier {
-    async fn discover(issuer: &str, audiences: &[String]) -> BridgeResult<Self> {
+    /// The verifier for `issuer`, from its discovery and its key set on its own origin, both
+    /// asked without following a redirect (`identity::id_token::discovered_keys`).
+    pub(super) async fn discover(issuer: &str, audiences: &[String]) -> BridgeResult<Self> {
         let http = reqwest::Client::builder()
             .timeout(std::time::Duration::from_secs(10))
+            .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|error| BridgeError::new("auth_setup", error.to_string()))?;
-        let url = format!(
-            "{}/.well-known/openid-configuration",
-            issuer.trim_end_matches('/')
-        );
-        let discovery: Discovery = http
-            .get(&url)
-            .send()
+        let (issuer, jwks_uri) = super::id_token::discovered_keys(&http, issuer)
             .await
-            .and_then(reqwest::Response::error_for_status)
-            .map_err(|error| BridgeError::new("auth_setup", format!("discovery {url}: {error}")))?
-            .json()
-            .await
-            .map_err(|error| BridgeError::new("auth_setup", format!("discovery {url}: {error}")))?;
-        if discovery.issuer.trim_end_matches('/') != issuer.trim_end_matches('/') {
-            return Err(BridgeError::new(
-                "auth_setup",
-                format!(
-                    "issuer mismatch: configured {issuer}, discovery says {}",
-                    discovery.issuer
-                ),
-            ));
-        }
-        if !discovery.jwks_uri.starts_with("https://") {
-            return Err(BridgeError::new("auth_setup", "jwks_uri must be https"));
-        }
-        let keys = fetch_jwks(&http, &discovery.jwks_uri)
+            .map_err(|why| BridgeError::new("auth_setup", why))?;
+        let keys = fetch_jwks(&http, &jwks_uri)
             .await
             .map_err(|error| match error {
                 AuthError::Unavailable(why) => BridgeError::new("auth_setup", why),
                 AuthError::Invalid(why) => BridgeError::new("auth_setup", why),
             })?;
         Ok(Self {
-            issuer: discovery.issuer,
+            issuer,
             audiences: audiences.to_vec(),
-            jwks_uri: discovery.jwks_uri,
+            jwks_uri,
             http,
             keys: RwLock::new(Arc::new(keys)),
             last_refresh: Mutex::new(Instant::now()),
@@ -418,6 +393,7 @@ impl OidcVerifier {
         validation.set_issuer(&[self.issuer.as_str()]);
         validation.set_audience(&self.audiences);
         validation.set_required_spec_claims(&["exp", "iss", "aud", "sub"]);
+        validation.validate_nbf = true;
         validation.leeway = 30;
         let data = decode::<Claims>(token, &key, &validation).map_err(|_| {
             AuthError::Invalid("signature, issuer, audience or expiry check failed")

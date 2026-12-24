@@ -1,5 +1,6 @@
 mod apps;
 mod consent;
+mod id_token;
 mod keys;
 mod me;
 mod move_guest;

@@ -11,9 +11,8 @@
 //!   finish it.
 //! - `GET /auth/provider/<name>/callback` checks that cookie and `state`, trades the code
 //!   for the provider's tokens (never followed through a redirect), and reads who it is: the
-//!   ID token's `sub`, `email` and `email_verified` (checked: `iss`, `aud`, `exp`, `nonce`;
-//!   received straight from the token endpoint over TLS, so its signature may be left to TLS,
-//!   OpenID Connect Core §3.1.3.7), or GitHub's user id and its primary verified email.
+//!   ID token's `sub`, `email` and `email_verified`, checked as OpenID Connect Core §3.1.3.7
+//!   asks (`identity::id_token`), or GitHub's user id and its primary verified email.
 //! - Then: linking (from the account page) adds it to the signed-in account; otherwise it
 //!   signs in to the account it reaches, links to a signed-in account nobody secured yet,
 //!   or (on a hosted hub) makes one.
@@ -86,6 +85,8 @@ struct Endpoints {
     /// Client authentication at the token endpoint: HTTP Basic, unless only the form's is
     /// offered.
     basic: bool,
+    /// What its ID tokens may be signed with (none for GitHub, which issues none).
+    algorithms: Vec<String>,
 }
 
 /// Every sign-in provider the config names (the email link is the hub's mail's, `crate::notify::mail`).
@@ -238,6 +239,7 @@ impl Providers {
                             .clone()
                             .unwrap_or_else(|| GITHUB.1.into()),
                         basic: false,
+                        algorithms: Vec::new(),
                     }),
                     ProviderKind::Google | ProviderKind::Oidc => {
                         let issuer = provider.config.issuer().unwrap_or_default();
@@ -248,6 +250,8 @@ impl Providers {
                             token_endpoint: String,
                             #[serde(default)]
                             token_endpoint_auth_methods_supported: Option<Vec<String>>,
+                            #[serde(default)]
+                            id_token_signing_alg_values_supported: Option<Vec<String>>,
                         }
                         let found: Discovery = self
                             .json(
@@ -268,6 +272,9 @@ impl Providers {
                             authorize: found.authorization_endpoint,
                             token: found.token_endpoint,
                             basic,
+                            algorithms: crate::identity::id_token::algorithms(
+                                found.id_token_signing_alg_values_supported,
+                            ),
                         })
                     }
                 }
@@ -560,61 +567,17 @@ async fn prove(
         }
         ProviderKind::Google | ProviderKind::Oidc => {
             let id_token = tokens.id_token.ok_or("no ID token")?;
-            id_token_claims(provider, &id_token, &started.n)
+            let expected = crate::identity::id_token::Expected {
+                issuer: provider.config.issuer().unwrap_or_default(),
+                client_id: &provider.client_id,
+                nonce: &started.n,
+                algorithms: &endpoints.algorithms,
+                started: started.t,
+                now: now_secs(),
+            };
+            crate::identity::id_token::proven(provider.config.name(), &id_token, &expected)
         }
     }
-}
-
-/// The ID token's claims, checked: from this issuer, for this client, unexpired, for this
-/// sign-in's nonce.
-fn id_token_claims(provider: &Provider, id_token: &str, nonce: &str) -> Result<Proven, String> {
-    let payload = id_token
-        .split('.')
-        .nth(1)
-        .ok_or("the ID token is not a JWT")?;
-    let bytes = URL_SAFE_NO_PAD
-        .decode(payload.trim_end_matches('='))
-        .map_err(|_| "the ID token's payload is not base64url")?;
-    let claims: serde_json::Value =
-        serde_json::from_slice(&bytes).map_err(|_| "the ID token's payload is not JSON")?;
-    let issuer = provider.config.issuer().unwrap_or_default();
-    if claims["iss"].as_str().map(|iss| iss.trim_end_matches('/')) != Some(issuer) {
-        return Err("the ID token is from another issuer".into());
-    }
-    let audience_ok = match &claims["aud"] {
-        serde_json::Value::String(aud) => *aud == provider.client_id,
-        serde_json::Value::Array(auds) => {
-            auds.iter().any(|a| a.as_str() == Some(&provider.client_id))
-        }
-        _ => false,
-    };
-    if !audience_ok {
-        return Err("the ID token is for another client".into());
-    }
-    if claims["exp"]
-        .as_u64()
-        .is_none_or(|exp| exp + 60 < now_secs())
-    {
-        return Err("the ID token has expired".into());
-    }
-    if claims["nonce"].as_str() != Some(nonce) {
-        return Err("the ID token is for another sign-in".into());
-    }
-    let subject = claims["sub"]
-        .as_str()
-        .filter(|s| !s.is_empty())
-        .ok_or("the ID token names nobody")?;
-    let verified = matches!(&claims["email_verified"], serde_json::Value::Bool(true))
-        || claims["email_verified"].as_str() == Some("true");
-    Ok(Proven {
-        provider: provider.config.name().to_string(),
-        subject: subject.to_string(),
-        verified_email: claims["email"]
-            .as_str()
-            .filter(|_| verified)
-            .map(str::to_string),
-        name: claims["name"].as_str().map(str::to_string),
-    })
 }
 
 /// GitHub's user id, and its primary email when GitHub verified it.

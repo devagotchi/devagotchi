@@ -259,8 +259,12 @@ The flow (`web/providers.rs`):
    - the code exchange: no redirects followed, the answer capped at 256 KiB. The secret goes by
      HTTP basic auth when discovery lists `client_secret_basic` or lists no methods, and in the
      form otherwise; GitHub always takes it in the form;
-   - the ID token: `iss` (equal to the issuer, a trailing `/` aside), `aud` (contains
-     client_id), `exp` (60 s leeway) and `nonce`.
+   - the ID token (`identity/id_token/`, OpenID Connect Core §3.1.3.7): signed with an
+     algorithm discovery's `id_token_signing_alg_values_supported` lists (RS256 when it lists
+     none), never `none`; `iss` (equal to the issuer, a trailing `/` aside); `aud` (contains
+     client_id); `azp` equal to client_id when present, and required when `aud` names
+     several; `exp`, `nbf` and `iat` (`iat` between the sign-in's start and now), each with
+     60 s leeway; and `nonce`.
 
    The result is `Proven{provider, subject = sub, verified_email}`.
 3. `finish()` links or signs in, then `session::open_and_return()`.
