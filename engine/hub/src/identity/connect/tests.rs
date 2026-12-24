@@ -223,7 +223,32 @@ async fn serve(fake: Arc<Fake>) -> String {
     issuer
 }
 
-/// A hub that was connected to an earlier Nomen (another project, owner and clients).
+/// A hub with its own accounts, as a self-hosted install has it: a Google sign-in, a machine.
+fn hub_config(dir: &Path) -> PathBuf {
+    let secret = dir.join("google-secret");
+    std::fs::write(&secret, "google-secret\n").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&secret, std::fs::Permissions::from_mode(0o600)).unwrap();
+    }
+    let path = dir.join("hub.json");
+    let config = json!({
+        "listen": "127.0.0.1:8787",
+        "public_url": "https://hub.example",
+        "auth": { "mode": "hub", "providers": [
+            { "kind": "google", "client_id": "google-client",
+              "client_secret_file": dir.join("google-secret") }
+        ] },
+        "brokers": [{ "name": "home-server", "link": true }],
+        "grants": [],
+    });
+    std::fs::write(&path, serde_json::to_string_pretty(&config).unwrap()).unwrap();
+    path
+}
+
+/// A hub an earlier run put in `auth.mode nomen`, for another project, with its own owner,
+/// clients and Nomen browser login.
 fn old_config(dir: &Path) -> PathBuf {
     let path = dir.join("hub.json");
     let config = json!({
@@ -232,6 +257,7 @@ fn old_config(dir: &Path) -> PathBuf {
         "auth": { "mode": "nomen", "issuer": "https://id.shippin.cloud", "audiences": ["396558202386251780"],
                   "clients": ["396558202386251999"], "key_file": dir.join("old-key.json") },
         "owner": "396558202386250001",
+        "web": { "client_id": "396558202386251998" },
         "brokers": [{ "name": "home-server", "link": true }],
         "grants": [{ "subject": "396558202386250002", "brokers": ["home-server"] }],
     });
@@ -253,10 +279,30 @@ fn read(path: &Path) -> Value {
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
+/// The apps the fake Nomen holds: (API client, web client, AI client).
+fn clients(fake: &Fake) -> (String, String, String) {
+    let apps = fake.apps.lock().unwrap();
+    (
+        apps[API_APP].1.clone(),
+        apps[WEB_APP].1.clone(),
+        apps[AI_APP].1.clone(),
+    )
+}
+
+/// The sign-ins the config names, by name.
+fn sign_ins(doc: &Value) -> Vec<String> {
+    doc["auth"]["providers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|provider| provider["name"].as_str().unwrap_or("google").to_string())
+        .collect()
+}
+
 #[tokio::test]
-async fn connects_a_hub_with_the_owners_approval_and_no_copied_key() {
+async fn joining_nomen_keeps_the_hubs_own_accounts_and_adds_nomen_as_a_sign_in() {
     let dir = tempfile::tempdir().unwrap();
-    let config = old_config(dir.path());
+    let config = hub_config(dir.path());
     let before = std::fs::read_to_string(&config).unwrap();
     let fake = fake(false);
     let issuer = serve(fake.clone()).await;
@@ -266,35 +312,53 @@ async fn connects_a_hub_with_the_owners_approval_and_no_copied_key() {
         .unwrap();
 
     let doc = read(&config);
-    let (api_client, web_client, ai_client) = {
-        let apps = fake.apps.lock().unwrap();
-        (
-            apps[API_APP].1.clone(),
-            apps[WEB_APP].1.clone(),
-            apps[AI_APP].1.clone(),
-        )
-    };
-    assert_eq!(doc["auth"]["mode"], "nomen");
-    assert_eq!(doc["auth"]["issuer"], issuer.as_str());
-    assert_eq!(doc["auth"]["audiences"], json!([PROJECT]));
-    // The earlier Nomen's clients mean nothing to this one.
-    assert_eq!(doc["auth"]["clients"], json!([CLI, web_client, ai_client]));
+    let (api_client, web_client, ai_client) = clients(&fake);
+    // The hub's own accounts, /admin and passkeys stay, and its Google sign-in with them.
+    assert_eq!(doc["auth"]["mode"], "hub");
+    assert_eq!(sign_ins(&doc), ["google", SIGN_IN]);
+    let nomen = &doc["auth"]["providers"][1];
+    assert_eq!(nomen["kind"], "oidc");
+    assert_eq!(nomen["issuer"], issuer.as_str());
+    assert_eq!(nomen["client_id"], web_client.as_str());
+    // Nomen's tokens at /mcp, through the API app's key.
+    let key_path = dir.path().join("state").join(KEY_FILE);
+    assert_eq!(doc["auth"]["nomen"]["issuer"], issuer.as_str());
+    assert_eq!(doc["auth"]["nomen"]["audiences"], json!([PROJECT]));
+    assert_eq!(
+        doc["auth"]["nomen"]["clients"],
+        json!([CLI, web_client, ai_client])
+    );
+    assert_eq!(doc["auth"]["nomen"]["key_file"], key_path.to_str().unwrap());
+    assert_eq!(read(&key_path)["clientId"], api_client.as_str());
+    // Nobody is made its owner, and Nomen's own browser login is not written.
+    assert!(
+        doc.get("owner").is_none() && doc.get("operators").is_none(),
+        "{doc}"
+    );
+    assert!(doc.get("web").is_none(), "{doc}");
+    assert_eq!(doc["brokers"][0]["name"], "home-server");
+    // The browser app sends a sign-in back to the hub's own page.
+    assert_eq!(
+        fake.apps.lock().unwrap()[WEB_APP].2,
+        vec![format!(
+            "https://hub.example/auth/provider/{SIGN_IN}/callback"
+        )]
+    );
     assert_eq!(
         fake.apps.lock().unwrap()[AI_APP].2,
         AI_REDIRECTS.map(String::from).to_vec()
     );
-    assert_eq!(doc["owner"], OWNER);
-    assert_eq!(doc["web"]["client_id"], web_client.as_str());
-    assert_eq!(doc["brokers"][0]["name"], "home-server");
-    assert_eq!(
-        fake.apps.lock().unwrap()[WEB_APP].2,
-        vec!["https://hub.example/auth/callback".to_string()]
+    // As the hub reads it: its own accounts, Nomen's tokens, and Continue with Shippin.
+    let parsed = HubConfig::parse(&std::fs::read_to_string(&config).unwrap()).unwrap();
+    assert!(parsed.has_accounts());
+    assert!(matches!(parsed.auth, crate::config::AuthConfig::Hub { .. }));
+    assert_eq!(parsed.auth.nomen().unwrap().issuer, issuer.as_str());
+    let providers = crate::identity::web::providers::Providers::from_config(&parsed).unwrap();
+    let buttons = providers.buttons(&crate::site::builtin(), "/account", false);
+    assert!(
+        buttons.contains(&format!("/auth/provider/{SIGN_IN}?")) && buttons.contains("Shippin"),
+        "{buttons}"
     );
-    HubConfig::parse(&std::fs::read_to_string(&config).unwrap()).unwrap();
-
-    let key_path = dir.path().join("state").join(KEY_FILE);
-    assert_eq!(doc["auth"]["key_file"], key_path.to_str().unwrap());
-    assert_eq!(read(&key_path)["clientId"], api_client.as_str());
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -330,31 +394,64 @@ async fn connects_a_hub_with_the_owners_approval_and_no_copied_key() {
 }
 
 #[tokio::test]
-async fn a_second_run_reuses_the_apps_adds_a_key_and_keeps_listed_clients() {
+async fn an_earlier_nomen_mode_hub_gets_its_own_accounts_and_keeps_its_owner() {
     let dir = tempfile::tempdir().unwrap();
     let config = old_config(dir.path());
+    let fake = fake(false);
+    let issuer = serve(fake.clone()).await;
+    run(
+        &connect(dir.path(), config.clone(), &issuer),
+        &mut Vec::new(),
+    )
+    .await
+    .unwrap();
+    let doc = read(&config);
+    let (_, web_client, ai_client) = clients(&fake);
+    assert_eq!(doc["auth"]["mode"], "hub");
+    assert!(doc["auth"].get("issuer").is_none(), "{doc}");
+    assert!(doc.get("web").is_none(), "{doc}");
+    assert_eq!(sign_ins(&doc), [SIGN_IN]);
+    // The earlier Nomen's clients mean nothing to this one.
+    assert_eq!(
+        doc["auth"]["nomen"]["clients"],
+        json!([CLI, web_client, ai_client])
+    );
+    // Who owns it is the config's, as before; whoever approved is not made its owner.
+    assert_eq!(doc["owner"], "396558202386250001");
+    assert_ne!(doc["owner"], OWNER);
+    assert!(HubConfig::parse(&std::fs::read_to_string(&config).unwrap()).is_ok());
+}
+
+#[tokio::test]
+async fn a_second_run_reuses_the_apps_adds_a_key_and_keeps_listed_clients() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = hub_config(dir.path());
     let fake = fake(false);
     let issuer = serve(fake.clone()).await;
     let c = connect(dir.path(), config.clone(), &issuer);
     run(&c, &mut Vec::new()).await.unwrap();
     let mut doc = read(&config);
-    doc["auth"]["clients"]
+    doc["auth"]["nomen"]["clients"]
         .as_array_mut()
         .unwrap()
         .push(json!("300000000000000900"));
     std::fs::write(&config, doc.to_string()).unwrap();
 
+    // Whoever approves the second time, the hub gains no owner and one Nomen sign-in.
+    *fake.subject.lock().unwrap() = "300000000000000002".into();
     run(&c, &mut Vec::new()).await.unwrap();
     assert_eq!(fake.created.load(SeqCst), 3, "the apps are made once");
     assert_eq!(fake.keys.load(SeqCst), 2, "each run gets a fresh key");
-    let clients = read(&config)["auth"]["clients"].clone();
+    let doc = read(&config);
     assert!(
-        clients
+        doc["auth"]["nomen"]["clients"]
             .as_array()
             .unwrap()
             .contains(&json!("300000000000000900")),
-        "{clients}"
+        "{doc}"
     );
+    assert_eq!(sign_ins(&doc), ["google", SIGN_IN]);
+    assert!(doc.get("owner").is_none(), "{doc}");
     assert_eq!(
         read(&dir.path().join("state").join(KEY_FILE))["keyId"],
         "k1"
@@ -362,30 +459,9 @@ async fn a_second_run_reuses_the_apps_adds_a_key_and_keeps_listed_clients() {
 }
 
 #[tokio::test]
-async fn another_person_cannot_take_a_connected_hub() {
-    let dir = tempfile::tempdir().unwrap();
-    let config = old_config(dir.path());
-    let fake = fake(false);
-    let issuer = serve(fake.clone()).await;
-    let c = connect(dir.path(), config.clone(), &issuer);
-    run(&c, &mut Vec::new()).await.unwrap();
-    let connected = std::fs::read_to_string(&config).unwrap();
-
-    *fake.subject.lock().unwrap() = "300000000000000002".into();
-    let error = run(&c, &mut Vec::new()).await.unwrap_err();
-    assert_eq!(error.code, "not_owner");
-    assert_eq!(std::fs::read_to_string(&config).unwrap(), connected);
-    assert_eq!(
-        fake.keys.load(SeqCst),
-        1,
-        "no key for someone who is not the owner"
-    );
-}
-
-#[tokio::test]
 async fn a_declined_approval_changes_nothing() {
     let dir = tempfile::tempdir().unwrap();
-    let config = old_config(dir.path());
+    let config = hub_config(dir.path());
     let before = std::fs::read_to_string(&config).unwrap();
     let issuer = serve(fake(true)).await;
     let error = run(

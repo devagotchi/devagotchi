@@ -1,16 +1,22 @@
-//! `devagotchi hub connect-nomen`: the hub joins a Nomen with its owner's approval.
+//! `devagotchi hub connect-nomen`: the hub joins a Nomen with the approval of someone who
+//! manages its project.
 //!
-//! The owner approves a device code (on any device; a phone will do) through the
-//! `devagotchi-cli` app that Nomen's deploy made in the "Devagotchi" project. With that
-//! approval, and nothing else, this command adds the hub's own two apps to the same project:
-//! an API app whose key Nomen generates and hands back to this process only (it is written
-//! here, owner-only, and never travels anywhere else), and a browser app for the hub's
-//! pages. Then it points the hub's config at them and makes the person who approved the
-//! hub's owner. No secret is typed, pasted or copied between machines.
+//! They approve a device code (on any device; a phone will do) through the `devagotchi-cli`
+//! app that Nomen's deploy made in the "Devagotchi" project. With that approval, and nothing
+//! else, this command adds the hub's own apps to the same project: an API app whose key Nomen
+//! generates and hands back to this process only (it is written here, owner-only, and never
+//! travels anywhere else), and a browser app for the hub's sign-in page. No secret is typed,
+//! pasted or copied between machines.
+//!
+//! The hub keeps its own accounts (`auth.mode hub`, with `/admin`, passkeys and passwords):
+//! Nomen becomes one more way in, the sign-in `nomen` (Continue with Shippin) for the browser
+//! app and `auth.nomen` for Nomen's tokens at `/mcp`. It makes nobody the owner: who owns the
+//! hub stays its accounts' (the claim, or `devagotchi hub owner`), and a Nomen sign-in reaches
+//! an account once that account's person adds it. An earlier run's `auth.mode nomen` and its
+//! `web` section become this.
 //!
 //! Running it again against the same project reuses the apps, adds a fresh key, and keeps
-//! the clients already listed. A different person approving for the same project is
-//! refused: the owner is changed only by editing the config.
+//! the clients already listed.
 
 use std::{
     io::Write,
@@ -36,6 +42,9 @@ pub const AI_REDIRECTS: [&str; 2] = [
     "https://claude.com/api/mcp/auth_callback",
 ];
 pub const KEY_FILE: &str = "nomen-key.json";
+/// The sign-in it adds: the guided card's name (`identity/web/sign_in_cards.rs`), which the
+/// site labels.
+pub const SIGN_IN: &str = "nomen";
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Connect {
@@ -71,7 +80,8 @@ pub async fn run(connect: &Connect, tell: &mut dyn Write) -> BridgeResult<()> {
             "--project and --client-id are the numeric ids Nomen's deploy printed",
         ));
     }
-    let same_project = doc["auth"]["audiences"]
+    let earlier = earlier(&doc).clone();
+    let same_project = earlier["audiences"]
         .as_array()
         .is_some_and(|a| a.iter().any(|v| v.as_str() == Some(&connect.project)));
 
@@ -79,32 +89,21 @@ pub async fn run(connect: &Connect, tell: &mut dyn Write) -> BridgeResult<()> {
         Issuer::new(&connect.issuer, &connect.client_id).map_err(|e| err("invalid_cli", e))?;
     let _ = writeln!(
         tell,
-        "Approve this hub as its owner, in Nomen at {}.",
-        connect.issuer
+        "Approve joining this hub to Nomen project {}, in Nomen at {}.",
+        connect.project, connect.issuer
     );
-    let owner = issuer
+    let approver = issuer
         .login_with_scope(API_SCOPE, tell)
         .await
         .map_err(|e| err("nomen", e.to_string()))?;
-    if same_project && let Some(current) = doc["owner"].as_str().filter(|o| *o != owner.subject) {
-        return Err(err(
-            "not_owner",
-            format!(
-                "this hub already belongs to {current} in project {}; {} approved. The owner changes only by editing {}",
-                connect.project,
-                owner.subject,
-                connect.config.display()
-            ),
-        ));
-    }
     let _ = writeln!(
         tell,
         "Approved by {} ({}).",
-        owner.display_name(),
-        owner.subject
+        approver.display_name(),
+        approver.subject
     );
 
-    let nomen = Management::new(&connect.issuer, owner.access_token())?;
+    let nomen = Management::new(&connect.issuer, approver.access_token())?;
     let project = connect.project.as_str();
     let api = match nomen.find_app(project, API_APP).await? {
         Some(app) => app,
@@ -133,7 +132,8 @@ pub async fn run(connect: &Connect, tell: &mut dyn Write) -> BridgeResult<()> {
         return Err(err("nomen", "Nomen's key is for another app"));
     }
 
-    let callback = format!("{public_url}/auth/callback");
+    // Where the hub's own sign-in page sends a Nomen sign-in back (`identity/web/providers.rs`).
+    let callback = format!("{public_url}/auth/provider/{SIGN_IN}/callback");
     let web = match nomen.find_app(project, WEB_APP).await? {
         Some(app) if app.redirects.contains(&callback) => app,
         Some(_) => {
@@ -187,7 +187,7 @@ pub async fn run(connect: &Connect, tell: &mut dyn Write) -> BridgeResult<()> {
     let key_path = connect.state.join(KEY_FILE);
     write_private(&key_path, &key)?;
     let mut clients: Vec<String> = if same_project {
-        doc["auth"]["clients"]
+        earlier["clients"]
             .as_array()
             .map(|a| {
                 a.iter()
@@ -203,17 +203,35 @@ pub async fn run(connect: &Connect, tell: &mut dyn Write) -> BridgeResult<()> {
             clients.push(client.clone());
         }
     }
-    doc["auth"] = json!({
-        "mode": "nomen",
-        "issuer": connect.issuer.trim_end_matches('/'),
-        "audiences": [project],
-        "clients": clients,
-        "key_file": key_path,
-    });
-    doc["owner"] = json!(owner.subject);
-    doc["web"] = json!({ "client_id": web.client_id });
+    let issuer = connect.issuer.trim_end_matches('/');
+    // The hub's own accounts stay (any other `auth` the config had is replaced by them), with
+    // Nomen beside them: its tokens at `/mcp`, and its sign-in on the hub's own page.
+    let mut auth = match doc["auth"].take() {
+        Value::Object(auth) if auth.get("mode") == Some(&json!("hub")) => auth,
+        _ => serde_json::Map::from_iter([("mode".to_string(), json!("hub"))]),
+    };
+    auth.insert(
+        "nomen".into(),
+        json!({ "issuer": issuer, "audiences": [project], "clients": clients, "key_file": key_path }),
+    );
+    let mut providers = auth
+        .get("providers")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    providers.retain(|provider| provider["name"] != SIGN_IN);
+    providers.push(
+        json!({ "kind": "oidc", "name": SIGN_IN, "issuer": issuer, "client_id": web.client_id }),
+    );
+    auth.insert("providers".into(), Value::Array(providers));
+    doc["auth"] = Value::Object(auth);
+    // Nomen's own browser login is for a hub without accounts: this one signs in itself.
+    if let Some(top) = doc.as_object_mut() {
+        top.remove("web");
+    }
     let new_text = serde_json::to_string_pretty(&doc).map_err(|e| err("config", e.to_string()))?;
-    HubConfig::parse(&new_text)?;
+    // Checked as `serve` reads it: with this environment's variables for the secrets it names.
+    HubConfig::parse_with(&new_text, |name| std::env::var(name).ok())?;
 
     let backup = connect.config.with_extension(format!(
         "json.before-connect-nomen-{}",
@@ -224,15 +242,24 @@ pub async fn run(connect: &Connect, tell: &mut dyn Write) -> BridgeResult<()> {
     let stale = doc["grants"].as_array().map_or(0, Vec::len);
     let _ = writeln!(
         tell,
-        "Connected: project {project}, API app {} (key in {}), web app {}; owner {}.\nFor a claude.ai or claude.com connector to {public_url}/mcp, use the OAuth client id {} (no secret).\nThe previous config is in {}.\n{stale} grant(s) name subjects from before; people and agents sign in again and get new ones.\nRestart the hub to use it: systemctl --user restart devagotchi-hub",
+        "Connected: project {project}, API app {} (key in {}), web app {} (the sign-in {SIGN_IN} on {public_url}/auth/login).\nThe hub keeps its own accounts and its owner: a Nomen sign-in reaches an account once its person adds it from their account page.\nFor a claude.ai or claude.com connector to {public_url}/mcp, use the OAuth client id {} (no secret).\nThe previous config is in {}.\n{stale} grant(s) name subjects from before; people and agents sign in again and get new ones.\nRestart the hub to use it: systemctl --user restart devagotchi-hub",
         api.client_id,
         key_path.display(),
         web.client_id,
-        owner.subject,
         ai.client_id,
         backup.display()
     );
     Ok(())
+}
+
+/// What an earlier run wrote for Nomen: `auth.nomen` of a hub with its own accounts, or the
+/// whole `auth` of a hub an older run put in `auth.mode nomen`.
+fn earlier(doc: &Value) -> &Value {
+    match doc["auth"]["mode"].as_str() {
+        Some("hub") => &doc["auth"]["nomen"],
+        Some("nomen") => &doc["auth"],
+        _ => &Value::Null,
+    }
 }
 
 fn valid_id(id: &str) -> bool {
