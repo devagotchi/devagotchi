@@ -24,6 +24,11 @@ Recorded in other categories, and governing this one too:
 
 - [Devagotchi as a plugin for Claude, Codex and Grok](plans/plugins.md): plan, active, updated 2026-12-22
 
+## Research
+
+- [Which AI clients can show a live view from an MCP server, and how (read 2026-12-23)](research/2026-12-23-ai-clients-and-live-views.md): research, active, updated 2026-12-23
+- [What AI assistants decline or ask about in deployment work, and how the deploy run meets it (read 2026-12-23)](research/2026-12-23-ai-deployment-guardrails.md): research, active, updated 2026-12-23
+
 ## Patterns
 
 - [Pattern: a connector is data](patterns/connectors.md)

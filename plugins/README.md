@@ -5,6 +5,7 @@ Two plugins, one marketplace (this repository):
 | Plugin | What it gives the client | Needs on this computer |
 |---|---|---|
 | `devagotchi` | The Devagotchi connector (your hub's MCP endpoint, signed in with OAuth) and three skills: **connect** (hosted or self-hosted, then sign in), **agenticff** (take, keep, note, finish or hand off board tickets) and **machines** (run commands and work with files on your machines, ask for approval first) | nothing |
+| `devagotchi-deploy` | Sets up a hub on your own server with your AI, step by step from the runbook, while you watch every step live (in the chat where it draws views, else on a page on this computer) and act on it: `devagotchi mcp --deploy` and the **deploy** skill | the `devagotchi` command on PATH |
 | `devagotchi-agenticff` | Hooks: the board's state at session start, leases kept alive while you work, a Stop held while you still hold a ticket. Silent in projects without a board | the `devagotchi` command on PATH |
 
 Your boards, notes and approvals live on your hub, so every client you install them in works
@@ -33,6 +34,10 @@ already filled in, from the client catalog (`engine/connectors/catalog/`).
 | ChatGPT | a custom MCP server, no plugin | [ChatGPT](#chatgpt) |
 | Claude Desktop, claude.ai | a custom connector, no plugin | [Claude Desktop and claude.ai](#claude-desktop-and-claudeai) |
 | Meta Muse | a custom connector, no plugin | [Meta Muse](#meta-muse) |
+
+## Setting up a server (`devagotchi-deploy`)
+
+Install it when you set up a hub on a server of your own: `/plugin install devagotchi-deploy@devagotchi` in Claude Code, `codex mcp add devagotchi-deploy -- devagotchi mcp --deploy` with Codex, or a local MCP server running `devagotchi mcp --deploy` in any other client. Ask your AI to set up Devagotchi on your server: it pastes a link to the run's live page on this computer (a client that draws MCP Apps views shows it in the chat too), you approve the whole plan there before anything runs, and every step shows what it runs, what it printed and your own steps with their links. The commands are the runbook's (`deploy/setup.json`), run by your Devagotchi broker over SSH to the server you name; the files it copies are this program's own, checked there by SHA-256; no secret passes through the AI. The plan and its tests: `.ai/deployment/plans/ai-operated-deployment.md` (A10).
 
 ## Claude Code
 

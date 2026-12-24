@@ -128,6 +128,8 @@ code = [
   "engine/hub/src/updates",
   "engine/hub/src/serve",
   "runtime/devagotchi",
+  "engine/deploy",
+  "ui/src/views/deploy",
   "scripts",
   ".github/workflows/release.yml",
   ".github/workflows/image.yml",
