@@ -183,7 +183,10 @@ fn codex_gets_this_release_and_both_marketplaces_list_real_plugins() {
         );
         listed.push(entry["name"].as_str().unwrap().to_string());
     }
-    assert_eq!(listed, ["devagotchi", "devagotchi-agenticff", "devagotchi-deploy"]);
+    assert_eq!(
+        listed,
+        ["devagotchi", "devagotchi-agenticff", "devagotchi-deploy"]
+    );
     // Codex lists only what has a Codex manifest: the hooks plugin is Claude Code's for now.
     let codex_market = json(".agents/plugins/marketplace.json");
     for entry in codex_market["plugins"].as_array().unwrap() {

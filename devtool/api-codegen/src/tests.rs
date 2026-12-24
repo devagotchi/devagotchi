@@ -53,7 +53,11 @@ fn every_domain_has_one_file_with_every_endpoint_typed() {
     let files: Vec<Generated> = generate()
         .unwrap()
         .into_iter()
-        .filter(|file| !file.path.ends_with("gates.ts") && !file.path.ends_with("access.ts"))
+        .filter(|file| {
+            !file.path.ends_with("gates.ts")
+                && !file.path.ends_with("access.ts")
+                && !file.path.ends_with("deploy.ts")
+        })
         .collect();
     let domains = devagotchi_hub::api::domains();
     assert_eq!(files.len(), domains.len());
@@ -404,6 +408,44 @@ fn every_endpoint_carries_its_decision_and_the_one_answers_keys_are_the_engines(
         assert!(
             access.text.contains(&format!("  \"{key}\": \"{kind}\",\n")),
             "{key}"
+        );
+    }
+}
+
+#[test]
+fn the_deploy_views_file_holds_the_runs_types_and_the_words_both_sides_compare() {
+    use devagotchi_deploy::run::model;
+    let file = generate()
+        .unwrap()
+        .into_iter()
+        .find(|file| file.path.ends_with("deploy.ts"))
+        .expect("the deploy view's types are generated");
+    assert!(file.text.starts_with(HEADER));
+    for name in [
+        "RunView",
+        "StepView",
+        "ActInput",
+        "Refusal",
+        "Act",
+        "Link",
+        "UploadView",
+    ] {
+        assert!(
+            file.text.contains(&format!("export type {name} ")),
+            "{name} is generated"
+        );
+    }
+    for (constant, value) in [
+        ("VIEW_URI", model::VIEW_URI),
+        ("RUN_SCHEMA", model::RUN_SCHEMA),
+        ("WATCH_TOOL", model::WATCH_TOOL),
+        ("ACT_TOOL", model::ACT_TOOL),
+        ("GET_TOOL", model::GET_TOOL),
+    ] {
+        assert!(
+            file.text
+                .contains(&format!("export const {constant} = \"{value}\";")),
+            "{constant} is the engine's"
         );
     }
 }

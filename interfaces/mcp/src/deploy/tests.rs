@@ -145,7 +145,10 @@ fn the_view_resource_is_the_built_view_or_says_it_is_missing() {
 
 fn repository(path: &str) -> String {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    std::fs::read_to_string(root.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
+    // As committed: a Windows checkout may have turned its line endings into CRLF.
+    std::fs::read_to_string(root.join(path))
+        .unwrap_or_else(|e| panic!("{path}: {e}"))
+        .replace("\r\n", "\n")
 }
 
 #[test]
