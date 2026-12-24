@@ -2,9 +2,9 @@
 //! `AccessKey` header). Read on 2026-12-23 from bunny.net's two OpenAPI files
 //! (https://bunny.net/docs/api-reference/core/openapi.json and the newer
 //! https://core-api-public-docs.b-cdn.net/docs/v3/public.json), its documentation
-//! (https://bunny.net/docs/reference/bunnynet-api-overview, `.../docs/dns/records.md`,
-//! `.../docs/dns/nameservers.md`, `.../docs/cdn/cdn-acceleration.md`,
-//! `.../docs/account/scoped-api-keys.md`) and its own CLI (https://github.com/BunnyWay/cli,
+//! (https://bunny.net/docs/reference/bunnynet-api-overview, and under https://bunny.net/docs/
+//! its pages on DNS records, nameservers, CDN acceleration and scoped API keys) and its own CLI
+//! (https://github.com/BunnyWay/cli,
 //! `packages/cli/src/commands/dns/`), using only the calls both files document:
 //!
 //! - `GET /dnszone?search=&page=&perPage=` lists the account's zones (`Items`, `HasMoreItems`;

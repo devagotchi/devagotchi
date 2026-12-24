@@ -6,8 +6,8 @@
 //! no other record; a second fix changes nothing; a refused credential is said in the vendor's
 //! own words with the next step and no secret; a write the vendor refuses part-way says what was
 //! made and changes nothing after it; a throttled call is tried again; each step is said as it
-//! happens; and the proof an operator runs against the real vendor (`zone::proof`) makes, reads,
-//! changes and deletes one TXT record and touches nothing else. No Postgres: the act
+//! happens (the proof an operator runs against the real vendor, one TXT record made, read, changed
+//! and deleted, is held to every stand-in in `super::proof`). No Postgres: the act
 //! (`dns::act`) runs on the adapter with a ledger kept here. Each claim runs every vendor on its
 //! own task ([`each`]) and names every vendor that fails it.
 
@@ -16,17 +16,17 @@ use std::sync::Mutex;
 
 use devagotchi_providers::{Kind, find};
 
+use super::each;
 use super::stand_in::{Kit, StandIn, VENDORS};
 use super::{HOSTS, IPV4};
 use crate::dns::act::{self, Fix, Ledger, Steps, Stopped};
 use crate::dns::model::{DnsOutcome, DnsStepKind};
 use crate::dns::plan::Judged;
 use crate::dns::zone::model::{Found, ZoneError};
-use crate::dns::zone::proof::{self, model::Outcome};
 use crate::dns::zone::{self, Pending, Zone};
 use crate::providers::check::{self, Verdict};
 
-const DOMAIN: &str = "example.localhost";
+pub(super) const DOMAIN: &str = "example.localhost";
 
 /// A ledger that keeps each change it is given, `event detail`.
 #[derive(Default)]
@@ -39,37 +39,6 @@ impl Ledger for Kept {
             Ok(())
         })
     }
-}
-
-/// `claim` for every vendor, each on its own task, so that one vendor's failure does not hide
-/// another's: every vendor that fails is named with its words, and the claim fails once, after
-/// all of them ran.
-pub(super) async fn each<F, Fut>(claim: F)
-where
-    F: Fn(&'static Kit) -> Fut,
-    Fut: std::future::Future<Output = ()> + Send + 'static,
-{
-    let mut failed = Vec::new();
-    for kit in VENDORS {
-        if let Err(error) = tokio::spawn(claim(kit)).await {
-            let words = match error.try_into_panic() {
-                Ok(panic) => panic
-                    .downcast_ref::<String>()
-                    .cloned()
-                    .or_else(|| panic.downcast_ref::<&str>().map(|text| text.to_string()))
-                    .unwrap_or_else(|| "it panicked".into()),
-                Err(error) => error.to_string(),
-            };
-            failed.push(format!("{}: {words}", kit.id));
-        }
-    }
-    assert!(
-        failed.is_empty(),
-        "{} of {} vendors failed:\n{}",
-        failed.len(),
-        VENDORS.len(),
-        failed.join("\n")
-    );
 }
 
 /// One vendor's stand-in holding [`DOMAIN`], and the adapter opened on it.
@@ -499,72 +468,6 @@ async fn a_throttled_call_is_tried_again_after_the_vendor_s_wait() {
             matches!(&found, Ok(Some(zone)) if zone.name == DOMAIN),
             "{id}: {found:?}"
         );
-    })
-    .await;
-}
-
-#[tokio::test]
-async fn each_adapter_creates_reads_changes_and_deletes_a_txt_record_as_its_proof_does() {
-    each(|kit| async move {
-        let lab = lab(kit).await;
-        by_hand(&lab);
-        let id = kit.id;
-        let ran = proof::service::run(proof::service::Asked {
-            zone: &lab.zone,
-            domain: DOMAIN,
-            label: None,
-            build: "test",
-            on: "2026-12-23",
-        })
-        .await;
-        assert!(ran.passed, "{id}: {:?}", ran.steps);
-        let at = format!("{}.{DOMAIN}", proof::model::LABEL);
-        assert!(lab.vendor.at(&at).is_empty(), "{id}: nothing left at {at}");
-        for change in lab.vendor.changes() {
-            assert!(
-                change.contains(&format!(" {at} ")),
-                "{id}: only the label is touched: {change}"
-            );
-        }
-        assert_eq!(
-            lab.vendor.at(DOMAIN),
-            ["A 203.0.113.7", "MX mail.example.net", "TXT v=spf1 -all"],
-            "{id}: no other record is touched"
-        );
-    })
-    .await;
-}
-
-#[tokio::test]
-async fn a_proof_refused_at_its_create_stops_there_and_makes_nothing() {
-    each(|kit| async move {
-        let lab = lab(kit).await;
-        let id = kit.id;
-        let at = format!("{}.{DOMAIN}", proof::model::LABEL);
-        lab.vendor.fail_writes_to(&at);
-        let ran = proof::service::run(proof::service::Asked {
-            zone: &lab.zone,
-            domain: DOMAIN,
-            label: None,
-            build: "test",
-            on: "2026-12-23",
-        })
-        .await;
-        assert!(!ran.passed, "{id}");
-        let outcomes: Vec<Outcome> = ran.steps.iter().map(|step| step.outcome).collect();
-        use Outcome::{Done, Failed, Skipped};
-        assert_eq!(
-            outcomes,
-            [Done, Failed, Skipped, Skipped, Skipped],
-            "{id}: {:?}",
-            ran.steps
-        );
-        assert!(
-            ran.steps[1].words.contains(kit.failing),
-            "{id}: the vendor's words: {}",
-            ran.steps[1].words
-        );
-        assert!(lab.vendor.at(&at).is_empty(), "{id}");
     })
     .await;
 }

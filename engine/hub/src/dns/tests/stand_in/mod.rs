@@ -349,23 +349,6 @@ pub(crate) struct Kit {
     pub(crate) failing: &'static str,
 }
 
-/// A credential value a kit names as `{service-account:<client_email>}`: a service account's key
-/// file as Google makes one (JSON with `client_email`, `private_key`, `private_key_id`), its key
-/// a fresh RSA key made once per test run, so no private key is committed.
-pub(crate) fn service_account(email: &str) -> String {
-    static KEY: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-    let key = KEY.get_or_init(|| crate::test_keys::rsa().pkcs8_pem);
-    serde_json::json!({
-        "type": "service_account",
-        "project_id": "dns-tests",
-        "private_key_id": "test-key-1",
-        "private_key": key,
-        "client_email": email,
-        "token_uri": "https://oauth2.googleapis.com/token",
-    })
-    .to_string()
-}
-
 impl Kit {
     pub(crate) fn credentials(&self) -> BTreeMap<String, String> {
         self.credentials
@@ -375,7 +358,7 @@ impl Kit {
                     .strip_prefix("{service-account:")
                     .and_then(|rest| rest.strip_suffix('}'))
                 {
-                    Some(email) => service_account(email),
+                    Some(email) => google_cloud_dns::service_account(email),
                     None => value.to_string(),
                 };
                 (id.to_string(), value)

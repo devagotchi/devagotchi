@@ -19,7 +19,7 @@ come last.
 | [`config`](../engine/hub/src/config/mod.rs) | Hub configuration: who may reach which broker, and how callers are authenticated. | 0 | 0 | 1 | 15 |
 | [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/connections/plans/connections-gateway.md`). | 4 | 4 | 4 | 0 |
 | [`content`](../engine/hub/src/content/mod.rs) | Content: the site's blog posts, guides, how-tos, videos, changelog entries and help articles, one typed model for all six (`schema`), seeded from the site's own files (`seed`), written, scheduled and published from Cloud Admin › Content, and served for people and search engines (`web`): each section's index, a page per item and per tag, the Atom feed, the sitemap's lines, titles, descriptions, canonical addresses, Open Graph cards and structured data. | 0 | 0 | 1 | 0 |
-| [`dns`](../engine/hub/src/dns/mod.rs) | DNS: the service's own names, kept at the DNS provider the operator connected (POA&M 96, platform-foundations P5's DNS). | 2 | 0 | 0 | 2 |
+| [`dns`](../engine/hub/src/dns/mod.rs) | DNS: the service's own names, kept at the DNS provider the operator connected (POA&M 96, platform-foundations P5's DNS). | 3 | 0 | 0 | 2 |
 | [`events`](../engine/hub/src/events/mod.rs) | Events: one stream of what happened, per account (ADR 0008), worded once so every surface that shows it (the dashboard, the phone app, an AI app through the plugin, email) says the same: "Machine laptop responded". | 1 | 0 | 1 | 0 |
 | [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/agenticff/plans/agenticff-factory-flow.md`; plan `.ai/ops/archive/telemetry-and-feedback.md` T7). | 1 | 1 | 2 | 1 |
 | [`flags`](../engine/hub/src/flags/mod.rs) | Flags: whether something is on for a caller's context (ADR 0027 point 1, platform-foundations F1, `.ai/patterns/measurement.md`'s feature flags, OpenFeature's model). | 2 | 0 | 2 | 3 |
@@ -121,8 +121,8 @@ Content: the site's blog posts, guides, how-tos, videos, changelog entries and h
 
 DNS: the service's own names, kept at the DNS provider the operator connected (POA&M 96, platform-foundations P5's DNS).
 
-- Files: `act/`, `cli.rs`, `http.rs`, `mod.rs`, `model.rs`, `plan/`, `service.rs`, `tests/`, `zone/`
-- Endpoints: `dns_fix`, `dns_get`
+- Files: `act/`, `cli.rs`, `domain/`, `http.rs`, `mod.rs`, `model.rs`, `plan/`, `service.rs`, `tests/`, `zone/`
+- Endpoints: `dns_domain_get`, `dns_fix`, `dns_get`
 - MCP tools: none
 - Tables named: none
 - Open entries: `docs.mentions-resolve` 2

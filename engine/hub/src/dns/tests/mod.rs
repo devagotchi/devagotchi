@@ -33,7 +33,7 @@ use serde_json::{Value, json};
 use crate::dns::model::Address;
 use crate::providers::model::ProviderConnect;
 use crate::tenancy::tests::tenants::{Hosted, hosted_with};
-use stand_in::{Kit, StandIn};
+use stand_in::{Kit, StandIn, VENDORS};
 
 /// The token the stand-in takes.
 pub(super) const TOKEN: &str = "cf-token-for-the-dns-tests-7a1c";
@@ -255,4 +255,35 @@ pub(super) fn host<'a>(answer: &'a Value, name: &str) -> &'a Value {
         .iter()
         .find(|host| host["host"] == name)
         .unwrap_or_else(|| panic!("{name} in {answer}"))
+}
+
+/// `claim` for every vendor, each on its own task, so that one vendor's failure does not hide
+/// another's: every vendor that fails is named with its words, and the claim fails once, after
+/// all of them ran.
+pub(super) async fn each<F, Fut>(claim: F)
+where
+    F: Fn(&'static Kit) -> Fut,
+    Fut: std::future::Future<Output = ()> + Send + 'static,
+{
+    let mut failed = Vec::new();
+    for kit in VENDORS {
+        if let Err(error) = tokio::spawn(claim(kit)).await {
+            let words = match error.try_into_panic() {
+                Ok(panic) => panic
+                    .downcast_ref::<String>()
+                    .cloned()
+                    .or_else(|| panic.downcast_ref::<&str>().map(|text| text.to_string()))
+                    .unwrap_or_else(|| "it panicked".into()),
+                Err(error) => error.to_string(),
+            };
+            failed.push(format!("{}: {words}", kit.id));
+        }
+    }
+    assert!(
+        failed.is_empty(),
+        "{} of {} vendors failed:\n{}",
+        failed.len(),
+        VENDORS.len(),
+        failed.join("\n")
+    );
 }
