@@ -8,7 +8,7 @@ Governs: [`engine/hub/src/mcp`](../../engine/hub/src/mcp), [`engine/hub/src/clie
 
 ## Decisions
 
-- None recorded in this category yet.
+- [ADR 0036: The plugin carries the UI, and lightweight signals trigger it locally](decisions/0036-the-plugin-carries-the-ui-and-lightweight-signals-trigger-it-locally.md): accepted. The plugin carries ColdLight and every view on the person's machine; the hub, the AI, hooks and local code send typed signals that name what to show and carry its data, never the UI itself.
 
 Recorded in other categories, and governing this one too:
 
