@@ -24,7 +24,7 @@ pub(super) struct Set {
 }
 
 /// The text of `item`'s field `key`.
-pub(super) fn text(item: &Value, key: &str) -> String {
+fn text(item: &Value, key: &str) -> String {
     item[key].as_str().unwrap_or_default().to_string()
 }
 
@@ -78,7 +78,7 @@ pub(super) fn values_of(kind: &str, properties: &Value) -> Option<Vec<String>> {
 }
 
 /// A TXT value as the API takes it: strings of at most 255 characters.
-pub(super) fn strings(value: &str) -> Vec<String> {
+fn strings(value: &str) -> Vec<String> {
     let chars: Vec<char> = value.chars().collect();
     if chars.is_empty() {
         return vec![String::new()];

@@ -57,7 +57,7 @@
 mod model;
 
 use reqwest::Method;
-use serde_json::{Map, Value, json};
+use serde_json::Value;
 
 use super::model::{
     Found, LISTED, NewRecord, Record, ZoneError, absolute, of_value_id, plain, relative, segment,
@@ -65,7 +65,7 @@ use super::model::{
 };
 use super::{Adapter, Pending, not_done};
 use crate::providers::vendor::{Answer, Body, Vendor, token};
-use model::{Set, body_of, failed, skip_token, text, values_of};
+use model::{Set, body_of, failed, skip_token, values_of};
 
 /// Its id in the DNS catalog.
 pub const ID: &str = "azure-dns";
