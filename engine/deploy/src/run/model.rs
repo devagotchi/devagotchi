@@ -212,6 +212,10 @@ pub struct StepView {
     /// Where on the hub the operator types this step's secret.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub paste_on: Option<Link>,
+    /// The secret this step asks the operator to type on this computer's page, by its name in
+    /// their vault: never its value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub secret: Option<crate::secret::SecretAsk>,
     /// Why it failed, in plain words.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
@@ -271,6 +275,8 @@ pub struct RunView {
     pub stopped_because: Option<String>,
     /// The operator approved the whole plan: nothing reaches their server before.
     pub plan_approved: bool,
+    /// The secrets the AI asked the operator to type on this computer's page, by name.
+    pub secrets: Vec<crate::secret::SecretAsk>,
     /// What the operator can do to the whole run now: approve the plan, pause, resume, stop.
     pub acts: Vec<Act>,
     /// The newest events, oldest first.
@@ -297,6 +303,7 @@ pub const RULES: &[&str] = &[
     "Start a run with deploy_run_start and paste its view_url to the operator at once: the operator watches every step there and acts there.",
     "Never assume an input: ask the operator each `ask` input and report exactly what they said with deploy_step_report on the step that asks it; they confirm your read-back in the view.",
     "Never ask for a secret in the conversation: a `secret` or `page` input is typed by the operator on their own page or terminal. If they paste one into the chat, tell them to make a new one.",
+    "A secret is used by its name in the operator's vault on this computer (secret_list): ask for one that is missing with secret_ask, which puts a field for it on the run's page; you never see a value, and no tool answers one.",
     "Every command is the plan's: run a step with deploy_step_run, never by hand, and never another command in its place.",
     "Between steps, call deploy_run_wait: it answers when the operator acts or a running step ends.",
     "When the install prints the claim link, paste it to the operator as it is: it is theirs, one use, one hour (ADR 0020).",

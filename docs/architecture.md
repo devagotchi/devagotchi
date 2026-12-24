@@ -110,6 +110,7 @@ and the category whose documents govern it (its card lists its decisions and pla
 | [`engine/kernel`](../engine/kernel/src/lib.rs) | The Devagotchi kernel: the one home for Devagotchi's own AI-specific code. | [Engine](../.ai/engine/README.md) |
 | [`engine/machine-engine`](../engine/machine-engine/src/lib.rs) | The Devagotchi machine engine: admission and operation lifecycle (`broker`), native process supervision (`execution`), the durable SQLite journal, the running per-user service (`service`: `devagotchi start`, `devagotchi broker run`). | [Machines](../.ai/machines/README.md) |
 | [`engine/providers`](../engine/providers/src/lib.rs) | The services a Devagotchi deployment runs on, as data: one catalog per kind (DNS, email, text messages, sign-in, payments, telemetry), one JSON file per provider under `catalog/<kind>/<id>.json`, one schema generated from the types here (`schemas/provider.v1.schema.json`). | [Ops](../.ai/ops/README.md) |
+| [`engine/vault`](../engine/vault/src/lib.rs) | Secrets by reference on the person's own computer: what their AI must use but never see before they have Vaultix (the setup's SSH password, a key's passphrase). | [Security](../.ai/security/README.md) |
 
 ### `interfaces/`
 

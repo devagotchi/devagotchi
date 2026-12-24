@@ -23,6 +23,9 @@ devagotchi-connectors = { workspace = true }
 # `devagotchi mcp --deploy`: a server's setup run step by step and shown live (`src/deploy`). It
 # links no HTTP client: its page only listens, on 127.0.0.1.
 devagotchi-deploy = { workspace = true }
+# The person's vault on this computer, for `--deploy`'s secret tools and its page's field: names
+# only, never a value in an answer (POA&M 324).
+devagotchi-vault = { workspace = true }
 devagotchi-ipc = { workspace = true }
 # Each tool call's request id and hops, and its JSON-lines log line (dev build and diagnostics, D1).
 devagotchi-diagnostics = { workspace = true }
@@ -38,3 +41,5 @@ tokio = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
+devagotchi-vault = { workspace = true, features = ["test-support"] }
+zeroize = "1.9"

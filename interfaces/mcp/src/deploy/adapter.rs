@@ -47,7 +47,7 @@ impl DeployAdapter {
 
     /// Every tool this mode serves, each answering one JSON text block.
     pub fn router() -> rmcp::handler::server::router::tool::ToolRouter<Self> {
-        crate::outputs::lean(Self::tool_router())
+        crate::outputs::lean(Self::tool_router() + Self::secret_router())
     }
 
     /// The tools as `tools/list` gives them to this client: the ones the view draws name it, and

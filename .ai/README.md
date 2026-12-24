@@ -94,7 +94,7 @@ Change a plan in the same commit as the code it describes; a new plan goes in it
 - [UI](ui/README.md): The app and the phone: ColdLight, the shells, the screens, the server-drawn pages still in Rust and the knowledge shown beside them. (decisions: 8, plans: 4, research: 2, patterns: 3, archive: 6)
 - [AgenticFF](agenticff/README.md): The Agentic Factory Flow: the board agents share, tickets, notes, handoffs, approvals and what an AI asks of its person. (decisions: 3, plans: 1, patterns: 1, archive: 42)
 - [Testing](testing/README.md): How the product is proven: the end-to-end scripts, CI and the nightly matrix, the audits and their recorded results. (patterns: 1)
-- [Security](security/README.md): What keeps the product and its users safe: the security baseline, the dependency policy, how to report a vulnerability and the security workflow. (archive: 1)
+- [Security](security/README.md): What keeps the product and its users safe: the security baseline, the dependency policy, how to report a vulnerability, the security workflow, and the secrets the setup keeps on the person's own computer by reference until they have Vaultix, used by name and never seen by their AI. (archive: 1)
 - [Process](process/README.md): How the work is done: the lifecycle, delivery, capture, the agents' adapters and skills, where documents live and the work order's rules. (decisions: 4, research: 2, patterns: 6, contracts: 2, archive: 3)
 
 ## Every decision, by number

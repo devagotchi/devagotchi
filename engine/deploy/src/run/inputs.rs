@@ -107,3 +107,23 @@ pub struct ActInput {
     #[serde(default)]
     pub step: Option<String>,
 }
+
+/// `deploy_secret_list` takes nothing.
+#[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SecretListInput {}
+
+/// `deploy_secret_ask`: a secret asked for by name, typed by the operator on the run's page.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SecretAskInput {
+    /// The run, from deploy_run_start.
+    pub run: String,
+    /// Like an environment variable: A-Z, 0-9, _ (VM140_SSH_PASSWORD).
+    pub name: String,
+    /// What it is for: lower-case words joined by / (servers/vm140); default general.
+    #[serde(default)]
+    pub folder: Option<String>,
+    /// Why the setup needs it, for the operator.
+    pub why: String,
+}

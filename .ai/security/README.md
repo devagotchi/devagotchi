@@ -2,9 +2,9 @@
 
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
-Holds: What keeps the product and its users safe: the security baseline, the dependency policy, how to report a vulnerability and the security workflow.
+Holds: What keeps the product and its users safe: the security baseline, the dependency policy, how to report a vulnerability, the security workflow, and the secrets the setup keeps on the person's own computer by reference until they have Vaultix, used by name and never seen by their AI.
 
-Governs: [`SECURITY.md`](../../SECURITY.md), [`deny.toml`](../../deny.toml), [`docs/security-baseline.md`](../../docs/security-baseline.md), [`.github/workflows/security.yml`](../../.github/workflows/security.yml).
+Governs: [`engine/vault`](../../engine/vault), [`SECURITY.md`](../../SECURITY.md), [`deny.toml`](../../deny.toml), [`docs/security-baseline.md`](../../docs/security-baseline.md), [`.github/workflows/security.yml`](../../.github/workflows/security.yml).
 
 ## Decisions
 

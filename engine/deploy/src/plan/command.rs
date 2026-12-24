@@ -3,11 +3,18 @@
 //! the machine engine starts (no shell on this computer). A step on the server is one `ssh` with
 //! the filled command as the remote shell's line; a step here is the template's own words.
 //!
+//! When the run knows the SSH user's password (a reference to it in the person's vault,
+//! [`crate::secret::LOGIN`]), every `ssh` and `scp` signs in with it through OpenSSH's own askpass:
+//! the program is this binary (`devagotchi secret ssh NAME -- ssh …`), which opens the vault on
+//! this computer and answers ssh's prompt once; the command line carries the name, never the value.
+//! A step that `signs_in_with` `key` signs in with the key alone, to prove it works.
+//!
 //! Nothing here runs anything; [`Command`] is what the run shows before it runs and what the
 //! machine engine is asked to start.
 
 use std::collections::BTreeMap;
 
+use super::login::{helper, signed};
 use super::{PlanError, Step, Where};
 
 /// SSH's options for every command on the server: never ask a question (no terminal is there to
@@ -32,9 +39,14 @@ pub fn use_ssh_config(path: String) {
     let _ = SSH_CONFIG.set(path);
 }
 
-/// SSH's options, with the configuration file when one is named.
-fn ssh_options() -> Vec<String> {
-    let mut options: Vec<String> = SSH_OPTIONS.iter().map(|s| s.to_string()).collect();
+/// SSH's options, for a password sign-in or not, with the configuration file when one is named.
+fn ssh_options(password: bool) -> Vec<String> {
+    let options: &[&str] = if password {
+        &super::login::SSH_PASSWORD_OPTIONS
+    } else {
+        &SSH_OPTIONS
+    };
+    let mut options: Vec<String> = options.iter().map(|s| s.to_string()).collect();
     if let Some(path) = SSH_CONFIG.get() {
         options.push("-F".to_string());
         options.push(path.clone());
@@ -66,12 +78,16 @@ pub struct Command {
     pub args: Vec<String>,
     /// The command line as a person reads it.
     pub shown: String,
+    /// The reference of the password it signs in with, when it signs in with one.
+    pub password: Option<String>,
 }
 
 /// What a step needs to run on the server.
 pub struct Target<'a> {
     pub user: &'a str,
     pub server: &'a str,
+    /// The reference of the password it signs in with, when it signs in with one.
+    pub password: Option<String>,
 }
 
 /// `value` as one word for a POSIX shell: itself when it holds nothing a shell reads, else in
@@ -199,15 +215,11 @@ pub fn words(line: &str) -> Result<Vec<String>, PlanError> {
 
 /// `ssh` with its options to `target`, running `remote` there.
 pub fn ssh(target: &Target<'_>, label: &str, remote: &str) -> Command {
-    let mut args = ssh_options();
+    let mut args = ssh_options(target.password.is_some());
     args.push(format!("{}@{}", target.user, target.server));
     args.push(remote.to_string());
-    Command {
-        label: label.to_string(),
-        program: "ssh".to_string(),
-        shown: format!("ssh {}@{} {}", target.user, target.server, quote(remote)),
-        args,
-    }
+    let shown = format!("ssh {}@{} {}", target.user, target.server, quote(remote));
+    signed(target, label, "ssh", args, shown)
 }
 
 /// The label of the check, on the server, that every uploaded file is this build's.
@@ -247,15 +259,21 @@ fn at(
                     step.id
                 )));
             };
+            // The plan's `devagotchi` is this very binary, wherever it is installed.
+            let program = match helper() {
+                Some(helper) if program == "devagotchi" => helper.to_string(),
+                _ => program.clone(),
+            };
             Ok(vec![Command {
                 label: label.to_string(),
-                program: program.clone(),
+                program,
                 args: args.to_vec(),
                 shown: filled
                     .iter()
                     .map(|w| quote(w))
                     .collect::<Vec<_>>()
                     .join(" "),
+                password: None,
             }])
         }
         Some(Where::Server) => {
@@ -289,9 +307,27 @@ fn target<'a>(step: &Step, inputs: &'a BTreeMap<String, String>) -> Result<Targe
             ))
         })
     };
+    // The password it signs in with, by its reference: the run's, unless the step proves the key
+    // alone.
+    let password = match (
+        step.signs_in_with.as_deref(),
+        inputs.get(crate::secret::LOGIN),
+    ) {
+        (Some(super::KEY), _) | (_, None) => None,
+        (_, Some(reference)) => {
+            Some(crate::secret::resolve(reference, &BTreeMap::new())?.to_string())
+        }
+    };
+    if password.is_some() && helper().is_none() {
+        return Err(PlanError(format!(
+            "step {:?} signs in with a saved password, and this run has no askpass to hand it to ssh (devagotchi mcp --deploy has one)",
+            step.id
+        )));
+    }
     Ok(Target {
         user: needed("ssh_user")?,
         server: needed("server")?,
+        password,
     })
 }
 
@@ -340,22 +376,24 @@ pub fn commands(
             "Make the upload's folder",
             &format!("mkdir -p {}", quote(parent)),
         ));
-        let mut args = ssh_options();
+        let mut args = ssh_options(target.password.is_some());
         args.push("-r".to_string());
         args.push(local.display().to_string());
         args.push(format!("{}@{}:{}", target.user, target.server, remote));
-        out.push(Command {
-            label: format!("Copy {folder} to the server"),
-            program: "scp".to_string(),
-            shown: format!(
-                "scp -r {} {}@{}:{}",
-                quote(&local.display().to_string()),
-                target.user,
-                target.server,
-                remote
-            ),
+        let shown = format!(
+            "scp -r {} {}@{}:{}",
+            quote(&local.display().to_string()),
+            target.user,
+            target.server,
+            remote
+        );
+        out.push(signed(
+            &target,
+            &format!("Copy {folder} to the server"),
+            "scp",
             args,
-        });
+            shown,
+        ));
         // What was copied is this build's: each file's SHA-256, checked on the server.
         let sums: String = crate::upload::hashes(folder)
             .iter()

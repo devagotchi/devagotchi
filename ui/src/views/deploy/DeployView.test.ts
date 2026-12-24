@@ -113,6 +113,46 @@ describe("DeployView", () => {
   });
 });
 
+describe("a secret the run asks for", () => {
+  it("takes the server's password in a field on this computer's page, by its name in the vault, and lets it go at once", async () => {
+    const onsave = vi.fn();
+    render(DeployView, { view: ready(fixtures.password), now: fixtures.at, onsave });
+    const step = document.querySelector('[data-step="ssh_password"]') as HTMLElement;
+    expect(step.textContent).toContain(content.secret.kept("vaultix://local/setup/servers/vm140#VM140_SSH_PASSWORD"));
+    const field = within(step).getByLabelText(content.secret.label) as HTMLInputElement;
+    expect(field.type).toBe("password");
+    await userEvent.type(field, "typed here only");
+    await userEvent.click(within(step).getByRole("button", { name: content.secret.save }));
+    expect(onsave).toHaveBeenCalledWith("vaultix://local/setup/servers/vm140#VM140_SSH_PASSWORD", "typed here only");
+    expect(field.value, "the value is not kept in the page").toBe("");
+  });
+
+  it("never takes one in a chat's frame: it sends the person to this computer's page", () => {
+    render(DeployView, { view: ready(fixtures.password), now: fixtures.at, place: "chat" });
+    const step = document.querySelector('[data-step="ssh_password"]') as HTMLElement;
+    expect(step.querySelector("input")).toBeNull();
+    expect(step.textContent).toContain(content.secret.onThePage);
+  });
+
+  it("says where a saved one is kept, with no field", () => {
+    render(DeployView, { view: ready(fixtures.passwordSaved), now: fixtures.at });
+    const step = document.querySelector('[data-step="ssh_password"]') as HTMLElement;
+    expect(step.textContent).toContain(content.secret.kept("vaultix://local/setup/servers/vm140#VM140_SSH_PASSWORD"));
+    expect(step.querySelector("input")).toBeNull();
+  });
+
+  it("shows a field for each secret the AI asked for by name", async () => {
+    const onsave = vi.fn();
+    render(DeployView, { view: ready(fixtures.asked), now: fixtures.at, onsave });
+    const asked = document.querySelector('[data-secret="CLOUDFLARE_DNS_TOKEN"]') as HTMLElement;
+    expect(screen.getByText(content.secret.asked)).toBeTruthy();
+    expect(asked.textContent).toContain("vaultix://local/setup/providers/cloudflare#CLOUDFLARE_DNS_TOKEN");
+    await userEvent.type(within(asked).getByLabelText(content.secret.label), "dns-token-value");
+    await userEvent.click(within(asked).getByRole("button", { name: content.secret.save }));
+    expect(onsave).toHaveBeenCalledWith("vaultix://local/setup/providers/cloudflare#CLOUDFLARE_DNS_TOKEN", "dns-token-value");
+  });
+});
+
 describe("the deploy view's states", () => {
   it("tones a step by its state, and keeps the last lines of output", () => {
     expect(stepTone("done")).toBe("success");

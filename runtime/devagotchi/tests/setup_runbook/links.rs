@@ -129,8 +129,12 @@ fn every_page_a_secret_is_typed_on_is_the_hubs_and_no_command_names_one() {
             step["kind"], "operator",
             "{id} needs {needs:?}: only the operator types it"
         );
+        // A secret kept in the operator's vault is typed in its step's own field on the run's page.
+        let into_the_vault = needs
+            .iter()
+            .all(|need| super::pages::into_the_vault(&setup, need));
         assert!(
-            step["paste_on"].is_string() || step["operator_runs"].is_string(),
+            step["paste_on"].is_string() || step["operator_runs"].is_string() || into_the_vault,
             "{id} needs {needs:?}: it says the page, or the prompt in the operator's terminal"
         );
     }

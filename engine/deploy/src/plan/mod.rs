@@ -10,6 +10,7 @@
 
 pub mod command;
 pub mod links;
+pub mod login;
 #[cfg(test)]
 mod tests;
 
@@ -19,6 +20,9 @@ use serde::{Deserialize, Serialize};
 
 /// The schema this build reads.
 pub const SCHEMA: &str = "devagotchi.setup/v1";
+
+/// What a step's `signs_in_with` may say: `key`, the SSH key alone, never the password.
+pub const KEY: &str = "key";
 
 /// The plan this build carries: the repository's `deploy/setup.json` as it was when it was built.
 pub const BUILT_IN: &str = include_str!("../../../../deploy/setup.json");
@@ -216,6 +220,10 @@ pub struct Step {
     /// The hub's own setup step that marks this one done (read from the hub; not used here yet).
     #[serde(default)]
     pub hub_setup: Option<String>,
+    /// `key`: this step signs in with the SSH key alone, never the saved password, so its success
+    /// proves the key works (before password logins are turned off).
+    #[serde(default)]
+    pub signs_in_with: Option<String>,
 }
 
 /// A page the plan links that belongs to no provider (`setup:<id>`).
@@ -277,8 +285,17 @@ impl Plan {
                 plan.schema
             )));
         }
+        plan.check_secrets()?;
         let mut seen = std::collections::BTreeSet::new();
         for step in &plan.steps {
+            if let Some(how) = &step.signs_in_with
+                && (how != KEY || step.place != Some(Where::Server))
+            {
+                return Err(PlanError(format!(
+                    "step {:?} signs in with {how:?}: a step on the server may sign in with \"{KEY}\" alone",
+                    step.id
+                )));
+            }
             if !seen.insert(step.id.as_str()) {
                 return Err(PlanError(format!(
                     "step {:?} is in the plan twice",
@@ -341,6 +358,54 @@ impl Plan {
             }
         }
         Ok(plan)
+    }
+
+    /// A secret never reaches a command: no command, check or operator's line names a secret
+    /// input or a `vaultix://` reference, and a secret input's `value` is a reference whose inputs
+    /// the plan declares.
+    fn check_secrets(&self) -> Result<(), PlanError> {
+        for input in self.inputs.iter().filter(|input| input.secret) {
+            let Some(value) = &input.value else { continue };
+            if !crate::secret::is_reference(value) {
+                return Err(PlanError(format!(
+                    "input {:?} is secret, so its value is a vaultix://<project>/<environment>/<path>#<NAME> reference, not {value:?}",
+                    input.id
+                )));
+            }
+            if let Some(missing) = crate::secret::names_in(value)
+                .into_iter()
+                .find(|name| self.input(name).is_none())
+            {
+                return Err(PlanError(format!(
+                    "input {:?}'s reference names {missing:?}, which is no input of the plan",
+                    input.id
+                )));
+            }
+        }
+        for step in &self.steps {
+            let mut texts: Vec<&str> = Vec::new();
+            for text in [&step.run, &step.operator_runs].into_iter().flatten() {
+                match text {
+                    Text::One(one) => texts.push(one),
+                    Text::PerEdition(each) => texts.extend(each.values().map(String::as_str)),
+                }
+            }
+            texts.extend(step.check.as_deref());
+            for text in texts {
+                let secret = self
+                    .inputs
+                    .iter()
+                    .filter(|input| input.secret)
+                    .find(|input| text.contains(&format!("{{{}}}", input.id)));
+                if text.contains(devagotchi_vault::reference::SCHEME) || secret.is_some() {
+                    return Err(PlanError(format!(
+                        "step {:?}'s command names a secret: a secret never goes on a command line (ssh signs in with one through its askpass)",
+                        step.id
+                    )));
+                }
+            }
+        }
+        Ok(())
     }
 
     /// The plan this build carries.

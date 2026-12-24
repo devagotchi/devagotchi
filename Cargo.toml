@@ -7,6 +7,7 @@ members = [
     "engine/providers",
     "engine/documents",
     "engine/deploy",
+    "engine/vault",
     "platform/ipc",
     "engine/machine-engine",
     "engine/kernel",
@@ -31,6 +32,7 @@ default-members = [
     "engine/providers",
     "engine/documents",
     "engine/deploy",
+    "engine/vault",
     "platform/ipc",
     "engine/machine-engine",
     "engine/kernel",
@@ -61,6 +63,7 @@ devagotchi-connectors = { path = "engine/connectors" }
 devagotchi-providers = { path = "engine/providers" }
 devagotchi-documents = { path = "engine/documents" }
 devagotchi-deploy = { path = "engine/deploy" }
+devagotchi-vault = { path = "engine/vault" }
 devagotchi-ipc = { path = "platform/ipc" }
 devagotchi-machine-engine = { path = "engine/machine-engine" }
 devagotchi-kernel = { path = "engine/kernel" }

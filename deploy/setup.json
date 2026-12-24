@@ -66,6 +66,32 @@
       "how": "server, when it is an IPv4 address; otherwise ask the operator for the server's public IPv4 address (what DNS answers today is no proof: it may point elsewhere). Every host's A record points there."
     },
     {
+      "id": "ssh_auth",
+      "class": "ask",
+      "prompt": "How do you sign in to the server over SSH: with an SSH key on this computer, or with a password? (A server a provider hands over usually comes with a password; either works.)",
+      "choices": [
+        "key",
+        "password"
+      ],
+      "why": "POA&M 324: most people reach a server with a username and password. With password, the operator types it once on this computer's page, never in the chat; it is kept on this computer by its Vaultix-shaped reference (Vaultix's own client takes it over once they have Vaultix); the run signs in with it through ssh's own askpass, then puts their own key on the server and turns password logins off, each on their yes.",
+      "no_link": "Theirs to say: how they sign in today."
+    },
+    {
+      "id": "ssh_password",
+      "class": "page",
+      "secret": true,
+      "when": "ssh_auth == password",
+      "value": "vaultix://local/setup/servers/{server}#{server}_SSH_PASSWORD",
+      "prompt": "The password you sign in to the server with over SSH. It is kept encrypted on this computer, its key in your computer's own keychain (later in your Vaultix, by the same reference), and only ssh is ever handed it, here: never the chat, never me."
+    },
+    {
+      "id": "ssh_public_key",
+      "class": "derived",
+      "when": "ssh_auth == password",
+      "from": "ssh_key",
+      "how": "Printed by step ssh_key (devagotchi secret ssh-key) on this computer: the public line of the operator's own SSH key (~/.ssh/id_ed25519, made when they had none). A public key is no secret; the private one never leaves this computer."
+    },
+    {
       "id": "registry_token",
       "class": "page",
       "secret": true,
@@ -241,6 +267,7 @@
         "domain",
         "server",
         "ssh_user",
+        "ssh_auth",
         "owner_email",
         "github_user",
         "mail_provider",
@@ -248,6 +275,88 @@
       ],
       "do": "Ask each input (github_user for the commercial edition only), work out public_ip, repeat them back, and wait for the operator's yes.",
       "no_link": "Answered in the conversation: none of them is a secret, and each ask input says where to look it up."
+    },
+    {
+      "id": "ssh_password",
+      "kind": "operator",
+      "title": "Type your server's password on this page: it stays on this computer, never the chat",
+      "when": "ssh_auth == password",
+      "depends_on": [
+        "ask"
+      ],
+      "needs": [
+        "ssh_password"
+      ],
+      "no_link": "Typed in this step's own field on this computer's page: nothing to look up but the password itself.",
+      "do": "Type the password you sign in to {server} with, as {ssh_user}, in the field below and press Save. It is kept encrypted on this computer under the reference the field shows (vaultix://local/setup/servers/<server>#<NAME>); the key that opens it is kept by your computer's own keychain. I never see it: when I sign in to your server, this program hands it to ssh itself and takes it out of everything ssh prints. Already saved from an earlier setup? Press I've done it. Never paste it in the chat."
+    },
+    {
+      "id": "ssh_key",
+      "kind": "ai",
+      "title": "Find your SSH key, or make you one",
+      "when": "ssh_auth == password",
+      "depends_on": [
+        "ssh_password"
+      ],
+      "where": "here",
+      "run": "devagotchi secret ssh-key",
+      "produces": [
+        "ssh_public_key"
+      ],
+      "expect": "ssh_public_key=",
+      "do": "On this computer, not the server: your own SSH key (~/.ssh/id_ed25519), made when you have none, so that from now on the server knows you by your key and not by a password. It prints only the key's public line; the private key never leaves this computer. You do nothing."
+    },
+    {
+      "id": "ssh_key_install",
+      "kind": "ai",
+      "title": "Put your SSH key on the server, signed in with your saved password",
+      "when": "ssh_auth == password",
+      "depends_on": [
+        "ssh_key"
+      ],
+      "needs": [
+        "ssh_public_key"
+      ],
+      "optional": true,
+      "show_first": true,
+      "where": "server",
+      "upload": "deploy/compose",
+      "run": "bash ssh_login.sh key --key {ssh_public_key}",
+      "expect": "ssh_key=installed",
+      "do": "I sign in to {server} as {ssh_user} with your saved password and add your key's public line to {ssh_user}'s ~/.ssh/authorized_keys, nothing else. Why: a key cannot be guessed, a password can; once your key works I can turn password logins off. What you do: read the command, then press Run it. Skip it (and the two steps after it) to keep signing in with your password."
+    },
+    {
+      "id": "ssh_key_login",
+      "kind": "ai",
+      "title": "Prove your key signs in, before passwords are turned off",
+      "when": "ssh_auth == password",
+      "depends_on": [
+        "ssh_key_install"
+      ],
+      "optional": true,
+      "where": "server",
+      "signs_in_with": "key",
+      "run": "echo key_login=$(id -un)",
+      "expect": "key_login={ssh_user}",
+      "do": "I sign in again with your key alone, the password not offered. Why: password logins are turned off next, so your key must work first; if this fails, nothing changes. You do nothing."
+    },
+    {
+      "id": "ssh_passwords_off",
+      "kind": "ai",
+      "title": "Turn password logins off: from now on only your key signs in",
+      "when": "ssh_auth == password",
+      "depends_on": [
+        "ssh_key_login"
+      ],
+      "optional": true,
+      "show_first": true,
+      "where": "server",
+      "upload": "deploy/compose",
+      "as": "root",
+      "signs_in_with": "key",
+      "run": "bash ssh_login.sh passwords-off",
+      "expect": "password_login=closed",
+      "do": "Signed in with your key, proven a step before: nobody signs in to {server} with a password from now on, only with a key (a file in /etc/ssh/sshd_config.d, checked by sshd -t before the SSH daemon reloads; sessions already open stay open). Why: passwords are what break-ins try first. From now on ssh {ssh_user}@{server} from this computer uses your key by itself. What you do: read the command, then press Run it."
     },
     {
       "id": "preflight",

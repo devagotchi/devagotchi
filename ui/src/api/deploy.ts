@@ -6,7 +6,9 @@
 //   acts with deploy_operator_act, and opens a link with ui/open-link, which the person confirms
 //   there. It makes no request of its own (its resource allows none).
 // - on its own page on this computer (http://127.0.0.1:<port>/deploy/<run>), it reads the run and
-//   its server-sent events from that address, and posts the operator's acts there.
+//   its server-sent events from that address, and posts the operator's acts there, and a secret
+//   the run asks for, typed in its field, into the operator's vault on this computer. A chat's
+//   frame never takes a secret: the value would pass through the chat.
 
 import { ACT_TOOL, GET_TOOL, MAX_WAIT_S, RUN_SCHEMA, WATCH_TOOL, type Act, type RunView } from "./generated/deploy.ts";
 
@@ -25,6 +27,8 @@ export interface Transport {
   readonly place: "chat" | "page";
   start(listener: Listener): () => void;
   act(run: string, action: Act, step?: string): Promise<Acted>;
+  /** Save a secret the run asks for, by its reference, on this computer: the page's alone. */
+  saveSecret(run: string, reference: string, value: string): Promise<Acted>;
   /** Open `url` for the person: through the chat, or in a new tab. */
   open(url: string): void;
 }
@@ -163,6 +167,14 @@ export function chat(win: Window = window): Transport {
     open(url) {
       void request("ui/open-link", { url }).catch(() => undefined);
     },
+    async saveSecret() {
+      return {
+        ok: false,
+        code: "deploy_page_only",
+        message: "A secret is never typed in the chat.",
+        next: "Type it on this computer's page: ask your AI for its link.",
+      };
+    },
   };
 
   function theme(context: unknown) {
@@ -208,6 +220,17 @@ export function page(win: Window = window): Transport {
         credentials: "same-origin",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(step ? { action, step } : { action }),
+      });
+      const body = (await answer.json()) as RunView | { error: { code: string; message: string; next: string } };
+      if ("error" in body) return { ok: false, ...body.error };
+      return { ok: true, run: body };
+    },
+    async saveSecret(run, reference, value) {
+      const answer = await fetch(`/deploy/${run}/secret`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ reference, value }),
       });
       const body = (await answer.json()) as RunView | { error: { code: string; message: string; next: string } };
       if ("error" in body) return { ok: false, ...body.error };

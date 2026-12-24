@@ -2,7 +2,10 @@
 //! commercial edition does, named here with where that was read), with the anchor it names; each
 //! secret's `paste_on` is the page whose form takes that input (`TYPED_ON`, one table, each row
 //! naming the code of that form and what it holds), or its step has the operator type it at the
-//! prompt that takes it (`TYPED_AT`); and no step links a page the engine refuses that change on
+//! prompt that takes it (`TYPED_AT`), or it is kept on the operator's computer by its Vaultix-shaped
+//! reference and typed in its step's own field on the setup run's page (`into_the_vault`,
+//! `VAULT_FORM`); and no
+//! step links a page the engine refuses that change on
 //! (a flag with a page of its own, `Flag::home`, is changed there and refused `changed_elsewhere`
 //! on Settings › Flags).
 
@@ -34,6 +37,36 @@ struct Typed {
 }
 
 const PROVIDERS_PAGE: &str = "ui/src/routes/(cloud)/cloud/settings/providers/+page.svelte";
+
+/// The code that takes a secret on the setup run's own page (POA&M 324): the page's route, the
+/// field that sends it, and the save through the one seam (`devagotchi_vault::source`).
+const VAULT_FORM: [(&str, &str); 4] = [
+    (
+        "engine/deploy/src/view/page.rs",
+        ".route(\"/deploy/{run}/secret\", post(secret))",
+    ),
+    ("ui/src/api/deploy.ts", "fetch(`/deploy/${run}/secret`"),
+    (
+        "ui/src/views/deploy/SecretField.svelte",
+        "onsave?.(ask.reference, typed)",
+    ),
+    (
+        "engine/deploy/src/run/asks/desk.rs",
+        "source.save(&reference, &value)",
+    ),
+];
+
+/// Whether the secret input `id` is kept by reference on the operator's computer: its `value` is
+/// its reference (`vaultix://…#NAME`), and the setup run's page takes it.
+pub fn into_the_vault(setup: &Value, id: &str) -> bool {
+    inputs(setup).into_iter().any(|input| {
+        input["id"] == id
+            && input["secret"] == true
+            && input["value"]
+                .as_str()
+                .is_some_and(|value| value.starts_with("vaultix://") && value.contains('#'))
+    })
+}
 const CLAIM_PAGE: &str = "ui/src/routes/claim/+page.svelte";
 const SIGN_IN_CARDS: &str = "engine/hub/src/identity/web/sign_in_cards.rs";
 
@@ -189,11 +222,15 @@ fn every_secret_is_typed_on_the_page_whose_form_takes_it() {
             ),
         }
     }
+    for (file, holds) in VAULT_FORM {
+        assert!(read(file).contains(holds), "{file} holds `{holds}`");
+    }
     for secret in &secrets {
         assert!(
             TYPED_ON.iter().any(|typed| typed.input == *secret)
-                || TYPED_AT.iter().any(|(input, _)| input == secret),
-            "{secret}: the page or the prompt that takes it is in TYPED_ON or TYPED_AT"
+                || TYPED_AT.iter().any(|(input, _)| input == secret)
+                || into_the_vault(&setup, secret),
+            "{secret}: the page or the prompt that takes it is in TYPED_ON or TYPED_AT, or it is kept in the vault"
         );
     }
     for step in steps(&setup) {
@@ -211,8 +248,9 @@ fn every_secret_is_typed_on_the_page_whose_form_takes_it() {
             let at_its_prompt = TYPED_AT
                 .iter()
                 .any(|(input, command)| *input == need && terminal.contains(command));
+            let in_its_field = page.is_none() && into_the_vault(&setup, need);
             assert!(
-                on_its_page || at_its_prompt,
+                on_its_page || at_its_prompt || in_its_field,
                 "{id}: {need} is pasted on {page:?}, which is not the page whose form takes it, \
                  and no command of the step prompts for it"
             );

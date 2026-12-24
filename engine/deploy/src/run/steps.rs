@@ -218,6 +218,7 @@ impl Run {
             return;
         };
         let label = command.command.label.clone();
+        let password = command.command.password.clone();
         let output = command.scrubbed_output(&[]);
         command.exit_code = match ended {
             Ended::Exited(code) => Some(code),
@@ -245,7 +246,7 @@ impl Run {
             return;
         }
         if !ok {
-            let (reason, next) = failure(&label, &ended, &output);
+            let (reason, next) = failure(&label, password.as_deref(), &ended, &output);
             return self.fail(index, now, reason, next);
         }
         match command::expected(&step, &self.inputs) {
@@ -290,6 +291,9 @@ impl Run {
                 "The install printed your claim link".to_string(),
             );
         }
+        if let Err((reason, next)) = self.take_lines(index, now) {
+            return self.fail(index, now, reason, next);
+        }
         let entry = &mut self.steps[index];
         entry.ended_at = Some(now);
         entry.state = StepState::Done;
@@ -300,6 +304,40 @@ impl Run {
             format!("\"{}\" is done", step.title),
         );
         self.settle(now);
+    }
+
+    /// Each input step `index`'s output gives besides the claim link (`produces`), from a line of
+    /// its own (`ssh_public_key=…`, the last one printed); else why not, and what to do.
+    fn take_lines(&mut self, index: usize, now: u64) -> Result<(), (String, String)> {
+        let step = self.plan.steps[index].clone();
+        let outputs: Vec<String> = self.steps[index]
+            .commands
+            .iter()
+            .map(|c| c.scrubbed_output(&[]))
+            .collect();
+        for id in step.produces.iter().filter(|id| *id != "claim_url") {
+            let start = format!("{id}=");
+            let found = outputs.iter().rev().find_map(|o| {
+                o.lines()
+                    .rev()
+                    .find_map(|line| line.trim().strip_prefix(start.as_str()))
+                    .map(|value| value.trim().to_string())
+            });
+            let Some(value) = found.filter(|v| !v.is_empty()) else {
+                return Err((
+                    format!("It ended without saying {id} (a line {start}…)."),
+                    "Read its output below and tell the operator what it says. Press Try again, or stop the run.".to_string(),
+                ));
+            };
+            self.event(
+                now,
+                Actor::Engine,
+                Some(&step.id),
+                format!("It says {id}: {value}"),
+            );
+            self.inputs.insert(id.clone(), value);
+        }
+        Ok(())
     }
 
     /// Step `index` failed, and with it the run, with why and what to do.
@@ -365,8 +403,9 @@ pub fn claim_line(output: &str) -> Option<String> {
     })
 }
 
-/// Why a command failed and what to do, in plain words.
-fn failure(label: &str, ended: &Ended, output: &str) -> (String, String) {
+/// Why a command failed and what to do, in plain words; `password` names the saved password it
+/// signed in with, when it signed in with one.
+fn failure(label: &str, password: Option<&str>, ended: &Ended, output: &str) -> (String, String) {
     let again = "Read its output below. Running a step again is safe: each one keeps what it set. Press Try again, or stop the run.";
     let tail = output
         .lines()
@@ -379,6 +418,18 @@ fn failure(label: &str, ended: &Ended, output: &str) -> (String, String) {
             "sudo on the server asks for a password, and nothing here can type one.".to_string(),
             "Sign in as root instead, or give the SSH user sudo without a password on the server, then press Try again.".to_string(),
         ),
+        Ended::Exited(255) if password.is_some() => {
+            let name = password.unwrap_or_default();
+            (
+                format!(
+                    "{label}: the server did not take the password saved as {name}, or could not be reached over SSH{}.",
+                    said(": ")
+                ),
+                format!(
+                    "Check the server's address and user. If its password changed, type it again in the field of the step that asks for it (or run devagotchi secret set {name} in a terminal here). Then press Try again."
+                ),
+            )
+        }
         Ended::Exited(255) => (
             format!(
                 "{label}: the server could not be reached over SSH{}.",

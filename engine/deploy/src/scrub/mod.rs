@@ -55,10 +55,10 @@ static PAIR: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 /// Words a pair named like a secret holds when it says a fact, not a secret
-/// (`ssh_password_auth=no`): kept.
+/// (`ssh_password_auth=no`, `password_login=closed`): kept.
 const PLAIN: &[&str] = &[
     "yes", "no", "true", "false", "on", "off", "unknown", "none", "null", "set", "unset",
-    "enabled", "disabled", "required", "optional",
+    "enabled", "disabled", "required", "optional", "open", "closed",
 ];
 
 /// `text` with every secret taken out: each of `known` (values the run holds as secret, at least 6

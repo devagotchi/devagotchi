@@ -12,6 +12,9 @@
 //! - `GET /deploy/<run>/state`: the run (`RunView`). `GET /deploy/<run>/events`: the run again at
 //!   every change, as server-sent events (`id` its `seq`, so `Last-Event-ID` resumes).
 //! - `POST /deploy/<run>/act`: `{action, step?}`, the operator's act; the run, or `{error}`.
+//! - `POST /deploy/<run>/secret`: `{reference, value}`, a secret the run asks for, typed by the
+//!   operator: kept on this computer (the one seam, `devagotchi_vault::source`), never echoed; the
+//!   run, or `{error}`.
 //! - `GET /deploy/<run>/record`: the run's record, as written on disk.
 
 use std::{net::SocketAddr, sync::Arc, time::Duration};
@@ -68,6 +71,7 @@ impl Page {
             .route("/deploy/{run}/state", get(state))
             .route("/deploy/{run}/events", get(events))
             .route("/deploy/{run}/act", post(act))
+            .route("/deploy/{run}/secret", post(secret))
             .route("/deploy/{run}/record", get(record))
             .layer(middleware::from_fn_with_state(shared.clone(), addressed))
             .with_state(shared.clone());
@@ -282,8 +286,27 @@ async fn act(
     if !session(&shared, &run, &headers) {
         return locked();
     }
-    // A write comes only from the page's own origin (SameSite=Strict holds the cookie back from
-    // other sites; this holds back a request a browser makes with no cookie rules at all).
+    if let Err(response) = from_the_page(&shared, &headers) {
+        return response;
+    }
+    // Through the desk's own act, so a step the operator runs is handed to the machine engine.
+    match shared
+        .desk
+        .act(&run, body.action, body.step.as_deref(), FROM)
+        .await
+    {
+        Ok(view) => Json(view).into_response(),
+        Err(refusal) if refusal.code == "deploy_run_unknown" => {
+            refused(StatusCode::NOT_FOUND, refusal)
+        }
+        Err(refusal) => refused(StatusCode::CONFLICT, refusal),
+    }
+}
+
+/// A write comes only from the page's own origin (SameSite=Strict holds the cookie back from
+/// other sites; this holds back a request a browser makes with no cookie rules at all).
+#[allow(clippy::result_large_err)]
+fn from_the_page(shared: &Shared, headers: &HeaderMap) -> Result<(), Response> {
     let origin = headers
         .get(header::ORIGIN)
         .and_then(|origin| origin.to_str().ok())
@@ -292,20 +315,44 @@ async fn act(
         format!("http://127.0.0.1:{}", shared.port),
         format!("http://localhost:{}", shared.port),
     ];
-    if !ours.iter().any(|ok| ok == origin) {
-        return refused(
-            StatusCode::FORBIDDEN,
-            Refusal::new(
-                "deploy_page_origin",
-                "This act did not come from the run's page.",
-                "Use the page's own buttons.",
-            ),
-        );
+    if ours.iter().any(|ok| ok == origin) {
+        return Ok(());
     }
-    // Through the desk's own act, so a step the operator runs is handed to the machine engine.
+    Err(refused(
+        StatusCode::FORBIDDEN,
+        Refusal::new(
+            "deploy_page_origin",
+            "This act did not come from the run's page.",
+            "Use the page's own buttons.",
+        ),
+    ))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SecretBody {
+    reference: String,
+    value: String,
+}
+
+/// A secret the run asks for, typed by the operator in its field: into the vault, and the run
+/// told; the answer never holds it.
+async fn secret(
+    State(shared): State<Arc<Shared>>,
+    Path(run): Path<String>,
+    headers: HeaderMap,
+    Json(body): Json<SecretBody>,
+) -> Response {
+    let value = zeroize::Zeroizing::new(body.value);
+    if !session(&shared, &run, &headers) {
+        return locked();
+    }
+    if let Err(response) = from_the_page(&shared, &headers) {
+        return response;
+    }
     match shared
         .desk
-        .act(&run, body.action, body.step.as_deref(), FROM)
+        .save_secret(&run, &body.reference, value, FROM)
         .await
     {
         Ok(view) => Json(view).into_response(),

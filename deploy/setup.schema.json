@@ -186,7 +186,7 @@
           ]
         },
         "secret": {
-          "description": "Never passes through the chat or the AI: typed by the operator on a hub page (`paste_on`) or at a prompt in their own terminal.",
+          "description": "Never passes through the chat or the AI: typed by the operator on a hub page (`paste_on`), at a prompt in their own terminal, or, when its `value` is a secret's reference (`vaultix://<project>/<environment>/<path>#<NAME>`), on the setup run's own page on their computer, kept there by that reference until their Vaultix holds it.",
           "const": true
         },
         "prompt": {
@@ -229,6 +229,7 @@
           ]
         },
         "value": {
+          "description": "A derived input's template ({domain} filled in); a secret input's reference, as Vaultix names a secret: vaultix://<project>/<environment>/<path>#<NAME>, an {input} inside filled lower-case in the path's words and upper-case in the name (vaultix://local/setup/servers/{server}#{server}_SSH_PASSWORD). Never a value.",
           "type": "string"
         },
         "line": {
@@ -442,6 +443,10 @@
         "paste_on": {
           "description": "The hub route where the operator types the step's secret.",
           "$ref": "#/$defs/route"
+        },
+        "signs_in_with": {
+          "description": "key: the step signs in with the SSH key alone, never the password the run signs in with (`ssh_password`), so it proves the key works before password logins are turned off.",
+          "const": "key"
         }
       },
       "allOf": [

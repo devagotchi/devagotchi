@@ -14,11 +14,13 @@
 //! devagotchi hub serve|enroll|revoke|devices …
 //! devagotchi link enroll|run …
 //! devagotchi diag export|check     this machine's diagnostics, one redacted zip
+//! devagotchi secret set|list|remove|ssh|ssh-key   secrets kept on this computer, used by reference
 //! devagotchi version
 //! ```
 
 mod diag;
 mod paths;
+mod secret;
 mod start;
 
 use std::{ffi::OsString, process::ExitCode};
@@ -42,6 +44,8 @@ Usage: devagotchi <command> [options]
   link         this machine's outbound link to a hub: link enroll | run (link --help)
   root-helper  runs a root step a person approved, as root: root-helper run | facts
   diag         this machine's diagnostics: diag export (one redacted zip) | check (diag --help)
+  secret       the passwords your AI uses by name and never sees, kept on this computer
+               (secret set NAME | list | remove NAME; secret --help)
   login        sign in with your Shippin account (login --local: no account, this machine only)
   logout       revoke the tokens and forget the account
   whoami       who this machine is signed in as
@@ -51,7 +55,16 @@ Usage: devagotchi <command> [options]
 Every command answers --help. Exit codes: 0 ok · 64 usage · others as the command documents.";
 
 fn main() -> ExitCode {
-    run(std::env::args_os().skip(1).collect())
+    let args: Vec<OsString> = std::env::args_os().skip(1).collect();
+    // ssh runs this binary as its askpass (`devagotchi secret ssh`): its one argument is the
+    // prompt, and the channel to ask is in its environment.
+    if let (Some(channel), [prompt]) = (
+        std::env::var(devagotchi_vault::askpass::ENV).ok(),
+        args.as_slice(),
+    ) {
+        return secret::askpass(&prompt.to_string_lossy(), &channel);
+    }
+    run(args)
 }
 
 fn run(args: Vec<OsString>) -> ExitCode {
@@ -80,6 +93,7 @@ fn run(args: Vec<OsString>) -> ExitCode {
         // Root steps' helper, run as root by the installer's unit (`--root-helper`, C6).
         Some("root-helper") => devagotchi_root_helper::cli(args),
         Some("diag") => diag::cli(args, env!("DEVAGOTCHI_BUILD")),
+        Some("secret") => secret::cli(args),
         Some(verb @ ("login" | "logout" | "whoami")) => account(verb, args),
         Some("version" | "--version" | "-V") => {
             println!(
@@ -329,6 +343,14 @@ mod tests {
         assert_eq!(run(vec!["mcp".into(), "--help".into()]), ExitCode::SUCCESS);
         assert_eq!(run(vec!["diag".into(), "--help".into()]), ExitCode::SUCCESS);
         assert_eq!(run(vec!["diag".into(), "frob".into()]), ExitCode::from(64));
+        assert_eq!(
+            run(vec!["secret".into(), "--help".into()]),
+            ExitCode::SUCCESS
+        );
+        assert_eq!(
+            run(vec!["secret".into(), "frob".into()]),
+            ExitCode::from(64)
+        );
         for verb in ["login", "logout", "whoami"] {
             assert_eq!(run(vec![verb.into(), "--help".into()]), ExitCode::SUCCESS);
         }

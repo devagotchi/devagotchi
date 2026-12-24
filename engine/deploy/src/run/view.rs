@@ -62,6 +62,7 @@ impl Run {
             hub,
             stopped_because: self.stopped_because.clone(),
             plan_approved: self.plan_approved,
+            secrets: self.asked.clone(),
             acts: match self.state {
                 RunState::Running if self.plan_approval_due() => {
                     vec![Act::ApprovePlan, Act::Pause, Act::Stop]
@@ -206,6 +207,7 @@ impl Run {
                 };
                 links::resolve(&spec, context)
             }),
+            secret: self.secret_of(index),
             reason: run.reason.clone(),
             next: run.next.clone(),
             note: run.note.clone(),

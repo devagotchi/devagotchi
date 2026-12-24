@@ -3,10 +3,13 @@
 //! and each step's commands run as jobs of this user's broker, their output followed into the run
 //! as it is written. The commands are the plan's (`devagotchi_deploy::plan::command`); nothing an AI
 //! types is run here, and the adapter still makes no request of its own: the page only listens, on
-//! 127.0.0.1.
+//! 127.0.0.1. A secret is named by its Vaultix-shaped reference and reached only through
+//! `devagotchi_vault::source` (`secrets.rs`): typed on the page, used by ssh's askpass (this
+//! binary), never in an answer.
 
 mod adapter;
 mod execute;
+pub mod secrets;
 #[cfg(test)]
 mod tests;
 mod tools;
@@ -137,12 +140,25 @@ pub fn serve_blocking(socket: PathBuf, state: PathBuf) -> devagotchi_contracts::
     if let Some(config) = std::env::var(SSH_CONFIG_ENV).ok().filter(|v| !v.is_empty()) {
         devagotchi_deploy::plan::command::use_ssh_config(config);
     }
+    // This binary is ssh's askpass for a saved password, and what the plan's `devagotchi` runs.
+    let helper = std::env::current_exe().map_err(|error| {
+        BridgeError::new(
+            "mcp_start_failed",
+            format!("cannot find this binary: {error}"),
+        )
+    })?;
+    devagotchi_deploy::plan::login::use_helper(helper.display().to_string());
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
         .map_err(|error| BridgeError::new("mcp_runtime", error.to_string()))?;
     runtime.block_on(async move {
         let deploy = Arc::new(Deploy::new(&state, plan));
+        // Where a secret is kept and read, by reference: the one seam (the local store on this
+        // computer until the person has Vaultix).
+        deploy
+            .desk
+            .keep_secrets_in(devagotchi_vault::source::this_computer(&state));
         let service = DeployAdapter::new(socket, deploy)
             .serve(stdio())
             .await

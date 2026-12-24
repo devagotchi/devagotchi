@@ -55,6 +55,8 @@ pub const DEPLOY_STEP_RUN: &str = "Run the next step by its id, once the operato
 pub const DEPLOY_STEP_REPORT: &str = "Report a step you did in the chat: the operator's answers to a step's questions (exactly as they said them, never a secret; they confirm your read-back in the view), a step whose condition they say does not hold (skipped), or one that cannot be done (failed, with why). Runs nothing.";
 pub const DEPLOY_RUN_WAIT: &str = "Wait until the setup run needs you: the operator acted in the view (approved the plan, pressed Run it, confirmed their step, paused, stopped, tried again) or the running step ended. Answers at once when it already needs you, else within wait_seconds (default 30): call again. Runs nothing.";
 pub const DEPLOY_RUN_FINISH: &str = "Finish a setup run once every step is done or skipped, with a sentence for the operator on what was set up. Runs nothing.";
+pub const DEPLOY_SECRET_LIST: &str = "The secrets in the operator's vault on this computer: name, folder, when saved, where its key is. Never a value. Reads only.";
+pub const DEPLOY_SECRET_ASK: &str = "Ask the operator for a secret by name and folder: a field on the run's page, where they type it into their vault. No tool shows you a value. Then deploy_run_wait.";
 pub const DEPLOY_RUN_WATCH: &str = "The deploy view's own: the run once it has moved past `after`, for a view that follows it live.";
 pub const DEPLOY_OPERATOR_ACT: &str = "The deploy view's own: what the operator pressed in it (approve the plan, run a step, pause, resume, stop, confirm, change, skip, retry).";
 

@@ -2,7 +2,7 @@
 status: active
 category: deployment
 type: plan
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # AI-operated deployment: any AI, pointed at the repository, sets up the server with its operator
@@ -127,4 +127,5 @@ How a Devagotchi server is claimed, therefore:
 | S21 | The tools for every MCP client (A10, POA&M 252): `devagotchi mcp --deploy` with its own tool list and budget, the view's own tools only to a client that renders views (`visibility: ["app"]`), the resource and its `_meta` | `cargo test -p devagotchi-mcp`; `tests/deploy_view.py` as a plain MCP client | built 2026-12-23, branch `deploy-ui`: 58 passed; the plain client's run passed |
 | S22 | The view (A10, POA&M 253): ColdLight, one file for a chat and a page, every state a story, the MCP Apps handshake tested against the 2026-01-26 spec | `npm test`, `npm run test-stories`; `tests/deploy_view.py --shots` in Chromium at 390 and 1280 px | built 2026-12-23, branch `deploy-ui`: 986 and 2,624 passed; each stage shot and looked at |
 | S23 | The plugin and its skill (A10, POA&M 254): `plugins/devagotchi-deploy` for Claude Code (its stdio server) and Codex (`codex mcp add devagotchi-deploy -- devagotchi mcp --deploy`), in both marketplaces | the plugin tests in `interfaces/mcp/src/deploy/tests.rs` and `engine/hub/src/mcp/tests/plugins.rs` | built 2026-12-23, branch `deploy-ui`: passed (hub suite 1,203 passed); `claude plugin validate`; `tests/plugins_connect.py` 294 steps passed with Claude Code 2.1.357 and Codex 0.177.4; installed in throwaway homes of both |
+| S26 | A server reached by SSH password (POA&M 324): the password kept on the operator's own computer, before they have Vaultix, by a Vaultix-shaped reference (`vaultix://local/setup/servers/{server}#{server}_SSH_PASSWORD`, connections-gateway X5's shape) behind one seam (`devagotchi_vault::source::SecretSource`, the local store its one implementation; `engine/vault`, `devagotchi secret`; its key in the OS keychain, a 0600 file only where none exists), typed in its step's field on the run's page, every `ssh`/`scp` signed in with it through OpenSSH's own askpass (this binary, a one-time 127.0.0.1 channel, scrubbed at its source), then the operator's own key made, put on the server, proven alone and password logins turned off, each on their yes; `deploy_secret_list` and `deploy_secret_ask` name secrets, never answer one. Not a vault for the person (Vaultix is): no sharing, sync, rotation or vault screen | `cargo test -p devagotchi-vault`, `-p devagotchi-deploy`, `-p devagotchi-mcp`, `-p devagotchi --test secret_cli --test setup_runbook`; `tests/deploy_password.py` against an Ubuntu container taking passwords | built 2026-12-24, branch `local-vault` |
 | S24 | Each client run for real (A10, POA&M 255): the view seen in a client that renders MCP Apps, the page from a terminal client, a real server set up from a real client | the operator's receipts here | to do |

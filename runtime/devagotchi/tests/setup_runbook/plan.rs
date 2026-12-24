@@ -93,11 +93,13 @@ fn every_input_has_a_class_and_no_secret_is_asked_in_the_conversation() {
         assert!(ids.insert(id), "{id} twice");
         let class = input["class"].as_str().expect("a class");
         assert!(CLASSES.contains(&class), "{id}: {class}");
+        // A public key is no secret (`ssh_public_key`: its private half never leaves the computer).
         let secret = [
             "password", "token", "secret", "key", "code", "account", "sign_in",
         ]
         .iter()
-        .any(|word| id.contains(word));
+        .any(|word| id.contains(word))
+            && !id.contains("public");
         if secret {
             assert_ne!(
                 class, "ask",

@@ -116,4 +116,15 @@ export const content = {
   source: (source: string) => `Plan: ${source}`,
   sshConfig: (path: string) => `Every ssh and scp reads this SSH configuration: ${path}`,
   refused: "That did not go through",
+  secret: {
+    title: (name: string) => `Type it here: ${name}`,
+    asked: "Asked for by your AI",
+    kept: (reference: string) => `Kept on this computer as ${reference}.`,
+    savedAt: (when: string) => `Saved ${when}. Typing it again replaces it.`,
+    vault: "It is kept encrypted on this computer, its key held by your computer's own keychain, under a reference your Vaultix can take over later, and only ssh is ever handed it. Your AI only knows its name; no page, tool or record shows it.",
+    label: "The value",
+    save: "Save it on this computer",
+    onThePage: "Type it on this computer's page, never in the chat: ask your AI for the page's link (it calls deploy_view_link).",
+    words: { show: "Show", hide: "Hide", strength: "Strength", levels: ["Too weak", "Weak", "Fair", "Good", "Strong"] as const },
+  },
 };

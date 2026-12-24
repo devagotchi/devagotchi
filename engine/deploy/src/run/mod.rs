@@ -5,11 +5,13 @@
 //! event, in plain words, for the view and the run's record.
 //!
 //! A run holds no secret: an input the AI gives must be one the plan lets pass through it
-//! ([`crate::plan::Input::may_pass_through_the_ai`]), and a command's output is scrubbed before it
-//! is shown ([`crate::scrub`]). Nothing here does IO: [`desk`] keeps the runs, writes their record
+//! ([`crate::plan::Input::may_pass_through_the_ai`]), a secret it uses is named by reference to
+//! the person's vault ([`crate::secret`]; the operator types it on the run's page, [`asks`]), and a
+//! command's output is scrubbed before it is shown ([`crate::scrub`]). Nothing here does IO: [`desk`] keeps the runs, writes their record
 //! and wakes whoever waits on them.
 
 mod acts;
+mod asks;
 pub mod desk;
 pub mod inputs;
 pub mod model;
@@ -132,6 +134,8 @@ pub struct Run {
     /// Moves only when the AI has something to do or to know: not with a line of output.
     pub milestone: u64,
     events: Vec<EventView>,
+    /// The secrets the AI asked the operator to type on the run's page, by name, not yet saved.
+    pub asked: Vec<crate::secret::SecretAsk>,
     /// What is not yet written to the run's record.
     unwritten: Vec<Record>,
     catalog: std::sync::Arc<dyn Catalog>,
@@ -182,6 +186,7 @@ impl Run {
             seq: 0,
             milestone: 0,
             events: Vec::new(),
+            asked: Vec::new(),
             unwritten: Vec::new(),
             catalog,
         };
@@ -293,6 +298,29 @@ impl Run {
             .collect();
         for (id, value) in derived {
             self.inputs.entry(id).or_insert(value);
+        }
+        // A secret input that names a secret in the vault: the reference, filled (never a value),
+        // while its condition holds.
+        let references: Vec<(String, Option<String>)> = self
+            .plan
+            .inputs
+            .iter()
+            .filter(|input| input.secret)
+            .filter_map(|input| {
+                let template = input.value.as_deref()?;
+                let holds = plan::when(input.when.as_deref(), &self.inputs) == When::Holds;
+                let filled = holds
+                    .then(|| crate::secret::resolve(template, &self.inputs).ok())
+                    .flatten()
+                    .map(|reference| reference.to_string());
+                Some((input.id.clone(), filled))
+            })
+            .collect();
+        for (id, filled) in references {
+            match filled {
+                Some(text) => self.inputs.insert(id, text),
+                None => self.inputs.remove(&id),
+            };
         }
     }
 

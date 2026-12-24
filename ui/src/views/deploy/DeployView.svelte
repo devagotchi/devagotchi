@@ -15,6 +15,7 @@
   import { content as t } from "./content.ts";
   import { runTone, secondsSince, heard, stepTone, type DeployState, type Refused } from "./state.ts";
   import DeployStep from "./DeployStep.svelte";
+  import SecretField from "./SecretField.svelte";
 
   interface Props {
     view: DeployState;
@@ -29,9 +30,13 @@
     onact?: (action: Act, step?: string) => void;
     /** Open a link for the person (in a chat, the chat opens it once they confirm). */
     onopen?: (url: string) => void;
+    /** The secret being saved, by reference. */
+    saving?: string;
+    /** Save a secret the run asks for, by reference: on this computer's page only. */
+    onsave?: (reference: string, value: string) => void;
   }
 
-  let { view, now, busy, refused, place = "page", onact, onopen }: Props = $props();
+  let { view, now, busy, refused, place = "page", onact, onopen, saving, onsave }: Props = $props();
 
   let stopping = $state(false);
 
@@ -146,11 +151,20 @@
         <Notice tone={run.turn === "operator" ? "warning" : run.state === "finished" ? "success" : "info"} title={t.turn[run.turn]}>{run.next}</Notice>
       {/if}
 
+      {#if run.secrets.length > 0}
+        <section class="asked" aria-labelledby="asked-title" data-surface="raised">
+          <h2 id="asked-title">{t.secret.asked}</h2>
+          {#each run.secrets as ask (ask.reference)}
+            <SecretField {ask} {place} busy={saving === ask.reference} {onsave} />
+          {/each}
+        </section>
+      {/if}
+
       <section aria-labelledby="steps-title">
         <h2 id="steps-title">{t.steps.title}</h2>
         <Timeline items={run.steps} key={(step) => step.id} label={t.steps.label} tone={(step) => stepTone(step.state)}>
           {#snippet item(step)}
-            <DeployStep {step} {run} {busy} onact={(action) => act(action, step)} {link} />
+            <DeployStep {step} {run} {busy} onact={(action) => act(action, step)} {link} {place} {saving} {onsave} />
           {/snippet}
         </Timeline>
       </section>
@@ -212,7 +226,8 @@
     gap: var(--cl-space-3xs);
   }
 
-  .approve {
+  .approve,
+  .asked {
     display: flex;
     flex-direction: column;
     gap: var(--cl-space-xs);

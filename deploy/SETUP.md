@@ -50,6 +50,9 @@ with no UI. The two are held together by `runtime/devagotchi/tests/setup_runbook
 | `ssh_user` | ask | "Which user do I sign in to it as over SSH?" A VM made from the cloud-init file has `deploy`. |
 | `owner_email` | ask | "What is your email address? If the claim link expires before you use it, the hub's claim page emails a fresh one there, and only there." The installer keeps it (`--owner-email`); Cloud Admin › Settings › Service shows it. Never shown on the claim page. |
 | `github_user` | ask | Commercial only: "Which GitHub account may read the commercial image?" The registry login (step `registry`) is made as it; the operator types its token themselves. |
+| `ssh_auth` | ask | "How do you sign in to the server over SSH: with an SSH key on this computer, or with a password?" Either works: with `password`, the run signs in with the password kept on the operator's computer (`ssh_password`, below) and offers to put their own key on the server and turn password logins off. |
+| `ssh_password` | page | With `ssh_auth` password: the SSH user's password, typed by the operator in the field of step `ssh_password` on this computer's run page (or at `devagotchi secret set`'s hidden prompt), kept on their computer as `vaultix://local/setup/servers/<server>#<SERVER>_SSH_PASSWORD`. Never in the conversation: every command on the server signs in with it through ssh's own askpass, here, and it is taken out of everything ssh prints. |
+| `ssh_public_key` | derived | With `ssh_auth` password: the public line of the operator's own SSH key, printed by step `ssh_key` (`devagotchi secret ssh-key`, which makes `~/.ssh/id_ed25519` when they have none). No secret: the private key never leaves their computer. |
 | `public_ip` | derived | The server's public IPv4 address: `server` when it is one; otherwise ask the operator for it (what DNS answers today is no proof, it may point elsewhere). The installer keeps it (`--ip`) and every host's record points there. A server with a public IPv6 address as well: add `--ipv6 <address>` to the install, and each host gets an AAAA record too. |
 | `registry_token` | page | Commercial only: a GitHub token (classic) with `read:packages`, from its create link (GitHub's container registry takes no fine-grained token). The operator runs the login on the server themselves and types it at its prompt (step `registry`). |
 | `tenancy_domains` | derived | Commercial only: `hub.<domain>`, the suffix every customer's space answers under (`<name>.hub.<domain>`, a friendly random name, and the owner's own space at their username too), each with its AI address `https://<name>.hub.<domain>/mcp`. The installer writes it (`--tenancy-domains`, its default for a hosted hub) and keeps it on a re-run. |
@@ -89,6 +92,37 @@ On their own host or at a cloud, the operator:
 
 To rebuild the VM, they make it again from the same file: your install line works the same.
 
+## Signing in with a password
+
+Most people reach their server with a username and a password, not a key. That works here, and the
+password never passes through you or the chat:
+
+- **Where it is kept.** On the operator's own computer, by `devagotchi secret`, in the Devagotchi
+  state folder (`.userdata/secrets`): what the setup needs before they have Vaultix, not a vault
+  of its own. Each secret is named as Vaultix names one, `vaultix://<project>/<environment>/<path>#<NAME>`
+  (the setup's own are `vaultix://local/setup/...`, the name written like an environment variable,
+  `VM140_SSH_PASSWORD`), so their Vaultix can hold it later with nothing renamed. It is kept
+  encrypted (AES-256-GCM), and the key that opens it is held by the computer's own keychain
+  (Windows Credential Manager, the macOS Keychain, the Secret Service on a Linux desktop); a
+  computer with none keeps it in a file only its owner may read, and `devagotchi secret list` says so.
+- **How it is filled.** Step `ssh_password` shows a field on the run's page on this computer: the
+  operator types the password there (or at `devagotchi secret set NAME --for servers/<server>`'s
+  hidden prompt in their own terminal). You only ever say its name; `deploy_secret_list` lists the
+  references, and `deploy_secret_ask` puts a field on the page for any other secret by name.
+- **How it is used.** Every `ssh` and `scp` of the run is started through this program
+  (`devagotchi secret ssh <reference> -- ssh ...`), which hands the password to OpenSSH's own
+  askpass (`SSH_ASKPASS`, `SSH_ASKPASS_REQUIRE=force`) over a one-time channel on 127.0.0.1, once,
+  and takes it out of everything ssh prints: it is never on a command line, in an environment
+  variable, in a file in the clear, in the run's record or in an answer.
+- **Then off with passwords.** Once in, the run offers, each shown first: the operator's own SSH
+  key made on their computer if they have none (`ssh_key`), put on the server (`ssh_key_install`),
+  proven by signing in with it alone (`ssh_key_login`), and password logins turned off
+  (`ssh_passwords_off`: a file in `/etc/ssh/sshd_config.d`, checked by `sshd -t` first). From then
+  on `ssh <ssh_user>@<server>` from their computer uses the key by itself.
+
+What it cannot do: a program that already runs as the same account with a shell of its own can
+reach what that account can, the keychain included, as with any password manager.
+
 ## The preflight check
 
 Before the install (step `preflight`) you copy `deploy/compose` to the server and run
@@ -108,22 +142,27 @@ The plan's steps, in order, as `deploy/setup.json` holds them (a test keeps this
 
 1. Make a fresh Ubuntu VM with the cloud-init file (optional) (`prepare_vm`, operator, optional)
 2. Tell me the edition, the domain, the server, its SSH user and your email (`ask`, operator)
-3. Check the server is ready for the install (`preflight`, ai)
-4. Make a GitHub token that can read the image, and log the server in (`registry`, operator, when edition == commercial)
-5. Install the hub on the server (`install`, ai)
-6. Connect mail on the server now, if you may miss the claim link's hour (optional) (`mail_at_install`, operator, optional)
-7. Open your claim link: choose the spare password, then make your account (`claim`, operator)
-8. Make a DNS token at your DNS provider and paste it on Providers (`dns_token`, operator, when dns_provider is in the catalog)
-9. Read each host's DNS record and say what a fix would do (`dns`, ai)
-10. Set the domain's records through the DNS provider, on your yes (`dns_fix`, ai)
-11. Connect the service that sends your mail, on Providers (`mail`, operator)
-12. Choose who may sign up (`sign_ups`, operator, when edition == commercial)
-13. Offer Sign in with Google (optional) (`sign_in_google`, operator, optional)
-14. Offer Sign in with GitHub (optional) (`sign_in_github`, operator, optional)
-15. Save the plans you sell (`plans`, operator, when edition == commercial)
-16. Connect payments (`payments`, operator, when edition == commercial)
-17. Connect the rest you use: text messages, telemetry (optional) (`providers`, operator, optional)
-18. Submit hub.<domain> to the Public Suffix List, once (`public_suffix_list`, operator, when edition == commercial)
+3. Type your server's password on this page: it stays on this computer, never the chat (`ssh_password`, operator, when ssh_auth == password)
+4. Find your SSH key, or make you one (`ssh_key`, ai, when ssh_auth == password)
+5. Put your SSH key on the server, signed in with your saved password (`ssh_key_install`, ai, optional, when ssh_auth == password)
+6. Prove your key signs in, before passwords are turned off (`ssh_key_login`, ai, optional, when ssh_auth == password)
+7. Turn password logins off: from now on only your key signs in (`ssh_passwords_off`, ai, optional, when ssh_auth == password)
+8. Check the server is ready for the install (`preflight`, ai)
+9. Make a GitHub token that can read the image, and log the server in (`registry`, operator, when edition == commercial)
+10. Install the hub on the server (`install`, ai)
+11. Connect mail on the server now, if you may miss the claim link's hour (optional) (`mail_at_install`, operator, optional)
+12. Open your claim link: choose the spare password, then make your account (`claim`, operator)
+13. Make a DNS token at your DNS provider and paste it on Providers (`dns_token`, operator, when dns_provider is in the catalog)
+14. Read each host's DNS record and say what a fix would do (`dns`, ai)
+15. Set the domain's records through the DNS provider, on your yes (`dns_fix`, ai)
+16. Connect the service that sends your mail, on Providers (`mail`, operator)
+17. Choose who may sign up (`sign_ups`, operator, when edition == commercial)
+18. Offer Sign in with Google (optional) (`sign_in_google`, operator, optional)
+19. Offer Sign in with GitHub (optional) (`sign_in_github`, operator, optional)
+20. Save the plans you sell (`plans`, operator, when edition == commercial)
+21. Connect payments (`payments`, operator, when edition == commercial)
+22. Connect the rest you use: text messages, telemetry (optional) (`providers`, operator, optional)
+23. Submit hub.<domain> to the Public Suffix List, once (`public_suffix_list`, operator, when edition == commercial)
 
 A step whose `when` does not hold is skipped, and counts as done for the steps after it. Each
 step is known done by its `check` (a command and what its output holds, run where `check_where`

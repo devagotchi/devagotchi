@@ -35,12 +35,14 @@ fn every_deploy_tool_follows_the_pattern() {
 }
 
 /// What `devagotchi mcp --deploy`'s list and instructions cost an AI before its first call, as
-/// a client that renders views lists them (the most): the baseline only shrinks (G12).
+/// a client that renders views lists them (the most): the baseline only shrinks (G12). Raised
+/// once, 2026-12-24, for the two vault tools POA&M 324 asks for (`deploy_secret_list`,
+/// `deploy_secret_ask`: 9,042 to 10,267 bytes, 2,439 to 2,745 tokens), no other tool's words grown.
 const BUDGET: devagotchi_contracts::ListCost = devagotchi_contracts::ListCost {
-    tools: 10,
-    tools_bytes: 9_042,
+    tools: 12,
+    tools_bytes: 10_267,
     instructions_bytes: 711,
-    text_tokens: 2_439,
+    text_tokens: 2_745,
 };
 
 #[test]
@@ -196,4 +198,106 @@ fn the_deploy_plugin_starts_this_mode_and_its_skill_names_only_tools_it_serves()
         }
     }
     assert!(named >= 7, "the skill teaches the tools ({named})");
+}
+
+const VALUE: &str = "typed-on-the-page-only-9";
+
+#[tokio::test]
+async fn the_secret_tools_take_and_answer_names_and_never_a_value() {
+    // Neither tool's input has a field a value could ride in.
+    for tool in crate::deploy_tools() {
+        let schema = serde_json::to_string(&tool.input_schema).unwrap();
+        for field in ["\"value\"", "\"password\"", "\"secret\""] {
+            assert!(!schema.contains(field), "{} takes {field}", tool.name);
+        }
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let plan = dir.path().join("plan.json");
+    std::fs::write(
+        &plan,
+        r#"{"schema": "devagotchi.setup/v1", "inputs": [],
+            "steps": [{"id": "only", "kind": "operator", "title": "Only"}]}"#,
+    )
+    .unwrap();
+    let deploy = super::Deploy::new(dir.path(), Some(plan));
+    deploy.desk.keep_secrets_in(std::sync::Arc::new(
+        devagotchi_vault::source::LocalStore::new(
+            dir.path(),
+            std::sync::Arc::new(devagotchi_vault::key::Memory::default()),
+        ),
+    ));
+    let driver = super::driver(None, None, false);
+    let run = deploy.desk.start(driver).await.unwrap().run;
+    let ask = devagotchi_deploy::run::inputs::SecretAskInput {
+        run: run.clone(),
+        name: "VM140_SSH_PASSWORD".to_string(),
+        folder: Some("servers/vm140".to_string()),
+        why: "Your server's SSH password.".to_string(),
+    };
+    let asked = super::secrets::asked(&deploy, ask.clone()).await.unwrap();
+    assert!(!asked.saved);
+    assert!(
+        asked
+            .view_url
+            .as_deref()
+            .unwrap()
+            .starts_with("http://127.0.0.1:")
+    );
+    assert!(
+        super::secrets::listed(&deploy)
+            .await
+            .unwrap()
+            .secrets
+            .is_empty()
+    );
+    let refused = super::secrets::asked(
+        &deploy,
+        devagotchi_deploy::run::inputs::SecretAskInput {
+            name: "not_a_name".to_string(),
+            ..ask.clone()
+        },
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(refused.code, "vault_name_invalid");
+
+    // The operator types it on the page.
+    deploy
+        .desk
+        .save_secret(
+            &run,
+            "vaultix://local/setup/servers/vm140#VM140_SSH_PASSWORD",
+            zeroize::Zeroizing::new(VALUE.to_string()),
+            "on the page",
+        )
+        .await
+        .unwrap();
+    let listed = super::secrets::listed(&deploy).await.unwrap();
+    assert_eq!(listed.secrets.len(), 1);
+    assert_eq!(listed.secrets[0].name, "VM140_SSH_PASSWORD");
+    assert_eq!(listed.secrets[0].folder, "servers/vm140");
+    assert_eq!(
+        listed.secrets[0].reference,
+        "vaultix://local/setup/servers/vm140#VM140_SSH_PASSWORD"
+    );
+    assert_eq!(asked.reference, listed.secrets[0].reference);
+    assert!(
+        listed.key.contains("kept by a keychain in memory"),
+        "{}",
+        listed.key
+    );
+    let again = super::secrets::asked(&deploy, ask).await.unwrap();
+    assert!(again.saved && again.view_url.is_none());
+    let view = deploy.desk.view(&run).await.unwrap();
+    for answer in [
+        serde_json::to_string(&listed).unwrap(),
+        serde_json::to_string(&asked).unwrap(),
+        serde_json::to_string(&again).unwrap(),
+        serde_json::to_string(&view).unwrap(),
+    ] {
+        assert!(
+            !answer.contains(VALUE),
+            "an answer holds the value: {answer}"
+        );
+    }
 }

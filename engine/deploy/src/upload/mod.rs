@@ -48,6 +48,10 @@ pub const FOLDERS: &[(&str, &[File])] = &[(
             include_bytes!("../../../../deploy/compose/check.sh"),
         ),
         (
+            "ssh_login.sh",
+            include_bytes!("../../../../deploy/compose/ssh_login.sh"),
+        ),
+        (
             ".env.example",
             include_bytes!("../../../../deploy/compose/.env.example"),
         ),

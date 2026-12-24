@@ -1,4 +1,4 @@
-<!-- DeployStep: one step of a run, as the engine's StepView says it stands: whose it is, its state, what it runs and what that printed, the operator's command and links, the answers the AI repeated back, and the buttons the engine says the step takes now. Draws only. -->
+<!-- DeployStep: one step of a run, as the engine's StepView says it stands: whose it is, its state, what it runs and what that printed, the operator's command and links, the answers the AI repeated back, the secret it asks for by its name in their vault (the field on this computer's page), and the buttons the engine says the step takes now. Draws only. -->
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { Act, Link, RunView, StepView } from "../../api/generated/deploy.ts";
@@ -8,6 +8,7 @@
   import Disclosure from "#coldlight/primitives/Disclosure/Disclosure.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import { content as t } from "./content.ts";
+  import SecretField from "./SecretField.svelte";
   import { answersOf, printed, stepTone, tail } from "./state.ts";
 
   interface Props {
@@ -16,9 +17,14 @@
     busy?: Act;
     onact?: (action: Act) => void;
     link: Snippet<[Link]>;
+    /** Where it is drawn: only this computer's page takes a secret. */
+    place?: "chat" | "page";
+    /** The secret being saved, by reference. */
+    saving?: string;
+    onsave?: (reference: string, value: string) => void;
   }
 
-  let { step, run, busy, onact, link }: Props = $props();
+  let { step, run, busy, onact, link, place = "page", saving, onsave }: Props = $props();
 
   const answers = $derived(answersOf(run, step));
   const live = $derived(step.state === "running" || step.state === "failed");
@@ -102,6 +108,12 @@
     {:else}
       <p class="quiet">{t.answers.empty}</p>
     {/if}
+  {/if}
+
+  {#if step.secret && (step.state === "awaiting_operator" || (step.state === "done" && run.state === "failed"))}
+    <SecretField ask={step.secret} {place} busy={saving === step.secret.reference} {onsave} />
+  {:else if step.secret && step.state === "done"}
+    <p class="quiet">{t.secret.kept(step.secret.reference)}</p>
   {/if}
 
   {#if step.state === "awaiting_approval"}

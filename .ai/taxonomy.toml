@@ -268,8 +268,9 @@ code = [
 [[categories]]
 name = "security"
 title = "Security"
-holds = "What keeps the product and its users safe: the security baseline, the dependency policy, how to report a vulnerability and the security workflow"
+holds = "What keeps the product and its users safe: the security baseline, the dependency policy, how to report a vulnerability, the security workflow, and the secrets the setup keeps on the person's own computer by reference until they have Vaultix, used by name and never seen by their AI"
 code = [
+  "engine/vault",
   "SECURITY.md",
   "deny.toml",
   "docs/security-baseline.md",

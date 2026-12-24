@@ -44,3 +44,11 @@
 <Story name="Finished" args={{ view: ready(fixtures.finished) }} />
 
 <Story name="In a chat" args={{ view: ready(fixtures.claimable), place: "chat" }} />
+
+<Story name="The servers password to type" args={{ view: ready(fixtures.password) }} />
+
+<Story name="The servers password saved" args={{ view: ready(fixtures.passwordSaved) }} />
+
+<Story name="The password asked in a chat" args={{ view: ready(fixtures.password), place: "chat" }} />
+
+<Story name="A secret the AI asked for" args={{ view: ready(fixtures.asked) }} />

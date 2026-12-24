@@ -1,6 +1,7 @@
 // Runs as the engine answers them (RunView, devagotchi_deploy), one per state the view draws: the
 // questions, the install shown first, running with its output, failed, an operator's step with its
-// links, paused, finished with the claim link. Addresses are documentation ones (RFC 5737, RFC 2606).
+// links, paused, finished with the claim link, the server's password to type into the vault, and a
+// secret the AI asked for. Addresses are documentation ones (RFC 5737, RFC 2606).
 
 import type { CommandView, InputView, RunView, StepView } from "../../api/generated/deploy.ts";
 
@@ -68,6 +69,7 @@ function run(steps: StepView[], more: Partial<RunView> = {}): RunView {
     steps,
     inputs,
     plan_approved: true,
+    secrets: [],
     acts: ["pause", "stop"],
     events: [
       { seq: 1, at: at - 60000, actor: "ai", words: "Claude Code (Claude Opus) started the run" },
@@ -115,6 +117,20 @@ const previewPreflight = [
 ];
 const previewInstall = ["ssh deploy@203.0.113.10 'sudo -n sh -c '\\''cd /tmp/devagotchi-deploy-r1-1/compose && bash install.sh --domain example.com'\\'''"];
 const claimLink = "https://203.0.113.10:8443/claim#k7Qm-2xP9-dR4t";
+const vm140Password = {
+  reference: "vaultix://local/setup/servers/vm140#VM140_SSH_PASSWORD",
+  name: "VM140_SSH_PASSWORD",
+  folder: "servers/vm140",
+  prompt: "The password you sign in to the server with over SSH. It is kept encrypted on this computer, and only ssh is ever handed it.",
+  input: "ssh_password",
+};
+const password = (state: StepView["state"], more: Partial<StepView> = {}) =>
+  step("ssh_password", "Type your server's password on this page: it stays on this computer, never the chat", "operator", state, {
+    only_when: undefined,
+    no_link: "Typed in this step's own field on this computer's page.",
+    secret: vm140Password,
+    ...more,
+  });
 
 export const fixtures = {
   at,
@@ -192,6 +208,29 @@ export const fixtures = {
     next: "The run is finished.",
     claim_url: claimLink,
     hub: "https://203.0.113.10:8443",
+  }),
+  password: run([ask("done"), password("awaiting_operator", { acts: ["confirm"] }), preflight("waiting"), install("waiting"), claim("waiting")], {
+    plan_approved: false,
+    turn: "operator",
+    next: "\"Type your server's password on this page: it stays on this computer, never the chat\" is the operator's.",
+  }),
+  passwordSaved: run([ask("done"), password("done", { secret: { ...vm140Password, saved_at: at - 5000 } }), preflight("next", { upload, preview: previewPreflight }), install("waiting"), claim("waiting")], {
+    plan_approved: false,
+    acts: ["approve_plan", "pause", "stop"],
+    turn: "operator",
+    next: "The operator reads the whole plan, every command filled in, and approves it before anything runs on their server.",
+  }),
+  asked: run([ask("done"), preflight("done"), install("done"), claim("done"), dnsToken("awaiting_operator", { acts: ["confirm", "skip"] })], {
+    turn: "operator",
+    next: "\"Make a DNS token, limited to this domain, and paste it on your hub\" is the operator's.",
+    secrets: [
+      {
+        reference: "vaultix://local/setup/providers/cloudflare#CLOUDFLARE_DNS_TOKEN",
+        name: "CLOUDFLARE_DNS_TOKEN",
+        folder: "providers/cloudflare",
+        prompt: "The DNS token for example.com, so I can set its records.",
+      },
+    ],
   }),
   refused: { code: "deploy_act_not_now", message: "That step waits for nothing from you.", next: "Look at where the run stands." },
 };

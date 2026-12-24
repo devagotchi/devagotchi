@@ -177,6 +177,8 @@ export type RunView = {
 	stopped_because?: string | null,
 	/**  The operator approved the whole plan: nothing reaches their server before. */
 	plan_approved: boolean,
+	/**  The secrets the AI asked the operator to type on this computer's page, by name. */
+	secrets: SecretAsk[],
 	/**  What the operator can do to the whole run now: approve the plan, pause, resume, stop. */
 	acts: Act[],
 	/**  The newest events, oldest first. */
@@ -191,6 +193,25 @@ export type RunView = {
 	updated_at: number,
 	/**  Every change moves it: a watcher passes it back as `after`. */
 	seq: number,
+};
+
+/**
+ *  A secret the operator is asked to type on the run's page, by its name in the vault: never its
+ *  value, here or anywhere.
+ */
+export type SecretAsk = {
+	/**  Its reference: `vaultix://<project>/<environment>/<path>#<NAME>`. */
+	reference: string,
+	/**  Its name, in environment-variable style: what the plan and the AI say. */
+	name: string,
+	/**  Its path inside its environment, by what it is for (`servers/vm140`). */
+	folder: string,
+	/**  What it is and why it is needed, for the operator. */
+	prompt: string,
+	/**  The plan's input it is, when a step asks for it. */
+	input?: string | null,
+	/**  When it was saved, once it is, in milliseconds since 1970: typing it again replaces it. */
+	saved_at?: number | null,
 };
 
 /**  Whose step it is. */
@@ -256,6 +277,11 @@ export type StepView = {
 	links: Link[],
 	/**  Where on the hub the operator types this step's secret. */
 	paste_on?: Link | null,
+	/**
+	 *  The secret this step asks the operator to type on this computer's page, by its name in
+	 *  their vault: never its value.
+	 */
+	secret?: SecretAsk | null,
 	/**  Why it failed, in plain words. */
 	reason?: string | null,
 	/**  What to do now. */

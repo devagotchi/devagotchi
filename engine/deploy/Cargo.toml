@@ -19,6 +19,10 @@ axum = { version = "0.8", default-features = false, features = ["http1", "json",
 base64 = { workspace = true }
 # A catalog link (`catalog:<kind>/<entry>#create`) is the entry's own (`get_credentials`).
 devagotchi-providers = { workspace = true }
+# The vault a secret the operator types on the run's page is saved in, and the rules of a
+# secret's name and folder (POA&M 324).
+devagotchi-vault = { workspace = true }
+zeroize = "1.9"
 # The page's server-sent events: a stream of the run at each change (axum's own dependency).
 futures-util = { version = "0.3", default-features = false }
 # The link's one-time code and the page's session: 32 random bytes each.
@@ -42,3 +46,4 @@ typescript = ["dep:specta", "dep:specta-typescript"]
 
 [dev-dependencies]
 tempfile = { workspace = true }
+devagotchi-vault = { workspace = true, features = ["test-support"] }

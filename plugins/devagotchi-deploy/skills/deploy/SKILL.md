@@ -23,8 +23,8 @@ Why each kind of step is safe to do:
   the view. Nothing reaches their server before. A step the plan marks is shown again and runs
   only when they press Run it.
 - **No secret passes through you or the chat.** A token, a password or a key is typed by the
-  person on their own hub's page or at a prompt in their own terminal; the tools refuse a secret,
-  and the output you see has secrets taken out.
+  person on their own hub's page, at a prompt in their own terminal, or in a field of the run's
+  own page on this computer; the tools refuse a secret, and the output you see has secrets taken out.
 - **Every link is the provider's own site or the person's own hub** (or this computer's own
   page for the view), never a shortener or a redirector.
 - **The claim link is the person's** (it opens their new hub for its owner: one use, one hour).
@@ -75,6 +75,24 @@ Read `turn` and `next` in every answer:
 - A step whose condition is theirs to say (`only_when`): ask; when it does not hold, report it
   skipped with `deploy_step_report`.
 - Between steps, `deploy_run_wait`: it answers when they act in the view or a running step ends.
+
+## Secrets used by name, never seen
+
+Most people sign in to a server with a username and a password. What the setup needs before the
+person has Vaultix (that password) is kept on this computer by `devagotchi secret`, encrypted,
+its key held by the computer's own keychain, under a reference written as Vaultix writes one:
+`vaultix://local/setup/servers/vm140#VM140_SSH_PASSWORD`. You only ever say the name.
+
+- When they sign in with a password (the `ssh_auth` question), the run asks them to type it in its
+  own step's field on this computer's page; tell them that, never to paste it in the chat. From
+  then on every command on their server signs in with it through ssh's own askpass, on this
+  computer: no tool shows it to you, and it is taken out of everything ssh prints.
+- Once in, the plan offers to put their own SSH key on the server and turn password logins off,
+  each shown first, on their yes. Explain why: a key cannot be guessed, a password can.
+- `deploy_secret_list` says which secrets are kept (references, when saved). A secret the setup
+  needs that is not there: `deploy_secret_ask` with its name, path and why; it puts a field on the
+  run's page. Paste the link it gives, then `deploy_run_wait`.
+- If they paste a secret into the chat anyway, tell them it is no longer secret and to change it.
 
 ## 4. When something fails, or they stop you
 

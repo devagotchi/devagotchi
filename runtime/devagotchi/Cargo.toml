@@ -26,6 +26,11 @@ devagotchi-mcp = { path = "../../interfaces/mcp" }
 # `devagotchi diag` and each process's JSON-lines log (dev build and diagnostics, D1 and D5).
 devagotchi-diagnostics = { workspace = true }
 devagotchi-contracts = { workspace = true }
+# `devagotchi secret` and the askpass helper: the vault on this computer (POA&M 324).
+devagotchi-vault = { workspace = true }
+# `secret set`'s hidden prompt (Apache-2.0): the value is never echoed, never an argument.
+rpassword = "7.5"
+zeroize = "1.9"
 dunce = { workspace = true }
 serde_json = { workspace = true }
 

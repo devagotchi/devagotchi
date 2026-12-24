@@ -72,6 +72,7 @@ pub struct Desk {
     catalog: Arc<dyn Catalog>,
     runs: Mutex<HashMap<String, Arc<Cell>>>,
     runner: std::sync::OnceLock<Arc<dyn Runner>>,
+    pub(super) secrets: std::sync::OnceLock<Arc<dyn devagotchi_vault::source::SecretSource>>,
 }
 
 fn unavailable(what: &str, error: impl std::fmt::Display) -> Refusal {
@@ -98,7 +99,19 @@ impl Desk {
             catalog,
             runs: Mutex::new(HashMap::new()),
             runner: std::sync::OnceLock::new(),
+            secrets: std::sync::OnceLock::new(),
         }
+    }
+
+    /// Where a secret typed on a run's page is kept, and a referenced one read: the one seam
+    /// (`devagotchi_vault::source::this_computer`). Set once, by whoever holds the state directory.
+    pub fn keep_secrets_in(&self, source: Arc<dyn devagotchi_vault::source::SecretSource>) {
+        let _ = self.secrets.set(source);
+    }
+
+    /// The source this desk keeps secrets in, when it has one.
+    pub fn secrets(&self) -> Option<&Arc<dyn devagotchi_vault::source::SecretSource>> {
+        self.secrets.get()
     }
 
     /// Where the plan came from.
@@ -241,7 +254,8 @@ impl Desk {
         Ok(())
     }
 
-    /// The operator acted (`from` names where): the act taken, and a step they ran started.
+    /// The operator acted (`from` names where): the act taken, and a step they ran started. A step
+    /// that asks for a secret is done only once the secret is in the vault.
     pub async fn act(
         &self,
         run: &str,
@@ -249,6 +263,9 @@ impl Desk {
         step: Option<&str>,
         from: &str,
     ) -> Result<RunView, Refusal> {
+        if act == Act::Confirm {
+            self.saved_before_confirm(run, step).await?;
+        }
         let effect = self
             .change(run, |r| r.act(act, step, from, now()))
             .await??;
@@ -258,11 +275,11 @@ impl Desk {
         self.view(run).await
     }
 
-    /// The run `id` as it stands.
+    /// The run `id` as it stands, each secret it asks for marked when it is saved.
     pub async fn view(&self, id: &str) -> Result<RunView, Refusal> {
         let cell = self.cell(id)?;
-        let run = cell.run.lock().await;
-        Ok(run.view())
+        let view = cell.run.lock().await.view();
+        self.marked(view).await
     }
 
     /// The run once it has moved past `after` (any change when `every`, else only what the AI
@@ -284,7 +301,7 @@ impl Desk {
             // The AI's wait answers at once when the run already needs it, or is over.
             let view = cell.run.lock().await.view();
             if matches!(view.turn, Turn::Ai | Turn::Nobody) {
-                return Ok(view);
+                return self.marked(view).await;
             }
         }
         let from = match (every, after) {
