@@ -41,7 +41,7 @@ one page template fails", a generator for a new page.
 
    | Tier | What it holds | Where |
    |---|---|---|
-   | Primitive | raw values: the seeds and their ramps (and the original palette's seed set), scales, families of type, gradients | `apps/web/src/coldlight/tokens/primitive/`, never emitted |
+   | Primitive | raw values: the seeds and their ramps (and the original palette's seed set), scales, families of type, gradients | `ui/src/coldlight/tokens/primitive/`, never emitted |
    | Semantic | roles: colour by what it paints, space, type steps, radii, durations | `tokens/semantic/` |
    | Composite | typography, elevation steps and their shadow parts, bevels, glows, blurs, glass, springs | `tokens/composite/` |
    | Recipe | complete named sets of choices for a scope: the eight surface recipes, the families and their depth variants, the backdrops ([ADR 0014](0014-visual-families-and-backdrops-are-chosen-by-scope-as-token-data.md)) | `tokens/recipe/` |
@@ -96,8 +96,8 @@ one page template fails", a generator for a new page.
      with its eight files, stories for each state and its `meta.ts` tab, so a page starts right.
 
 6. **One palette, generated everywhere.** The token build also writes the values the hub's
-   server-drawn pages and the chat cards use (`apps/site/default/tokens.json`'s colours and
-   `apps/hub/src/clients/mcp/apps/card.css`'s variables become build output). No hex is typed outside the
+   server-drawn pages and the chat cards use (`engine/hub/site/default/tokens.json`'s colours and
+   `engine/hub/src/mcp/apps/card.css`'s variables become build output). No hex is typed outside the
    seed files. The marketing site (`apps/website`) converts to SvelteKit as ui.md says; until then it
    is the one listed exception.
 

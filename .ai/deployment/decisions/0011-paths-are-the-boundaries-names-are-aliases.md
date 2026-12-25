@@ -30,7 +30,7 @@ Accepted on those words.
    the server answers to, its IP address included: the site at `/`, the app at `/app` (and every
    path no other part names: `/home`, `/machines`, `/account`, ...), sign-in at `/auth`, the AI
    address at `/mcp`, the API at `/api`, Cloud Admin at `/ops` (its entry; its pages are `/cloud`,
-   `/admin`, `/operator`). The table is `apps/hub/src/deployment/hosts/paths/model.rs`.
+   `/admin`, `/operator`). The table is `engine/hub/src/hosts/paths/model.rs`.
 2. **Names are aliases, held in one internal list.** The service's names live in one Postgres
    table (`hosts_names`, migration 0068): each name or address, the part it serves at its root (or
    none), where it came from (the install's config, or Cloud Admin), and what its last check found.
@@ -135,12 +135,12 @@ Accepted on those words.
 
 ## Consequences
 
-- Code: `apps/hub/src/deployment/hosts/` (the list, its proof, the paths and the layer every request
+- Code: `engine/hub/src/hosts/` (the list, its proof, the paths and the layer every request
   passes), replacing `engine/hub/src/web/hosts/`; `config::hosts` is where the list starts.
 - Deploy: `deploy/compose/compose.yaml`'s Caddyfile serves every name on demand and the IP with
   its own certificate; `DEVAGOTCHI_CADDY_SITES` and `DEVAGOTCHI_CUSTOM_DOMAINS` are gone;
   `update.sh`'s hosts mend is retired.
-- UI: Cloud Admin › Settings › Domains (`apps/web/src/routes/(ops)/cloud/settings/domains/`).
+- UI: Cloud Admin › Settings › Domains (`ui/src/routes/(cloud)/cloud/settings/domains/`).
 - The person's own diagnostics at `/ops/tokens` and `/ops/calls` stay the app's: `/ops` itself is
   Cloud Admin's entry. Moving them out of `/ops/` belongs with the UI's navigation work.
 - Not yet: links the hub writes outside a request (mail, pushes) still name the install's public

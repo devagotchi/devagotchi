@@ -117,8 +117,8 @@ customer space; it is what Cloud Admin shows as the owner.
 - Code: `identity::accounts::{claim, builtin, signup}`, `identity::onboarding` (the typed API of
   the claim, the master account, sign-up, the built-in account's view and the propagation offer),
   `tenancy::invites`; migration 0071; `SignUp::Closed`.
-- UI: `/claim` and `/signup` are the app's pages (`apps/web/src/routes/(access)/claim/`,
-  `apps/web/src/routes/(access)/signup/`); `/welcome` is the profile gate; Cloud Admin › Sign-ups › Invites.
+- UI: `/claim` and `/signup` are the app's pages (`ui/src/routes/claim/`,
+  `ui/src/routes/signup/`); `/welcome` is the profile gate; Cloud Admin › Sign-ups › Invites.
 - Deploy: `install.sh` ends with the claim link and what the AI does with it; a commercial
   install starts with sign-ups closed (`DEVAGOTCHI_HUB_SIGN_UP_START=closed`, saved once when
   nothing was chosen).
@@ -253,7 +253,7 @@ exists.
 - Code: `identity::accounts::claim::service` (`mail_claim_code`, the live cap and the limits), `identity::onboarding::
   claim_mail` (`identity_claim_mail`), `ClaimAnswer::mail`, `config::live` (`identity.owner_email`,
   the card "The owner's address"), `HubSignIn::keeping_claim_in`.
-- UI: the claim page's second card (`apps/web/src/routes/(access)/claim/`), its stories for each state.
+- UI: the claim page's second card (`ui/src/routes/claim/`), its stories for each state.
 - Deploy: `install.sh --owner-email`, `compose.yaml`, `deploy/SETUP.md` and `setup.json`
   (`owner_email`, `mail_account`, step `mail_provider`).
 - Tests: the Rust rules (only the owner address, the pasted link still working after a stranger

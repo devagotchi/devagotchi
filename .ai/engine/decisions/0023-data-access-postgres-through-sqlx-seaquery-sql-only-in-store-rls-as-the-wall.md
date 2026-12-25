@@ -135,7 +135,7 @@ What drifts:
 | Rule | State | Holds |
 |---|---|---|
 | `naming.table-prefix` | proposed; to enforce, its list extended to every domain | points 5, 6 |
-| `every_table_in_the_hub_schema_carries_its_domain_prefix` (`apps/hub/src/engine/store/tests.rs`, hub-postgres) | in place | point 5 |
+| `every_table_in_the_hub_schema_carries_its_domain_prefix` (`engine/hub/src/store/tests.rs`, hub-postgres) | in place | point 5 |
 | `assert_line_endings` in each crate with migrations | in place | point 5 |
 | The store tests' REQUIRE guard (`platform/store/src/testing.rs`) | in place | point 4 |
 | Catalog test: row-level security, grants and lookup-function locks on every table (persistence's check 1) | planned (B6); to build | point 6 |

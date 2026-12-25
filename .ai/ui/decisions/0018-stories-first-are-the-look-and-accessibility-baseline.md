@@ -38,7 +38,7 @@ original ColdLight has 60 test files and no stories at all.
 2. **The stories run in CI, in a real browser.** Storybook's Vitest addon (`@storybook/addon-vitest`)
    runs every story as a test in Chromium through Vitest's browser mode (Playwright), in `ui.yml`
    (`npm run test-stories`), at each width, 390 and 1280 px, in light and in dark (a Vitest project
-   per pair, `apps/web/vite.config.ts`; the pairs are `apps/web/src/coldlight/testing/story-matrix.ts`):
+   per pair, `ui/vite.config.ts`; the pairs are `ui/src/coldlight/testing/story-matrix.ts`):
    - it renders, and its play function (the interaction: hover, press, keyboard, drag and its
      alternative) passes, with reduced motion off and on;
    - axe passes with no violation (the addon's `test: "error"` now enforced), in light and dark and
@@ -52,8 +52,8 @@ original ColdLight has 60 test files and no stories at all.
    `ui/tests/look/`. A change to the look updates its pictures in the same commit
    (`npm run look:update`, run in that image, never on a Windows desktop), so the commit shows the
    before and after. A layout that overlaps or scrolls sideways fails a check of its own, at both
-   widths, after every story's play function (`apps/web/src/coldlight/testing/layout.ts`, run by
-   `apps/web/.storybook/preview.ts`): anything reaching past the page's sides, and words, fields and
+   widths, after every story's play function (`ui/src/coldlight/testing/layout.ts`, run by
+   `ui/.storybook/preview.ts`): anything reaching past the page's sides, and words, fields and
    controls drawn over each other in one layer (a layer being what is lifted out of the flow to
    cover the rest on purpose: a menu, a dialog, a tooltip). Pictures only for these stories keep the
    baseline to hundreds of files, not thousands.

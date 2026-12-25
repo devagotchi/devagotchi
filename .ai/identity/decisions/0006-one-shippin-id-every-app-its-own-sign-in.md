@@ -176,7 +176,7 @@ Each posture, walked through today's code:
 | A person's Shippin user made from a verified email | `offers/nomen.rs` (Nomen's user API) | holds |
 | devagotchi.com's first connect makes an account with no sign-in (ruled 2026-11-02, `tenancy.anonymous_connect`) | `identity/accounts/tenants/mod.rs` | **conflicts** with "Shippin only": open question 1 |
 | **AI identities:** OAuth clients and tokens, registered agents, API keys | `identity/accounts/oauth/`, `agents/`, `api_keys/` | holds; one action ending all of a person's AI access is not verified (task I8) |
-| **Postgres:** prefixed tables, forced row-level security, the two roles | `apps/hub/migrations`, `platform/store/src/opening.rs` | holds |
+| **Postgres:** prefixed tables, forced row-level security, the two roles | `engine/hub/migrations`, `platform/store/src/opening.rs` | holds |
 | The pool and timeouts | `opening.rs:77`: `max_connections(16)`, no timeouts | **gap** (task I6) |
 | **Console:** `/admin` settings and sign-in, `/admin/audit`, `/admin/users` | `settings/web/admin.rs`, `ops/web/hub_audit/`, `tenancy/web/people/` | holds; the identity console of point 7 is not built (task I7) |
 

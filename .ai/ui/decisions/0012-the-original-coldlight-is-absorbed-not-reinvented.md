@@ -20,7 +20,7 @@ It is not re-authored as new code that is not what was asked for." The operator,
 WAS NEVER LEGACY OR OLD". On 2026-12-22: "our glass, flat vector 2.0 unique visuals that provide
 complexity while still fast loading with trickery of the eye".
 
-Devagotchi's ColdLight (`apps/web/src/coldlight/`, 208 files, about 17,000 lines) was built from ui.md's
+Devagotchi's ColdLight (`ui/src/coldlight/`, 208 files, about 17,000 lines) was built from ui.md's
 rules without the original. The original lives outside this repository:
 `ui/coldlight/` in the operator's own checkout of Clyffy (last changed 2026-12-03, commit `120ee29`; about 84,000 lines of TypeScript, Svelte and CSS,
 and 24,500 of DTCG token files)
@@ -46,7 +46,7 @@ no stories.
 
 ## Decision
 
-1. **Devagotchi's `apps/web/src/coldlight/` becomes the one ColdLight, holding the original's work.** It
+1. **Devagotchi's `ui/src/coldlight/` becomes the one ColdLight, holding the original's work.** It
    is absorbed in four complete batches, never re-written from memory. Each piece keeps its
    behaviour and its look's technique, takes Devagotchi's file and level rules
    ([ADR 0013](0013-one-ui-fabric-tokens-recipes-components-sections-templates-pages.md)), reads

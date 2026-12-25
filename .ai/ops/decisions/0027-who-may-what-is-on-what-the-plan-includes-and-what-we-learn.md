@@ -34,7 +34,7 @@ here as agreement to pseudonymous collection, and his acceptance of this decisio
 What the tree has (main at `d31541cc`; the inventory has every row):
 
 - **Permissions are proven; nothing else is.** 95 typed endpoints each have a reviewed decision in
-  `apps/hub/src/identity/authz/tests/matrix.rs` (4 answer anyone, 49 any account on its own things, 41 staff
+  `engine/hub/src/authz/tests/matrix.rs` (4 answer anyone, 49 any account on its own things, 41 staff
   by one of 19 permissions, 1 an API key), proven over HTTP for every built-in role and in Postgres
   (`devagotchi.authz_can`), and published as [docs/roles-and-permissions.md](../../../docs/roles-and-permissions.md).
   Beside them, 232 literal routes in 43 files are gated by other mechanisms with no row.
@@ -55,7 +55,7 @@ What the tree has (main at `d31541cc`; the inventory has every row):
 - **The UI decides in places.** Cloud Admin's page-to-permission map is the UI's own (`access` in each
   section's `meta.ts`) and is wrong for Overview › Summary, which Support and Operations open and are
   refused on (it reads `customers:read` and `insights:read` endpoints); the `Permission` type is typed
-  by hand (`(ops)/section.ts`); "this edition has Billing" is a folder glob; setup readiness is
+  by hand (`(cloud)/section.ts`); "this edition has Billing" is a folder glob; setup readiness is
   computed in `cloud/setup.ts`. `identity_session_get` gives permissions to staff only, and no flags or
   entitlements.
 - **What is measured learns little about a journey.** Visits are counted with a daily-rotating HMAC
@@ -83,7 +83,7 @@ What the tree has (main at `d31541cc`; the inventory has every row):
 | Gate | The question | Its one evaluator | Its source | Changed by | Refusal when the answer is no |
 |---|---|---|---|---|---|
 | **Permission** | who may | `authz::Authz::can` (built) | roles and grants (`authz_*`) | `staff:manage`, `roles:manage`, audited | as the matrix: `401` signed out, `404 not_found` off the staff, `403 not_permitted` |
-| **Flag** | whether something is on, for this caller's context | `flags::Flags::get(key, &Context)`, a new domain `apps/hub/src/ops/flags/` (`flags_*`) | each domain's flags as data, their rules in Postgres | `settings:manage`, through settings' one save path, audited | release flag off: `404 not_available`; ops flag off: `503 turned_off`, `next` saying who turns it back on |
+| **Flag** | whether something is on, for this caller's context | `flags::Flags::get(key, &Context)`, a new domain `engine/hub/src/flags/` (`flags_*`) | each domain's flags as data, their rules in Postgres | `settings:manage`, through settings' one save path, audited | release flag off: `404 not_available`; ops flag off: `503 turned_off`, `next` saying who turns it back on |
 | **Entitlement** | what the plan or edition includes | `entitlements::Entitlements::get(key, tenant)`, a new core domain `engine/hub/src/entitlements/` (`entitlements_*`) | the site's plans (core), the edition's `PlanPolicy` (the cloud's billing and offers), and overrides with an end date (POA&M 98) | billing and `customers:manage`, audited | not included: `403 not_in_plan`, `next` the plans address; all used: `403 plan_limit` (kept), `next` the same |
 
 1. **Never one standing in for another.** No permission is a flag, no plan is a role ("Pro" is not a

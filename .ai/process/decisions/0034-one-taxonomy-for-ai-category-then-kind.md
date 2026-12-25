@@ -85,7 +85,7 @@ Only these points, and only the parts named. In the points that stand, "area" no
    match (each hub domain, each crate, `ui`, `deploy`, `plugins`, `tests` and the other root
    folders it lists) belongs to one category, or is split among the categories that name folders
    inside it, as `ui` is among the categories whose screens it holds. So a domain's code and its
-   documents share one name: `apps/hub/src/commercial/tenancy/` is `.ai/commercial/`. A new hub domain's
+   documents share one name: `engine/hub/src/tenancy/` is `.ai/commercial/`. A new hub domain's
    folder is added to its category's `code` in the commit that makes it; until then
    `docs.taxonomy` refuses it. ("Category" here is the taxonomy's word. ADR 0021 point 3 calls a
    domain "the major category" of its sub-domains: that is the code's nesting, not this.)
