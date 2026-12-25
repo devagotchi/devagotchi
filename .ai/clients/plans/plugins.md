@@ -290,6 +290,8 @@ the plugins ready to install and truly tested):
 
 ## Delivery
 
-Implementation: G1 done; F1 and G7 in progress (2026-12-21, branch `plugins-proven`, committed,
-not pushed). Validation: above. Push: not_verified. PR: not_created. Main: not_verified.
-**DELIVERY INCOMPLETE: NOT PUSHED / NOT MERGED TO MAIN**
+Implementation: G1 done; F1 and G7 in progress; on main since 0ea9c2c3 (2026-12-21). Validation:
+`tests/plugins_connect.py` passed once locally on Windows against hubs it starts on localhost (2026-12-21);
+no green CI run; against the hosted service the Claude plugin fails today (`app.devagotchi.com` points at
+a dead tunnel, POA&M 100). Main: yes. ADR 0036's bundled UI: not built.
+**DELIVERY INCOMPLETE: NOT PROVEN AGAINST THE HOSTED SERVICE**

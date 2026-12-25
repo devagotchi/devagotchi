@@ -57,6 +57,13 @@ later". What the record holds today, read against how subscription services keep
 Four gaps, each cheap to capture now and costly to recover later. None is built until the
 operator decides.
 
+**Accepted by the operator, 2026-12-25 (UTC):** C1, C2, C3 and C4, as proposed below, chosen in
+the planning of the ops panel (the plan's phase 3 builds C1 to C3, phase 2's funnel C4). What each
+still needs, proposed for the operator to confirm or reverse when it is built: C2, the staff who
+hold `billing:manage` set overrides; C3, an edit makes a new version and existing customers stay
+on theirs (the proposal's own words); C4, the privacy page says what is kept before the first
+sign-up is recorded.
+
 | | Gap | Proposal | Decision it needs |
 |---|---|---|---|
 | C1 | A plan's features are lines of text, so nothing can be switched on per plan | Features get stable keys (`key`, `label`), checked by key like the limits | none beyond this plan |

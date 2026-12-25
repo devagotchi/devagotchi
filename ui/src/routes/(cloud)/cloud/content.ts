@@ -108,7 +108,7 @@ export const content = {
         "In Bing Webmaster Tools, import the site from Search Console. Bing's index also serves Yahoo and DuckDuckGo.",
       ],
       already:
-        "Already done for you: a title and description on every page, each page's canonical address, social cards, structured data, a sitemap, and robots rules that let search engines in and keep AI-training crawlers out.",
+        "Already done for you: a title and description on every page, each page's canonical address, social cards, structured data, a sitemap, and robots rules that let every crawler, AI crawlers included, read the public pages and keep them out of the private ones.",
       sitemap: "Your sitemap",
       consoleLink: "Open Google Search Console",
       bingLink: "Open Bing Webmaster Tools",
