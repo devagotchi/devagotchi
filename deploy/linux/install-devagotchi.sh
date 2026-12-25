@@ -41,7 +41,7 @@
 # that runs a command as root only when the hub this machine joined signed it, after its person
 # approved that exact command with a passkey; for this machine, once. It pins the hub's key, read
 # here over TLS from the hub's own URL, and prints its fingerprint. --remove-root-helper takes
-# it away. Plan: .ai/machines/archive/root-steps.md.
+# it away. Plan: .ai/machines/plans/root-steps.md.
 #
 # --connect joins with no code: the machine shows a code and the hub's /device page, its
 # person approves it there in the browser where they are signed in, and the link enrolls with
@@ -401,7 +401,7 @@ fi
 
 # ------------------------------------------------------------------ apply an update
 # devagotchi-update.service runs the root-owned copy of this installer here when the link
-# asked for an update (.ai/machines/archive/spec-machine-update.md, U3): it writes update-request.json in its
+# asked for an update (.ai/machines/plans/spec-machine-update.md, U3): it writes update-request.json in its
 # state, beside the installer and archive it downloaded and checked against the hub's list.
 # The request and the archive are read as the account, so root never follows a link the
 # account planted; the installer that runs is this root-owned one, never a downloaded one.
@@ -982,7 +982,7 @@ else
 fi
 
 # ------------------------------------------------------------------ root helper
-# Root steps (C6, .ai/machines/archive/root-steps.md): a root service that believes only the hub's
+# Root steps (C6, .ai/machines/plans/root-steps.md): a root service that believes only the hub's
 # signature on a step its person approved with a passkey. It pins the key the hub's own URL
 # answers over TLS, and this machine's name; the broker finds it at root's socket.
 if [ "$ROOT_HELPER" = 1 ]; then
@@ -1012,7 +1012,7 @@ if [ "$ROOT_HELPER" = 1 ]; then
 # Written by install-devagotchi.sh --root-helper; --remove-root-helper takes it away.
 [Unit]
 Description=Devagotchi root helper: a root step the hub signed after its person approved it
-Documentation=https://github.com/$REPO/blob/main/.ai/machines/archive/root-steps.md
+Documentation=https://github.com/$REPO/blob/main/.ai/machines/plans/root-steps.md
 After=network.target
 
 [Service]
@@ -1041,7 +1041,7 @@ fi
 # ------------------------------------------------------------------ self-update
 # The link asks for an update with a file in its state and never gets root; this root .path
 # unit sees the file and devagotchi-update.service applies it with the root-owned copy of
-# this installer (--apply-update above). .ai/machines/archive/spec-machine-update.md, U3.
+# this installer (--apply-update above). .ai/machines/plans/spec-machine-update.md, U3.
 step "Self-update"
 own_install -d -m 0755 "$PREFIX/libexec" "$PREFIX/update"
 [ "$SELF" -ef "$PREFIX/libexec/install-devagotchi.sh" ] \

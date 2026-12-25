@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-INVENTORY = ROOT / ".ai/agenticff/archive/absorption"
+INVENTORY = ROOT / ".ai/agenticff/contracts/absorption"
 PACKETS = {f"A{i:02}" for i in range(13)} | {"B01", "C01", "D01", "E01"}
 CLOSED = {"implemented", "equivalent", "superseded_in_source", "archival"}
 STATES = CLOSED | {"unverified", "planned", "authored", "partial", "deferred"}
@@ -85,7 +85,7 @@ def main():
                         help="scope closure to one complete source; still validate every inventory")
     args = parser.parse_args()
     require(bool(args.go_source) == bool(args.rust_source), "supply both source paths or neither")
-    instructions = (INVENTORY / "implementation.md").read_text(encoding="utf-8")
+    instructions = (ROOT / ".ai/agenticff/research/2026-11-20-absorption-implementation.md").read_text(encoding="utf-8")
     for packet in PACKETS | {"R01"}:
         require(f"## {packet} " in instructions, f"missing instructions for {packet}")
     total_files = total_commits = open_files = open_commits = 0

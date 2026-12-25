@@ -1,5 +1,5 @@
 //! `/operator/usage`: what every tenant used (increment 362,
-//! `.ai/commercial/archive/comped-plans-and-usage.md`), from the same answer as `tenancy_usage_get`
+//! `.ai/commercial/plans/comped-plans-and-usage.md`), from the same answer as `tenancy_usage_get`
 //! (`tenancy::operator::http::usage_of`).
 //!
 //! - The operator page's rule: only the hub's owner, signed in, on a hosted hub; anyone else,

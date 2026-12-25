@@ -2,7 +2,7 @@
 
 This page is how every screen of Devagotchi is built. The authority is the operator's:
 - [operator rules](../../operator-rules.md), "The UI";
-- [the program](../../product/archive/program.md) §1;
+- [the program](../../product/plans/program.md) §1;
 - the operator's decision of 2026-11-25: **all existing UI converts to Svelte**.
 
 The shared rules G1 to G14 in [README.md](../../engine/patterns/shared-rules.md) hold here too. The foundation (program
@@ -368,11 +368,11 @@ what is already decided and built, in one place:
   - the motion, in code: `apps/web/src/coldlight/motion/` (`springs.ts` with the springs themselves as
     tokens in `tokens/composite/motion.tokens.json`, `physics.ts`,
     `interaction.ts`);
-  - the landing page's principles and scenes: [landing.md](../../site/archive/landing.md) (real views
+  - the landing page's principles and scenes: [landing.md](../../site/plans/landing.md) (real views
     by the real code, recorded examples, one idea per scene that the visitor does);
   - the phone and the browser: [mobile-experience.md](../plans/mobile-experience.md),
-    [mobile-navigation.md](../archive/mobile-navigation.md),
-    [browser-experience.md](../archive/browser-experience.md).
+    [mobile-navigation.md](../plans/mobile-navigation.md),
+    [browser-experience.md](../plans/browser-experience.md).
 - **Page recipes** (set by the route group's layout, never by a page):
   - `app`: the customer's workspace on `app.`: the Page ground under the spring wash, the domain's
     hue from its `meta.ts`.

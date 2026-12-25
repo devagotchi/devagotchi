@@ -16,8 +16,8 @@ updated: 2026-12-24
   decide, steer, and move on.
 - Non-goals: a native app (the installed web app is the app); features that only make sense
   with a keyboard (those are the browser track).
-- Canonical architecture / related plan: [spec P1](../archive/spec-phone-app.md),
-  [mobile navigation](../archive/mobile-navigation.md), [roadmap](../../product/archive/roadmap.md). Code: `apps/hub/src/ui/web/app/`,
+- Canonical architecture / related plan: [spec P1](spec-phone-app.md),
+  [mobile navigation](mobile-navigation.md), [roadmap](../../product/plans/roadmap.md). Code: `apps/hub/src/ui/web/app/`,
   `web/assets/app.js`, `web/hub.css`; the app's service worker and offline: `apps/web/src/service-worker/`,
   `apps/web/src/routes/worker.svelte.ts`, `apps/hub/src/ui/web/ui_build/http.rs` (`worker`).
 
@@ -62,7 +62,7 @@ iPhone's after it (rec-b there).
 | P2d | Search in the Go to sheet: boards, machines, tickets by title or id | N1 | app tests | not started |
 | P2e | Offline: moved to O2 and O3 below. Notes and drafts queue; review decisions (Accept, Send back) need the hub, as ADR 0002 says of completion and review | P2a | O3 | moved |
 | P2f | Budgets in CI: page weight, script size (app.js under 20 KB), an accessibility scan (axe) on every app page | N1 | CI job | not started |
-| AI | Sessions on each machine, opened and resumed from the phone, with push and email: [ai-sessions.md](../../machines/archive/ai-sessions.md) | consent S1 | that plan | not started |
+| AI | Sessions on each machine, opened and resumed from the phone, with push and email: [ai-sessions.md](../../machines/plans/ai-sessions.md) | consent S1 | that plan | not started |
 | P2g | Real devices: iPhone Safari installed to the home screen and Android Chrome, by the operator, recorded in the PR | P2a | operator receipt | not started |
 
 ## Offline, cache and sync

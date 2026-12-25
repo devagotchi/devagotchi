@@ -24,6 +24,8 @@ include = [
   "apps/*",
   "devtool/*",
 ]
+# AgenticFF is its own repository: its dot folders are Git and tool names, not crates.
+exclude = ["services/agenticff/.*"]
 
 [check]
 engine = "folder_case"

@@ -1,5 +1,5 @@
 <#
-  The Windows updater (.ai/machines/archive/spec-machine-update.md, U3). `devagotchi link` writes this file
+  The Windows updater (.ai/machines/plans/spec-machine-update.md, U3). `devagotchi link` writes this file
   next to the installer and archive it downloaded and checked, then starts it detached, with
   its output going to <Root>\logs\update-<Version>.log. It runs the installer in upgrade mode;
   the installer stops the link and the broker and waits for the new ones to report ready.

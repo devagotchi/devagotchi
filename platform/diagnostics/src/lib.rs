@@ -1,4 +1,4 @@
-//! Diagnostics every Devagotchi process shares (`.ai/ops/archive/dev-build-and-diagnostics.md`):
+//! Diagnostics every Devagotchi process shares (`.ai/ops/plans/dev-build-and-diagnostics.md`):
 //!
 //! - [`trace`]: the call a task serves (its request id, whether it is logged at debug level,
 //!   and the hops it took), and the debug window dev stats opens.

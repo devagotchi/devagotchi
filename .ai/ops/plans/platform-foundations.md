@@ -16,8 +16,8 @@ updated: 2026-12-22
   properly organized and sorted".
 - Reconciles: [commercial-launch.md](../../product/plans/commercial-launch.md) 1.5 to 1.8, 3.1 to 3.5, 4.5, 8.5, 9.3,
   9.8; [connections-gateway.md](../../connections/plans/connections-gateway.md); [billing.md](../../commercial/plans/billing.md);
-  [telemetry-and-feedback.md](../archive/telemetry-and-feedback.md); [staff-roles.md](../../identity/archive/staff-roles.md);
-  [dev-build-and-diagnostics.md](../archive/dev-build-and-diagnostics.md). Each keeps its own rows; this plan
+  [telemetry-and-feedback.md](telemetry-and-feedback.md); [staff-roles.md](../../identity/plans/staff-roles.md);
+  [dev-build-and-diagnostics.md](dev-build-and-diagnostics.md). Each keeps its own rows; this plan
   owns the three foundations they share.
 
 ## What exists (two read-only inventories, 2026-12-17)

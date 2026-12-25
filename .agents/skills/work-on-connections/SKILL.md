@@ -24,7 +24,11 @@ Read this before you change the code below or write a document in `.ai/connectio
 
 ## Decisions
 
-- None recorded in this category yet.
+- [ADR 0043: Model calls go through Porta behind a contract, and secrets are offered Vaultix](../../../.ai/connections/decisions/0043-model-calls-go-through-porta-behind-a-contract-and-secrets-are-offered-vaultix.md): accepted. A person's model calls go through one gateway, Porta, behind a contract that Bifrost meets today; and where a person adds a secret, the hub offers Vaultix's free tier and never requires it.
+
+Recorded in other categories, and governing this one too:
+
+- [ADR 0039: A provider is data, permissions live in Postgres, and telemetry is OpenTelemetry](../../../.ai/ops/decisions/0039-a-provider-is-data-permissions-live-in-postgres-and-telemetry-is-opentelemetry.md): proposed. A provider is one file of data and a connected one is a row; permissions are `domain:action`, checked in Rust and in Postgres; and telemetry is OpenTelemetry, off until an endpoint is set.
 
 Recorded for every category:
 
@@ -36,6 +40,9 @@ Recorded for every category:
 - [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../../../.ai/process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../../../.ai/process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../../../.ai/process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../../../.ai/engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../../../.ai/process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../../../.ai/ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted.
 
 ## Plans
 

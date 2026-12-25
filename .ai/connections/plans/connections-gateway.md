@@ -24,8 +24,8 @@ updated: 2026-12-22
 - Non-goals: a marketplace of our own; reading secret values back out (write-only, as Lovable,
   Vaultix and agent-hub's secret box all do); acting as an end user's OAuth app for every SaaS in
   the first milestones (API keys first, OAuth providers after).
-- Canonical architecture / related plan: [roadmap](../../product/archive/roadmap.md), [factory](../../agenticff/archive/agenticff-factory.md),
-  [hub settings](../../ops/archive/hub-settings.md) (sealed secrets, `crate::sealed`), [API keys](../../identity/archive/api-keys.md)
+- Canonical architecture / related plan: [roadmap](../../product/plans/roadmap.md), [factory](../../agenticff/plans/agenticff-factory.md),
+  [hub settings](../../ops/plans/hub-settings.md) (sealed secrets, `crate::sealed`), [API keys](../../identity/plans/api-keys.md)
   (`KeyLimits`: a key that may call only what it was made for). Code: the hub's
   `apps/hub/src/connections/` (front door `mod.rs`; sub-domains `catalog/`, `apps/`, `email/`,
   `vaultix/`), its screen `apps/web/src/routes/(space)/connections/`, the Vaultix card

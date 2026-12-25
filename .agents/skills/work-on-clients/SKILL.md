@@ -25,6 +25,7 @@ Read this before you change the code below or write a document in `.ai/clients/`
 ## Decisions
 
 - [ADR 0036: The plugin carries the UI, and lightweight signals trigger it locally](../../../.ai/clients/decisions/0036-the-plugin-carries-the-ui-and-lightweight-signals-trigger-it-locally.md): accepted. The plugin carries ColdLight and every view on the person's machine; the hub, the AI, hooks and local code send typed signals that name what to show and carry its data, never the UI itself.
+- [ADR 0044: Plugins for AI clients and plugins for Devagotchi are two kinds, and the hub gives its own address](../../../.ai/clients/decisions/0044-plugins-for-ai-clients-and-plugins-for-devagotchi-are-two-kinds-and-the-hub-gives-its-address.md): accepted. There are plugins for AI clients and plugins for Devagotchi itself; one client plugin serves both editions, and the hub tells it which it is and where to connect.
 
 Recorded for every category:
 
@@ -36,6 +37,9 @@ Recorded for every category:
 - [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../../../.ai/process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../../../.ai/process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../../../.ai/process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../../../.ai/engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../../../.ai/process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../../../.ai/ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted.
 
 ## Patterns
 
@@ -44,5 +48,8 @@ Recorded for every category:
 
 ## Plans
 
+- [Connectors: every major AI client, from one catalog](../../../.ai/clients/plans/connectors-plan.md): plan, implemented, updated 2026-12-25
+- [B4: the rest of the hub MCP surface follows its pattern](../../../.ai/clients/plans/hub-mcp-surface-b4.md): plan, implemented, updated 2026-12-25
 - [Mail is one native domain: every sender through it, SMTP built in, every big sender's API, and Settings › Email](../../../.ai/clients/plans/mail.md): plan, active, updated 2026-12-23
 - [Devagotchi as a plugin for Claude, Codex and Grok](../../../.ai/clients/plans/plugins.md): plan, active, updated 2026-12-22
+- [Token economy: every answer worth its tokens (ROTI)](../../../.ai/clients/plans/token-economy.md): plan, implemented, updated 2026-12-25

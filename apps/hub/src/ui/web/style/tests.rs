@@ -1,4 +1,4 @@
-//! The stylesheet's rules (`.ai/product/archive/standalone-build.md`, N9): one cascade order, the
+//! The stylesheet's rules (`.ai/product/plans/standalone-build.md`, N9): one cascade order, the
 //! primitives in `components`, and each page's sheet in `pages`, scoped to that page, with no
 //! viewport breakpoints of its own.
 

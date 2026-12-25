@@ -1,10 +1,10 @@
 id = "docs.front-matter"
 category = "docs"
 statement = """
-Every plan, research note, work order and archived document says what it is in its front \
+Every plan, research note and work order says what it is in its front \
 matter: `status`, `category`, `type` and `updated`, and `superseded-by` when one \
-replaces it. A document in a category's `plans/` or `research/` is proposed or active; one in \
-its `archive/` is done, superseded or stale; each sub-folder takes only its kinds."""
+replaces it. A plan is proposed, active, implemented, \
+superseded or withdrawn; research is proposed, active or superseded; each sub-folder takes only its kinds."""
 why = """
 ADR 0009 (accepted 2026-12-21), the front matter of point 4, and ADR 0034 point 5: plans had \
 piled up in one folder, named four ways, with nothing saying which were live, so every session \

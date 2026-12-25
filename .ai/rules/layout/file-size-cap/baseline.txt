@@ -33,6 +33,6 @@
 1016	platform/kernel/src/capture/mod.rs
 588	services/agenticff/src/clickhouse.rs
 802	services/clients/mcp/src/connect.rs
+516	services/machines/ipc/src/windows/security.rs
 550	services/machines/machine-engine/src/broker.rs
 540	services/machines/machine-engine/src/execution/platform/windows.rs
-516	services/machines/ipc/src/windows/security.rs

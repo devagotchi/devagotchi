@@ -107,7 +107,7 @@ highlight = "all"
 # and the MCP adapter links no HTTP client. The hub may, because it talks to the identity
 # provider and to the providers its operator connects (`providers::vendor`: a DNS provider's
 # API, each call to that provider's own origin only), and so may the link, for an update's
-# downloads from its own hub (.ai/machines/archive/spec-machine-update.md, U3), and so may AgenticFF, the
+# downloads from its own hub (.ai/machines/plans/spec-machine-update.md, U3), and so may AgenticFF, the
 # hub's board moved into its own crate: it POSTs notes to an agent's webhook (`wake.rs`) and
 # exports board events to ClickHouse (`clickhouse.rs`), as it did in the hub. The machine
 # engine may for `read_url` alone (`broker/system/web.rs`): a fetch an agent asks for, on the

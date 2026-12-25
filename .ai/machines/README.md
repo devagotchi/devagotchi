@@ -14,7 +14,7 @@ Governs: [`apps/hub/src/machines`](../../apps/hub/src/machines), [`services/mach
 
 ## Decisions
 
-- None recorded in this category yet.
+- [ADR 0045: One wrapper binary, a hub with spokes, and the broker alone runs commands](decisions/0045-one-wrapper-binary-a-hub-with-spokes-and-the-broker-alone-runs-commands.md): accepted. One binary wraps and supervises the product's processes; the hub coordinates and its capabilities are spokes; and only the broker on a machine runs commands there.
 
 Recorded in other categories, and governing this one too:
 
@@ -27,11 +27,30 @@ Recorded in other categories, and governing this one too:
 - [ADR 0028: Regions, servers and cells are data the operator enters, and every server joins as a machine](../deployment/decisions/0028-regions-servers-and-cells-are-data-and-every-server-joins-as-a-machine.md): accepted. Regions, servers and cells are data the operator enters in Cloud Admin, and every server joins the fleet as a machine.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, organized as one taxonomy with standardized, self-describing names and links, as the operator asked on 2026-12-23; the specific choices, and the points of earlier ADRs it replaces, are proposed and enforced pending his word.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted. Every document stays in its category's kind for good and says its state in its front matter; there is no archive, and a note's content is folded into its category's live pattern, plan or decision with its source named.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed. Two product repositories and one scaffold, `apps/`, `services/`, `platform/` and `devtool/`; the screens and the site foldered by who uses them; and a workspace with one working checkout, its clones for reading and its runtime apart.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted. Work goes straight to `main` the same day; it is organized before it is compiled; and no CI runs until the operator says there is a real product, so the checks are run by hand and reported.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted. A price, a limit, a discount's length, a word on a page: each is an input in Cloud Admin with a sensible default, kept in Postgres, and never a file to edit or a question in chat.
+
+## Plans
+
+- [AI sessions on your machines, from your phone](plans/ai-sessions.md): plan, active, updated 2026-12-25
+- [Claude works on your own machine, as you](plans/claude-on-your-machine.md): plan, implemented, updated 2026-12-25
+- [B1: Desktop Commander core follows its pattern](plans/desktop-commander-b1.md): plan, implemented, updated 2026-12-25
+- [Desktop Commander parity: every capability working, traced, and better written](plans/desktop-commander-parity-plan.md): plan, implemented, updated 2026-12-25
+- [Documents on a machine: PDF, Excel and Word (P10 and the documents part of D3)](plans/documents-plan.md): plan, implemented, updated 2026-12-25
+- [A member that leaves the group does not hold settlement](plans/group-settlement.md): plan, implemented, updated 2026-12-25
+- [B2: the machine link and join follow their pattern](plans/link-and-join-b2.md): plan, implemented, updated 2026-12-25
+- [macOS machines: a Mac joins and works like a Linux or Windows machine](plans/macos.md): plan, implemented, updated 2026-12-25
+- [Root steps: the AI asks, the person approves with a passkey, it runs once as root](plans/root-steps.md): plan, implemented, updated 2026-12-25
+- [Spec: first connect (sign-in → this computer → machine online)](plans/spec-first-connect.md): plan, implemented, updated 2026-12-25
+- [Spec: machines update themselves, and on request](plans/spec-machine-update.md): plan, implemented, updated 2026-12-25
+- [PDF in Devagotchi: write_pdf, read_pdf and the shared font pack (spec, P10)](plans/write-pdf.md): plan, active, updated 2026-12-25
 
 ## Research
 
 - [Desktop Commander user evidence and Devagotchi requirements](research/2026-10-17-desktop-commander-user-evidence.md): research, active, updated 2026-11-29
 - [Desktop Commander (wonderwhy-er/DesktopCommanderMCP) — evidence-backed teardown](research/2026-11-03-desktop-commander-teardown.md): research, active, updated 2026-11-03
+- [Documents: research notes (2026-11-30)](research/2026-11-30-documents-research.md): research, active, updated 2026-12-25
 - [Desktop Commander parity](research/2026-12-05-desktop-commander-gaps.md): research, active, updated 2026-12-05
 
 ## Patterns
@@ -41,13 +60,4 @@ Recorded in other categories, and governing this one too:
 - [Pattern: a machine capability, end to end](patterns/machine-capability.md)
 - [DG-RETRY-1: the broker's retry lifecycle](patterns/retry-lifecycle.md)
 
-## Archive
-
-- [archive/](archive/README.md): 13 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
-
 <!-- bebop:generated end -->
-
-## Decided in plans, not yet as a decision record
-
-- [AGENTS.md](../../AGENTS.md), Implementation: the broker owns execution and the hub coordination; unsafe code only in the platform backends.
-- [The operator rules](../operator-rules.md), "What is being built" 3 and 4: Desktop Commander's capabilities are one spoke of the hub; one binary wraps the sub-processes.

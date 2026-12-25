@@ -13,6 +13,7 @@ Governs: [`apps/hub/src/commercial`](../../apps/hub/src/commercial).
 - [ADR 0003: hosted Devagotchi is pooled for free, one instance per paying customer](decisions/0003-hosting-pooled-free-per-instance-paid.md): accepted. Every hosted customer, free or paid, is a tenant in a pooled cell; a dedicated cell or instance is a paid option and a move keeps the address; managed and consulting customers on infrastructure they name keep their own instance; staff enter a space only by the customer's grant.
 - [ADR 0007: Devagotchi core and enterprise, two repositories in the devagotchi organisation, Shippin as the host](decisions/0007-core-and-enterprise-boundary.md): accepted. One organisation (devagotchi) holds two repositories: the public core, and the private enterprise one where all multi-tenancy code lives and nowhere public; Shippin hosts it from outside.
 - [ADR 0033: The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan](decisions/0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md): accepted. The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan.
+- [ADR 0042: Every hub has its own address, and a tier changes limits and features, never the architecture](decisions/0042-every-hub-has-its-own-address-and-a-tier-changes-limits-and-features-never-the-architecture.md): accepted. Every customer's hub has an address of its own, random when free, chosen or their own domain when paid; a tier changes limits and features, never the architecture; and an email is never shown as a name.
 
 Recorded in other categories, and governing this one too:
 
@@ -32,20 +33,19 @@ Recorded in other categories, and governing this one too:
 - [ADR 0032: A client's own hub is made by the same job and the same runbook, tagged, listed with its health, version and claim, and updated from Cloud Admin](../deployment/decisions/0032-a-clients-hub-is-made-by-the-same-job-and-runbook-tagged-and-updated-from-cloud-admin.md): accepted. A client's own hub is made by the same job and runbook, tagged, listed with its health, version and claim, and updated from Cloud Admin.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, organized as one taxonomy with standardized, self-describing names and links, as the operator asked on 2026-12-23; the specific choices, and the points of earlier ADRs it replaces, are proposed and enforced pending his word.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted. Every document stays in its category's kind for good and says its state in its front matter; there is no archive, and a note's content is folded into its category's live pattern, plan or decision with its source named.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed. Two product repositories and one scaffold, `apps/`, `services/`, `platform/` and `devtool/`; the screens and the site foldered by who uses them; and a workspace with one working checkout, its clones for reading and its runtime apart.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted. Work goes straight to `main` the same day; it is organized before it is compiled; and no CI runs until the operator says there is a real product, so the checks are run by hand and reported.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted. A price, a limit, a discount's length, a word on a page: each is an input in Cloud Admin with a sensible default, kept in Postgres, and never a file to edit or a question in chat.
 
 ## Plans
 
 - [Billing: payment providers connected from the console, subscriptions that move plans](plans/billing.md): plan, active, updated 2026-12-24
 - [The cloud edition: a private repository with this one as a submodule](plans/cloud-edition.md): plan, active, updated 2026-12-24
+- [Comped plans and usage: friends and family on a paid plan, and what everyone uses](plans/comped-plans-and-usage.md): plan, implemented, updated 2026-12-25
 - [Editions: what is core and what is cloud](plans/editions.md): decision, active, updated 2026-12-23
+- [Hosting split: many customers out of the solo build, grouped first, then cut](plans/hosting-split.md): plan, superseded, updated 2026-12-25
+- [Plans and prices: kept in Postgres, edited on the console](plans/plans-in-postgres.md): plan, implemented, updated 2026-12-25
+- [Who gets in: an operator's switch, kept in Postgres](plans/sign-up-in-postgres.md): plan, implemented, updated 2026-12-25
 - [Tenancy to the cloud repository: ADR 0007 M2, slice by slice](plans/tenancy-to-cloud.md): plan, active, updated 2026-12-21
 
-## Archive
-
-- [archive/](archive/README.md): 4 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
-
 <!-- bebop:generated end -->
-
-## Decided in plans, not yet as a decision record
-
-- [The cloud edition](plans/cloud-edition.md) decisions 1 to 6 and "Decisions of 2026-12-06": tiers, names, the move to a dedicated place, the suite around the service.

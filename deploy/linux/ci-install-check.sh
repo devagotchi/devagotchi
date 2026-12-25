@@ -367,7 +367,7 @@ sudo "$INSTALL" "${COMMON[@]}" --uninstall
 wait_for 20 "no process left for $ACCOUNT" no_processes_left
 ok "services stopped and removed; lingering off"
 
-echo "--- a machine updates itself through its hub (.ai/machines/archive/spec-machine-update.md, U5)"
+echo "--- a machine updates itself through its hub (.ai/machines/plans/spec-machine-update.md, U5)"
 # Two builds of this commit by name; the probe installs ci-a from local artifacts as its own
 # account, then a broken build rolls back to ci-a with "failed", then ci-b comes up.
 for build in a b; do

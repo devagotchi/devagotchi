@@ -39,6 +39,9 @@ Recorded in other categories, and governing this one too:
 - [ADR 0031: Provisioning is a resumable job of idempotent steps, run through the cell's own hub and the server's own broker, never by hand](../../../.ai/deployment/decisions/0031-provisioning-is-a-resumable-job-of-idempotent-steps-run-through-the-cells-own-hub.md): accepted. Provisioning is a resumable job of idempotent steps, run through the cell's own hub and the server's own broker, never by hand.
 - [ADR 0032: A client's own hub is made by the same job and the same runbook, tagged, listed with its health, version and claim, and updated from Cloud Admin](../../../.ai/deployment/decisions/0032-a-clients-hub-is-made-by-the-same-job-and-runbook-tagged-and-updated-from-cloud-admin.md): accepted. A client's own hub is made by the same job and runbook, tagged, listed with its health, version and claim, and updated from Cloud Admin.
 - [ADR 0033: The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan](../../../.ai/commercial/decisions/0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md): accepted. The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan.
+- [ADR 0041: The public site shows the real product, is made to be found, and is run from Cloud Admin](../../../.ai/site/decisions/0041-the-public-site-shows-the-real-product-and-is-run-from-cloud-admin.md): accepted. The public site shows the product as it really looks, with recorded examples in plain words; it is made to be found by search; and its pages, posts and search settings are run from Cloud Admin.
+- [ADR 0042: Every hub has its own address, and a tier changes limits and features, never the architecture](../../../.ai/commercial/decisions/0042-every-hub-has-its-own-address-and-a-tier-changes-limits-and-features-never-the-architecture.md): accepted. Every customer's hub has an address of its own, random when free, chosen or their own domain when paid; a tier changes limits and features, never the architecture; and an email is never shown as a name.
+- [ADR 0044: Plugins for AI clients and plugins for Devagotchi are two kinds, and the hub gives its own address](../../../.ai/clients/decisions/0044-plugins-for-ai-clients-and-plugins-for-devagotchi-are-two-kinds-and-the-hub-gives-its-address.md): accepted. There are plugins for AI clients and plugins for Devagotchi itself; one client plugin serves both editions, and the hub tells it which it is and where to connect.
 
 Recorded for every category:
 
@@ -50,9 +53,29 @@ Recorded for every category:
 - [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../../../.ai/process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../../../.ai/process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../../../.ai/process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../../../.ai/engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../../../.ai/process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../../../.ai/ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted.
 
 ## Plans
 
 - [The chat space: each customer's people and their AIs, frontier and local, in channels the service provides and channels they make](../../../.ai/product/plans/chat-space.md): plan, proposed, updated 2026-12-23
 - [Devagotchi as a commercial product: the whole list](../../../.ai/product/plans/commercial-launch.md): work-order, active, updated 2026-12-22
+- [License and a public image](../../../.ai/product/plans/license.md): plan, implemented, updated 2026-12-25
+- [The solo release: every remaining item, built on one branch, tested once](../../../.ai/product/plans/solo-release.md): work-order, implemented, updated 2026-12-25
+- [Vibe coder quality of life: what makes Devagotchi the place a solo builder's AI work lives](../../../.ai/product/plans/vibe-coder.md): plan, active, updated 2026-12-25
 - [Vision playback: your product, its people and the order to finish it, for you to correct](../../../.ai/product/plans/vision-playback.md): plan, proposed, updated 2026-12-23
+
+## Listed apart
+
+Not current, by its status: read one only when a live document points to it.
+
+- [The free edition: one developer's hub on their VM, hypermodular, Postgres, Desktop Commander parity first](../../../.ai/product/plans/free-edition.md): plan, superseded, updated 2026-12-25
+- [Devagotchi and WardenMesh: implementation and release plan](../../../.ai/product/plans/implementation-and-release-plan.md): work-order, superseded, updated 2026-12-25
+- [Devagotchi next execution guide](../../../.ai/product/plans/implementation-guide.md): work-order, superseded, updated 2026-12-25
+- [The self-hosted edition: every requested capability, in order (increments 208 to 269)](../../../.ai/product/plans/one-user-edition.md): work-order, superseded, updated 2026-12-25
+- [The path: every feature the operator asked for, in order, each proven on a real device](../../../.ai/product/plans/path.md): work-order, superseded, updated 2026-12-25
+- [Devagotchi architecture and growth plan](../../../.ai/product/plans/product-and-platform-plan.md): plan, superseded, updated 2026-12-25
+- [The program: one structure, the operator's code absorbed into it, then the UI](../../../.ai/product/plans/program.md): work-order, superseded, updated 2026-12-25
+- [Roadmap: the platform by domain, across its three builds](../../../.ai/product/plans/roadmap.md): work-order, superseded, updated 2026-12-25
+- [The standalone build: what is left, in order, and where each piece lives](../../../.ai/product/plans/standalone-build.md): work-order, superseded, updated 2026-12-25

@@ -1,4 +1,4 @@
-//! The root helper (root steps, C6; plan `.ai/machines/archive/root-steps.md`). It runs as root on a
+//! The root helper (root steps, C6; plan `.ai/machines/plans/root-steps.md`). It runs as root on a
 //! Linux or macOS machine, beside the broker, and runs a command as root only when the hub this
 //! machine was installed for signed it after a person approved it with a passkey; for this
 //! machine; within ten minutes of the approval; once. It believes nothing the broker says: the

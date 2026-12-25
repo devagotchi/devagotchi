@@ -5,7 +5,7 @@ Where Rust code lives in this workspace. Follow it for every new file and every 
 files, so it is clear where each major crate is and what is nested in it; nothing re-imported and
 re-exported, nothing kept as "legacy": code that is not yet in its place is moved and rewritten
 into it.
-The [structure cleanup plan](../archive/structure-cleanup.md) brings the existing code to
+The [structure cleanup plan](../plans/structure-cleanup.md) brings the existing code to
 it one step at a time; until a step lands, the code it covers stays where it is.
 
 0. **Grouped by service: a folder per category, the same names everywhere.** The workspace's

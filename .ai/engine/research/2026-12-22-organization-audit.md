@@ -100,7 +100,7 @@ There is no single source of truth for the UI: four UIs with four style sources.
     `*_tests.rs`) with rules allowing and forbidding `tests.rs`; stale tables in layout.md and ui.md.
 13. **Plans in two homes**: about 18 of 33 files in `docs/` are plans, specs or research (ADR 0009 puts
     them in `.ai/`); two superseded; AGENTS.md points at `docs/` plans; Desktop Commander in five
-    places; October evidence at the top level (`.ai/product/archive/desktop-bridge-audit-and-foundation.md`, `audit/`,
+    places; October evidence at the top level (`.ai/product/research/2026-10-17-desktop-bridge-audit-and-foundation.md`, `audit/`,
     `verification/`); committed screenshots under `apps/desktop/qa-output/`.
 14. **No ADR for the architecture**: none on layers and role files, the design system, the component
     library, the typed API and signal contracts, or tool naming; ADR 0008 still proposed; 17 of 26 hub

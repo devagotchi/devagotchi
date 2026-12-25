@@ -43,7 +43,7 @@ The operator, in order:
 - 2026-12-22: "our clients that get custom deployments, and managed VMs on our servers or else where
   so we can have clear tags" (R22).
 - 2026-12-23: the request above.
-- A standing rule, recorded in [release readiness](../archive/v0.1-release-readiness.md):
+- A standing rule, recorded in [release readiness](../plans/v0.1-release-readiness.md):
   "no host, issuer, domain or region is hardcoded".
 
 What the tree has (core `f7f77d75`; the commercial repository at `0f8a121`, read in a scratch clone):

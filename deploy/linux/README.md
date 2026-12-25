@@ -112,7 +112,7 @@ a passkey. It pins the hub's key, fetched over TLS from the hub's own URL (its f
 printed), and this machine's name; it runs a step only when the hub signed it for this machine,
 within ten minutes of the approval, once. Each step is in `journalctl -u devagotchi-root-helper`.
 `--remove-root-helper` takes it away (so does `--uninstall`). The hub's key changing means
-running `--root-helper` again. Design: [.ai/machines/archive/root-steps.md](../../.ai/machines/archive/root-steps.md).
+running `--root-helper` again. Design: [.ai/machines/plans/root-steps.md](../../.ai/machines/plans/root-steps.md).
 
 ## What it does not do
 

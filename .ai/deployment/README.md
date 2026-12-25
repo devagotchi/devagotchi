@@ -6,7 +6,7 @@ An AI sets a server up from [deploy/SETUP.md](../../deploy/SETUP.md) (its steps 
 
 Holds: Installing a hub, keeping it updated, its addresses and names, hosting, the release, and the fleet: regions, servers, cells, placement, the edge and provisioning. What a dedicated place costs is commercial's.
 
-Governs: [`deploy`](../../deploy), [`apps/hub/src/deployment`](../../apps/hub/src/deployment), [`apps/devagotchi`](../../apps/devagotchi), [`services/deployment`](../../services/deployment), [`apps/web/src/views/deploy`](../../apps/web/src/views/deploy), [`.github/workflows/release.yml`](../../.github/workflows/release.yml), [`.github/workflows/image.yml`](../../.github/workflows/image.yml), [`.github/workflows/install-check.yml`](../../.github/workflows/install-check.yml), [`.github/workflows/live.yml`](../../.github/workflows/live.yml), [`.github/workflows/closed.yml`](../../.github/workflows/closed.yml).
+Governs: [`deploy`](../../deploy), [`apps/hub/src/deployment`](../../apps/hub/src/deployment), [`apps/devagotchi`](../../apps/devagotchi), [`services/deployment`](../../services/deployment), [`apps/web/src/views/deploy`](../../apps/web/src/views/deploy), [`.github/workflows/release.yml`](../../.github/workflows/release.yml), [`.github/workflows/image.yml`](../../.github/workflows/image.yml), [`.github/workflows/install-check.yml`](../../.github/workflows/install-check.yml).
 
 ## Decisions
 
@@ -29,14 +29,23 @@ Recorded in other categories, and governing this one too:
 - [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted. Context that does not rot: one home per kind of document, a router per boundary, a generated card per domain, one home per fact and one reading order; amended in part by ADR 0034 (proposed, enforced pending the operator's word).
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, organized as one taxonomy with standardized, self-describing names and links, as the operator asked on 2026-12-23; the specific choices, and the points of earlier ADRs it replaces, are proposed and enforced pending his word.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted. Every document stays in its category's kind for good and says its state in its front matter; there is no archive, and a note's content is folded into its category's live pattern, plan or decision with its source named.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed. Two product repositories and one scaffold, `apps/`, `services/`, `platform/` and `devtool/`; the screens and the site foldered by who uses them; and a workspace with one working checkout, its clones for reading and its runtime apart.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted. Work goes straight to `main` the same day; it is organized before it is compiled; and no CI runs until the operator says there is a real product, so the checks are run by hand and reported.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted. A price, a limit, a discount's length, a word on a page: each is an input in Cloud Admin with a sensible default, kept in Postgres, and never a file to edit or a question in chat.
+- [ADR 0042: Every hub has its own address, and a tier changes limits and features, never the architecture](../commercial/decisions/0042-every-hub-has-its-own-address-and-a-tier-changes-limits-and-features-never-the-architecture.md): accepted. Every customer's hub has an address of its own, random when free, chosen or their own domain when paid; a tier changes limits and features, never the architecture; and an email is never shown as a name.
+- [ADR 0045: One wrapper binary, a hub with spokes, and the broker alone runs commands](../machines/decisions/0045-one-wrapper-binary-a-hub-with-spokes-and-the-broker-alone-runs-commands.md): accepted. One binary wraps and supervises the product's processes; the hub coordinates and its capabilities are spokes; and only the broker on a machine runs commands there.
 
 ## Plans
 
 - [AI-operated deployment: any AI, pointed at the repository, sets up the server with its operator](plans/ai-operated-deployment.md): plan, active, updated 2026-12-24
+- [Intel macOS e2e: PostgreSQL without upgrading the runner](plans/ci-macos-intel-postgres.md): plan, implemented, updated 2026-12-25
+- [Main builds again (B2a)](plans/main-builds.md): plan, implemented, updated 2026-12-25
+- [Caddy's install when a package mirror fails](plans/mirror-fallback.md): plan, implemented, updated 2026-12-25
 - [Updates the operator controls from Cloud Admin: channels, history, rollback, backups, alerts](plans/operator-controlled-updates.md): plan, active, updated 2026-12-23
-
-## Archive
-
-- [archive/](archive/README.md): 8 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
+- [Self-hosting follows the release; machines say where they run; the cloud console reads it](plans/self-hosted-and-provenance.md): plan, active, updated 2026-12-25
+- [Server baseline: Devagotchi installed the way a public customer would](plans/server-baseline.md): plan, superseded, updated 2026-12-25
+- [Core's image tells the hosted edition to follow](plans/tell-the-hosted-edition.md): plan, active, updated 2026-12-25
+- [v0.1.0 release readiness](plans/v0.1-release-readiness.md): plan, superseded, updated 2026-12-25
+- [The Windows install check binds ports Windows hands out](plans/windows-free-port.md): plan, implemented, updated 2026-12-25
 
 <!-- bebop:generated end -->

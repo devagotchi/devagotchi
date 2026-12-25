@@ -266,7 +266,7 @@ try {
     Stop-Process -Id $joinHub.Id -Force -ErrorAction SilentlyContinue
 }
 
-# A machine updates itself through its hub (.ai/machines/archive/spec-machine-update.md, U5): build A from
+# A machine updates itself through its hub (.ai/machines/plans/spec-machine-update.md, U5): build A from
 # local artifacts, its broker and link started as the Run entries start them, a broken build
 # that rolls back to A with `failed`, then build B. Two builds of this commit by name.
 $updates = Join-Path $env:RUNNER_TEMP 'update'

@@ -306,7 +306,7 @@ terms:
   - term: ROTI
     plain: "return on token investment: what the user gets for every token a tool call costs"
     means: "measure tokens per call and per tool list (a shrink-only budget per surface), send each answer once as one JSON text block, keep the list lean, answer concisely by default and size images to their tokens"
-    where: [.ai/clients/archive/token-economy.md, services/clients/mcp/src/cost.rs, services/clients/mcp/src/outputs.rs, services/clients/mcp/src/inputs.rs, services/clients/mcp/src/concise/mod.rs, services/clients/mcp/src/image/scale.rs, apps/hub/src/ops/http.rs]
+    where: [.ai/clients/plans/token-economy.md, services/clients/mcp/src/cost.rs, services/clients/mcp/src/outputs.rs, services/clients/mcp/src/inputs.rs, services/clients/mcp/src/concise/mod.rs, services/clients/mcp/src/image/scale.rs, apps/hub/src/ops/http.rs]
     also: [token cost, token budget, "filter fluff", "concise answers", context cost, token devtools, token page]
 
   - term: test proves one claim
@@ -420,7 +420,7 @@ terms:
   - term: control plane
     plain: "the part that runs the service itself (accounts, plans, settings, Cloud Admin), as opposed to the part doing the customers' work"
     means: "control plane: management and configuration; data plane: the machines, brokers and calls the customers' AIs make"
-    where: [.ai/ops/archive/control-plane-overview.md]
+    where: [.ai/ops/plans/control-plane-overview.md]
     also: [data plane, "management plane", "admin side"]
 
   # Running it as a service (.ai/product/research/2026-12-19-commercial-bar.md, sections 5 to 7)

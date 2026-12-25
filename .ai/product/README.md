@@ -33,25 +33,37 @@ Recorded in other categories, and governing this one too:
 - [ADR 0033: The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan](../commercial/decisions/0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md): accepted. The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, organized as one taxonomy with standardized, self-describing names and links, as the operator asked on 2026-12-23; the specific choices, and the points of earlier ADRs it replaces, are proposed and enforced pending his word.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted. Every document stays in its category's kind for good and says its state in its front matter; there is no archive, and a note's content is folded into its category's live pattern, plan or decision with its source named.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed. Two product repositories and one scaffold, `apps/`, `services/`, `platform/` and `devtool/`; the screens and the site foldered by who uses them; and a workspace with one working checkout, its clones for reading and its runtime apart.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted. Work goes straight to `main` the same day; it is organized before it is compiled; and no CI runs until the operator says there is a real product, so the checks are run by hand and reported.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted. A price, a limit, a discount's length, a word on a page: each is an input in Cloud Admin with a sensible default, kept in Postgres, and never a file to edit or a question in chat.
+- [ADR 0041: The public site shows the real product, is made to be found, and is run from Cloud Admin](../site/decisions/0041-the-public-site-shows-the-real-product-and-is-run-from-cloud-admin.md): accepted. The public site shows the product as it really looks, with recorded examples in plain words; it is made to be found by search; and its pages, posts and search settings are run from Cloud Admin.
+- [ADR 0042: Every hub has its own address, and a tier changes limits and features, never the architecture](../commercial/decisions/0042-every-hub-has-its-own-address-and-a-tier-changes-limits-and-features-never-the-architecture.md): accepted. Every customer's hub has an address of its own, random when free, chosen or their own domain when paid; a tier changes limits and features, never the architecture; and an email is never shown as a name.
+- [ADR 0044: Plugins for AI clients and plugins for Devagotchi are two kinds, and the hub gives its own address](../clients/decisions/0044-plugins-for-ai-clients-and-plugins-for-devagotchi-are-two-kinds-and-the-hub-gives-its-address.md): accepted. There are plugins for AI clients and plugins for Devagotchi itself; one client plugin serves both editions, and the hub tells it which it is and where to connect.
 
 ## Plans
 
 - [The chat space: each customer's people and their AIs, frontier and local, in channels the service provides and channels they make](plans/chat-space.md): plan, proposed, updated 2026-12-23
 - [Devagotchi as a commercial product: the whole list](plans/commercial-launch.md): work-order, active, updated 2026-12-22
+- [The free edition: one developer's hub on their VM, hypermodular, Postgres, Desktop Commander parity first](plans/free-edition.md): plan, superseded, updated 2026-12-25
+- [Devagotchi and WardenMesh: implementation and release plan](plans/implementation-and-release-plan.md): work-order, superseded, updated 2026-12-25
+- [Devagotchi next execution guide](plans/implementation-guide.md): work-order, superseded, updated 2026-12-25
+- [License and a public image](plans/license.md): plan, implemented, updated 2026-12-25
+- [The self-hosted edition: every requested capability, in order (increments 208 to 269)](plans/one-user-edition.md): work-order, superseded, updated 2026-12-25
+- [The path: every feature the operator asked for, in order, each proven on a real device](plans/path.md): work-order, superseded, updated 2026-12-25
+- [Devagotchi architecture and growth plan](plans/product-and-platform-plan.md): plan, superseded, updated 2026-12-25
+- [The program: one structure, the operator's code absorbed into it, then the UI](plans/program.md): work-order, superseded, updated 2026-12-25
+- [Roadmap: the platform by domain, across its three builds](plans/roadmap.md): work-order, superseded, updated 2026-12-25
+- [The solo release: every remaining item, built on one branch, tested once](plans/solo-release.md): work-order, implemented, updated 2026-12-25
+- [The standalone build: what is left, in order, and where each piece lives](plans/standalone-build.md): work-order, superseded, updated 2026-12-25
+- [Vibe coder quality of life: what makes Devagotchi the place a solo builder's AI work lives](plans/vibe-coder.md): plan, active, updated 2026-12-25
 - [Vision playback: your product, its people and the order to finish it, for you to correct](plans/vision-playback.md): plan, proposed, updated 2026-12-23
 
 ## Research
 
+- [Devagotchi audit and build foundation](research/2026-10-17-desktop-bridge-audit-and-foundation.md): research, superseded, updated 2026-12-25
+- [Devagotchi source, audit, and growth plan](research/2026-10-17-foundation-archive-readme.md): research, superseded, updated 2026-12-25
 - [The bar: what a commercial SaaS is held to, and where Devagotchi stands](research/2026-12-19-commercial-bar.md): research, active, updated 2026-12-19
 - [Plans recovered, 2026-12-22: every plan the operator stated, and where each lives now](research/2026-12-22-plans-recovered.md): research, active, updated 2026-12-22
 - [The independent audit of 2026-12-23: 14 claims, each with its verdict and evidence](research/2026-12-23-independent-audit.md): research, active, updated 2026-12-23
 
-## Archive
-
-- [archive/](archive/README.md): 14 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
-
 <!-- bebop:generated end -->
-
-## Decided in plans, not yet as a decision record
-
-- [Editions](../commercial/plans/editions.md): what is core and what is the hosted edition's (kind: decision, before the ADRs).

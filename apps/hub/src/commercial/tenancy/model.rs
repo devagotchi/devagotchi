@@ -1,4 +1,4 @@
-//! The hosting seam (free-edition R4a, `.ai/commercial/archive/hosting-split.md`): every question core
+//! The hosting seam (free-edition R4a, `.ai/commercial/plans/hosting-split.md`): every question core
 //! asks about a hub that hosts many customers, by name, in one place. Core asks
 //! `HubConfig::hosting()` instead of `multi_tenant()` where the answer matters (a bebop rule,
 //! `boundary.hosting-through-the-seam`, holds that), so hosting is grouped in this domain and

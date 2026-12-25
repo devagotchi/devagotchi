@@ -58,7 +58,7 @@ machine's archive from the hub, checks both against the hub's `SHA256SUMS`, and 
 the platform's updater, which outlives the link it replaces. It reports each step as an
 `update_status` (`UPDATE_STATES` in the contracts); the new link reports how the handoff went.
 A machine in a container (`DEVAGOTCHI_MACHINE_KIND=container`) is never asked: it moves with
-its image. The code is in `src/update/`; the design in `.ai/machines/archive/spec-machine-update.md`.
+its image. The code is in `src/update/`; the design in `.ai/machines/plans/spec-machine-update.md`.
 
 ## Layout
 

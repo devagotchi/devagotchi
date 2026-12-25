@@ -25,9 +25,9 @@ updated: 2026-12-22
 - Canonical architecture / related plan:
   - [ADR 0006](../decisions/0006-one-shippin-id-every-app-its-own-sign-in.md);
   - [the identity pattern](../patterns/identity-and-config.md);
-  - [free edition](../../product/archive/free-edition.md) D1, D1a, D1b and S0;
+  - [free edition](../../product/plans/free-edition.md) D1, D1a, D1b and S0;
   - [cloud edition](../../commercial/plans/cloud-edition.md), whose decision 4 and C14 this replaces;
-  - D25 in [the product plan](../../product/archive/product-and-platform-plan.md) §14.
+  - D25 in [the product plan](../../product/plans/product-and-platform-plan.md) §14.
 
 ## The model, in one table
 

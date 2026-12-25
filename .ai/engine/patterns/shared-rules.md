@@ -196,7 +196,7 @@ name a domain or a plan, never a file path.
    consent. Recording a chat never makes it eligible for training on its own.
 5. No hidden reasoning extraction. Store authorized visible messages, concise decision rationale
    and observable tool evidence, not private internal reasoning.
-6. Use existing [architecture decisions](../../product/archive/product-and-platform-plan.md), not new
+6. Use existing [architecture decisions](../../product/plans/product-and-platform-plan.md), not new
    abstractions, whenever the existing owner already fits.
 
 ## The mechanical checks, in one place

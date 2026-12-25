@@ -143,3 +143,13 @@ Read 2026-12-24:
 - MADR, status in front matter: https://adr.github.io/madr/
 - Nygard, a superseded record kept and marked:
   https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
+
+## Amendment, 2026-12-25: the documents are back in their categories
+
+The operator, 2026-12-25: "i should have my notes converted to clear ADRs and my scaffolding defined
+clearly". The `archive` kind left the taxonomy and all 103 documents went back to their categories, each
+by the verdict of [the reading of 2026-12-24](../research/2026-12-24-what-the-archived-documents-promised.md),
+not by its old mark: 39 plans are `implemented`, 13 plans marked done, stale or superseded are open work and
+so `active`, 8 finished readings are current research, one plan waits on his ruling (`proposed`), and
+42 documents are `superseded`. Point 2's statuses are in use from today, enforced pending his word; points 4 to 6 are as
+they were. What the notes had decided and no record held is ADRs 0037 to 0045.

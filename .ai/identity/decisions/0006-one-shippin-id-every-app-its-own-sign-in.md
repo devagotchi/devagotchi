@@ -8,8 +8,8 @@ decides: Nomen is the suite's one identity, and every app keeps its own sign-in 
 
 Status: proposed, awaiting the operator's acceptance. Date: 2026-12-07. Supersedes decision 4
 ("one central sign-in") of the [cloud edition plan](../../commercial/plans/cloud-edition.md) and
-its task C14. Keeps D25 ([product plan §14](../../product/archive/product-and-platform-plan.md)) and the
-[free edition](../../product/archive/free-edition.md)'s D1 and D1a. Its tasks are in
+its task C14. Keeps D25 ([product plan §14](../../product/plans/product-and-platform-plan.md)) and the
+[free edition](../../product/plans/free-edition.md)'s D1 and D1a. Its tasks are in
 [the identity plan](../plans/identity.md).
 
 ## Authority and scope

@@ -3,7 +3,7 @@
 //! the refusal codes the family shares with what to do next (D7), and one answer for every
 //! write and edit ([`DocumentWritten`], D6). The format's own requests and answers are in its
 //! module: `pdf.rs` (DOC2), `xlsx.rs` (DOC3), `docx.rs` (DOC4); `read_file` on a document and
-//! `get_file_info`'s facts in `shown.rs` (DOC7) (`.ai/machines/archive/documents-plan.md`).
+//! `get_file_info`'s facts in `shown.rs` (DOC7) (`.ai/machines/plans/documents-plan.md`).
 
 mod docx;
 mod pdf;
@@ -158,7 +158,7 @@ pub fn default_page_image_width() -> u32 {
 
 /// How long a render job may run when the request names no deadline: 60 s, half of
 /// [`MAX_RENDER_DEADLINE_MS`]. A stuck job frees its caller within a minute. A 20-page
-/// document compiles far inside it (measured at DOC2, `.ai/machines/archive/documents-plan.md`).
+/// document compiles far inside it (measured at DOC2, `.ai/machines/plans/documents-plan.md`).
 pub const DEFAULT_RENDER_DEADLINE_MS: u64 = 60_000;
 /// Shortest deadline a request or the broker's `documents.deadline_ms` may set: 1 s, the
 /// time a child takes to start and answer at all on a loaded machine.

@@ -150,7 +150,7 @@ match serde_json::from_str::<LinkFrame>(&text) {
 3. **Hubs update first, and the hub sends a post-v1 `HubFrame` only to a session that said it
    understands it.**
    - The hub learns this from the hello and keeps it on `Session`
-     (`.ai/machines/archive/spec-machine-update.md`, section U2).
+     (`.ai/machines/plans/spec-machine-update.md`, section U2).
    - The gate refuses with a code and a reason the person can act on (`update_unsupported` in
      `updates.rs` `ask_update`).
    - Without the gate, an old link cannot parse the unknown frame, so it drops the connection
@@ -416,5 +416,5 @@ names and outcomes), rule 10 (idempotent steps).
 ## Known violations
 
 None open. Every violation this pattern listed at main 2b3feec was fixed in B2 (increment 271,
-[plan](../archive/link-and-join-b2.md)); the plan says what each became. A new one goes
+[plan](../plans/link-and-join-b2.md)); the plan says what each became. A new one goes
 here, with its file, function and fix.

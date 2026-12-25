@@ -315,7 +315,7 @@ composites move to it in B4).
 14. **The same name on both surfaces.** The local tool takes `Parameters<XInput>` and passes it
     through, with no validation and no defaults of its own. The one exception:
     `broker_capabilities` is `machine_inspect` on the hub
-    (`.ai/machines/archive/desktop-commander-parity-plan.md`, P11).
+    (`.ai/machines/plans/desktop-commander-parity-plan.md`, P11).
 15. **The hub input is the contract input plus `machine`.** It is a flat, closed struct (G2).
     It has the same property names, types, docs and defaults. A default is
     `#[serde(default = "devagotchi_contracts::default_x")]` on the contract's type (C4); never
@@ -358,7 +358,7 @@ G10 and layout.md decide. For a capability:
 Several capability files predate layout.md: `platform/contracts/src/system.rs` beside `system/`,
 `platform/contracts/src/interactive.rs` beside `interactive/`, `services/machines/machine-engine/src/files.rs`
 beside `files/`, and `services/machines/machine-engine/src/broker/system.rs` beside `broker/system/`. They stay until structure-cleanup S10
-(`.ai/engine/archive/structure-cleanup.md`) moves them. New files follow layout.md.
+(`.ai/engine/plans/structure-cleanup.md`) moves them. New files follow layout.md.
 
 ## The canonical test
 

@@ -7,7 +7,7 @@ Core asks what a hub that hosts many customers does differently only through the
 why = """
 On main at d3bb7c62 core asked "is this hub hosted?" in 41 places across 14 folders, so hosting \
 could not be taken out of the solo build without a compile switch at every one of them \
-(free-edition R4, `.ai/commercial/archive/hosting-split.md`). Asked by name through one seam, hosting is \
+(free-edition R4, `.ai/commercial/plans/hosting-split.md`). Asked by name through one seam, hosting is \
 grouped in its domain, and the commercial build compiles it in or out there alone (R4c). The \
 operator agreed this way, grouped first and then cut, with the rule, on 2026-12-08. Tests may \
 set up either mode, so they are out of scope."""

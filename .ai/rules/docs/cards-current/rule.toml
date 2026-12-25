@@ -14,7 +14,7 @@ why = """
 ADR 0025 point 9 (a generated index checked in CI, which stands) and ADR 0034 point 6 (a card in \
 every folder): an agent working on code reads its category's card first, so the card must name \
 every live plan and decision for that code and nothing that is gone. A hand-kept index went \
-stale within weeks (`.ai/process/archive/documentation-map.md`, 2026-11-19); a generated one checked in CI \
+stale within weeks (`.ai/process/research/2026-11-19-documentation-map.md`, 2026-11-19); a generated one checked in CI \
 cannot, as the hub's map (`docs/map.md`) and the UI's API client are kept. Only the generated \
 block is rewritten; what a card says beside it stays in the author's words. The skills (POA&M \
 265, 266) hand the same lists to an AI as it starts on a category or on a decision: Claude Code \

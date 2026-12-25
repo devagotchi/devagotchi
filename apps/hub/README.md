@@ -1225,7 +1225,7 @@ see the names of the others through `machines`.
 
 ## The phone app and a person's preferences
 
-`/app` is the installable phone app (`.ai/ui/archive/spec-phone-app.md`): one frame with the person's mark
+`/app` is the installable phone app (`.ai/ui/plans/spec-phone-app.md`): one frame with the person's mark
 in the bar, five tabs (Home, Approvals, Boards, Machines, You) and the page scrolling between. The
 Approvals tab and the installed icon show how many approvals wait (`GET /app/attention`, the
 count only, never kept). Home greets the person and its mascot's mood follows what waits. An

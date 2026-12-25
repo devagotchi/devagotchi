@@ -399,7 +399,7 @@ Held by review until a test lands:
 ## Known violations
 
 None open. B3 closed every entry this file listed at main 2b3feec (the B3 plan,
-[board-operations-b3.md](../archive/board-operations-b3.md), lists each with where it went).
+[board-operations-b3.md](../plans/board-operations-b3.md), lists each with where it went).
 
 Kept, and why:
 

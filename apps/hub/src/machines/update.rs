@@ -1,5 +1,5 @@
 //! Machines update themselves to the build this hub hands out, and on request
-//! (.ai/machines/archive/spec-machine-update.md, U4). The hub only asks: a device whose hello said its
+//! (.ai/machines/plans/spec-machine-update.md, U4). The hub only asks: a device whose hello said its
 //! `build` gets `HubFrame::Update`, and its link does the rest (`services/machines/link/src/update/`),
 //! reporting each step back. This file holds what the hub remembers about each update and
 //! which machines get one now; `machines/link/updates.rs` sends the request and takes the

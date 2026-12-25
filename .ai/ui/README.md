@@ -43,16 +43,26 @@ Recorded in other categories, and governing this one too:
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, organized as one taxonomy with standardized, self-describing names and links, as the operator asked on 2026-12-23; the specific choices, and the points of earlier ADRs it replaces, are proposed and enforced pending his word.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted. Every document stays in its category's kind for good and says its state in its front matter; there is no archive, and a note's content is folded into its category's live pattern, plan or decision with its source named.
 - [ADR 0036: The plugin carries the UI, and lightweight signals trigger it locally](../clients/decisions/0036-the-plugin-carries-the-ui-and-lightweight-signals-trigger-it-locally.md): accepted. The plugin carries ColdLight and every view on the person's machine; the hub, the AI, hooks and local code send typed signals that name what to show and carry its data, never the UI itself.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed. Two product repositories and one scaffold, `apps/`, `services/`, `platform/` and `devtool/`; the screens and the site foldered by who uses them; and a workspace with one working checkout, its clones for reading and its runtime apart.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted. Work goes straight to `main` the same day; it is organized before it is compiled; and no CI runs until the operator says there is a real product, so the checks are run by hand and reported.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted. A price, a limit, a discount's length, a word on a page: each is an input in Cloud Admin with a sensible default, kept in Postgres, and never a file to edit or a question in chat.
+- [ADR 0041: The public site shows the real product, is made to be found, and is run from Cloud Admin](../site/decisions/0041-the-public-site-shows-the-real-product-and-is-run-from-cloud-admin.md): accepted. The public site shows the product as it really looks, with recorded examples in plain words; it is made to be found by search; and its pages, posts and search settings are run from Cloud Admin.
 
 ## Plans
 
+- [The full browser experience](plans/browser-experience.md): plan, superseded, updated 2026-12-25
 - [Components first: one shell, one component set, every screen built from them](plans/components.md): plan, active, updated 2026-12-24
+- [Home: the person's dashboard, guided](plans/home-dashboard.md): plan, implemented, updated 2026-12-25
 - [Knowledge beside the product: Terms, KnowledgeDrops and DidYouKnow](plans/knowledge-beside-the-screens.md): plan, active, updated 2026-12-04
 - [Launch: the Devagotchi look, claim in the UI, machines through the plugin, the chat overlay](plans/launch-ui.md): plan, active, updated 2026-12-19
 - [The phone: the tailored mobile experience](plans/mobile-experience.md): plan, active, updated 2026-12-24
+- [The phone app's navigation: swipe between tabs, a Go to sheet](plans/mobile-navigation.md): plan, implemented, updated 2026-12-25
+- [Plan: the phone app, and tickets from what machines and AIs already emit](plans/plan-phone-and-signals.md): plan, active, updated 2026-12-25
+- [Spec P1: the phone control app](plans/spec-phone-app.md): plan, superseded, updated 2026-12-25
 
 ## Research
 
+- [ui/: the UI boundary](research/2026-11-29-ui-boundary-card.md): research, superseded, updated 2026-12-25
 - [Launch, second wave: the research behind L14, L15 and L17](research/2026-12-12-launch-ui.md): research, active, updated 2026-12-12
 - [The UI against the operator's requirements of 2026-12-22: what is built, what reaches a page, what the original had](research/2026-12-22-ui-audit.md): research, active, updated 2026-12-22
 
@@ -61,9 +71,5 @@ Recorded in other categories, and governing this one too:
 - [Pattern: a hub page and its form](patterns/hub-pages.md)
 - [Pattern: knowledge beside the product, grouped as the code is](patterns/knowledge.md)
 - [Pattern: the UI, Svelte on ColdLight](patterns/ui.md)
-
-## Archive
-
-- [archive/](archive/README.md): 6 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
 
 <!-- bebop:generated end -->

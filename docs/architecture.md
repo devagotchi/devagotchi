@@ -108,10 +108,10 @@ and the category whose documents govern it (its card lists its decisions and pla
 | [`services/clients/mcp`](../services/clients/mcp/src/lib.rs) | Thin MCP stdio adapter. | [Clients](../.ai/clients/README.md) |
 | [`services/deployment/deploy`](../services/deployment/deploy/src/lib.rs) | A server's deployment, run step by step from the runbook's data and shown live to the person it is for, whichever AI drives it. | [Deployment](../.ai/deployment/README.md) |
 | [`services/machines/documents`](../services/machines/documents/src/lib.rs) | Devagotchi's document formats: PDF, Excel and Word read, written and edited as bytes in and bytes out (`.ai/machines/patterns/documents.md`). | [Machines](../.ai/machines/README.md) |
-| [`services/machines/machine-engine`](../services/machines/machine-engine/src/lib.rs) | The Devagotchi machine engine: admission and operation lifecycle (`broker`), native process supervision (`execution`), the durable SQLite journal, the running per-user service (`service`: `devagotchi start`, `devagotchi broker run`). | [Machines](../.ai/machines/README.md) |
 | [`services/machines/ipc`](../services/machines/ipc/src/lib.rs) | Private per-user local IPC. | [Machines](../.ai/machines/README.md) |
 | [`services/machines/link`](../services/machines/link/src/lib.rs) | `devagotchi link`: lets a Devagotchi hub reach the broker on this machine without opening any port here. | [Machines](../.ai/machines/README.md) |
-| [`services/machines/root-helper`](../services/machines/root-helper/src/lib.rs) | The root helper (root steps, C6; plan `.ai/machines/archive/root-steps.md`). | [Machines](../.ai/machines/README.md) |
+| [`services/machines/machine-engine`](../services/machines/machine-engine/src/lib.rs) | The Devagotchi machine engine: admission and operation lifecycle (`broker`), native process supervision (`execution`), the durable SQLite journal, the running per-user service (`service`: `devagotchi start`, `devagotchi broker run`). | [Machines](../.ai/machines/README.md) |
+| [`services/machines/root-helper`](../services/machines/root-helper/src/lib.rs) | The root helper (root steps, C6; plan `.ai/machines/plans/root-steps.md`). | [Machines](../.ai/machines/README.md) |
 | [`services/ops/providers`](../services/ops/providers/src/lib.rs) | The services a Devagotchi deployment runs on, as data: one catalog per kind (DNS, email, text messages, sign-in, payments, telemetry), one JSON file per provider under `catalog/<kind>/<id>.json`, one schema generated from the types here (`platform/contracts/schemas/provider.v1.schema.json`). | [Ops](../.ai/ops/README.md) |
 | [`services/security/vault`](../services/security/vault/src/lib.rs) | Secrets by reference on the person's own computer: what their AI must use but never see before they have Vaultix (the setup's SSH password, a key's passphrase). | [Security](../.ai/security/README.md) |
 
@@ -120,7 +120,7 @@ and the category whose documents govern it (its card lists its decisions and pla
 | Crate | What it is | Category |
 |---|---|---|
 | [`platform/contracts`](../platform/contracts/src/lib.rs) | Canonical wire types. | [Engine](../.ai/engine/README.md) |
-| [`platform/diagnostics`](../platform/diagnostics/src/lib.rs) | Diagnostics every Devagotchi process shares (`.ai/ops/archive/dev-build-and-diagnostics.md`). | [Ops](../.ai/ops/README.md) |
+| [`platform/diagnostics`](../platform/diagnostics/src/lib.rs) | Diagnostics every Devagotchi process shares (`.ai/ops/plans/dev-build-and-diagnostics.md`). | [Ops](../.ai/ops/README.md) |
 | [`platform/kernel`](../platform/kernel/src/lib.rs) | The Devagotchi kernel: the one home for Devagotchi's own AI-specific code. | [Engine](../.ai/engine/README.md) |
 | [`platform/store`](../platform/store/src/lib.rs) | The Devagotchi store (`devagotchi-store`): the Postgres engine the hub and AgenticFF share (ADR 0001). | [Engine](../.ai/engine/README.md) |
 
@@ -129,6 +129,6 @@ and the category whose documents govern it (its card lists its decisions and pla
 | Crate | What it is | Category |
 |---|---|---|
 | [`devtool/api-codegen`](../devtool/api-codegen/src/lib.rs) | The UI's typed API client, generated from the hub's Rust: for each domain in `devagotchi_hub::engine::api::domains()`, one file `apps/web/src/api/generated/<domain>.ts` with the domain's wire types (from its model, through specta) and one typed constant per endpoint (from its `http::ENDPOINTS`), carrying how an AI may call it and, for an endpoint that is also an MCP tool, who fills each field of its input (`ai.rs`). | [Engine](../.ai/engine/README.md) |
-| [`devtool/bebop`](../devtool/bebop/src/lib.rs) | bebop, the rules devtool (`.ai/product/archive/program.md`, §6), phase B0. | [Engine](../.ai/engine/README.md) |
+| [`devtool/bebop`](../devtool/bebop/src/lib.rs) | bebop, the rules devtool (`.ai/product/plans/program.md`, §6), phase B0. | [Engine](../.ai/engine/README.md) |
 
 <!-- bebop:generated end -->

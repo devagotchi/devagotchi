@@ -1,4 +1,4 @@
-//! bebop, the rules devtool (`.ai/product/archive/program.md`, §6), phase B0.
+//! bebop, the rules devtool (`.ai/product/plans/program.md`, §6), phase B0.
 //!
 //! A rule is data: `<boundary>/.ai/rules/<category>/<name>/rule.toml`, with its baseline and
 //! its good and bad examples beside it. bebop walks the tree, runs each enforced rule's engine

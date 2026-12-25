@@ -1,7 +1,7 @@
 //! Feedback: a person tells the hub's owner, and through the default address the project, what
 //! works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity
 //! A9; decision D5 in `.ai/agenticff/plans/agenticff-factory-flow.md`; plan
-//! `.ai/ops/archive/telemetry-and-feedback.md` T7).
+//! `.ai/ops/plans/telemetry-and-feedback.md` T7).
 //!
 //! The hub sends nothing. The page shows a summary the person reads and edits, and its button
 //! opens the owner's address with their words: a new GitHub issue by default, an email, or a

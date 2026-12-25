@@ -102,7 +102,7 @@ restart and an ordinary user's denied admin actions must be verified on the depl
 
 The commercial public offering follows the accepted GitHub release and includes a free
 tier. Hosting, billing and public-service optimizations remain separate from local-user
-management. See [release readiness](../../deployment/archive/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).
+management. See [release readiness](../../deployment/plans/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).
 
 This clarification supersedes the one-account/no-local-user restrictions in the historical
 2026-11-18 decision below. The historical decisions are retained with that qualification.
@@ -111,7 +111,7 @@ Decided by the operator on 2026-11-14, and recorded so this repository does not 
 
 - The free edition is one developer's hub on their own VM. Multi-tenancy (`tenancy.mode multi`,
   `/operator`, plan limits) stays in this repository but as its own crate, outside the default
-  build ([free edition plan](../../product/archive/free-edition.md), R4).
+  build ([free edition plan](../../product/plans/free-edition.md), R4).
 - The commercial cloud is a marketing site and a hosted service at devagotchi.com, with a free
   tier. Its repository is `devagotchi/devagotchi-cloud` (private, made 2026-11-14); none of its
   deployment belongs in this repository.
@@ -122,7 +122,7 @@ Decided by the operator on 2026-11-14, and recorded so this repository does not 
   fills in an issuer. A hub with no issuer shows no Shippin button, so Google still needs the
   owner's own client until an issuer is set. Signing in with no client registered at all is
   S0 (Nomen accepts Client ID Metadata Documents). That change is in Nomen, not this
-  repository, and has not landed ([free edition plan](../../product/archive/free-edition.md)).
+  repository, and has not landed ([free edition plan](../../product/plans/free-edition.md)).
 - Billing, when the cloud repository has code, is Stripe. Plugin submission comes later.
 - A self-hosted install names its own hub. No hostname or address is a default in code,
   scripts, or examples.
@@ -163,7 +163,7 @@ Decided by the operator on 2026-11-18:
   ([connections](../../connections/plans/connections-gateway.md)). It follows behaviour, state, intent and
   history, and when the user starts a new project it asks whether that should be a Devagotchi
   project (with AgenticFF), which they can undo later from the project's settings
-  ([factory](../../agenticff/archive/agenticff-factory.md) F23).
+  ([factory](../../agenticff/plans/agenticff-factory.md) F23).
 - **Plugins** for VS Code, Codex, Claude Code, the terminal/CLI, Claude Desktop and ChatGPT
   Desktop, with their UI on the user's machine, deterministic first: [plugins](../../clients/plans/plugins.md)
   G11 to G15.

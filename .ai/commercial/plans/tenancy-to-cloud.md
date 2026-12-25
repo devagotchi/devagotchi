@@ -9,7 +9,7 @@ updated: 2026-12-21
 
 - Issue / request: [ADR 0007](../decisions/0007-core-and-enterprise-boundary.md) M2 (operator,
   2026-12-07 and 2026-12-10): all multi-tenancy code lives in the private
-  `devagotchi/devagotchi-cloud` and nowhere public. Replaces [hosting-split](../archive/hosting-split.md) R4c.
+  `devagotchi/devagotchi-cloud` and nowhere public. Replaces [hosting-split](hosting-split.md) R4c.
 - Stage: **alpha**. Slices M2b to M2h wait for the working alpha, with M3 (the provisioning
   adapter) and M6 (the CI boundary checks): from M2c on each slice is CI work in both
   repositories, and there is no CI work before a working alpha (operator, 2026-11-16 and

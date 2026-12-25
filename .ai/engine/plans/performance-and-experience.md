@@ -9,7 +9,7 @@ updated: 2026-10-17
 
 Planning revision: **2026-10-17 UTC**. Owner: the existing core, native-platform, and inspector maintainers, coordinated by the benchmark owner appointed for G0.
 
-**All workloads and numeric budgets in this document are proposed acceptance criteria. None is a measured result or a current product guarantee.** The master [architecture and growth plan](../../product/archive/product-and-platform-plan.md) owns scope, decisions, and phase ordering.
+**All workloads and numeric budgets in this document are proposed acceptance criteria. None is a measured result or a current product guarantee.** The master [architecture and growth plan](../../product/plans/product-and-platform-plan.md) owns scope, decisions, and phase ordering.
 
 ## 1. Evidence rules
 

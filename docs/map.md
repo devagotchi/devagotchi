@@ -22,7 +22,7 @@ come last.
 | [`machines`](../apps/hub/src/machines/mod.rs) | Machines: the computers, servers and devspaces that reach this hub, and everything the hub does to reach them (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 5 | 53 | 25 | 116 |
 | [`ops`](../apps/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 25 | 2 | 26 | 21 |
 | [`site`](../apps/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 2 | 9 | 33 |
-| [`ui`](../apps/hub/src/ui/mod.rs) | UI: what the hub draws and hands to the app: the server-drawn pages, the shell and the UI's build it serves (`web`), and the knowledge shown beside a screen (`knowledge`). | 1 | 0 | 1 | 11 |
+| [`ui`](../apps/hub/src/ui/mod.rs) | UI: what the hub draws and hands to the app: the server-drawn pages, the shell and the UI's build it serves (`web`), and the knowledge shown beside a screen (`knowledge`). | 1 | 0 | 1 | 3 |
 | [`tests`](../apps/hub/src/tests/mod.rs) | Checks over the hub's own source, across domains: the compiler-shaped walker (`sources`) the convention tests share. | 0 | 0 | 0 | 1 |
 
 ## agenticff
@@ -49,7 +49,7 @@ Clients: how AI clients and people reach the hub: the MCP surface (`mcp`), the c
 
 Commercial: what a hub that hosts many customers adds: tenancy, organisations, plans and invites (`tenancy`), and the seam the commercial edition plugs into (`extensions`, ADR 0007).
 
-- Files: `extensions.rs`, `mod.rs`, `tenancy/`
+- Files: `extensions/`, `mod.rs`, `tenancy/`
 - Endpoints: `tenancy_address_get`, `tenancy_admit`, `tenancy_console_get`, `tenancy_customer_form`, `tenancy_customer_get`, `tenancy_customer_make`, `tenancy_domain_add`, `tenancy_domain_check`, `tenancy_domain_remove`, `tenancy_domain_set`, `tenancy_invite_address`, `tenancy_invite_make`, `tenancy_invite_preview`, `tenancy_invite_revoke`, `tenancy_invites_list`, `tenancy_note_add`, `tenancy_note_delete`, `tenancy_plan_set`, `tenancy_plans_get`, `tenancy_plans_set`, `tenancy_resume`, `tenancy_role_link_make`, `tenancy_service_get`, `tenancy_sign_up_set`, `tenancy_suspend`, `tenancy_usage_get`, `tenancy_username_take`, `tenancy_welcome_send`
 - MCP tools: none
 - Tables named: `auth_accounts`, `auth_identities`, `auth_passwords`, `auth_sessions`, `hub_settings`, `oauth_tokens`, `org_invites`, `org_members`, `org_team_members`, `org_teams`, `project_access`, `project_members`, `tenancy_access`, `tenancy_domains`, `tenancy_events`, `tenancy_handoffs`, `tenancy_hosts`, `tenancy_invite_uses`, `tenancy_invites`, `tenancy_notes`, `tenancy_plans`, `tenancy_tenants`
@@ -133,7 +133,7 @@ UI: what the hub draws and hands to the app: the server-drawn pages, the shell a
 - Endpoints: `knowledge_list`
 - MCP tools: none
 - Tables named: `board_tickets`
-- Open entries: `layout.file-size-cap` 2, `layout.module-home` 1, `naming.domain-role-files` 8
+- Open entries: `layout.file-size-cap` 2, `layout.module-home` 1
 
 ## tests (wiring)
 

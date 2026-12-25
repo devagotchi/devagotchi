@@ -25,6 +25,8 @@ Read this before you change the code below or write a document in `.ai/ops/`.
 ## Decisions
 
 - [ADR 0027: Who may, what is on, what the plan includes, and what we learn](../../../.ai/ops/decisions/0027-who-may-what-is-on-what-the-plan-includes-and-what-we-learn.md): accepted. Roles say who may, flags whether something is on, and the plan what is included, all decided in the engine; product analytics are pseudonymous.
+- [ADR 0039: A provider is data, permissions live in Postgres, and telemetry is OpenTelemetry](../../../.ai/ops/decisions/0039-a-provider-is-data-permissions-live-in-postgres-and-telemetry-is-opentelemetry.md): proposed. A provider is one file of data and a connected one is a row; permissions are `domain:action`, checked in Rust and in Postgres; and telemetry is OpenTelemetry, off until an endpoint is set.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../../../.ai/ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted. A price, a limit, a discount's length, a word on a page: each is an input in Cloud Admin with a sensible default, kept in Postgres, and never a file to edit or a question in chat.
 
 Recorded in other categories, and governing this one too:
 
@@ -40,6 +42,8 @@ Recorded for every category:
 - [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../../../.ai/process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../../../.ai/process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../../../.ai/process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../../../.ai/engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../../../.ai/process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted.
 
 ## Patterns
 
@@ -48,5 +52,10 @@ Recorded for every category:
 
 ## Plans
 
+- [The control plane's overview: the service at a glance, ready or not](../../../.ai/ops/plans/control-plane-overview.md): plan, implemented, updated 2026-12-25
+- [Dev build on the phone, dev stats, and one-step diagnostics export (spec)](../../../.ai/ops/plans/dev-build-and-diagnostics.md): plan, implemented, updated 2026-12-25
+- [Hub settings: every setting a guided page](../../../.ai/ops/plans/hub-settings.md): plan, implemented, updated 2026-12-25
 - [The operator console, and the app's navigation](../../../.ai/ops/plans/operator-console.md): plan, active, updated 2026-12-25
+- [The operator console's overview](../../../.ai/ops/plans/operator-overview.md): plan, implemented, updated 2026-12-25
 - [Platform foundations: one provider registry, full RBAC on Postgres, true telemetry](../../../.ai/ops/plans/platform-foundations.md): plan, active, updated 2026-12-22
+- [Telemetry and feedback: Desktop Commander's last two capabilities, done honestly](../../../.ai/ops/plans/telemetry-and-feedback.md): plan, implemented, updated 2026-12-25

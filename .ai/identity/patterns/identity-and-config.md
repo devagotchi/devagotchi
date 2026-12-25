@@ -24,7 +24,7 @@ terminals through the device grant. The owner configures the hub in one of two p
 - on `/admin`, stored in Postgres and live.
 
 The objective is the hub-settings plan's: a person running a hub never edits a file or an
-environment variable to configure it (`.ai/ops/archive/hub-settings.md`, Objective).
+environment variable to configure it (`.ai/ops/plans/hub-settings.md`, Objective).
 
 ## The three postures (ADR 0006)
 
@@ -116,7 +116,7 @@ live server before saving.
 | `devagotchi login` (client) | `login/` | same |
 | Tests | config: inline `mod tests`, `config/tests/`, `config/live/tests.rs`; identity: `identity/tests/`, `<domain>/tests.rs` | as G10; `web/*_tests.rs` move once, with S8 |
 
-S8 waits on the operator's ruling (`.ai/engine/archive/structure-cleanup.md`, S8). Nothing moves to
+S8 waits on the operator's ruling (`.ai/engine/plans/structure-cleanup.md`, S8). Nothing moves to
 an interim place before it.
 
 ## Part A: configuration
@@ -505,7 +505,7 @@ Re-verified at main 2b3feec. Line numbers are given where they help find the spo
 - `apps/hub/src/identity/web/provider_apply.rs` (`overlay`) with `apps/hub/src/identity/web/sign_in_cards.rs`
   (`sign_in_card`): for the four guided names a saved row replaces the file's provider and its
   secret. The exception is not written down anywhere the plan or `/admin` shows -> record it in
-  `.ai/ops/archive/hub-settings.md` and in `DEPLOY_TIME`'s `auth` line
+  `.ai/ops/plans/hub-settings.md` and in `DEPLOY_TIME`'s `auth` line
   (`config/live/catalog.rs`), limited to the four guided names (the 409 above holds for every
   other name).
 

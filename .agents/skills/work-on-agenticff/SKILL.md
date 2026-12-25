@@ -38,6 +38,9 @@ Recorded for every category:
 - [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../../../.ai/process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../../../.ai/process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../../../.ai/process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../../../.ai/engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../../../.ai/process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../../../.ai/ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted.
 
 ## Patterns
 
@@ -45,4 +48,20 @@ Recorded for every category:
 
 ## Plans
 
+- [AgenticFF benchmark plan](../../../.ai/agenticff/plans/agenticff-benchmark-plan.md): plan, active, updated 2026-12-25
+- [AgenticFF as its own crate, on your Postgres and your ClickHouse](../../../.ai/agenticff/plans/agenticff-crate.md): plan, active, updated 2026-12-25
 - [Agentic Factory Flow: the visual factory, and one set of actions the person and any AI share](../../../.ai/agenticff/plans/agenticff-factory-flow.md): plan, active, updated 2026-12-19
+- [AgenticFF as a software factory](../../../.ai/agenticff/plans/agenticff-factory.md): plan, active, updated 2026-12-25
+- [AgenticFF issue lifecycle and WardenMesh product plan](../../../.ai/agenticff/plans/agenticff-issue-lifecycle-and-wardenmesh-plan.md): plan, active, updated 2026-12-25
+- [B3: AgenticFF board operations follow their pattern](../../../.ai/agenticff/plans/board-operations-b3.md): plan, implemented, updated 2026-12-25
+- [Notes that reach who they are for, and landing search basics](../../../.ai/agenticff/plans/notes-that-reach-them.md): plan, implemented, updated 2026-12-25
+- [Spec P2: tickets tied to machine, project + repo, environment, agent + session](../../../.ai/agenticff/plans/spec-ticket-anchors.md): plan, implemented, updated 2026-12-25
+- [Devagotchi task graphs, mesh, and public contracts](../../../.ai/agenticff/plans/task-graph-and-mesh-contract.md): plan, proposed, updated 2026-12-25
+
+## Listed apart
+
+Not current, by its status: read one only when a live document points to it.
+
+- [Complete preserved-source absorption before the self-hosted prerelease](../../../.ai/agenticff/plans/absorb-preserved-sources.md): work-order, superseded, updated 2026-12-25
+- [Plan: AgenticFF as an AI factory board — boundary, hooks, importers, UI](../../../.ai/agenticff/plans/agenticff-factory-board-plan.md): plan, superseded, updated 2026-12-25
+- [AgenticFF in one place](../../../.ai/agenticff/plans/agenticff-module.md): plan, superseded, updated 2026-12-25

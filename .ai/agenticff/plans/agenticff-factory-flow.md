@@ -27,11 +27,11 @@ updated: 2026-12-19
 - Non-goals: code in this PR. A second scheduler, job system or board (the board, leases,
   review lanes and chain exist: [agent-board.md](../../../docs/agent-board.md)). A UI that
   drives the person's browser by synthetic clicks. Any path where a secret reaches an AI.
-- Related: [program](../../product/archive/program.md) step 7 (one PR per domain: 7a Desktop Commander, 7b AgenticFF
+- Related: [program](../../product/plans/program.md) step 7 (one PR per domain: 7a Desktop Commander, 7b AgenticFF
   and the AI gateway, 7c friends and family);
   [ui.md](../../ui/patterns/ui.md) U2, U7 to U11; [api.md](../../engine/patterns/api.md);
   [mcp-tools.md](../../clients/patterns/mcp-tools.md); [plugins.md](../../clients/plans/plugins.md) G3 (MCP Apps);
-  [connect-scopes-and-guest-merge.md](../../identity/archive/connect-scopes-and-guest-merge.md) (scopes);
+  [connect-scopes-and-guest-merge.md](../../identity/plans/connect-scopes-and-guest-merge.md) (scopes);
   `apps/hub/src/machines/workflows/` (the existing guided flows).
 
 ## 1. What the Agentic Factory Flow is

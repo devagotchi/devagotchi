@@ -25,19 +25,30 @@ Recorded in other categories, and governing this one too:
 - [ADR 0033: The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan](../commercial/decisions/0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md): accepted. The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, organized as one taxonomy with standardized, self-describing names and links, as the operator asked on 2026-12-23; the specific choices, and the points of earlier ADRs it replaces, are proposed and enforced pending his word.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted. Every document stays in its category's kind for good and says its state in its front matter; there is no archive, and a note's content is folded into its category's live pattern, plan or decision with its source named.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed. Two product repositories and one scaffold, `apps/`, `services/`, `platform/` and `devtool/`; the screens and the site foldered by who uses them; and a workspace with one working checkout, its clones for reading and its runtime apart.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted. Work goes straight to `main` the same day; it is organized before it is compiled; and no CI runs until the operator says there is a real product, so the checks are run by hand and reported.
+- [ADR 0039: A provider is data, permissions live in Postgres, and telemetry is OpenTelemetry](../ops/decisions/0039-a-provider-is-data-permissions-live-in-postgres-and-telemetry-is-opentelemetry.md): proposed. A provider is one file of data and a connected one is a row; permissions are `domain:action`, checked in Rust and in Postgres; and telemetry is OpenTelemetry, off until an endpoint is set.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted. A price, a limit, a discount's length, a word on a page: each is an input in Cloud Admin with a sensible default, kept in Postgres, and never a file to edit or a question in chat.
+- [ADR 0042: Every hub has its own address, and a tier changes limits and features, never the architecture](../commercial/decisions/0042-every-hub-has-its-own-address-and-a-tier-changes-limits-and-features-never-the-architecture.md): accepted. Every customer's hub has an address of its own, random when free, chosen or their own domain when paid; a tier changes limits and features, never the architecture; and an email is never shown as a name.
 
 ## Plans
 
 - [Claude works on the first try: an AI identity at connect](plans/ai-identity-at-connect.md): plan, active, updated 2026-12-13
+- [API keys: granular control after the OAuth handshake](plans/api-keys.md): plan, implemented, updated 2026-12-25
+- [Connecting an AI: checkable permissions, and moving a guest account into yours](plans/connect-scopes-and-guest-merge.md): plan, active, updated 2026-12-25
+- [Dormant machines and signing back in by a link](plans/dormancy-and-reauth.md): plan, active, updated 2026-12-25
+- [Hub auth and identity](plans/hub-auth-and-identity.md): plan, superseded, updated 2026-12-25
 - [Identity: one Shippin ID for every app, and every app its own sign-in](plans/identity.md): plan, active, updated 2026-12-22
 - [Sign-in and sessions to current practice](plans/sign-in-and-sessions.md): plan, active, updated 2026-12-15
+- [Staff roles: one account, the roles it holds](plans/staff-roles.md): plan, implemented, updated 2026-12-25
+
+## Research
+
+- [Devagotchi identity](research/2026-11-01-identity-model.md): research, superseded, updated 2026-12-25
+- [October principals: local human users](research/2026-11-20-october-local-users.md): research, active, updated 2026-12-25
 
 ## Patterns
 
 - [Identity, sign-in and configuration](patterns/identity-and-config.md)
-
-## Archive
-
-- [archive/](archive/README.md): 7 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
 
 <!-- bebop:generated end -->

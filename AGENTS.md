@@ -31,6 +31,8 @@ A decision's words are never rewritten; a change of decision is a new record or 
 
 These hold until he says otherwise. When he does, change this section in the same commit.
 
+- **The goal** is one commercial release he can host and test: its steps and its finish line are
+  [at the top of the work order](.ai/poam.md#the-goal), row 330.
 - **Organize first.** The code, the screens and the notes reach their right folders before anything
   is compiled. A build is not a step toward organizing, and not evidence of it.
 - **No CI until there is a real product.** Nothing runs on a push or a pull request; the

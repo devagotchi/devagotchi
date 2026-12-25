@@ -346,7 +346,7 @@ the board reads Postgres's clock.
 - Building the same binary in `core`, `e2e` and `host-install`.
 - Building the hub image in both `hub-compose` and `hub-deploy`.
 
-These are CI cost, not correctness. They follow `.ai/product/archive/implementation-and-release-plan.md`
+These are CI cost, not correctness. They follow `.ai/product/plans/implementation-and-release-plan.md`
 (the CI optimisation list after the baseline commands): measure first, and keep the separate
 ci-a and ci-b builds.
 
@@ -474,7 +474,7 @@ Fixed in f13b8e1 (B0): `testing::server_url()` with `DEVAGOTCHI_TEST_REQUIRE_POS
 
 ### Rule 8 (no retries; a cause before a test-group)
 
-- `.config/nextest.toml` (no `[test-groups]`): `.ai/product/archive/path.md:134` records 2 of 14 local `cargo test -p devagotchi-machine-engine` runs on Windows failing in the console test (Ctrl-C into `ping -t`). The cause is open. -> find the cause first. Only then, if needed: `[test-groups] os-console = { max-threads = 1 }` with `cfg(windows)` overrides in both profiles for the interactive and console tests. Keep `retries = 0`.
+- `.config/nextest.toml` (no `[test-groups]`): `.ai/product/plans/path.md:134` records 2 of 14 local `cargo test -p devagotchi-machine-engine` runs on Windows failing in the console test (Ctrl-C into `ping -t`). The cause is open. -> find the cause first. Only then, if needed: `[test-groups] os-console = { max-threads = 1 }` with `cfg(windows)` overrides in both profiles for the interactive and console tests. Keep `retries = 0`.
 
 ### Rule 10 and rule 15 (gates run by CI)
 
@@ -496,7 +496,7 @@ Fixed in f13b8e1 (B0): `testing::server_url()` with `DEVAGOTCHI_TEST_REQUIRE_POS
 
 ### Rule 15 (every script run by CI or listed as manual)
 
-- `tests/mcp_protocol.py`, `tests/mcp_smoke.py`, `tests/security_boundary.py`: gates in `.ai/process/patterns/workflow.md:41-43` that no workflow runs. `.ai/product/archive/path.md:134` records that `mcp_protocol.py`'s catalog lacks the P7 to P9 tools, so it has drifted unseen. -> run `mcp_protocol.py` from `tests/e2e.py`, so it runs on Linux and Windows (C16); run `security_boundary.py` under `sudo` in the ci.yml `e2e` job on ubuntu-24.04, with `mcp_smoke.py` (B6).
+- `tests/mcp_protocol.py`, `tests/mcp_smoke.py`, `tests/security_boundary.py`: gates in `.ai/process/patterns/workflow.md:41-43` that no workflow runs. `.ai/product/plans/path.md:134` records that `mcp_protocol.py`'s catalog lacks the P7 to P9 tools, so it has drifted unseen. -> run `mcp_protocol.py` from `tests/e2e.py`, so it runs on Linux and Windows (C16); run `security_boundary.py` under `sudo` in the ci.yml `e2e` job on ubuntu-24.04, with `mcp_smoke.py` (B6).
 - `tests/native_ui_smoke.py`, `tests/retry_lifecycle.py`: no workflow runs either. native_ui_smoke drives the compiled Tauri app and needs Tauri WebDriver, WebKitWebDriver, Xvfb and D-Bus (`apps/desktop/README.md:114`); retry_lifecycle runs 4097 real retirements by default (its docstring). -> list both in `tests/MANUAL.md` (it does not exist yet) with the command and when to run them.
 - `apps/desktop/src-tauri/src/lib.rs` (tests at :244, :259, :291), `apps/website/package.json` (`test`, :15), `apps/desktop/package.json` (`qa:test`, :11): the 3 desktop Rust tests are only compiled (`ci.yml` :63-64, `cargo check --all-targets`); the website and desktop JS tests are run by nothing. -> on windows-2025 `core`, `cargo nextest run --locked --profile ci -p devagotchi-desktop`; list the JS tests in `tests/MANUAL.md` or add a node step.
 
@@ -518,7 +518,7 @@ Fixed in f13b8e1 (B0): `testing::server_url()` with `DEVAGOTCHI_TEST_REQUIRE_POS
 
 - `.config/nextest.toml` (`[profile.ci.junit]`, :13-14) with the nextest steps at `ci.yml` :67, :91, :97: junit.xml is written and never uploaded, and skip lines would be dropped because `store-success-output` defaults to false. -> `store-success-output = true`; after each nextest step, `actions/upload-artifact` pinned to the SHA `live.yml` uses, `if: always()`, named per job and OS, `retention-days: 14`.
 
-### Static layer (no rule number; `.ai/product/archive/implementation-and-release-plan.md:545`)
+### Static layer (no rule number; `.ai/product/plans/implementation-and-release-plan.md:545`)
 
 - `.github/workflows/ci.yml` (no fmt or clippy step): `cargo fmt --all -- --check` is named as the baseline and `Cargo.toml:98-99` sets clippy `all = "warn"`, but no job runs either, and `rust-toolchain.toml`'s `profile = "minimal"` installs neither component. The backlog is unmeasured. -> a `static` job on ubuntu-24.04 with `timeout-minutes: 15`: `rustup component add rustfmt clippy`, `cargo fmt --all -- --check`, `cargo clippy --locked --all-targets -- -D warnings`, then the rule 10 and 15 gates. Measure the backlog first; the job lands green together with the fixes it needs (G12).
 

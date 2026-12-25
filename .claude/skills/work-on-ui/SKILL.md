@@ -40,6 +40,7 @@ Recorded in other categories, and governing this one too:
 - [ADR 0027: Who may, what is on, what the plan includes, and what we learn](../../../.ai/ops/decisions/0027-who-may-what-is-on-what-the-plan-includes-and-what-we-learn.md): accepted. Roles say who may, flags whether something is on, and the plan what is included, all decided in the engine; product analytics are pseudonymous.
 - [ADR 0033: The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan](../../../.ai/commercial/decisions/0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md): accepted. The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan.
 - [ADR 0036: The plugin carries the UI, and lightweight signals trigger it locally](../../../.ai/clients/decisions/0036-the-plugin-carries-the-ui-and-lightweight-signals-trigger-it-locally.md): accepted. The plugin carries ColdLight and every view on the person's machine; the hub, the AI, hooks and local code send typed signals that name what to show and carry its data, never the UI itself.
+- [ADR 0041: The public site shows the real product, is made to be found, and is run from Cloud Admin](../../../.ai/site/decisions/0041-the-public-site-shows-the-real-product-and-is-run-from-cloud-admin.md): accepted. The public site shows the product as it really looks, with recorded examples in plain words; it is made to be found by search; and its pages, posts and search settings are run from Cloud Admin.
 
 Recorded for every category:
 
@@ -51,6 +52,9 @@ Recorded for every category:
 - [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../../../.ai/process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../../../.ai/process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../../../.ai/process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../../../.ai/engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../../../.ai/process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../../../.ai/ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted.
 
 ## Patterns
 
@@ -61,6 +65,16 @@ Recorded for every category:
 ## Plans
 
 - [Components first: one shell, one component set, every screen built from them](../../../.ai/ui/plans/components.md): plan, active, updated 2026-12-24
+- [Home: the person's dashboard, guided](../../../.ai/ui/plans/home-dashboard.md): plan, implemented, updated 2026-12-25
 - [Knowledge beside the product: Terms, KnowledgeDrops and DidYouKnow](../../../.ai/ui/plans/knowledge-beside-the-screens.md): plan, active, updated 2026-12-04
 - [Launch: the Devagotchi look, claim in the UI, machines through the plugin, the chat overlay](../../../.ai/ui/plans/launch-ui.md): plan, active, updated 2026-12-19
 - [The phone: the tailored mobile experience](../../../.ai/ui/plans/mobile-experience.md): plan, active, updated 2026-12-24
+- [The phone app's navigation: swipe between tabs, a Go to sheet](../../../.ai/ui/plans/mobile-navigation.md): plan, implemented, updated 2026-12-25
+- [Plan: the phone app, and tickets from what machines and AIs already emit](../../../.ai/ui/plans/plan-phone-and-signals.md): plan, active, updated 2026-12-25
+
+## Listed apart
+
+Not current, by its status: read one only when a live document points to it.
+
+- [The full browser experience](../../../.ai/ui/plans/browser-experience.md): plan, superseded, updated 2026-12-25
+- [Spec P1: the phone control app](../../../.ai/ui/plans/spec-phone-app.md): plan, superseded, updated 2026-12-25

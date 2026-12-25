@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A machine updates itself through its hub (.ai/machines/archive/spec-machine-update.md, U5), on this machine.
+"""A machine updates itself through its hub (.ai/machines/plans/spec-machine-update.md, U5), on this machine.
 
     python tests/machine_update_probe.py --installer windows --a DIR_A --b DIR_B --work DIR
     sudo python3 tests/machine_update_probe.py --installer linux --a DIR_A --b DIR_B --work DIR

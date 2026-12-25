@@ -252,11 +252,3 @@ apps/hub/src/site/text.rs
 apps/hub/src/site/watch.rs
 apps/hub/src/site/workflows.rs
 apps/hub/src/tests/sources.rs
-apps/hub/src/ui/web/app/home.rs
-apps/hub/src/ui/web/app/requests.rs
-apps/hub/src/ui/web/assets
-apps/hub/src/ui/web/pages
-apps/hub/src/ui/web/pages.rs
-apps/hub/src/ui/web/pages/focus.rs
-apps/hub/src/ui/web/pages/head.rs
-apps/hub/src/ui/web/routes.rs

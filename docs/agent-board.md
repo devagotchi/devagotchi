@@ -2,8 +2,8 @@
 
 Revision: **2026-11-20 UTC**. Status: **every board is in Postgres: hosted CLI/MCP/web, and standalone boards since 2026-11-17 (ADR 0005); offline queue pending**.
 Owner: `apps/hub/src/agenticff/`. This document owns the board contract; the
-[architecture master](../.ai/product/archive/product-and-platform-plan.md) owns product decisions and sequencing; the
-[task-graph contract](../.ai/agenticff/archive/task-graph-and-mesh-contract.md) owns execution graphs, which are a different thing.
+[architecture master](../.ai/product/plans/product-and-platform-plan.md) owns product decisions and sequencing; the
+[task-graph contract](../.ai/agenticff/plans/task-graph-and-mesh-contract.md) owns execution graphs, which are a different thing.
 
 Storage/offline amendment accepted 2026-11-09: [ADR 0001](../.ai/agenticff/decisions/0001-hosted-board-postgres-and-clickhouse.md)
 puts hosted authority in scoped Postgres with required ClickHouse analytics;
@@ -53,7 +53,7 @@ Saving uses the version originally opened: a stale save is refused and keeps the
 until you reload the current configuration. Standing approvals are preserved. A workflow
 cannot remove or change the type of a state used by existing tasks, or leave an active state
 without a work stage. These pages configure one board; shared workflow catalogs and project
-rebinding are not yet restored. See the [configuration plan](../.ai/agenticff/archive/october-board-configuration.md)
+rebinding are not yet restored. See the [configuration plan](../.ai/agenticff/research/2026-11-20-october-board-configuration.md)
 for delivery and acceptance status.
 
 The hub owner can open **Hub settings → Hub activity** for recorded calls and
@@ -416,7 +416,7 @@ user-authorized direct-recording exception, limited to hosted storage and offlin
 | B12 | RULED 2026-10-24 (chat, 17:13 EDT; ADR pending through the component) | Connecting never lands on an empty board: a board the hub opens for the first time with no tickets gets a Getting started ticket in the attention state (the steps: machines, phone notifications with a one-tap test approval, one small job, close it). Account boards (B11) get it too, when `board_bind` first makes them. |
 | B13 | RULED 2026-10-24 (chat; ADR pending through the component) | Multi-tenant by default: a project's board belongs to the org (tenant) the identity provider proves the account belongs to, and the org manages it. Every member and the members' agents work it; another org never sees it. Tokens are least-privilege: a sign-in asks only for who the person is, a refresh token, the org and the hub's audience; roles and per-tool scopes follow (21e). The Shippin identity works with PAM on the machines (21f). |
 | B14 | RULED 2026-10-24 (chat; ADR pending through the component) | A project starts when an AI or a person names it, and it must be linked to a real repository (GitHub, GitLab, or wherever the person's code lives). All notes and all chats of the work are saved to that project, so every session has its context (21c, 21d). |
-| B15 | ACCEPTED 2026-11-18 (increment 205) | A ticket imported from a document names its origin `{path, item, revision?, content_sha256?}`; `(path, item)` is unique per board and recorded once with who and when. An exact repeat returns the ticket as it is; changed inputs, a new revision included, are `source_conflict` with nothing written (§10). The wire field is `origin` (the tenant probe fills every `source` argument with a path string). Rescans at a later commit therefore conflict until the scanner's increment ([factory plan](../.ai/agenticff/archive/agenticff-factory.md) F5b) decides how a moved revision is reconciled. |
+| B15 | ACCEPTED 2026-11-18 (increment 205) | A ticket imported from a document names its origin `{path, item, revision?, content_sha256?}`; `(path, item)` is unique per board and recorded once with who and when. An exact repeat returns the ticket as it is; changed inputs, a new revision included, are `source_conflict` with nothing written (§10). The wire field is `origin` (the tenant probe fills every `source` argument with a path string). Rescans at a later commit therefore conflict until the scanner's increment ([factory plan](../.ai/agenticff/plans/agenticff-factory.md) F5b) decides how a moved revision is reconciled. |
 
 ## 9. Packets
 

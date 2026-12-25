@@ -93,7 +93,7 @@ Give newly created or reset passwords to their users privately; the hub does not
 
 These are acceptance requirements. Build separation remains incomplete; the test-account
 command alone does not satisfy them. Track
-results in [release readiness](../../.ai/deployment/archive/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).
+results in [release readiness](../../.ai/deployment/plans/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).
 
 ## Connect a GitHub issue repository to the shared board
 

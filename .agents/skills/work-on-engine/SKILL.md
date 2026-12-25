@@ -30,6 +30,12 @@ Read this before you change the code below or write a document in `.ai/engine/`.
 - [ADR 0022: Configuration belongs to its domain: each domain owns its deploy-time section and registers its live settings, and `config/` only loads](../../../.ai/engine/decisions/0022-configuration-belongs-to-its-domain-and-config-only-loads.md): accepted. Each domain owns its configuration and registers its live settings; `config/` only loads.
 - [ADR 0023: Data access: Postgres through sqlx and the one store, new queries built with SeaQuery, SQL only in `store.rs`, row-level security as the wall](../../../.ai/engine/decisions/0023-data-access-postgres-through-sqlx-seaquery-sql-only-in-store-rls-as-the-wall.md): accepted. Data goes through sqlx and the one Postgres store, new queries in SeaQuery, SQL only in `store.rs`, with row-level security as the wall.
 - [ADR 0024: Typed contracts from the engine to the UI and the AI: one name, one shape, one refusal, one live channel](../../../.ai/engine/decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md): accepted. One name, one shape and one refusal per act, from the engine to the UI and the AI, over one live channel.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../../../.ai/engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed. Two product repositories and one scaffold, `apps/`, `services/`, `platform/` and `devtool/`; the screens and the site foldered by who uses them; and a workspace with one working checkout, its clones for reading and its runtime apart.
+
+Recorded in other categories, and governing this one too:
+
+- [ADR 0039: A provider is data, permissions live in Postgres, and telemetry is OpenTelemetry](../../../.ai/ops/decisions/0039-a-provider-is-data-permissions-live-in-postgres-and-telemetry-is-opentelemetry.md): proposed. A provider is one file of data and a connected one is a row; permissions are `domain:action`, checked in Rust and in Postgres; and telemetry is OpenTelemetry, off until an endpoint is set.
+- [ADR 0045: One wrapper binary, a hub with spokes, and the broker alone runs commands](../../../.ai/machines/decisions/0045-one-wrapper-binary-a-hub-with-spokes-and-the-broker-alone-runs-commands.md): accepted. One binary wraps and supervises the product's processes; the hub coordinates and its capabilities are spokes; and only the broker on a machine runs commands there.
 
 Recorded for every category:
 
@@ -37,6 +43,8 @@ Recorded for every category:
 - [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../../../.ai/process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../../../.ai/process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../../../.ai/process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../../../.ai/process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../../../.ai/ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted.
 
 ## Patterns
 
@@ -48,5 +56,13 @@ Recorded for every category:
 ## Plans
 
 - [The authoring framework: one canonical shape, checked, scaffolded and mapped](../../../.ai/engine/plans/authoring-framework.md): plan, active, updated 2026-12-21
+- [The kernel: Devagotchi's AI code in one crate, with a working lexicon and dictionary](../../../.ai/engine/plans/kernel.md): plan, implemented, updated 2026-12-25
 - [Devagotchi performance and workstation experience specification](../../../.ai/engine/plans/performance-and-experience.md): plan, proposed, updated 2026-10-17
 - [One account, one list of its sessions, one stream of what happened](../../../.ai/engine/plans/sessions-and-events.md): plan, active, updated 2026-12-15
+
+## Listed apart
+
+Not current, by its status: read one only when a live document points to it.
+
+- [The rewrite: every major area on its golden pattern](../../../.ai/engine/plans/rewrite.md): work-order, superseded, updated 2026-12-25
+- [Structure cleanup: one boundary, one home, one test convention](../../../.ai/engine/plans/structure-cleanup.md): plan, superseded, updated 2026-12-25

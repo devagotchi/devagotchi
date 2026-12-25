@@ -3,7 +3,7 @@
 bebop holds the workspace to its rules. A rule is data in the repository, every finding says
 what good looks like and how to get there, and today's violations sit on a baseline that only
 shrinks. It is a devtool: `publish = false` and `dist = false`, never in the official build
-([the program](../../.ai/product/archive/program.md), §6). This is phase B0: the rule format, the
+([the program](../../.ai/product/plans/program.md), §6). This is phase B0: the rule format, the
 structure engines, the two output forms, examples as tests, the layout and naming rules, and
 the docs rules that keep `.ai/` from rotting ([ADR 0009](../../.ai/process/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md),
 point 8).

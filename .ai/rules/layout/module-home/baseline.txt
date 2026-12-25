@@ -9,6 +9,7 @@ services/clients/mcp/src/adapter.rs
 services/clients/mcp/src/capabilities.rs
 services/clients/mcp/src/image.rs
 services/clients/mcp/src/run.rs
+services/machines/ipc/src/windows.rs
 services/machines/machine-engine/src/broker.rs
 services/machines/machine-engine/src/broker/system.rs
 services/machines/machine-engine/src/broker/system/web.rs
@@ -19,4 +20,3 @@ services/machines/machine-engine/src/execution/platform/windows.rs
 services/machines/machine-engine/src/files.rs
 services/machines/machine-engine/src/files/lines.rs
 services/machines/machine-engine/src/journal.rs
-services/machines/ipc/src/windows.rs

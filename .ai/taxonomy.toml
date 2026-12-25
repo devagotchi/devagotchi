@@ -30,7 +30,7 @@ own_shape = ["rules"]
 # The domain template `bebop new domain` copies; kept as it is, like the folders in `verbatim`.
 template = ".ai/engine/contracts/domain-template"
 # Other folders kept as they are.
-verbatim = []
+verbatim = [".ai/agenticff/contracts/absorption"]
 # The word a decision's `categories` uses for "every category".
 every = "every"
 # The code folders each of which belongs to one category (or is split among the categories that
@@ -59,15 +59,15 @@ numbered = true
 [[kinds]]
 folder = "plans"
 title = "plans"
-holds = "Plans and work orders being worked: how a POA&M row gets done"
-statuses = ["proposed", "active"]
+holds = "Plans and work orders: how a POA&M row gets done, or was. Its status says where it stands, and a finished or replaced one stays here (ADR 0035)"
+statuses = ["proposed", "active", "implemented", "superseded", "withdrawn"]
 types = ["plan", "work-order", "decision"]
 
 [[kinds]]
 folder = "research"
 title = "research"
-holds = "Research notes and audits, named by the date they were made: `YYYY-MM-DD-<subject>.md`"
-statuses = ["proposed", "active"]
+holds = "Research notes and audits, named by the date they were made: `YYYY-MM-DD-<subject>.md`; a replaced one stays here and names what replaced it (ADR 0035)"
+statuses = ["proposed", "active", "superseded"]
 types = ["research"]
 dated = true
 
@@ -80,15 +80,6 @@ holds = "How this kind of code or work is done here, today; changed with the cod
 folder = "contracts"
 title = "contracts"
 holds = "Data that code or a check reads, kept as it is: schemas, evaluation sets and templates"
-
-[[kinds]]
-folder = "archive"
-title = "archive"
-holds = "Done, superseded and stale documents, kept as history; read one only when a live document points there"
-statuses = ["done", "superseded", "stale"]
-types = ["plan", "research", "work-order", "history", "decision", "process", "reference"]
-keeps_dates = true
-nested = true
 
 [[categories]]
 name = "product"

@@ -16,8 +16,8 @@ The Desktop Commander side is the snapshot under `reference/DesktopCommanderMCP`
 from upstream. Devagotchi's side is the tools `devagotchi mcp` registers
 (`interfaces/mcp/src/adapter/`) and the same calls through a hub
 (`engine/hub/src/machines/`, `engine/hub/src/mcp/`). The earlier working notes are
-[the parity plan](../archive/desktop-commander-parity-plan.md). `write_pdf` (P10) is built for
-`devagotchi mcp` (with `read_pdf` and `edit_pdf`, DOC2 of [the documents plan](../archive/documents-plan.md))
+[the parity plan](../plans/desktop-commander-parity-plan.md). `write_pdf` (P10) is built for
+`devagotchi mcp` (with `read_pdf` and `edit_pdf`, DOC2 of [the documents plan](../plans/documents-plan.md))
 and through a hub (DOC5). A hub with its own accounts admits the three through account access
 (DOC6), as it admits search sessions (P13): every path a call names is checked against the
 caller's grant first. Excel (`read_xlsx`, `write_xlsx`, `edit_xlsx`, DOC3) and Word
@@ -191,7 +191,7 @@ grants.
 Search sessions (`search_start`, `search_read`, `search_stop`, `search_list`, increment
 312) hold a search in the broker; `search_files` stays stateless. PDF is built for `devagotchi mcp`
 (DOC2) and through a hub (DOC5), Excel (DOC3) and Word (DOC4) likewise, under
-[the documents plan](../archive/documents-plan.md). On a hub with its own accounts, search
+[the documents plan](../plans/documents-plan.md). On a hub with its own accounts, search
 sessions (the parity plan, P13), the PDF tools (DOC6), the Excel tools (DOC3) and the Word
 tools (DOC4) are admitted through account access, and `read_file` reads documents itself
 (DOC7).

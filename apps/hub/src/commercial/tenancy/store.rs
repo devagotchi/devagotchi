@@ -1,4 +1,4 @@
-//! Making a customer's tenant (free-edition R4b2, `.ai/commercial/archive/hosting-split.md`): the one
+//! Making a customer's tenant (free-edition R4b2, `.ai/commercial/plans/hosting-split.md`): the one
 //! door through which a hosted hub makes a tenant for someone new. Every way a stranger gets an
 //! account comes here: connecting an AI with no session (`identity::accounts::tenants`,
 //! `start_unsecured_at`), and a first sign-in with a provider or a password

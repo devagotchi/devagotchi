@@ -2,7 +2,7 @@
 status: active
 category: process
 type: research
-updated: 2026-12-24
+updated: 2026-12-25
 sources:
   - the reading of the 103 archived documents of 2026-12-24 (ADR 0035 point 3, POA&M 268), five readers, each document read whole and each promise checked in the code at main 0f653907
   - the operator's words of 2026-12-24 quoted in ADR 0035
@@ -374,3 +374,114 @@ Each was read against the code first.
 - The Desktop Commander gaps research names `broker/searches.rs` and `files/busy.rs`; both are
   folders now.
 - The POA&M's "Being built now" still places 36, 37 and 39 on branch `ops-measure`; they are on main.
+
+## Where each document went, 2026-12-25
+
+Each went back to its category by the verdict above. The absorption's ten manifests are in
+[`contracts/absorption/`](../../agenticff/contracts/absorption/README.md).
+
+| Was | Is | Status |
+|---|---|---|
+| `agenticff/archive/absorb-preserved-sources.md` | [absorb-preserved-sources.md](../../agenticff/plans/absorb-preserved-sources.md) | superseded |
+| `agenticff/archive/absorption/2026-12-04-preserved-source-inventory.md` | [2026-12-04-preserved-source-inventory.md](../../agenticff/research/2026-12-04-preserved-source-inventory.md) | superseded |
+| `agenticff/archive/absorption/a01-review.md` | [2026-11-20-absorption-a01-review.md](../../agenticff/research/2026-11-20-absorption-a01-review.md) | superseded |
+| `agenticff/archive/absorption/a01-selection.md` | [2026-11-21-absorption-a01-selection.md](../../agenticff/research/2026-11-21-absorption-a01-selection.md) | superseded |
+| `agenticff/archive/absorption/a02-review.md` | [2026-11-20-absorption-a02-review.md](../../agenticff/research/2026-11-20-absorption-a02-review.md) | superseded |
+| `agenticff/archive/absorption/a03-aggregate.md` | [2026-11-21-absorption-a03-aggregate.md](../../agenticff/research/2026-11-21-absorption-a03-aggregate.md) | superseded |
+| `agenticff/archive/absorption/a03-cli-retries.md` | [2026-11-20-absorption-a03-cli-retries.md](../../agenticff/research/2026-11-20-absorption-a03-cli-retries.md) | superseded |
+| `agenticff/archive/absorption/a03-configuration.md` | [2026-11-21-absorption-a03-configuration.md](../../agenticff/research/2026-11-21-absorption-a03-configuration.md) | superseded |
+| `agenticff/archive/absorption/a03-http.md` | [2026-11-20-absorption-a03-http.md](../../agenticff/research/2026-11-20-absorption-a03-http.md) | superseded |
+| `agenticff/archive/absorption/a03-principals.md` | [2026-11-21-absorption-a03-principals.md](../../agenticff/research/2026-11-21-absorption-a03-principals.md) | superseded |
+| `agenticff/archive/absorption/a03-projects.md` | [2026-11-21-absorption-a03-projects.md](../../agenticff/research/2026-11-21-absorption-a03-projects.md) | superseded |
+| `agenticff/archive/absorption/a03-review.md` | [2026-11-20-absorption-a03-review.md](../../agenticff/research/2026-11-20-absorption-a03-review.md) | superseded |
+| `agenticff/archive/absorption/a04-access.md` | [2026-11-21-absorption-a04-access.md](../../agenticff/research/2026-11-21-absorption-a04-access.md) | superseded |
+| `agenticff/archive/absorption/a05-catalog.md` | [2026-11-21-absorption-a05-catalog.md](../../agenticff/research/2026-11-21-absorption-a05-catalog.md) | superseded |
+| `agenticff/archive/absorption/branch-execution.md` | [2026-11-21-absorption-branch-execution.md](../../agenticff/research/2026-11-21-absorption-branch-execution.md) | superseded |
+| `agenticff/archive/absorption/implementation.md` | [2026-11-20-absorption-implementation.md](../../agenticff/research/2026-11-20-absorption-implementation.md) | superseded |
+| `agenticff/archive/agenticff-benchmark-plan.md` | [agenticff-benchmark-plan.md](../../agenticff/plans/agenticff-benchmark-plan.md) | active |
+| `agenticff/archive/agenticff-crate.md` | [agenticff-crate.md](../../agenticff/plans/agenticff-crate.md) | active |
+| `agenticff/archive/agenticff-factory-board-plan.md` | [agenticff-factory-board-plan.md](../../agenticff/plans/agenticff-factory-board-plan.md) | superseded |
+| `agenticff/archive/agenticff-factory.md` | [agenticff-factory.md](../../agenticff/plans/agenticff-factory.md) | active |
+| `agenticff/archive/agenticff-issue-lifecycle-and-wardenmesh-plan.md` | [agenticff-issue-lifecycle-and-wardenmesh-plan.md](../../agenticff/plans/agenticff-issue-lifecycle-and-wardenmesh-plan.md) | active |
+| `agenticff/archive/agenticff-module.md` | [agenticff-module.md](../../agenticff/plans/agenticff-module.md) | superseded |
+| `agenticff/archive/board-operations-b3.md` | [board-operations-b3.md](../../agenticff/plans/board-operations-b3.md) | implemented |
+| `agenticff/archive/notes-that-reach-them.md` | [notes-that-reach-them.md](../../agenticff/plans/notes-that-reach-them.md) | implemented |
+| `agenticff/archive/october-audit-history.md` | [2026-11-20-october-audit-history.md](../../agenticff/research/2026-11-20-october-audit-history.md) | active |
+| `agenticff/archive/october-board-configuration.md` | [2026-11-20-october-board-configuration.md](../../agenticff/research/2026-11-20-october-board-configuration.md) | active |
+| `agenticff/archive/october-registered-agents.md` | [2026-11-20-october-registered-agents.md](../../agenticff/research/2026-11-20-october-registered-agents.md) | superseded |
+| `agenticff/archive/october-shared-workflows.md` | [2026-11-20-october-shared-workflows.md](../../agenticff/research/2026-11-20-october-shared-workflows.md) | active |
+| `agenticff/archive/october-task-search.md` | [2026-11-20-october-task-search.md](../../agenticff/research/2026-11-20-october-task-search.md) | active |
+| `agenticff/archive/preserved-design-coverage.md` | [2026-10-24-preserved-design-coverage.md](../../agenticff/research/2026-10-24-preserved-design-coverage.md) | active |
+| `agenticff/archive/spec-ticket-anchors.md` | [spec-ticket-anchors.md](../../agenticff/plans/spec-ticket-anchors.md) | implemented |
+| `agenticff/archive/task-graph-and-mesh-contract.md` | [task-graph-and-mesh-contract.md](../../agenticff/plans/task-graph-and-mesh-contract.md) | proposed |
+| `clients/archive/connectors-plan.md` | [connectors-plan.md](../../clients/plans/connectors-plan.md) | implemented |
+| `clients/archive/hub-mcp-surface-b4.md` | [hub-mcp-surface-b4.md](../../clients/plans/hub-mcp-surface-b4.md) | implemented |
+| `clients/archive/token-economy.md` | [token-economy.md](../../clients/plans/token-economy.md) | implemented |
+| `commercial/archive/comped-plans-and-usage.md` | [comped-plans-and-usage.md](../../commercial/plans/comped-plans-and-usage.md) | implemented |
+| `commercial/archive/hosting-split.md` | [hosting-split.md](../../commercial/plans/hosting-split.md) | superseded |
+| `commercial/archive/plans-in-postgres.md` | [plans-in-postgres.md](../../commercial/plans/plans-in-postgres.md) | implemented |
+| `commercial/archive/sign-up-in-postgres.md` | [sign-up-in-postgres.md](../../commercial/plans/sign-up-in-postgres.md) | implemented |
+| `deployment/archive/ci-macos-intel-postgres.md` | [ci-macos-intel-postgres.md](../../deployment/plans/ci-macos-intel-postgres.md) | implemented |
+| `deployment/archive/main-builds.md` | [main-builds.md](../../deployment/plans/main-builds.md) | implemented |
+| `deployment/archive/mirror-fallback.md` | [mirror-fallback.md](../../deployment/plans/mirror-fallback.md) | implemented |
+| `deployment/archive/self-hosted-and-provenance.md` | [self-hosted-and-provenance.md](../../deployment/plans/self-hosted-and-provenance.md) | active |
+| `deployment/archive/server-baseline.md` | [server-baseline.md](../../deployment/plans/server-baseline.md) | superseded |
+| `deployment/archive/tell-the-hosted-edition.md` | [tell-the-hosted-edition.md](../../deployment/plans/tell-the-hosted-edition.md) | active |
+| `deployment/archive/v0.1-release-readiness.md` | [v0.1-release-readiness.md](../../deployment/plans/v0.1-release-readiness.md) | superseded |
+| `deployment/archive/windows-free-port.md` | [windows-free-port.md](../../deployment/plans/windows-free-port.md) | implemented |
+| `engine/archive/2026-11-16-structure-cleanup-map.md` | [2026-11-16-structure-cleanup-map.md](../../engine/research/2026-11-16-structure-cleanup-map.md) | superseded |
+| `engine/archive/kernel.md` | [kernel.md](../../engine/plans/kernel.md) | implemented |
+| `engine/archive/rewrite.md` | [rewrite.md](../../engine/plans/rewrite.md) | superseded |
+| `engine/archive/structure-cleanup.md` | [structure-cleanup.md](../../engine/plans/structure-cleanup.md) | superseded |
+| `identity/archive/api-keys.md` | [api-keys.md](../../identity/plans/api-keys.md) | implemented |
+| `identity/archive/connect-scopes-and-guest-merge.md` | [connect-scopes-and-guest-merge.md](../../identity/plans/connect-scopes-and-guest-merge.md) | active |
+| `identity/archive/dormancy-and-reauth.md` | [dormancy-and-reauth.md](../../identity/plans/dormancy-and-reauth.md) | active |
+| `identity/archive/hub-auth-and-identity.md` | [hub-auth-and-identity.md](../../identity/plans/hub-auth-and-identity.md) | superseded |
+| `identity/archive/identity-model.md` | [2026-11-01-identity-model.md](../../identity/research/2026-11-01-identity-model.md) | superseded |
+| `identity/archive/october-local-users.md` | [2026-11-20-october-local-users.md](../../identity/research/2026-11-20-october-local-users.md) | active |
+| `identity/archive/staff-roles.md` | [staff-roles.md](../../identity/plans/staff-roles.md) | implemented |
+| `machines/archive/2026-11-30-documents-research.md` | [2026-11-30-documents-research.md](../../machines/research/2026-11-30-documents-research.md) | active |
+| `machines/archive/ai-sessions.md` | [ai-sessions.md](../../machines/plans/ai-sessions.md) | active |
+| `machines/archive/claude-on-your-machine.md` | [claude-on-your-machine.md](../../machines/plans/claude-on-your-machine.md) | implemented |
+| `machines/archive/desktop-commander-b1.md` | [desktop-commander-b1.md](../../machines/plans/desktop-commander-b1.md) | implemented |
+| `machines/archive/desktop-commander-parity-plan.md` | [desktop-commander-parity-plan.md](../../machines/plans/desktop-commander-parity-plan.md) | implemented |
+| `machines/archive/documents-plan.md` | [documents-plan.md](../../machines/plans/documents-plan.md) | implemented |
+| `machines/archive/group-settlement.md` | [group-settlement.md](../../machines/plans/group-settlement.md) | implemented |
+| `machines/archive/link-and-join-b2.md` | [link-and-join-b2.md](../../machines/plans/link-and-join-b2.md) | implemented |
+| `machines/archive/macos.md` | [macos.md](../../machines/plans/macos.md) | implemented |
+| `machines/archive/root-steps.md` | [root-steps.md](../../machines/plans/root-steps.md) | implemented |
+| `machines/archive/spec-first-connect.md` | [spec-first-connect.md](../../machines/plans/spec-first-connect.md) | implemented |
+| `machines/archive/spec-machine-update.md` | [spec-machine-update.md](../../machines/plans/spec-machine-update.md) | implemented |
+| `machines/archive/write-pdf.md` | [write-pdf.md](../../machines/plans/write-pdf.md) | active |
+| `ops/archive/control-plane-overview.md` | [control-plane-overview.md](../../ops/plans/control-plane-overview.md) | implemented |
+| `ops/archive/dev-build-and-diagnostics.md` | [dev-build-and-diagnostics.md](../../ops/plans/dev-build-and-diagnostics.md) | implemented |
+| `ops/archive/hub-settings.md` | [hub-settings.md](../../ops/plans/hub-settings.md) | implemented |
+| `ops/archive/october-hub-audit.md` | [2026-11-20-october-hub-audit.md](../../ops/research/2026-11-20-october-hub-audit.md) | active |
+| `ops/archive/operator-overview.md` | [operator-overview.md](../../ops/plans/operator-overview.md) | implemented |
+| `ops/archive/telemetry-and-feedback.md` | [telemetry-and-feedback.md](../../ops/plans/telemetry-and-feedback.md) | implemented |
+| `process/archive/ai-development-capture.md` | [ai-development-capture.md](../../process/plans/ai-development-capture.md) | implemented |
+| `process/archive/alpha-stage-obvious.md` | [alpha-stage-obvious.md](../../process/plans/alpha-stage-obvious.md) | implemented |
+| `process/archive/documentation-map.md` | [2026-11-19-documentation-map.md](../../process/research/2026-11-19-documentation-map.md) | superseded |
+| `product/archive/desktop-bridge-audit-and-foundation.md` | [2026-10-17-desktop-bridge-audit-and-foundation.md](../../product/research/2026-10-17-desktop-bridge-audit-and-foundation.md) | superseded |
+| `product/archive/foundation-archive-readme.md` | [2026-10-17-foundation-archive-readme.md](../../product/research/2026-10-17-foundation-archive-readme.md) | superseded |
+| `product/archive/free-edition.md` | [free-edition.md](../../product/plans/free-edition.md) | superseded |
+| `product/archive/implementation-and-release-plan.md` | [implementation-and-release-plan.md](../../product/plans/implementation-and-release-plan.md) | superseded |
+| `product/archive/implementation-guide.md` | [implementation-guide.md](../../product/plans/implementation-guide.md) | superseded |
+| `product/archive/license.md` | [license.md](../../product/plans/license.md) | implemented |
+| `product/archive/one-user-edition.md` | [one-user-edition.md](../../product/plans/one-user-edition.md) | superseded |
+| `product/archive/path.md` | [path.md](../../product/plans/path.md) | superseded |
+| `product/archive/product-and-platform-plan.md` | [product-and-platform-plan.md](../../product/plans/product-and-platform-plan.md) | superseded |
+| `product/archive/program.md` | [program.md](../../product/plans/program.md) | superseded |
+| `product/archive/roadmap.md` | [roadmap.md](../../product/plans/roadmap.md) | superseded |
+| `product/archive/solo-release.md` | [solo-release.md](../../product/plans/solo-release.md) | implemented |
+| `product/archive/standalone-build.md` | [standalone-build.md](../../product/plans/standalone-build.md) | superseded |
+| `product/archive/vibe-coder.md` | [vibe-coder.md](../../product/plans/vibe-coder.md) | active |
+| `security/archive/serde-json-security-20261208.md` | [serde-json-security-20261208.md](../../security/plans/serde-json-security-20261208.md) | implemented |
+| `site/archive/landing.md` | [landing.md](../../site/plans/landing.md) | active |
+| `site/archive/phone-fit.md` | [phone-fit.md](../../site/plans/phone-fit.md) | implemented |
+| `ui/archive/browser-experience.md` | [browser-experience.md](../../ui/plans/browser-experience.md) | superseded |
+| `ui/archive/home-dashboard.md` | [home-dashboard.md](../../ui/plans/home-dashboard.md) | implemented |
+| `ui/archive/mobile-navigation.md` | [mobile-navigation.md](../../ui/plans/mobile-navigation.md) | implemented |
+| `ui/archive/plan-phone-and-signals.md` | [plan-phone-and-signals.md](../../ui/plans/plan-phone-and-signals.md) | active |
+| `ui/archive/spec-phone-app.md` | [spec-phone-app.md](../../ui/plans/spec-phone-app.md) | superseded |
+| `ui/archive/ui-boundary-card.md` | [2026-11-29-ui-boundary-card.md](../../ui/research/2026-11-29-ui-boundary-card.md) | superseded |

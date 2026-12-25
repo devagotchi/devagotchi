@@ -297,7 +297,7 @@ try:
     link_ok = all(steps)
     print(f"--- link steps: {['ok' if s else 'FAIL' for s in steps]}", flush=True)
 
-    # A machine updates to its hub's build when asked (.ai/machines/archive/spec-machine-update.md, U5).
+    # A machine updates to its hub's build when asked (.ai/machines/plans/spec-machine-update.md, U5).
     if args.update_builds and os.name != "nt":
         build_a, build_b = (str(d.resolve()) for d in args.update_builds)
         update_ok = run_probe([str(HERE / "machine_update_probe.py"), "--installer", "none", "--a", build_a,

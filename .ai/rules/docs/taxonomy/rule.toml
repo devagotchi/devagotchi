@@ -2,7 +2,7 @@ id = "docs.taxonomy"
 category = "docs"
 statement = """
 Every document has one place, as `.ai/taxonomy.toml` names the places: `.ai/<category>/<kind>/`, \
-the same standard sub-folders (decisions, plans, research, patterns, contracts, archive) in every \
+the same standard sub-folders (decisions, plans, research, patterns, contracts) in every \
 category, kebab-case names, research named by its date, a card in every folder; nothing else \
 directly in `.ai/` or in a category; and every code folder belongs to one category, or is split \
 among those naming folders inside it, so a domain's code and its documents share one name."""

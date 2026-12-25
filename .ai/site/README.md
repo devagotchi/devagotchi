@@ -10,7 +10,7 @@ Governs: [`apps/hub/src/site`](../../apps/hub/src/site), [`apps/site`](../../app
 
 ## Decisions
 
-- None recorded in this category yet.
+- [ADR 0041: The public site shows the real product, is made to be found, and is run from Cloud Admin](decisions/0041-the-public-site-shows-the-real-product-and-is-run-from-cloud-admin.md): accepted. The public site shows the product as it really looks, with recorded examples in plain words; it is made to be found by search; and its pages, posts and search settings are run from Cloud Admin.
 
 Recorded in other categories, and governing this one too:
 
@@ -22,15 +22,13 @@ Recorded in other categories, and governing this one too:
 - [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted. Context that does not rot: one home per kind of document, a router per boundary, a generated card per domain, one home per fact and one reading order; amended in part by ADR 0034 (proposed, enforced pending the operator's word).
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, organized as one taxonomy with standardized, self-describing names and links, as the operator asked on 2026-12-23; the specific choices, and the points of earlier ADRs it replaces, are proposed and enforced pending his word.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted. Every document stays in its category's kind for good and says its state in its front matter; there is no archive, and a note's content is folded into its category's live pattern, plan or decision with its source named.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed. Two product repositories and one scaffold, `apps/`, `services/`, `platform/` and `devtool/`; the screens and the site foldered by who uses them; and a workspace with one working checkout, its clones for reading and its runtime apart.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted. Work goes straight to `main` the same day; it is organized before it is compiled; and no CI runs until the operator says there is a real product, so the checks are run by hand and reported.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted. A price, a limit, a discount's length, a word on a page: each is an input in Cloud Admin with a sensible default, kept in Postgres, and never a file to edit or a question in chat.
 
-## Archive
+## Plans
 
-- [archive/](archive/README.md): 2 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
+- [The landing page: layman interactives drawn from the real product](plans/landing.md): plan, active, updated 2026-12-25
+- [The landing page and sign-in on a phone](plans/phone-fit.md): plan, implemented, updated 2026-12-25
 
 <!-- bebop:generated end -->
-
-## Decided in plans, not yet as a decision record
-
-- [The operator rules](../operator-rules.md), "The UI" 7: the landing page is friendly to search; most of the rest sits behind sign-in.
-- [Commercial launch](../product/plans/commercial-launch.md) 1.1 (landing, pricing, docs, blog, legal), 7.1 (the landing's interactive series) and 7.3 (guides and videos).
-- [ADR 0011](../deployment/decisions/0011-paths-are-the-boundaries-names-are-aliases.md): the site answers at `/` on every name.

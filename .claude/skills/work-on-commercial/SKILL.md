@@ -27,6 +27,7 @@ Read this before you change the code below or write a document in `.ai/commercia
 - [ADR 0003: hosted Devagotchi is pooled for free, one instance per paying customer](../../../.ai/commercial/decisions/0003-hosting-pooled-free-per-instance-paid.md): accepted. Every hosted customer, free or paid, is a tenant in a pooled cell; a dedicated cell or instance is a paid option and a move keeps the address; managed and consulting customers on infrastructure they name keep their own instance; staff enter a space only by the customer's grant.
 - [ADR 0007: Devagotchi core and enterprise, two repositories in the devagotchi organisation, Shippin as the host](../../../.ai/commercial/decisions/0007-core-and-enterprise-boundary.md): accepted. One organisation (devagotchi) holds two repositories: the public core, and the private enterprise one where all multi-tenancy code lives and nowhere public; Shippin hosts it from outside.
 - [ADR 0033: The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan](../../../.ai/commercial/decisions/0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md): accepted. The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan.
+- [ADR 0042: Every hub has its own address, and a tier changes limits and features, never the architecture](../../../.ai/commercial/decisions/0042-every-hub-has-its-own-address-and-a-tier-changes-limits-and-features-never-the-architecture.md): accepted. Every customer's hub has an address of its own, random when free, chosen or their own domain when paid; a tier changes limits and features, never the architecture; and an email is never shown as a name.
 
 Recorded in other categories, and governing this one too:
 
@@ -49,10 +50,22 @@ Recorded for every category:
 - [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../../../.ai/process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../../../.ai/process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../../../.ai/process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../../../.ai/engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../../../.ai/process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../../../.ai/ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted.
 
 ## Plans
 
 - [Billing: payment providers connected from the console, subscriptions that move plans](../../../.ai/commercial/plans/billing.md): plan, active, updated 2026-12-24
 - [The cloud edition: a private repository with this one as a submodule](../../../.ai/commercial/plans/cloud-edition.md): plan, active, updated 2026-12-24
+- [Comped plans and usage: friends and family on a paid plan, and what everyone uses](../../../.ai/commercial/plans/comped-plans-and-usage.md): plan, implemented, updated 2026-12-25
 - [Editions: what is core and what is cloud](../../../.ai/commercial/plans/editions.md): decision, active, updated 2026-12-23
+- [Plans and prices: kept in Postgres, edited on the console](../../../.ai/commercial/plans/plans-in-postgres.md): plan, implemented, updated 2026-12-25
+- [Who gets in: an operator's switch, kept in Postgres](../../../.ai/commercial/plans/sign-up-in-postgres.md): plan, implemented, updated 2026-12-25
 - [Tenancy to the cloud repository: ADR 0007 M2, slice by slice](../../../.ai/commercial/plans/tenancy-to-cloud.md): plan, active, updated 2026-12-21
+
+## Listed apart
+
+Not current, by its status: read one only when a live document points to it.
+
+- [Hosting split: many customers out of the solo build, grouped first, then cut](../../../.ai/commercial/plans/hosting-split.md): plan, superseded, updated 2026-12-25

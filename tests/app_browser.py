@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The phone control app in a real browser (.ai/ui/archive/spec-phone-app.md, Tests), at phone size.
+"""The phone control app in a real browser (.ai/ui/plans/spec-phone-app.md, Tests), at phone size.
 
 Starts `devagotchi hub serve` as a self-hosted hub (`tenancy.mode single`) on Postgres
 (`DEVAGOTCHI_HUB_STORAGE_URL`) at http://localhost (a secure context, so the service worker

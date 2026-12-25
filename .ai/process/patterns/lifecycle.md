@@ -35,7 +35,7 @@ Only a reviewed PR may change `stage` to `production`. Its `production_promotion
 must identify the approval, candidate commit/image, acceptance evidence and date.
 The same PR must explicitly change `release_mode` to `production`.
 The operator must explicitly authorize production promotion. A model cannot infer it.
-The PR must reconcile the [release gates](../../product/archive/implementation-and-release-plan.md)
+The PR must reconcile the [release gates](../../product/plans/implementation-and-release-plan.md)
 and record unresolved limitations; a JSON edit alone does not establish readiness.
 
 Production activates: published compatibility/deprecation guarantees; tested migration,

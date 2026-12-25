@@ -59,9 +59,10 @@ One taxonomy, written down once as data in [taxonomy.toml](taxonomy.toml) and he
   - `research/`: dated, `YYYY-MM-DD-<subject>.md`.
   - `patterns/`: how this kind of code or work is done today.
   - `contracts/`: data that code or a check reads (schemas, evaluation sets, the domain template).
-  - `archive/`: being emptied. [ADR 0035](process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md)
-    ended it: each document in it is read whole and returned to its category with its state. Move
-    nothing into it, and read what is there as part of the category, not as history.
+
+  There is no archive ([ADR 0035](process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md)):
+  a finished or replaced document stays in its folder and its `status` says so (`implemented`,
+  `superseded` with what replaced it, or `withdrawn`).
 
   A document's `type:` says what it is within its kind (plan, work-order, decision, research,
   history, process, reference).
@@ -85,21 +86,21 @@ Change a plan in the same commit as the code it describes; a new plan goes in it
 
 ## The categories
 
-- [Product](product/README.md): What is being built, for whom and in what order: the operator's goals, the base camp devagotchi.com as a whole and the launch list. The editions' code and boundary are commercial's. (plans: 3, research: 3, archive: 14)
-- [Site](site/README.md): The public site: its pages, words, content (blog, guides, help), offers and search. (archive: 2)
-- [Deployment](deployment/README.md): Installing a hub, keeping it updated, its addresses and names, hosting, the release, and the fleet: regions, servers, cells, placement, the edge and provisioning. What a dedicated place costs is commercial's. (decisions: 7, plans: 2, archive: 8)
-- [Ops](ops/README.md): Running the service: Cloud Admin and its staff screens, measurement, diagnostics, feature flags, settings, the operator's providers and feedback. Who may open a staff screen is identity's. (decisions: 1, plans: 2, research: 2, patterns: 2, archive: 6)
-- [Identity](identity/README.md): Who people are and what they may do: accounts, sign-in, the claim, sessions, roles and permissions (for every screen, Cloud Admin's too). (decisions: 2, plans: 3, patterns: 1, archive: 7)
-- [Commercial](commercial/README.md): The hosted edition: the editions and the boundary between core and the commercial repository, tenancy, plans, billing, entitlements and the control plane. (decisions: 3, plans: 4, archive: 4)
-- [Engine](engine/README.md): The shared plumbing: layers and domains, configuration, data, typed contracts, the event stream, the kernel and the devtools that hold the code to its shape. (decisions: 6, plans: 3, research: 1, patterns: 4, contracts: 1, archive: 4)
-- [Machines](machines/README.md): The person's machines and their tools: the broker, the link, joining, documents, root steps, workflows and the desktop inspector (Desktop Commander parity). (research: 3, patterns: 4, archive: 13)
-- [Clients](clients/README.md): How AI clients and people reach the hub: the MCP surfaces, the client catalog, the plugins and notifications. (decisions: 1, plans: 2, research: 2, patterns: 2, archive: 3)
-- [Connections](connections/README.md): Outside services a customer's agents and apps reach through the hub: the connections gateway, keys kept in a vault, the AI gateway. (plans: 1)
-- [UI](ui/README.md): The app and the phone: ColdLight, the shells, the screens, the server-drawn pages still in Rust and the knowledge shown beside them. (decisions: 8, plans: 4, research: 2, patterns: 3, archive: 6)
-- [AgenticFF](agenticff/README.md): The Agentic Factory Flow: the board agents share, tickets, notes, handoffs, approvals and what an AI asks of its person. (decisions: 3, plans: 1, patterns: 1, archive: 42)
+- [Product](product/README.md): What is being built, for whom and in what order: the operator's goals, the base camp devagotchi.com as a whole and the launch list. The editions' code and boundary are commercial's. (plans: 15, research: 5)
+- [Site](site/README.md): The public site: its pages, words, content (blog, guides, help), offers and search. (decisions: 1, plans: 2)
+- [Deployment](deployment/README.md): Installing a hub, keeping it updated, its addresses and names, hosting, the release, and the fleet: regions, servers, cells, placement, the edge and provisioning. What a dedicated place costs is commercial's. (decisions: 7, plans: 10)
+- [Ops](ops/README.md): Running the service: Cloud Admin and its staff screens, measurement, diagnostics, feature flags, settings, the operator's providers and feedback. Who may open a staff screen is identity's. (decisions: 3, plans: 7, research: 3, patterns: 2)
+- [Identity](identity/README.md): Who people are and what they may do: accounts, sign-in, the claim, sessions, roles and permissions (for every screen, Cloud Admin's too). (decisions: 2, plans: 8, research: 2, patterns: 1)
+- [Commercial](commercial/README.md): The hosted edition: the editions and the boundary between core and the commercial repository, tenancy, plans, billing, entitlements and the control plane. (decisions: 4, plans: 8)
+- [Engine](engine/README.md): The shared plumbing: layers and domains, configuration, data, typed contracts, the event stream, the kernel and the devtools that hold the code to its shape. (decisions: 7, plans: 6, research: 2, patterns: 4, contracts: 1)
+- [Machines](machines/README.md): The person's machines and their tools: the broker, the link, joining, documents, root steps, workflows and the desktop inspector (Desktop Commander parity). (decisions: 1, plans: 12, research: 4, patterns: 4)
+- [Clients](clients/README.md): How AI clients and people reach the hub: the MCP surfaces, the client catalog, the plugins and notifications. (decisions: 2, plans: 5, research: 2, patterns: 2)
+- [Connections](connections/README.md): Outside services a customer's agents and apps reach through the hub: the connections gateway, keys kept in a vault, the AI gateway. (decisions: 1, plans: 1)
+- [UI](ui/README.md): The app and the phone: ColdLight, the shells, the screens, the server-drawn pages still in Rust and the knowledge shown beside them. (decisions: 8, plans: 9, research: 3, patterns: 3)
+- [AgenticFF](agenticff/README.md): The Agentic Factory Flow: the board agents share, tickets, notes, handoffs, approvals and what an AI asks of its person. (decisions: 3, plans: 12, research: 21, patterns: 1, contracts: 1)
 - [Testing](testing/README.md): How the product is proven: the end-to-end scripts, CI and the nightly matrix, the audits and their recorded results. (patterns: 1)
-- [Security](security/README.md): What keeps the product and its users safe: the security baseline, the dependency policy, how to report a vulnerability, the security workflow, and the secrets the setup keeps on the person's own computer by reference until they have Vaultix, used by name and never seen by their AI. (archive: 1)
-- [Process](process/README.md): How the work is done: the lifecycle, delivery, capture, the agents' adapters and skills, where documents live and the work order's rules. (decisions: 4, research: 2, patterns: 6, contracts: 2, archive: 3)
+- [Security](security/README.md): What keeps the product and its users safe: the security baseline, the dependency policy, how to report a vulnerability, the security workflow, and the secrets the setup keeps on the person's own computer by reference until they have Vaultix, used by name and never seen by their AI. (plans: 1)
+- [Process](process/README.md): How the work is done: the lifecycle, delivery, capture, the agents' adapters and skills, where documents live and the work order's rules. (decisions: 5, plans: 2, research: 3, patterns: 6, contracts: 2)
 
 ## Every decision, by number
 
@@ -138,6 +139,15 @@ Change a plan in the same commit as the code it describes; a new plan goes in it
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, organized as one taxonomy with standardized, self-describing names and links, as the operator asked on 2026-12-23; the specific choices, and the points of earlier ADRs it replaces, are proposed and enforced pending his word.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted. Every document stays in its category's kind for good and says its state in its front matter; there is no archive, and a note's content is folded into its category's live pattern, plan or decision with its source named.
 - [ADR 0036: The plugin carries the UI, and lightweight signals trigger it locally](clients/decisions/0036-the-plugin-carries-the-ui-and-lightweight-signals-trigger-it-locally.md): accepted. The plugin carries ColdLight and every view on the person's machine; the hub, the AI, hooks and local code send typed signals that name what to show and carry its data, never the UI itself.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed. Two product repositories and one scaffold, `apps/`, `services/`, `platform/` and `devtool/`; the screens and the site foldered by who uses them; and a workspace with one working checkout, its clones for reading and its runtime apart.
+- [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted. Work goes straight to `main` the same day; it is organized before it is compiled; and no CI runs until the operator says there is a real product, so the checks are run by hand and reported.
+- [ADR 0039: A provider is data, permissions live in Postgres, and telemetry is OpenTelemetry](ops/decisions/0039-a-provider-is-data-permissions-live-in-postgres-and-telemetry-is-opentelemetry.md): proposed. A provider is one file of data and a connected one is a row; permissions are `domain:action`, checked in Rust and in Postgres; and telemetry is OpenTelemetry, off until an endpoint is set.
+- [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted. A price, a limit, a discount's length, a word on a page: each is an input in Cloud Admin with a sensible default, kept in Postgres, and never a file to edit or a question in chat.
+- [ADR 0041: The public site shows the real product, is made to be found, and is run from Cloud Admin](site/decisions/0041-the-public-site-shows-the-real-product-and-is-run-from-cloud-admin.md): accepted. The public site shows the product as it really looks, with recorded examples in plain words; it is made to be found by search; and its pages, posts and search settings are run from Cloud Admin.
+- [ADR 0042: Every hub has its own address, and a tier changes limits and features, never the architecture](commercial/decisions/0042-every-hub-has-its-own-address-and-a-tier-changes-limits-and-features-never-the-architecture.md): accepted. Every customer's hub has an address of its own, random when free, chosen or their own domain when paid; a tier changes limits and features, never the architecture; and an email is never shown as a name.
+- [ADR 0043: Model calls go through Porta behind a contract, and secrets are offered Vaultix](connections/decisions/0043-model-calls-go-through-porta-behind-a-contract-and-secrets-are-offered-vaultix.md): accepted. A person's model calls go through one gateway, Porta, behind a contract that Bifrost meets today; and where a person adds a secret, the hub offers Vaultix's free tier and never requires it.
+- [ADR 0044: Plugins for AI clients and plugins for Devagotchi are two kinds, and the hub gives its own address](clients/decisions/0044-plugins-for-ai-clients-and-plugins-for-devagotchi-are-two-kinds-and-the-hub-gives-its-address.md): accepted. There are plugins for AI clients and plugins for Devagotchi itself; one client plugin serves both editions, and the hub tells it which it is and where to connect.
+- [ADR 0045: One wrapper binary, a hub with spokes, and the broker alone runs commands](machines/decisions/0045-one-wrapper-binary-a-hub-with-spokes-and-the-broker-alone-runs-commands.md): accepted. One binary wraps and supervises the product's processes; the hub coordinates and its capabilities are spokes; and only the broker on a machine runs commands there.
 
 <!-- bebop:generated end -->
 
