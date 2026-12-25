@@ -37,7 +37,8 @@
 //! [`http::route`] to the router, the recording functions in `service` to the owners above, and
 //! Cloud Admin › Service's typed API ([`http::ENDPOINTS`]): `observe_health_get`,
 //! `observe_errors_get`, `observe_request_get`, `observe_levels_get`, `observe_advanced_set`,
-//! `observe_debug_set`, each behind the release flag `observe.screens`.
+//! `observe_debug_set`, each for staff by its permission (their release flag, `observe.screens`, was
+//! retired on 2026-12-25: the operator sees the service's measurements from the first minute).
 //!
 //! # Settings
 //!

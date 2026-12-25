@@ -2,8 +2,8 @@
 // Health (requests, errors and latency per route and tool, the objectives and their error budgets,
 // the store, outside calls, the processes), Errors (by code over time, newest first, a search by
 // request id), A request (one request's trace as a waterfall and its log lines) and Diagnostics
-// (the diagnostic levels, who turned each on and when it ends). Behind the release flag
-// `observe.screens` until the operator has looked at it: off, the section is not in the menu.
+// (the diagnostic levels, who turned each on and when it ends). For staff by their permission from
+// the first minute: its release flag was retired on 2026-12-25 (the operator's plan, phase 1).
 import type { SectionMeta } from "../../section.ts";
 
 export const meta = {
@@ -11,7 +11,6 @@ export const meta = {
   order: 50,
   icon: "pulse",
   access: "service:read",
-  flag: "observe.screens",
   pages: {
     health: { label: "Health", order: 1 },
     errors: { label: "Errors", order: 2 },

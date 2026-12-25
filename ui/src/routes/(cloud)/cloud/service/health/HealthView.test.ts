@@ -53,10 +53,10 @@ describe("HealthView", () => {
     expect(screen.getByText(content.refusals.not_available ?? "")).toBeTruthy();
   });
 
-  it("is Service's first page, for service:read behind the Service pages' flag, with words for every refusal its endpoint declares", () => {
+  it("is Service's first page, for service:read with no flag, with words for every refusal its endpoint declares", () => {
     const service = sections.find((section) => section.folder === "service");
     expect(service?.pages.map((page) => page.href)).toEqual(["/cloud/service/health", "/cloud/service/errors", "/cloud/service/request", "/cloud/service/diagnostics"]);
-    for (const page of service?.pages ?? []) expect(page.requires).toEqual({ access: "service:read", flag: "observe.screens" });
+    for (const page of service?.pages ?? []) expect(page.requires).toEqual({ access: "service:read" });
     for (const code of observeHealthGet.refusals) expect(content.refusals[code], code).toBeTruthy();
   });
 });

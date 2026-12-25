@@ -6,15 +6,7 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::flags::model::{Fixed, Flag, Kind, release};
-
-/// Cloud Admin › Service, its pages and their endpoints: unfinished on the hosted service until the
-/// operator has looked at them in the local loop.
-pub const SCREENS: Flag = release(
-    "observe.screens",
-    "Cloud Admin's Service pages: the service's health, its errors, one request's trace and the diagnostic levels.",
-    "The Service pages are not available on this hub yet.",
-);
+use crate::flags::model::{Fixed, Flag, Kind};
 
 /// Level 1: the hub's traces, metrics and logs sent to the telemetry provider in use. Off as it
 /// ships (level 0, measurement.md): the operator turns it on once a provider is set, and off
@@ -33,7 +25,7 @@ pub const SERVICE: Flag = Flag {
 };
 
 /// The flags the levels declare (`crate::flags`).
-pub const FLAGS: &[Flag] = &[SCREENS, SERVICE];
+pub const FLAGS: &[Flag] = &[SERVICE];
 
 /// The longest a level-2 window and a level-3 window last, in seconds.
 pub const ADVANCED_MOST: u64 = 24 * 3600;

@@ -119,9 +119,11 @@ processes with no outside collector. Each request's trace (`ops/observe/traces`:
 statements by operation and table, outside calls, a machine's hops, its log lines scrubbed) is kept
 as rule 7 says, the slow ones (a second or more) too, for 3 days, at most 20,000 (`observe_traces`),
 and read on Service › A request; a customer's only by its own account, the owner, or staff with
-`support:access` while the customer is at level 2. Each page is behind the release flag
-`observe.screens` and its permission (the access matrix): `service:read` for Health, Errors, A
-request and Diagnostics; level 2 for a customer `support:access`; level 3 `service:manage`. Not
+`support:access` while the customer is at level 2. Each page is behind its permission (the
+access matrix): `service:read` for Health, Errors, A request and Diagnostics; level 2 for a
+customer `support:access`; level 3 `service:manage`. Their release flag `observe.screens` was
+retired on 2026-12-25, so staff see the service's measurements from the first minute (the
+operator's plan of that day, phase 1). Not
 built: row-level security by permission on these tables (platform-foundations R3), burn-rate alerts
 (F4), the machine-hop objective (it needs T2's split of the machine's own time).
 

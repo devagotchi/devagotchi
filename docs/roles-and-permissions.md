@@ -39,14 +39,13 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 |---|---|---|---|---|---|---|
 | `dns.untried_adapters` | release | 2027-01-31 | Reading and setting DNS records at a provider the hub has not yet been run against (every DNS provider but Cloudflare). | no | yes | yes |
 | `notify.push` | release | 2027-01-31 | Phone notifications: turning them on for a device, and a test approval. | no | yes | yes |
-| `observe.screens` | release | 2027-01-31 | Cloud Admin's Service pages: the service's health, its errors, one request's trace and the diagnostic levels. | no | yes | yes |
 | `observe.service` | ops | — | Send the hub's traces, metrics and logs to the telemetry provider in use (diagnostic level 1). | no | no | no |
 | `tenancy.own_domains` | release | 2027-01-31 | A space's own domain: adding one, checking its records, setting them through the space's DNS connection. | no | yes | yes |
 | `tenancy.sign_up` | ops | — | Who may sign up: nobody, only with an invite, anyone onto the waiting list, or anyone at once. | `invite_only` | `nobody` | `open` |
 
 ## Who may call each endpoint
 
-139 endpoints: 15 answer anyone, 53 any signed-in account on its own things, 70 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 14 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
+139 endpoints: 15 answer anyone, 53 any signed-in account on its own things, 70 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 8 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
 
 | Endpoint | Method and path | Needs | Flag | Entitlement | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -87,12 +86,12 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 | `ops_insights_get` | `GET /api/v1/ops/insights` | `insights:read` | — | — | no | no | yes | yes | no | yes | yes | yes |
 | `ops_installs_get` | `GET /api/v1/ops/installs` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
 | `ops_telemetry_install_reset` | `POST /api/v1/ops/telemetry/install/reset` | `settings:manage` | — | — | no | no | yes | no | no | yes | no | yes |
-| `observe_health_get` | `GET /api/v1/observe/health` | `service:read` | `observe.screens` | — | no | no | yes | yes | yes | yes | yes | yes |
-| `observe_errors_get` | `GET /api/v1/observe/errors` | `service:read` | `observe.screens` | — | no | no | yes | yes | yes | yes | yes | yes |
-| `observe_request_get` | `GET /api/v1/observe/requests/{id}` | `service:read` | `observe.screens` | — | no | no | yes | yes | yes | yes | yes | yes |
-| `observe_levels_get` | `GET /api/v1/observe/levels` | `service:read` | `observe.screens` | — | no | no | yes | yes | yes | yes | yes | yes |
-| `observe_advanced_set` | `POST /api/v1/observe/advanced` | `support:access` | `observe.screens` | — | no | no | yes | no | yes | no | no | yes |
-| `observe_debug_set` | `POST /api/v1/observe/debug` | `service:manage` | `observe.screens` | — | no | no | yes | no | no | yes | no | yes |
+| `observe_health_get` | `GET /api/v1/observe/health` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
+| `observe_errors_get` | `GET /api/v1/observe/errors` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
+| `observe_request_get` | `GET /api/v1/observe/requests/{id}` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
+| `observe_levels_get` | `GET /api/v1/observe/levels` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
+| `observe_advanced_set` | `POST /api/v1/observe/advanced` | `support:access` | — | — | no | no | yes | no | yes | no | no | yes |
+| `observe_debug_set` | `POST /api/v1/observe/debug` | `service:manage` | — | — | no | no | yes | no | no | yes | no | yes |
 | `ops_dev_stats_get` | `GET /api/v1/ops/dev-stats` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `ops_dev_stats_set` | `POST /api/v1/ops/dev-stats` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `ops_diagnostics_export` | `POST /api/v1/ops/diagnostics` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |

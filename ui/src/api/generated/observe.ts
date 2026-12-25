@@ -431,7 +431,6 @@ export const observeHealthGet: Endpoint<HealthQuery, HealthAnswer> = {
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "not_available", "invalid_request", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the service's health is for the people who run it, in Cloud Admin" },
   needs: "service:read",
-  flag: "observe.screens",
 };
 /** `GET /api/v1/observe/errors` */
 export const observeErrorsGet: Endpoint<ErrorsQuery, ErrorsAnswer> = {
@@ -441,7 +440,6 @@ export const observeErrorsGet: Endpoint<ErrorsQuery, ErrorsAnswer> = {
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "not_available", "invalid_request", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the service's errors are for the people who run it, in Cloud Admin" },
   needs: "service:read",
-  flag: "observe.screens",
 };
 /** `GET /api/v1/observe/requests/{id}` */
 export const observeRequestGet: Endpoint<RequestQuery, RequestAnswer> = {
@@ -451,7 +449,6 @@ export const observeRequestGet: Endpoint<RequestQuery, RequestAnswer> = {
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "not_available", "invalid_request", "request_not_kept", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a request's trace is for the people who run the service, in Cloud Admin" },
   needs: "service:read",
-  flag: "observe.screens",
 };
 /** `GET /api/v1/observe/levels` */
 export const observeLevelsGet: Endpoint<void, LevelsAnswer> = {
@@ -461,7 +458,6 @@ export const observeLevelsGet: Endpoint<void, LevelsAnswer> = {
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "not_available", "invalid_request", "unknown_account", "too_long", "not_on", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the diagnostic levels are for the people who run the service, in Cloud Admin" },
   needs: "service:read",
-  flag: "observe.screens",
 };
 /** `POST /api/v1/observe/advanced` */
 export const observeAdvancedSet: Endpoint<AdvancedSet, LevelChanged> = {
@@ -471,7 +467,6 @@ export const observeAdvancedSet: Endpoint<AdvancedSet, LevelChanged> = {
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "not_available", "invalid_request", "unknown_account", "too_long", "not_on", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a customer's diagnostics are opened by a person who helps them, on its page" },
   needs: "support:access",
-  flag: "observe.screens",
 };
 /** `POST /api/v1/observe/debug` */
 export const observeDebugSet: Endpoint<DebugSet, LevelChanged> = {
@@ -481,5 +476,4 @@ export const observeDebugSet: Endpoint<DebugSet, LevelChanged> = {
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "not_available", "invalid_request", "unknown_account", "too_long", "not_on", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the whole hub at debug is a person's choice, on its page" },
   needs: "service:manage",
-  flag: "observe.screens",
 };

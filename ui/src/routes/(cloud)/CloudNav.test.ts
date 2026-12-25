@@ -7,7 +7,7 @@ import type { Permission } from "../../api/generated/identity.ts";
 import { navAt, opens, sectionsFor, sectionsOf, type SectionMeta } from "./section.ts";
 import { sections } from "./sections.ts";
 
-const staff = (permissions: readonly Permission[], flags: Record<string, boolean | string> = { "notify.push": true, "observe.screens": true }) => ({
+const staff = (permissions: readonly Permission[], flags: Record<string, boolean | string> = { "notify.push": true }) => ({
   staff: true,
   permissions: [...permissions],
   flags,

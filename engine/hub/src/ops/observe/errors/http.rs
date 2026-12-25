@@ -8,13 +8,12 @@ use axum::{
     http::{HeaderMap, StatusCode},
     response::Response,
 };
-use devagotchi_contracts::{Ai, Endpoint, Gate, HttpMethod};
+use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 
 use super::model::{ErrorsQuery, RANGES};
 use crate::AppState;
 use crate::authz::model::Permission;
 use crate::ops::http::{answer, refuse};
-use crate::ops::observe::levels::model::SCREENS;
 
 /// Where errors are shown.
 const PAGE: &str = "/cloud/service/errors";
@@ -34,7 +33,7 @@ pub const OBSERVE_ERRORS_GET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: Ai::PersonOnly("the service's errors are for the people who run it, in Cloud Admin"),
-    gate: Some(Gate::flag(SCREENS.key)),
+    gate: None,
 };
 
 /// [`OBSERVE_ERRORS_GET`].

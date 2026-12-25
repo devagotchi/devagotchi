@@ -1,6 +1,6 @@
 //! The levels on the typed API, for Cloud Admin › Service › Diagnostics, each through the one gate
-//! (`crate::authz::http::allowed`) as the access matrix says, then the release flag of the Service
-//! pages (`observe.screens`):
+//! (`crate::authz::http::allowed`) as the access matrix says (the Service pages are staff's, by
+//! permission; their release flag was retired on 2026-12-25 when they were finished):
 //!
 //! - [`OBSERVE_LEVELS_GET`] (`service:read`): each level, who turned it on and when it ends.
 //! - [`OBSERVE_ADVANCED_SET`] (`support:access`): level 2 for one account, at most 24 hours, or off.
@@ -15,11 +15,11 @@ use axum::{
     http::{HeaderMap, StatusCode},
     response::Response,
 };
-use devagotchi_contracts::{Ai, Endpoint, Gate, HttpMethod};
+use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 
 use super::model::{
     ADVANCED_MOST, AdvancedSet, DEBUG_MOST, DebugSet, Kept, LevelChanged, LevelsAnswer, PAGE,
-    RECENT, SCREENS, SERVICE, ServiceLevel, Window,
+    RECENT, SERVICE, ServiceLevel, Window,
 };
 use super::service::Refused;
 use crate::AppState;
@@ -50,7 +50,7 @@ pub const OBSERVE_LEVELS_GET: Endpoint = Endpoint {
     ai: Ai::PersonOnly(
         "the diagnostic levels are for the people who run the service, in Cloud Admin",
     ),
-    gate: Some(Gate::flag(SCREENS.key)),
+    gate: None,
 };
 
 pub const OBSERVE_ADVANCED_SET: Endpoint = Endpoint {
@@ -63,7 +63,7 @@ pub const OBSERVE_ADVANCED_SET: Endpoint = Endpoint {
     ai: Ai::PersonOnly(
         "a customer's diagnostics are opened by a person who helps them, on its page",
     ),
-    gate: Some(Gate::flag(SCREENS.key)),
+    gate: None,
 };
 
 pub const OBSERVE_DEBUG_SET: Endpoint = Endpoint {
@@ -74,7 +74,7 @@ pub const OBSERVE_DEBUG_SET: Endpoint = Endpoint {
     output: "LevelChanged",
     refusals: REFUSALS,
     ai: Ai::PersonOnly("the whole hub at debug is a person's choice, on its page"),
-    gate: Some(Gate::flag(SCREENS.key)),
+    gate: None,
 };
 
 fn now() -> u64 {

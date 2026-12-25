@@ -8,13 +8,12 @@ use axum::{
     http::{HeaderMap, StatusCode},
     response::Response,
 };
-use devagotchi_contracts::{Ai, Endpoint, Gate, HttpMethod};
+use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 
 use super::model::{Field, KEPT_FOR, LineView, RequestAnswer, SpanView, Trace};
 use crate::AppState;
 use crate::authz::model::Permission;
 use crate::ops::http::{answer, refuse};
-use crate::ops::observe::levels::model::SCREENS;
 
 /// Where a request is shown.
 const PAGE: &str = "/cloud/service/request";
@@ -35,7 +34,7 @@ pub const OBSERVE_REQUEST_GET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: Ai::PersonOnly("a request's trace is for the people who run the service, in Cloud Admin"),
-    gate: Some(Gate::flag(SCREENS.key)),
+    gate: None,
 };
 
 fn ms(micros: u64) -> f64 {

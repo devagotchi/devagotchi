@@ -23,8 +23,8 @@
 //!
 //! # Serves
 //!
-//! `observe_levels_get`, `observe_advanced_set`, `observe_debug_set` (`http`); the flags
-//! `observe.screens` (release: the Service pages) and `observe.service` (`model::FLAGS`).
+//! `observe_levels_get`, `observe_advanced_set`, `observe_debug_set` (`http`); the flag
+//! `observe.service` (`model::FLAGS`).
 //!
 //! # Depends on
 //!

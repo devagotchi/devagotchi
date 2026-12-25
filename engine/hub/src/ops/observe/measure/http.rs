@@ -7,14 +7,13 @@ use axum::{
     http::{HeaderMap, StatusCode},
     response::Response,
 };
-use devagotchi_contracts::{Ai, Endpoint, Gate, HttpMethod};
+use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 
 use super::health::service::{Steps, measures, objectives};
 use super::model::{Dropped, HealthAnswer, HealthQuery, RANGES};
 use crate::AppState;
 use crate::authz::model::Permission;
 use crate::ops::http::{answer, refuse};
-use crate::ops::observe::levels::model::SCREENS;
 use crate::ops::observe::model as names;
 
 /// Where health is shown.
@@ -37,7 +36,7 @@ pub const OBSERVE_HEALTH_GET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: Ai::PersonOnly("the service's health is for the people who run it, in Cloud Admin"),
-    gate: Some(Gate::flag(SCREENS.key)),
+    gate: None,
 };
 
 fn count(value: u64) -> u32 {
