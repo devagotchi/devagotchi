@@ -470,7 +470,7 @@ pub async fn run(store: Store) {
                 }
             }
             _ = every.tick() => {
-                let now = crate::machines::now_secs();
+                let now = crate::engine::system::now_secs();
                 if let Err(error) = super::store::prune(&store, now.saturating_sub(KEPT_FOR) * 1000, MOST_KEPT).await {
                     tracing::warn!(target: "hub", code = %error.code, "traces: pruning: {}", error.message);
                 }

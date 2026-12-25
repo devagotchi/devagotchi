@@ -92,8 +92,3 @@ impl crate::clients::mcp::Hub {
             + Self::history_router()
     }
 }
-
-/// The hub's clock in Unix seconds and its random bytes, used well beyond machines; they
-/// live here until a domain of their own takes them.
-pub use devices::now_secs;
-pub use link::random;

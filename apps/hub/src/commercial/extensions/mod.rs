@@ -11,6 +11,7 @@
 //! | Tenant lifecycle | create a tenant on first connect | provisioning, suspend, delete |
 //! | In-process events | record nothing | billing usage, chat |
 //! | Extra routes | none | its own pages, beside the hub's, asking the hub through [`HubHandle`] |
+//! | Modules | the hub's own (`crate::engine::modules`) | its own, in the same list ([`Extensions::with_module`]) |
 //! | Payments | none | its billing ([`Extensions::with_billing`]), which Cloud Admin is told of |
 //! | An invite's offers | kept on the tenant that took it | applied by its billing ([`HubHandle::offers`]) |
 //!
@@ -111,6 +112,11 @@ pub struct HubHandle {
 impl HubHandle {
     pub(crate) fn new(state: crate::AppState) -> Self {
         Self { state }
+    }
+
+    /// The hub's state, for the hub's own modules.
+    pub(crate) fn state(&self) -> &crate::AppState {
+        &self.state
     }
 
     /// The signed-in operator's account id behind `headers`, on a hosted hub: staff holding every
@@ -287,6 +293,8 @@ pub struct Extensions {
     /// Whether the edition takes payments (its billing): what the engine tells Cloud Admin
     /// (`tenancy_service_get`'s `billing`), so no page guesses it from the build.
     pub billing: bool,
+    /// What the edition adds, as Cloud Admin › Service › Modules shows it.
+    pub modules: Vec<&'static crate::engine::modules::Module>,
 }
 
 impl std::fmt::Debug for Extensions {
@@ -311,12 +319,20 @@ impl Extensions {
             routes: Arc::new(CoreRoutes),
             migrations: Vec::new(),
             billing: false,
+            modules: Vec::new(),
         }
     }
 
     /// The edition takes payments: Cloud Admin shows its payments page and the setup's step.
     pub fn with_billing(mut self) -> Self {
         self.billing = true;
+        self
+    }
+
+    /// A module of the edition's, declared as the hub's own are: what it holds, its tables, its
+    /// pages and how it says it is well. Its routes still come through [`Self::with_routes`].
+    pub fn with_module(mut self, module: &'static crate::engine::modules::Module) -> Self {
+        self.modules.push(module);
         self
     }
 

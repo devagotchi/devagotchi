@@ -11,8 +11,8 @@ use serde::{Deserialize, Serialize};
 
 use super::nomen::Found;
 use crate::{
-    clients::mcp::Hub, identity::Subject, identity::accounts::identities::Proven,
-    machines::now_secs, site::Ctx,
+    clients::mcp::Hub, engine::system::now_secs, identity::Subject,
+    identity::accounts::identities::Proven, site::Ctx,
 };
 
 #[derive(Debug, Serialize, JsonSchema)]
@@ -222,7 +222,7 @@ impl Hub {
         let token = accounts
             .offer_link(
                 tenant,
-                crate::machines::random::<32>(),
+                crate::engine::system::random::<32>(),
                 engine.link_ttl(),
                 now,
             )

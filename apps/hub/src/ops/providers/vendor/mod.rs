@@ -1,6 +1,6 @@
 //! A provider's API as its catalog entry names it: the one way the hub calls a vendor
 //! (`.ai/ops/patterns/integration.md`). Every call goes to the entry's base (or a test's stand-in)
-//! and nowhere else (`connections::catalog::target`, the origin check), on a client that follows
+//! and nowhere else (`engine::outbound::target`, the origin check), on a client that follows
 //! no redirect, with the credentials carried as the entry's `auth` says (a bearer token, headers,
 //! HTTP Basic, query parameters, fields of the JSON body, AWS Signature Version 4, computed
 //! here, or an OAuth 2.0 token asked of the vendor's token endpoint first, `token`). A
@@ -24,7 +24,7 @@
 //!
 //! # Depends on
 //!
-//! `devagotchi-providers` (the entry's base, auth and templates), `connections::catalog`
+//! `devagotchi-providers` (the entry's base, auth and templates), `engine::outbound`
 //! (`target`, `redact`), `reqwest`, `hmac` and `sha2` for the signature; `ops::observe`, which
 //! times each call (`http.client.request.duration`).
 
@@ -35,7 +35,7 @@ use devagotchi_providers::{Auth, Connect, Provider, fill};
 use reqwest::{Method, StatusCode};
 use serde_json::Value;
 
-use crate::connections::catalog::{redact, target};
+use crate::engine::outbound::{redact, target};
 use sigv4::{Sigv4, amz_date, sign};
 
 pub mod sigv4;
@@ -385,7 +385,7 @@ impl Vendor {
                     secret_key: &self.filled(secret_key)?,
                     region: &self.filled(region)?,
                     service,
-                    at: &amz_date(crate::machines::now_secs()),
+                    at: &amz_date(crate::engine::system::now_secs()),
                 })?;
                 request
                     .header("x-amz-date", signed.date)

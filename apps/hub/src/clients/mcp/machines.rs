@@ -155,7 +155,7 @@ impl Hub {
         let build = self.links.build(device);
         self.links
             .update_of(device)
-            .and_then(|update| update.shown(build.as_deref(), crate::machines::now_secs()))
+            .and_then(|update| update.shown(build.as_deref(), crate::engine::system::now_secs()))
     }
 
     /// The machines `subject` added with codes of its own (increment 29a). A store that

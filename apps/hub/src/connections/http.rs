@@ -26,10 +26,10 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use devagotchi_contracts::{Ai, AiFacet, BridgeError, Effect, Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, AiFacet, BridgeError, Effect, Endpoint, Gate, HttpMethod};
 use serde_json::json;
 
-use super::model::{ADD_PATH, ConnectionAdd, ConnectionRemove, ConnectionsChanged};
+use super::model::{ADD_PATH, ConnectionAdd, ConnectionRemove, ConnectionsChanged, ON};
 use super::service::Connections;
 use super::vaultix::ADMIN_PATH;
 use crate::AppState;
@@ -51,12 +51,13 @@ pub const CONNECTIONS_LIST: Endpoint = Endpoint {
         "not_found",
         "not_from_this_hub",
         "sign_in_required",
+        "turned_off",
         "issuer_unavailable",
     ],
     ai: Ai::Later(
         "agenticff-factory-flow.md F3b: the `connections` tool lists the same connections in another shape (`ConnectionsView`); F3 joins an endpoint to its tool",
     ),
-    gate: None,
+    gate: Some(Gate::flag(ON.key)),
 };
 
 /// `connections_add`: connect a service, its key checked first. The same action as the MCP
@@ -87,6 +88,7 @@ pub const CONNECTIONS_ADD: Endpoint = Endpoint {
         "vaultix_denied",
         "vaultix_secret_missing",
         "vaultix_unreachable",
+        "turned_off",
         "issuer_unavailable",
     ],
     ai: Ai::Tool(AiFacet {
@@ -97,7 +99,7 @@ pub const CONNECTIONS_ADD: Endpoint = Endpoint {
         effect: Effect::Write,
         anchor: "connections.add.submit",
     }),
-    gate: None,
+    gate: Some(Gate::flag(ON.key)),
 };
 
 /// `connections_remove`: end a connection.
@@ -113,10 +115,11 @@ pub const CONNECTIONS_REMOVE: Endpoint = Endpoint {
         "sign_in_required",
         "invalid_request",
         "connection_not_found",
+        "turned_off",
         "issuer_unavailable",
     ],
     ai: Ai::Later("agenticff-factory-flow.md F3b: an AI may end a connection; no tool does yet"),
-    gate: None,
+    gate: Some(Gate::flag(ON.key)),
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
@@ -160,12 +163,14 @@ fn not_from_this_hub() -> Response {
 }
 
 /// The person this browser is signed in to, with the connections and their tenant, asked from
-/// this hub's own pages only; a change (`changing`) must also carry this hub's origin.
+/// this hub's own pages only; a change (a post) must also carry this hub's origin; `endpoint`'s
+/// switch on for them.
 async fn person(
     state: &AppState,
     headers: &HeaderMap,
-    changing: bool,
+    endpoint: &Endpoint,
 ) -> Result<(Arc<Connections>, Subject, String), Box<Response>> {
+    let changing = endpoint.method != HttpMethod::Get;
     let site = headers
         .get("sec-fetch-site")
         .and_then(|value| value.to_str().ok());
@@ -188,7 +193,10 @@ async fn person(
     };
     match who(state, headers).await {
         Who::Person(subject) => match subject.tenant.clone() {
-            Some(tenant) => Ok((connections, subject, tenant)),
+            Some(tenant) => match crate::ops::flags::http::gate(state, endpoint, Some(&subject)) {
+                Some(off) => Err(Box::new(off)),
+                None => Ok((connections, subject, tenant)),
+            },
             None => Err(Box::new(not_here())),
         },
         Who::SignedOut => Err(Box::new(refuse(
@@ -268,7 +276,7 @@ async fn changed(
 
 /// [`CONNECTIONS_LIST`].
 pub async fn connections_list(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    let (connections, _, tenant) = match person(&state, &headers, false).await {
+    let (connections, _, tenant) = match person(&state, &headers, &CONNECTIONS_LIST).await {
         Ok(found) => found,
         Err(refusal) => return *refusal,
     };
@@ -288,7 +296,7 @@ pub async fn connections_add(
     headers: HeaderMap,
     input: Result<Json<ConnectionAdd>, JsonRejection>,
 ) -> Response {
-    let (connections, subject, tenant) = match person(&state, &headers, true).await {
+    let (connections, subject, tenant) = match person(&state, &headers, &CONNECTIONS_ADD).await {
         Ok(found) => found,
         Err(refusal) => return *refusal,
     };
@@ -320,7 +328,7 @@ pub async fn connections_remove(
     headers: HeaderMap,
     input: Result<Json<ConnectionRemove>, JsonRejection>,
 ) -> Response {
-    let (connections, subject, tenant) = match person(&state, &headers, true).await {
+    let (connections, subject, tenant) = match person(&state, &headers, &CONNECTIONS_REMOVE).await {
         Ok(found) => found,
         Err(refusal) => return *refusal,
     };

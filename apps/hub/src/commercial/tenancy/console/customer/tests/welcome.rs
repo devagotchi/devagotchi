@@ -36,7 +36,7 @@ async fn a_customer_added_directly_gets_a_fresh_welcome_and_only_the_newest_link
         sent["message"]["body"].as_str().unwrap().contains(link),
         "{sent}"
     );
-    let thirty = sent["expires_at"].as_u64().unwrap() - crate::machines::now_secs();
+    let thirty = sent["expires_at"].as_u64().unwrap() - crate::engine::system::now_secs();
     assert!(
         (30 * 86_400 - 60..=30 * 86_400).contains(&thirty),
         "{thirty}"

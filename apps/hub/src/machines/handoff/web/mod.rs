@@ -15,8 +15,8 @@ use super::service::HandOff;
 use crate::{
     AppState,
     agenticff::web::approvals::same_origin,
+    engine::system::now_secs,
     identity::Subject,
-    machines::now_secs,
     ops::audit::AuditEntry,
     ui::web::{
         encode,

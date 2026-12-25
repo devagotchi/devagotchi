@@ -105,7 +105,7 @@ impl Accounts {
         self.open_session_at(
             account,
             passkey,
-            crate::machines::random::<32>(),
+            crate::engine::system::random::<32>(),
             now_secs(),
         )
         .await
@@ -229,7 +229,7 @@ impl Accounts {
             Some((purpose, token)),
             None,
             now_secs(),
-            Some(crate::machines::random::<32>()),
+            Some(crate::engine::system::random::<32>()),
         )
         .await?
         .ok_or_else(|| BridgeError::new("account_store", "no session was opened"))
@@ -434,7 +434,7 @@ impl Accounts {
     /// session as a customer, for [`STAFF_MAX_SECS`] at most. Whether it is on the staff is the
     /// caller's to say. Returns its token.
     pub async fn open_staff_session(&self, account: &str) -> BridgeResult<String> {
-        let (random, now) = (crate::machines::random::<32>(), now_secs());
+        let (random, now) = (crate::engine::system::random::<32>(), now_secs());
         transaction!(&self.store, |connection| {
             self.enter(connection, crate::engine::store::Lookup::Account(account))
                 .await?;

@@ -56,7 +56,7 @@ pub async fn ops_telemetry_install_reset(
         Ok(subject) => subject,
         Err(refusal) => return refusal,
     };
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     match super::service::reset_install(&state.hub.audit, &subject.id, "api", now).await {
         Ok(id) => crate::ops::http::answer(super::model::InstallId { id }),
         Err(error) => {
@@ -104,7 +104,7 @@ pub(crate) async fn take(
     if !state.hub.config.telemetry.receive {
         return StatusCode::NOT_FOUND.into_response();
     }
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     let address =
         crate::commercial::tenancy::web::hosted::client_address(&state, &extensions, &headers);
     if !may_send(address, now) {

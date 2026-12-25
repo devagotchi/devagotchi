@@ -24,7 +24,7 @@ impl Orgs {
         let site = self.site.get();
         site.names.check_display(slug)?;
         site.names.check_display(&name)?;
-        let id = new_tenant_id(crate::machines::random::<16>());
+        let id = new_tenant_id(crate::engine::system::random::<16>());
         let now = self.now();
         transaction!(&self.store, |connection| {
             let taken = sqlx::query("SELECT 1 FROM tenancy_tenants WHERE slug = $1")

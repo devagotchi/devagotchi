@@ -27,8 +27,8 @@ use serde_json::json;
 use super::model::{InputAnswered, InputSubmit, PAGE_PATH};
 use super::service::{self, Inputs};
 use crate::AppState;
+use crate::engine::system::now_secs;
 use crate::identity::{Subject, accounts::Accounts};
-use crate::machines::now_secs;
 use crate::ui::web::{
     encode,
     routes::{Who, who},
@@ -48,6 +48,7 @@ pub const INPUT_GET: Endpoint = Endpoint {
         "input_not_yours",
         "input_expired",
         "input_answered",
+        "turned_off",
         "issuer_unavailable",
     ],
     ai: Ai::PersonOnly(
@@ -78,6 +79,7 @@ pub const INPUT_SUBMIT: Endpoint = Endpoint {
         "key_refused",
         "check_failed",
         "service_unreachable",
+        "turned_off",
         "issuer_unavailable",
     ],
     ai: Ai::PersonOnly(
@@ -138,6 +140,10 @@ fn refused(error: &BridgeError, id: &str) -> Response {
         "check_failed" | "service_unreachable" => (
             StatusCode::BAD_GATEWAY,
             "Try again in a moment; nothing was kept.",
+        ),
+        "turned_off" => (
+            StatusCode::SERVICE_UNAVAILABLE,
+            "Nothing was kept. The people who run this hub can turn it on again.",
         ),
         "not_found" => (
             StatusCode::NOT_FOUND,
@@ -236,7 +242,7 @@ pub async fn input_get(
         Ok(request) => request,
         Err(error) => return refused(&error, &id),
     };
-    match service::kept(&state.hub, &tenant, &request).await {
+    match service::kept(&state.hub, &subject, &tenant, &request).await {
         Ok(kept) => answer(service::view(&request, &kept)),
         Err(error) => refused(&error, &id),
     }
@@ -267,7 +273,7 @@ pub async fn input_submit(
         Ok(request) => request,
         Err(error) => return refused(&error, &input.id),
     };
-    let kept = match service::kept(&state.hub, &tenant, &request).await {
+    let kept = match service::kept(&state.hub, &subject, &tenant, &request).await {
         Ok(kept) => kept,
         Err(error) => return refused(&error, &input.id),
     };
@@ -275,8 +281,7 @@ pub async fn input_submit(
         return refused(&error, &input.id);
     }
     let (place, target) = service::line(&request);
-    let finished =
-        service::finish(&state.hub, &tenant, &subject.id, &request, &input.answers).await;
+    let finished = service::finish(&state.hub, &subject, &tenant, &request, &input.answers).await;
     let done = match state
         .hub
         .recorded(&subject, &request.action, &place, &target, finished)

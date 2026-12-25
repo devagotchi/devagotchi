@@ -263,7 +263,7 @@ impl Hub {
             .into_iter()
             .chain(address.ipv6.map(IpAddr::V6))
             .collect();
-        let now = crate::machines::now_secs();
+        let now = crate::engine::system::now_secs();
         let made = seed(&self.names, &store, &self.config, &addresses, now).await?;
         if made > 0 {
             tracing::info!(target: "hub", "{made} of the install's names added to the service's list");
@@ -385,7 +385,7 @@ impl Hub {
                 format!("{name} is a space's own domain"),
             ));
         }
-        let now = crate::machines::now_secs();
+        let now = crate::engine::system::now_secs();
         let moved = store::put(store, &name, kind, part, &subject.id, now).await?;
         self.names.reload(store).await?;
         let hub = self.clone();
@@ -453,7 +453,7 @@ impl Hub {
             .names
             .check(&self.domains.resolver(), self.dns.address(), &entry)
             .await;
-        let now = crate::machines::now_secs();
+        let now = crate::engine::system::now_secs();
         store::checked(
             store,
             &name,

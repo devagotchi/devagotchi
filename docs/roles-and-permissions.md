@@ -37,6 +37,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 
 | Flag | Kind | Last day | What it decides | Hosted | Self-hosted | Development and CI |
 |---|---|---|---|---|---|---|
+| `connections.on` | ops | — | Connections: outside services people connect for their agents and apps to call. | yes | yes | yes |
 | `dns.untried_adapters` | release | 2027-01-31 | Reading and setting DNS records at a provider the hub has not yet been run against (every DNS provider but Cloudflare). | no | yes | yes |
 | `notify.push` | release | 2027-01-31 | Phone notifications: turning them on for a device, and a test approval. | no | yes | yes |
 | `observe.service` | ops | — | Send the hub's traces, metrics and logs to the telemetry provider in use (diagnostic level 1). | no | no | no |
@@ -45,7 +46,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 
 ## Who may call each endpoint
 
-152 endpoints: 15 answer anyone, 53 any signed-in account on its own things, 83 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 8 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
+153 endpoints: 15 answer anyone, 53 any signed-in account on its own things, 84 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 12 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
 
 | Endpoint | Method and path | Needs | Flag | Entitlement | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -92,6 +93,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 | `observe_errors_get` | `GET /api/v1/observe/errors` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
 | `observe_request_get` | `GET /api/v1/observe/requests/{id}` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
 | `observe_levels_get` | `GET /api/v1/observe/levels` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
+| `modules_list` | `GET /api/v1/modules` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
 | `observe_advanced_set` | `POST /api/v1/observe/advanced` | `support:access` | — | — | no | no | yes | no | yes | no | no | yes |
 | `observe_debug_set` | `POST /api/v1/observe/debug` | `service:manage` | — | — | no | no | yes | no | no | yes | no | yes |
 | `ops_dev_stats_get` | `GET /api/v1/ops/dev-stats` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
@@ -102,10 +104,10 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 | `machines_list` | `GET /api/v1/machines` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `machines_waiting_get` | `GET /api/v1/machines/waiting` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `machines_approve` | `POST /api/v1/machines/approve` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
-| `connections_list` | `GET /api/v1/connections` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
-| `connections_add` | `POST /api/v1/connections/add` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
-| `connections_remove` | `POST /api/v1/connections/remove` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
-| `connections_call` | `POST /api/v1/connections/call` | an API key | — | — | no | no | no | no | no | no | no | no |
+| `connections_list` | `GET /api/v1/connections` | an account | `connections.on` | — | no | yes | yes | yes | yes | yes | yes | yes |
+| `connections_add` | `POST /api/v1/connections/add` | an account | `connections.on` | — | no | yes | yes | yes | yes | yes | yes | yes |
+| `connections_remove` | `POST /api/v1/connections/remove` | an account | `connections.on` | — | no | yes | yes | yes | yes | yes | yes | yes |
+| `connections_call` | `POST /api/v1/connections/call` | an API key | `connections.on` | — | no | no | no | no | no | no | no | no |
 | `notify_push_get` | `GET /api/v1/notify/push` | an account | `notify.push` | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `notify_push_subscribe` | `POST /api/v1/notify/push/subscribe` | an account | `notify.push` | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `notify_push_unsubscribe` | `POST /api/v1/notify/push/unsubscribe` | an account | `notify.push` | — | no | yes | yes | yes | yes | yes | yes | yes |

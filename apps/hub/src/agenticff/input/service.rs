@@ -10,8 +10,9 @@ use devagotchi_contracts::{BridgeError, BridgeResult, Need, NeedClass, NeedsInpu
 use super::model::{InputRequest, PAGE_PATH, Question};
 use super::store::{Answer, NewRequest, StoredNeed, StoredRequest};
 use crate::clients::mcp::Hub;
+use crate::engine::modules::model::Later;
+use crate::engine::system::{now_secs, random};
 use crate::identity::{Subject, accounts::Accounts};
-use crate::machines::{now_secs, random};
 
 /// How long a request waits for its person, in seconds; an answered one stays readable as
 /// long again, for its AI to see.
@@ -261,12 +262,41 @@ pub fn checked(
     Ok(())
 }
 
-// Each action that may ask its person, and what it does with the answers: one arm per action,
-// each calling the domain that owns the action. `connection_add` is the first
-// (`crate::connections::ask`).
+/// The person's answers, by the field each was asked as.
+pub(crate) type Answers = BTreeMap<String, String>;
 
-/// The action that adds a connection, by its tool's name.
-pub(crate) const CONNECTION_ADD: &str = crate::connections::http::CONNECTIONS_ADD.audit_name();
+/// An action that asks its person, as the domain that owns it declares it: how a request it made
+/// is finished. A module lists its own (`Module::asks`), so nothing here names what is asked.
+#[derive(Clone, Copy)]
+pub(crate) struct Action {
+    /// Its tool's name, as [`Ask::action`] gives it.
+    pub name: &'static str,
+    /// The secret questions whose value is kept already.
+    pub kept: for<'a> fn(
+        &'a Hub,
+        &'a Subject,
+        &'a str,
+        &'a StoredRequest,
+    ) -> Later<'a, BridgeResult<BTreeSet<String>>>,
+    /// What the answers do: never a secret's value back.
+    pub finish: for<'a> fn(
+        &'a Hub,
+        &'a Subject,
+        &'a str,
+        &'a StoredRequest,
+        &'a Answers,
+    ) -> Later<'a, BridgeResult<Answer>>,
+    /// The audit line's place and target: the same its button and its tool write, so the action
+    /// has one line whichever door finished it.
+    pub line: fn(&StoredRequest) -> (String, String),
+}
+
+/// The action `name`, of a module or of a domain that is not one yet.
+fn action(name: &str) -> Option<&'static Action> {
+    crate::engine::modules::service::asks()
+        .chain([&crate::machines::clis::service::INSTALL_ACTION])
+        .find(|action| action.name == name)
+}
 
 fn unknown_action(action: &str) -> BridgeError {
     BridgeError::new(
@@ -275,58 +305,34 @@ fn unknown_action(action: &str) -> BridgeError {
     )
 }
 
-fn no_connections() -> BridgeError {
-    BridgeError::new(
-        "not_found",
-        "This hub keeps no accounts of its own, so it holds no connections.",
-    )
-}
-
 /// The secret questions of `request` whose value is kept already, by the action's domain.
 pub(crate) async fn kept(
     hub: &Hub,
+    subject: &Subject,
     tenant: &str,
     request: &StoredRequest,
 ) -> BridgeResult<BTreeSet<String>> {
-    match request.action.as_str() {
-        CONNECTION_ADD => {
-            let connections = hub.connections.as_deref().ok_or_else(no_connections)?;
-            connections.kept_for(tenant, &request.given).await
-        }
-        // An install's go-ahead asks no secret.
-        crate::machines::clis::service::AI_CLI_INSTALL => Ok(BTreeSet::new()),
-        other => Err(unknown_action(other)),
-    }
+    let action = action(&request.action).ok_or_else(|| unknown_action(&request.action))?;
+    (action.kept)(hub, subject, tenant, request).await
 }
 
-/// Finish `request` with the person's `answers`, as `by`: what the action did, never a
+/// Finish `request` with the `answers` of its person, `subject`: what the action did, never a
 /// secret's value. The action's own refusals pass through.
 pub(crate) async fn finish(
     hub: &Hub,
+    subject: &Subject,
     tenant: &str,
-    by: &str,
     request: &StoredRequest,
-    answers: &BTreeMap<String, String>,
+    answers: &Answers,
 ) -> BridgeResult<Answer> {
-    match request.action.as_str() {
-        CONNECTION_ADD => {
-            let connections = hub.connections.as_deref().ok_or_else(no_connections)?;
-            connections
-                .answer_add(tenant, by, &request.given, answers)
-                .await
-        }
-        crate::machines::clis::service::AI_CLI_INSTALL => {
-            crate::machines::clis::service::finish(answers)
-        }
-        other => Err(unknown_action(other)),
-    }
+    let action = action(&request.action).ok_or_else(|| unknown_action(&request.action))?;
+    (action.finish)(hub, subject, tenant, request, answers).await
 }
 
-/// The audit line's place and target for answering `request`: the same its button and its
-/// tool write, so the action has one line whichever door finished it.
+/// The audit line's place and target for answering `request`.
 pub(crate) fn line(request: &StoredRequest) -> (String, String) {
-    match request.action.as_str() {
-        CONNECTION_ADD => crate::connections::Connections::line_of(&request.given),
-        _ => (String::new(), request.id.clone()),
+    match action(&request.action) {
+        Some(action) => (action.line)(request),
+        None => (String::new(), request.id.clone()),
     }
 }

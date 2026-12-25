@@ -6,8 +6,7 @@ use std::collections::BTreeMap;
 
 use crate::engine::database::model::{Installed, NEEDS_VECTOR};
 use crate::engine::database::service::{
-    NEXT_START, histories, sealed_clickhouse, sealed_connection, sealed_provider, sealed_sign_in,
-    sealed_sink, sealed_vaultix, wanted,
+    NEXT_START, histories, sealed_clickhouse, sealed_provider, sealed_sign_in, sealed_sink, wanted,
 };
 use crate::engine::store::extensions::{Applied, Extension, Missing, VECTOR};
 
@@ -136,30 +135,6 @@ fn a_sealed_secret_is_listed_by_the_name_it_is_sealed_under_and_never_by_its_val
         sources: Vec::new(),
         enabled: true,
     };
-    let vaultix = crate::ops::settings::store::StoredVaultix {
-        url: "https://vaultix.example.com".into(),
-        client_id: "machine".into(),
-        sealed_secret: sealer.seal(crate::connections::vaultix::model::SEALED_AS, secret),
-        enabled: true,
-    };
-    let connection = crate::connections::store::StoredConnection {
-        name: "resend".into(),
-        service: "resend".into(),
-        sealed_key: sealer.seal("connection:t-home:resend", secret),
-        hint: "4f2a".into(),
-        secret_ref: None,
-        created_by: "github:42".into(),
-        created_at: 1_700_000_200,
-        updated_at: 1_700_000_300,
-        last_used_at: None,
-    };
-    let from_vaultix = crate::connections::store::StoredConnection {
-        name: "stripe".into(),
-        sealed_key: String::new(),
-        hint: String::new(),
-        secret_ref: Some("vaultix://p/prod/stripe#key".into()),
-        ..connection.clone()
-    };
     let account = crate::ops::providers::model::ProviderAccountView {
         id: "prv-0123".into(),
         kind: devagotchi_providers::Kind::Email,
@@ -180,9 +155,6 @@ fn a_sealed_secret_is_listed_by_the_name_it_is_sealed_under_and_never_by_its_val
     all.extend(sealed_sign_in(&sign_in));
     all.extend(sealed_clickhouse(&clickhouse));
     all.extend(sealed_sink(&sink));
-    all.extend(sealed_vaultix(&vaultix));
-    all.extend(sealed_connection("t-home", &connection));
-    all.extend(sealed_connection("t-home", &from_vaultix));
     all.extend(sealed_provider(&account));
     let names: Vec<&str> = all.iter().map(|sealed| sealed.name.as_str()).collect();
     assert_eq!(
@@ -191,11 +163,9 @@ fn a_sealed_secret_is_listed_by_the_name_it_is_sealed_under_and_never_by_its_val
             "google",
             "clickhouse",
             "signals.ops.token",
-            "vaultix.client_secret",
-            "connection:t-home:resend",
             "provider:prv-0123:server_token",
         ],
-        "a sink with no secret and a connection Vaultix holds keep nothing here"
+        "a sink with no secret keeps nothing here"
     );
     let shown = serde_json::to_string(&all).unwrap();
     assert!(!shown.contains(secret));
@@ -203,23 +173,10 @@ fn a_sealed_secret_is_listed_by_the_name_it_is_sealed_under_and_never_by_its_val
         &sign_in.sealed_secret,
         &clickhouse.sealed_password,
         &sink.sealed_token,
-        &vaultix.sealed_secret,
-        &connection.sealed_key,
     ] {
         assert!(!shown.contains(sealed_value.as_str()), "{shown}");
     }
-    let resend = &all[4];
-    assert_eq!(
-        (
-            resend.domain.as_str(),
-            resend.what.as_str(),
-            resend.table.as_str()
-        ),
-        ("connections", "connection_key", "connector_keys")
-    );
-    assert_eq!(resend.sealed_at, Some(1_700_000_300));
-    assert_eq!(resend.hint.as_deref(), Some("4f2a"));
-    let postmark = &all[5];
+    let postmark = &all[3];
     assert_eq!(postmark.of, "Postmark (server_token)");
     assert_eq!(postmark.hint.as_deref(), Some("…9a1c"));
     assert_eq!(all[2].sealed_at, None, "a sink keeps no time");

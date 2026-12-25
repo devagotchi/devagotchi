@@ -122,11 +122,11 @@ async fn a_code_reads_back_leniently_and_its_last_use_goes_to_one_person() {
         let hash = service::kept(&made.code).unwrap();
         let store = accounts.store();
         let first = transaction!(store, |connection| {
-            Ok(store::redeem_in(connection, &hash, crate::machines::now_secs()).await?)
+            Ok(store::redeem_in(connection, &hash, crate::engine::system::now_secs()).await?)
         });
         assert!(first.is_ok());
         let second = transaction!(store, |connection| {
-            Ok(store::redeem_in(connection, &hash, crate::machines::now_secs()).await?)
+            Ok(store::redeem_in(connection, &hash, crate::engine::system::now_secs()).await?)
         });
         assert_eq!(second.unwrap_err().code, "invite_invalid");
         assert!(

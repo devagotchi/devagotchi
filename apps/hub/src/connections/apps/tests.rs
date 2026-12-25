@@ -12,7 +12,11 @@ use crate::commercial::tenancy::tests::tenants::{Hosted, Person, hosted_with};
 use crate::connections::tests::{GOOD, connect, stand_in, tenant};
 
 /// A key made on the keys page, as a person makes one: the secret shown once.
-async fn key(hub: &Hosted, person: &Person, fields: &[(&str, &str)]) -> String {
+pub(in crate::connections) async fn key(
+    hub: &Hosted,
+    person: &Person,
+    fields: &[(&str, &str)],
+) -> String {
     let mut form = vec![("hours", "24")];
     form.extend_from_slice(fields);
     let made = hub.form("/app/keys", Some(&person.cookie), &form).await;
@@ -26,7 +30,11 @@ async fn key(hub: &Hosted, person: &Person, fields: &[(&str, &str)]) -> String {
 }
 
 /// The call, as an app's server code sends it: a bearer key and JSON, no cookie, no origin.
-async fn call(hub: &Hosted, key: Option<&str>, body: Value) -> reqwest::Response {
+pub(in crate::connections) async fn call(
+    hub: &Hosted,
+    key: Option<&str>,
+    body: Value,
+) -> reqwest::Response {
     let mut request = hub
         .http
         .post(format!("{}{}", hub.url, CONNECTIONS_CALL.path))

@@ -67,7 +67,7 @@ pub async fn ops_installs_get(
             ..InstallsAnswer::default()
         });
     }
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     let from = crate::ops::telemetry::day_of(
         now.saturating_sub(u64::try_from(days - 1).unwrap_or(0) * crate::ops::telemetry::DAY),
     );

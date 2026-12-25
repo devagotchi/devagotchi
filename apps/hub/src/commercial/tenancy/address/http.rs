@@ -163,6 +163,7 @@ pub const TENANCY_DOMAIN_SET: Endpoint = Endpoint {
         "dns_refused",
         "dns_failed",
         "records_in_the_way",
+        "turned_off",
         "issuer_unavailable",
     ],
     ai: PERSON,
@@ -438,6 +439,10 @@ pub async fn tenancy_domain_set(
         Ok(input) => input,
         Err(rejection) => return invalid(&rejection),
     };
+    let connections = crate::connections::model::ON.key;
+    if let Some(off) = crate::ops::flags::http::refuse_off(&state, connections, Some(&subject)) {
+        return off;
+    }
     let untried = switched(&state, &subject).untried_adapters;
     let set = state
         .hub

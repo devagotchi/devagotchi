@@ -173,7 +173,7 @@ pub(crate) async fn customer_of(
         .await?
         .ok_or_else(unknown_tenant)?;
     let can_change = can(state, &me.id, Permission::CustomersManage);
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     let account = view.accounts.first().cloned();
     let sign_ins = match &account {
         Some(account) => Some(store::sign_ins(accounts.store(), tenant, account, now).await?),
@@ -306,7 +306,7 @@ pub async fn tenancy_suspend(
     let Some(hub) = &state.passkeys else {
         return crate::ui::web::routes::unavailable();
     };
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     let store = hub.accounts().store();
     if let Err(error) = store::suspend(store, &input.tenant, &me.id, &reason, now).await {
         return refused(&error);
@@ -327,7 +327,7 @@ pub async fn tenancy_resume(
     let Some(hub) = &state.passkeys else {
         return crate::ui::web::routes::unavailable();
     };
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     let store = hub.accounts().store();
     if let Err(error) = store::resume(store, &input.tenant, &me.id, now).await {
         return refused(&error);

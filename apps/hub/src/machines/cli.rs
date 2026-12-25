@@ -27,7 +27,7 @@ pub(crate) fn enroll(state: &Path, config: Option<&Path>, device: &str) -> Bridg
     let code = store::block_on(async {
         let store = store::for_command(state, config).await?;
         let code = Devices::new(store.clone())
-            .issue_code(device, super::random::<16>())
+            .issue_code(device, crate::engine::system::random::<16>())
             .await?;
         // The code itself is never audited or logged; only that one was issued.
         operator_event(&Audit::new(store), "link.code_issued", device, "", "ok").await?;

@@ -7,12 +7,12 @@
 use serde_json::{Value, json};
 use sqlx::Row;
 
+use crate::identity;
 use crate::ops::analytics;
 use crate::{
     commercial::tenancy::tests::tenants::{Hosted, hosted_with, refused},
     identity::accounts::identities::Proven,
 };
-use crate::{identity, machines};
 
 const PHONE: &str = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const DESKTOP: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
@@ -121,7 +121,7 @@ async fn counted(hub: Hosted) {
     let kept = views(&hub).await;
     assert_eq!(kept.len(), 1, "{kept:?}");
     let row = &kept[0];
-    let now = machines::now_secs();
+    let now = crate::engine::system::now_secs();
     let day = analytics::day_of(now);
     assert_eq!(row[0], day.to_string());
     let hour: i64 = row[1].parse().unwrap();

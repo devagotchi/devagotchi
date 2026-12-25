@@ -161,7 +161,7 @@ pub const fn release(key: &'static str, label: &'static str, off: &'static str) 
     }
 }
 
-/// Every flag the hub declares, each in its owner's model.
+/// Every flag the hub declares, each in its owner's model, and each module's switch.
 pub fn registry() -> impl Iterator<Item = &'static Flag> {
     [
         crate::clients::notify::model::FLAGS,
@@ -172,6 +172,7 @@ pub fn registry() -> impl Iterator<Item = &'static Flag> {
     ]
     .into_iter()
     .flatten()
+    .chain(crate::engine::modules::service::switches())
 }
 
 /// The flag `key` names, when the hub declares one.

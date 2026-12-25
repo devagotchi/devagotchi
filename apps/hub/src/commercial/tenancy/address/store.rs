@@ -344,7 +344,7 @@ pub async fn mint(
     state: &str,
     now: u64,
 ) -> BridgeResult<String> {
-    let code = format!("dgh_{}", hex::encode(crate::machines::random::<32>()));
+    let code = format!("dgh_{}", hex::encode(crate::engine::system::random::<32>()));
     transaction!(store, |c| {
         store.scope(c, tenant).await?;
         sqlx::query("DELETE FROM tenancy_handoffs WHERE tenant_id = $1 AND expires_at <= $2")
@@ -413,7 +413,7 @@ pub async fn redeem(
             tenant,
             &account,
             None,
-            crate::machines::random::<32>(),
+            crate::engine::system::random::<32>(),
             now,
         )
         .await?;

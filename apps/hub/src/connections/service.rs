@@ -14,6 +14,7 @@ use super::model::{
 };
 use super::store::{Held, StoredConnection};
 use super::vaultix::Reference;
+use crate::engine::outbound;
 use crate::identity::{Sealer, accounts::Accounts};
 
 /// The longest answer a call returns; more is cut, and says so.
@@ -107,7 +108,7 @@ impl Connections {
                 format!("{method:?}: a call is GET, POST, PUT, PATCH or DELETE"),
             ));
         }
-        let url = catalog::target(&self.base(service), path, query)
+        let url = outbound::target(&self.base(service), path, query)
             .map_err(|why| refuse("invalid", why))?;
         let mut request = self.http.request(
             reqwest::Method::from_bytes(method.as_bytes()).expect("a known method"),
@@ -124,7 +125,7 @@ impl Connections {
         let response = request.send().await.map_err(|error| {
             refuse(
                 "service_unreachable",
-                catalog::redact(&format!("{}: {error}", service.title), key),
+                outbound::redact(&format!("{}: {error}", service.title), key),
             )
         })?;
         let status = response.status().as_u16();
@@ -136,12 +137,12 @@ impl Connections {
         let bytes = response.bytes().await.map_err(|error| {
             refuse(
                 "service_unreachable",
-                catalog::redact(&error.to_string(), key),
+                outbound::redact(&error.to_string(), key),
             )
         })?;
         let truncated = bytes.len() > MAX_ANSWER;
         let text = String::from_utf8_lossy(&bytes[..bytes.len().min(MAX_ANSWER)]).into_owned();
-        let text = catalog::redact(&text, key);
+        let text = outbound::redact(&text, key);
         let body = if !truncated && content_type.as_deref().is_some_and(|t| t.contains("json")) {
             serde_json::from_str(&text).unwrap_or(Value::String(text))
         } else {
@@ -272,7 +273,7 @@ impl Connections {
         }
         self.check(service, key).await?;
         let sealed = self.sealer.seal(&Self::sealed_as(tenant, name), key);
-        let hint = catalog::hint(key);
+        let hint = outbound::hint(key);
         let held = Held::Sealed {
             key: &sealed,
             hint: &hint,

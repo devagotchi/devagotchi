@@ -9,11 +9,11 @@ use sqlx::Row;
 use super::{Asserted, Assertion, Refusal, Relying, Stored, check_assertion};
 use crate::{
     engine::store::{Lookup, secs, transaction},
+    engine::system::now_secs,
     identity::accounts::{
         Accounts, Ceremony, Passkey, account_disabled, account_in, challenges::spend_challenge,
         invalid_ceremony,
     },
-    machines::now_secs,
 };
 
 /// What a confirmation's challenge is bound to besides itself: the account and the thing.

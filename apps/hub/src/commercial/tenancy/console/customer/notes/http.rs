@@ -166,8 +166,8 @@ pub async fn tenancy_note_add(
         let why = format!("a note says something, in at most {NOTE_MAX} characters");
         return refused(&BridgeError::new("invalid_note", why));
     }
-    let id = new_id(crate::machines::random::<10>());
-    let now = crate::machines::now_secs();
+    let id = new_id(crate::engine::system::random::<10>());
+    let now = crate::engine::system::now_secs();
     let tenant = input.tenant.as_str();
     if let Err(error) = store::add(accounts.store(), (&me, tenant), &id, text, now).await {
         return refused(&error);
@@ -185,7 +185,7 @@ pub async fn tenancy_note_delete(
         Ok(changing) => changing,
         Err(refusal) => return refusal,
     };
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     let tenant = input.tenant.as_str();
     if let Err(error) = store::delete(accounts.store(), (&me, tenant), &input.note, now).await {
         return refused(&error);

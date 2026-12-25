@@ -78,7 +78,7 @@ pub const OBSERVE_DEBUG_SET: Endpoint = Endpoint {
 };
 
 fn now() -> u64 {
-    crate::machines::now_secs()
+    crate::engine::system::now_secs()
 }
 
 /// An account's name, when it gave one.

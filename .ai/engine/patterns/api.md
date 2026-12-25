@@ -18,7 +18,7 @@ exemplar is the client catalog: `services/clients/connectors/src/model.rs` (`Con
 | | `<domain>/http.rs` | One `pub const <VERB_NOUN>: Endpoint` per endpoint, each with its `ai` (below), `pub const ENDPOINTS: &[Endpoint]`, the handlers, and `routes()`, which mounts each handler at its endpoint's `path`, so a path is written once. |
 | | `<domain>/mcp.rs` | Its MCP tools ([mcp-tools.md](../../clients/patterns/mcp-tools.md)). |
 | | `<domain>/tests/` | A file per subject: one per endpoint over HTTP, as a client calls it. |
-| Hub | `apps/hub/src/engine/api/mod.rs` | `domains()`: one line per domain with a typed API. |
+| Hub | `apps/hub/src/engine/api/mod.rs` | `domains()`: a module's endpoints from its `MODULE` ([ADR 0046](../decisions/0046-a-capability-is-a-module-declared-in-its-own-front-door.md)), and one line per domain that is not a module yet. |
 | Platform | `platform/contracts/src/api/` | `Endpoint` and `HttpMethod`: what an endpoint is, as plain data. `Ai`, `AiFacet`, `Effect` (`ai.rs`): how an AI may call it. `FieldClass` and `field_classes` (`fields.rs`): who fills each field of a tool's input. |
 | Devtool | `devtool/api-codegen/` | Writes `apps/web/src/api/generated/<domain>.ts`; `src/domains.rs` registers each domain's types, for their TypeScript and their JSON Schema. |
 | UI | `apps/web/src/api/call.ts` | The one fetch: `call(endpoint, input)` returns the typed answer or throws `ApiError {code, message, next}`. The `Endpoint`, `Ai` and `FieldClass` types. |
@@ -104,7 +104,8 @@ the code and rewrites the map; then do 4 and 5.
 1. Its types in the domain's `model.rs`, with the derives above; for a tool, each input field's
    class.
 2. Its `Endpoint` constant with its `ai`, its handler and its `routes()` line in `http.rs`; the
-   domain's line in `api::domains()` if it is the domain's first.
+   domain's line in `api::domains()` if it is the domain's first and the domain is no module (a
+   module lists its endpoints in its `MODULE`).
 3. Its types registered in `devtool/api-codegen/src/domains.rs`.
 4. `cargo run -p devagotchi-api-codegen`, and commit what it writes.
 5. Its HTTP test in the domain's `tests/`; the page or component that calls it with `call`.

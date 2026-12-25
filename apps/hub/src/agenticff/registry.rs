@@ -60,8 +60,9 @@ impl Registry {
             return Ok(home);
         }
         drop(connection);
-        let home =
-            crate::identity::accounts::tenants::new_tenant_id(crate::machines::random::<16>());
+        let home = crate::identity::accounts::tenants::new_tenant_id(
+            crate::engine::system::random::<16>(),
+        );
         let now = (crate::agenticff::system_clock()() / 1000) as u64;
         transaction!(&self.store, |connection| {
             crate::identity::accounts::tenants::settle_in(&self.store, connection, &home, now)

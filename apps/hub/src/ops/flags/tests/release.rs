@@ -20,7 +20,7 @@ fn a_day(date: &str) -> bool {
 
 #[test]
 fn no_release_flag_is_past_its_last_day() {
-    let now = i64::try_from(crate::machines::now_secs()).unwrap();
+    let now = i64::try_from(crate::engine::system::now_secs()).unwrap();
     let today = crate::ops::analytics::http::date_of(now);
     let mut released = 0;
     for flag in registry() {

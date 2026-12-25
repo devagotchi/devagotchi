@@ -10,8 +10,8 @@ use sqlx::Row;
 
 use crate::engine::config::{HubConfig, LiveSettings};
 use crate::engine::store::{secs, transaction};
+use crate::engine::system::now_secs;
 use crate::identity::accounts::{Accounts, tenants};
-use crate::machines::now_secs;
 
 impl Accounts {
     /// Every saved setting, by key.
@@ -72,7 +72,7 @@ impl Accounts {
 /// The Vaultix the hub reads connections' secrets from, saved on `/admin` → AI access → Vaultix
 /// (connections gateway X5), as `hub_settings` keeps it (`vaultix.*` rows): its address and the
 /// hub's machine identity, whose client secret is sealed under the hub's key
-/// (`connections::vaultix::SEALED_AS`).
+/// (`connections::VAULTIX_SEALED_AS`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StoredVaultix {
     pub url: String,

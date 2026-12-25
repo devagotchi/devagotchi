@@ -18,7 +18,8 @@ async fn a_confirm_past_the_sign_in_limit_is_refused_and_opens_nothing() {
         .await
         .unwrap();
     // A session opened a while ago: it may change no passkey until it confirms.
-    let then = crate::machines::now_secs() - crate::identity::accounts::stepup::STEP_UP_SECS - 60;
+    let then =
+        crate::engine::system::now_secs() - crate::identity::accounts::stepup::STEP_UP_SECS - 60;
     let token = hub
         .accounts
         .open_session_at(&ada.id, None, [6; 32], then)

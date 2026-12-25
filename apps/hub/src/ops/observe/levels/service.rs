@@ -104,7 +104,7 @@ impl Levels {
 
     /// Whether `account` is at level 2 now.
     pub fn advanced(&self, account: &str) -> bool {
-        self.advanced_for(account, crate::machines::now_secs())
+        self.advanced_for(account, crate::engine::system::now_secs())
             .is_some()
     }
 
@@ -200,7 +200,7 @@ pub async fn watch(hub: crate::clients::mcp::Hub) {
             .audit
             .diagnostics
             .levels
-            .refresh(crate::machines::now_secs())
+            .refresh(crate::engine::system::now_secs())
             .await
         {
             tracing::warn!(target: "hub", code = %error.code, "levels: reading them again: {}", error.message);

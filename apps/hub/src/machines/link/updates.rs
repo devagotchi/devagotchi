@@ -6,7 +6,8 @@ use devagotchi_contracts::{
     BridgeError, BridgeResult, HubFrame, UPDATE_DONE, UPDATE_FAILED, UPDATE_STATES, update_finished,
 };
 
-use crate::machines::{now_secs, update::Update};
+use crate::engine::system::now_secs;
+use crate::machines::update::Update;
 
 use super::{Links, UpdateAsked, offline};
 

@@ -32,7 +32,7 @@ use serde_json::json;
 use crate::ui::web::{cookie_value, pages, safe_return_to, ui_build::welcome as to};
 use crate::{
     AppState,
-    engine::config::HubConfig,
+    engine::{config::HubConfig, system::now_secs},
     identity::Subject,
     identity::accounts::{
         Accounts, Ceremony, LinkPurpose,
@@ -715,7 +715,7 @@ pub async fn register(
             tracing::warn!(target: "hub", "refused a passkey registration: {refusal}");
             devagotchi_contracts::BridgeError::new("refused", refusal.0)
         })?;
-        let label = format!("Passkey made {}", pages::utc(crate::machines::now_secs()));
+        let label = format!("Passkey made {}", pages::utc(now_secs()));
         // The passkey, the link spent and the session it signs in to: all or nothing.
         let token = accounts
             .register_with_link(&account, &credential, &label, LinkPurpose::Owner, &link)
@@ -806,7 +806,7 @@ async fn secure_with(
     let account = subject.id.clone();
     let kept = session.clone();
     let done = tokio::spawn(async move {
-        let label = format!("Passkey made {}", pages::utc(crate::machines::now_secs()));
+        let label = format!("Passkey made {}", pages::utc(now_secs()));
         accounts
             .add_passkey_signed_in(&account, &credential, &label, &kept)
             .await

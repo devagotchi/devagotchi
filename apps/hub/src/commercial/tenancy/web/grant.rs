@@ -49,7 +49,7 @@ pub(super) fn fields(site: &Site, view: &TenantView) -> (String, String) {
     let ctx = Ctx::new(site)
         .with("cohort", access.cohort.clone())
         .with("ends", ends);
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     let held = match access.basis {
         Basis::Comped if model::ended(access.basis, access.ends_at, now) => {
             ctx.plain(&copy.comped_ended)

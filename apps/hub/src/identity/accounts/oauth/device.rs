@@ -88,7 +88,7 @@ pub(super) fn new_user_code() -> String {
     let mut code = String::with_capacity(9);
     while code.len() < 9 {
         // 240 is the largest multiple of 20 a byte holds: no letter is likelier.
-        for byte in crate::machines::random::<16>() {
+        for byte in crate::engine::system::random::<16>() {
             if byte < 240 && code.len() < 9 {
                 if code.len() == 4 {
                     code.push('-');
@@ -159,7 +159,7 @@ impl Accounts {
     ) -> BridgeResult<DeviceStart> {
         let device_code = format!(
             "dgd_{}",
-            URL_SAFE_NO_PAD.encode(crate::machines::random::<32>())
+            URL_SAFE_NO_PAD.encode(crate::engine::system::random::<32>())
         );
         let user_code = new_user_code();
         let stored = normalize_user_code(&user_code).expect("a code this hub made");
@@ -312,10 +312,10 @@ impl Accounts {
         client: &str,
         now: u64,
     ) -> BridgeResult<DevicePoll> {
-        let family = URL_SAFE_NO_PAD.encode(crate::machines::random::<16>());
+        let family = URL_SAFE_NO_PAD.encode(crate::engine::system::random::<16>());
         let fresh = (
-            crate::machines::random::<32>(),
-            crate::machines::random::<32>(),
+            crate::engine::system::random::<32>(),
+            crate::engine::system::random::<32>(),
         );
         transaction!(&self.store, |connection| {
             let approved = match take(connection, device_code, client, now).await? {

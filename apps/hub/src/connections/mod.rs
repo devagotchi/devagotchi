@@ -26,7 +26,8 @@
 //!
 //! # Settings
 //!
-//! Each connection's key or Vaultix reference is set on the connections screen; the Vaultix
+//! Staff turn the module off and on at Cloud Admin › Service › Modules (`model::ON`). Each
+//! connection's key or Vaultix reference is set on the connections screen; the Vaultix
 //! the hub reads from is set on `/admin` (`vaultix`); the sealing key is the hub's
 //! `settings.key` (deploy-time, in the state directory).
 //!
@@ -34,22 +35,59 @@
 //!
 //! `identity` (the accounts store, the tenant's chain, the sealer and API keys with their
 //! `KeyLimits`), `input` (asking the person for a key an AI cannot give), `mcp` (the hub's
-//! tool surface and its audit), `web` (the browser's session).
+//! tool surface and its audit), `web` (the browser's session), `engine::modules` (its
+//! declaration), `engine::outbound` (where a call may go), `ops::flags` (its switch).
 
-pub(crate) mod apps;
+use crate::engine::modules::{Audience, Module, Screen};
+
+mod apps;
 mod ask;
-pub(crate) mod catalog;
-pub mod email;
-pub(crate) mod http;
+mod catalog;
+mod email;
+mod http;
 mod mcp;
 pub mod model;
+mod module;
 mod service;
-pub mod store;
-pub mod vaultix;
+mod store;
+mod vaultix;
 
+// The front door: what the rest of the hub may use. Everything else above is private, so the
+// compiler refuses a reach past it (ADR 0046).
 pub use model::{CallAnswer, CallIn, ConnectionsView};
 pub use service::Connections;
-pub(crate) use service::refuse;
+use service::refuse;
+#[cfg(test)]
+pub(crate) use store::Held;
+/// For `/admin`'s Vaultix form: the name its client secret is sealed under, and which addresses
+/// it takes.
+pub(crate) use vaultix::{SEALED_AS as VAULTIX_SEALED_AS, valid_url as valid_vaultix_url};
+
+/// Connections, as the hub plugs it in (`crate::engine::modules`).
+pub const MODULE: Module = Module::new(
+    "connections",
+    "Connections",
+    "Outside services people connect (email, payments, code hosts, AI APIs), which their agents and apps call through the hub without ever seeing a key.",
+)
+.api(&[("connections", http::ENDPOINTS)], http::routes)
+.tools(&["connections", "connection_add", "connection_call", "email_send"])
+.tables(&["connector_keys"])
+.screens(&[
+    Screen {
+        audience: Audience::Ops,
+        title: "Vaultix",
+        path: vaultix::ADMIN_PATH,
+    },
+    Screen {
+        audience: Audience::Customer,
+        title: "Connections",
+        path: model::ADD_PATH,
+    },
+])
+.switch(&model::ON)
+.asks(&[module::ADD])
+.vault(module::vault)
+.check(module::check);
 
 #[cfg(test)]
 pub(crate) mod tests;

@@ -6,11 +6,11 @@ use sqlx::{Row, any::AnyRow};
 use super::{Alg, Asserted, NewCredential};
 use crate::{
     engine::store::{Lookup, secs, transaction},
+    engine::system::now_secs,
     identity::accounts::{
         Account, Accounts, Authority, Ceremony, LinkPurpose, Passkey, account_disabled, account_in,
         challenges::spend_challenge, hash, invalid_ceremony, links::live_link, sessions, tenants,
     },
-    machines::now_secs,
 };
 
 macro_rules! passkey_columns {

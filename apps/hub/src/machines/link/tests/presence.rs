@@ -1,7 +1,7 @@
 //! Who hears that a machine went away or failed an update: its people's phones, once.
 
 use super::*;
-use crate::machines::now_secs;
+use crate::engine::system::now_secs;
 
 #[tokio::test]
 async fn a_machine_offline_ten_minutes_or_failing_an_update_reaches_its_peoples_phones_once() {

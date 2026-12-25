@@ -28,7 +28,7 @@
 //! # Depends on
 //!
 //! `devagotchi-providers` for the catalog and its templates; `identity::Sealer` for the
-//! secrets; `connections::catalog::{target, hint}` for a call's origin check and a secret's hint;
+//! secrets; `engine::outbound::{target, hint}` for a call's origin check and a secret's hint;
 //! `tenancy::console::http` for who may see and change; the audit chain for every change.
 
 pub mod check;

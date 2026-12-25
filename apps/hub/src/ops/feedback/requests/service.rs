@@ -151,7 +151,7 @@ impl Requests {
 
     /// Keep a visitor's request from `source` at `now`, within the hour's limits: its id.
     pub async fn ask(&self, ask: &Checked, source: IpAddr, now: u64) -> BridgeResult<String> {
-        let id = format!("req_{}", hex::encode(crate::machines::random::<8>()));
+        let id = format!("req_{}", hex::encode(crate::engine::system::random::<8>()));
         let source = hex::encode(
             &self
                 .accounts

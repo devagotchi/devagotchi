@@ -1,0 +1,66 @@
+// Every word Service › Modules shows (ui.md U8). A module's title, what it does and its health's
+// note are the engine's (`modules_list`); these are the words around them. `refusals` is checked
+// against the codes the endpoints declare.
+
+export const content = {
+  title: "Modules",
+  summary: "What this service is made of: each part, whether it is on, and how it is.",
+  how: "How this works",
+  help: [
+    "Each module is one part of the service, such as the outside services people connect. The hub checks each one when you open this page.",
+    "Turning a module off closes it for everyone at once: its pages, its AI tools and its endpoints say it is turned off. Nothing kept is deleted, and turning it on again brings everything back. Each change is on the service's record.",
+  ],
+  loading: "Checking each module…",
+  refusedTitle: "The modules could not be read",
+  retry: "Try again",
+  none: "This hub declares no modules.",
+  on: "On",
+  off: "Off",
+  edition: "From this edition",
+  health: {
+    working: "Working",
+    failing: "Not working",
+    not_set_up: "Not set up",
+    not_checked: "No check",
+  } as Record<string, string>,
+  healthHelp: {
+    working: "The hub asked this module just now, and it answered.",
+    failing: "The hub asked this module just now, and it did not answer.",
+    not_set_up: "This hub has nothing for the module to run on yet.",
+    not_checked: "This module has no check of its own.",
+  } as Record<string, string>,
+  switch: (title: string) => `${title} is on for everyone`,
+  switchHint: "Off, everyone is told it is turned off. Nothing kept is lost.",
+  custom: "Rules decide who has this module. Change them on its flag.",
+  customLink: "Settings › Flags",
+  customPath: (flag: string) => `/cloud/settings/flags#${flag}`,
+  always: "Always on.",
+  noPermission: "Turning a module off is for whoever may change the service's settings (settings:manage).",
+  confirm: {
+    title: (title: string) => `Turn off ${title}?`,
+    body: "It stops for everyone at once, including apps and AIs that are using it now. Nothing kept is deleted.",
+    yes: "Turn it off",
+    no: "Keep it on",
+    close: "Close",
+  },
+  done: (title: string, on: boolean) => (on ? `${title} is on again` : `${title} is off`),
+  screens: { ops: "Where you set it up", customer: "Where customers use it" } as Record<string, string>,
+  technical: {
+    label: "What is in it, technically",
+    endpoints: "Endpoints",
+    tools: "AI tools",
+    tables: "Database tables",
+    flag: "Flag",
+    none: "None",
+  },
+  refusals: {
+    not_found: "Only the people who run this hub see its modules",
+    not_from_this_hub: "Only from this hub's own pages",
+    not_permitted: "Your role does not include this",
+    invalid_request: "The hub did not take that",
+    issuer_unavailable: "The hub could not reach its store",
+    unknown_flag: "The hub does not know that switch",
+    invalid_rules: "The hub did not take that switch",
+    changed_elsewhere: "That switch is changed on its own page",
+  } as Record<string, string>,
+};

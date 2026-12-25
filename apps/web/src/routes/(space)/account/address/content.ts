@@ -125,6 +125,7 @@ export const content = {
     connection_not_found: { title: "That connection is gone" },
     connection_key: { title: "That connection's key cannot be used" },
     dns_not_supported: { title: "That connection cannot set records yet" },
+    turned_off: { title: "Connections are turned off for now" },
     dns_no_zone: { title: "Your DNS provider does not hold that domain" },
     dns_refused: { title: "Your DNS provider refused the connection's key" },
     dns_failed: { title: "Your DNS provider did not answer" },

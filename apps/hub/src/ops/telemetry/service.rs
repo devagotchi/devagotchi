@@ -52,7 +52,9 @@ pub fn start(config: Arc<HubConfig>, audit: Arc<Audit>) {
         ticks.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         loop {
             ticks.tick().await;
-            if let Err(error) = pass(&config, &audit, &http, crate::machines::now_secs()).await {
+            if let Err(error) =
+                pass(&config, &audit, &http, crate::engine::system::now_secs()).await
+            {
                 tracing::error!(target: "hub", "telemetry: {}", error.message);
             }
         }
@@ -156,7 +158,7 @@ pub async fn make(
     }
     origin.edition = Some(edition(config));
     let making = model::Making {
-        id: hex::encode(crate::machines::random::<16>()),
+        id: hex::encode(crate::engine::system::random::<16>()),
         day,
         now,
         origin: &origin,

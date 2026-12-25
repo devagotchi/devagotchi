@@ -94,7 +94,21 @@ fn not_found() -> Response {
 /// The context the hub evaluates flags in for `subject` (none: the hub's own): its edition and
 /// build, and the caller's account, space, roles and plan.
 pub(crate) fn context(state: &AppState, subject: Option<&Subject>) -> Context {
-    let config = &state.hub.config;
+    let roles = match (&state.passkeys, subject) {
+        (Some(hub), Some(subject)) => hub.accounts().authz().roles_of(&subject.id),
+        _ => Vec::new(),
+    };
+    context_of(&state.hub, roles, subject)
+}
+
+/// [`context`] for a caller the hub reached another way than a page (an MCP tool), whose `roles`
+/// the domain asking knows.
+pub(crate) fn context_of(
+    hub: &crate::clients::mcp::Hub,
+    roles: Vec<String>,
+    subject: Option<&Subject>,
+) -> Context {
+    let config = &hub.config;
     let mut context = Context::hub(
         crate::ops::telemetry::service::edition(config),
         crate::ops::diagnostics::BUILD,
@@ -103,12 +117,8 @@ pub(crate) fn context(state: &AppState, subject: Option<&Subject>) -> Context {
     if let Some(subject) = subject {
         context.account = Some(subject.id.clone());
         context.tenant = subject.tenant.clone();
-        context.plan = state.hub.held_plan(subject).map(|plan| plan.id);
-        context.roles = state
-            .passkeys
-            .as_ref()
-            .map(|hub| hub.accounts().authz().roles_of(&subject.id))
-            .unwrap_or_default();
+        context.plan = hub.held_plan(subject).map(|plan| plan.id);
+        context.roles = roles;
     }
     context
 }
@@ -153,17 +163,32 @@ pub(crate) fn gate(
     endpoint: &Endpoint,
     subject: Option<&Subject>,
 ) -> Option<Response> {
-    let key = endpoint.flag()?;
+    refuse_off(state, endpoint.flag()?, subject)
+}
+
+/// [`gate`] for the flag `key` itself, where an endpoint leans on another module's.
+pub(crate) fn refuse_off(
+    state: &AppState,
+    key: &str,
+    subject: Option<&Subject>,
+) -> Option<Response> {
     if on(state, key, subject) {
         return None;
     }
+    let (refusal, message) = why_off(key);
+    Some(gate_refusal(refusal, message))
+}
+
+/// What a caller is told while flag `key` is off for them: the gate's refusal and the flag's own
+/// words.
+pub(crate) fn why_off(key: &str) -> (GateRefusal, &'static str) {
     let flag = find(key);
     let refusal = match flag.map(|flag| flag.kind) {
         Some(Kind::Ops) => GateRefusal::TurnedOff,
         Some(Kind::Release { .. }) | None => GateRefusal::NotAvailable,
     };
     let message = flag.map_or("This is not available on this hub yet.", |flag| flag.off);
-    Some(gate_refusal(refusal, message))
+    (refusal, message)
 }
 
 /// Whether this person may change the flags (the owner, `settings:manage`), may only read them
@@ -179,7 +204,7 @@ async fn reader(state: &AppState, headers: &HeaderMap) -> Option<(Subject, bool)
 
 /// Today, in days from 1970-01-01 (UTC).
 fn today() -> i64 {
-    crate::ops::analytics::day_of(crate::machines::now_secs()).div_euclid(86_400)
+    crate::ops::analytics::day_of(crate::engine::system::now_secs()).div_euclid(86_400)
 }
 
 /// Who `actor` is to `me`: their name (or their account's id when they gave none), or the

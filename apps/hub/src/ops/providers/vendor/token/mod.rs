@@ -4,7 +4,7 @@
 //! bearer assertion signed RS256 with a service account's key, as Google's OAuth 2.0 server takes
 //! it), kept until a minute before its `expires_in` (§5.1), and sent as a bearer token. The token
 //! endpoint is the entry's `token_base` and nowhere else, through the same origin check as every
-//! call (`connections::catalog::target`); a test's stand-in base takes it too. A refusal there
+//! call (`engine::outbound::target`); a test's stand-in base takes it too. A refusal there
 //! (RFC 6749 §5.2: `invalid_client`, `invalid_grant`, `unauthorized_client`) is the call's
 //! answer, as the vendor gave it, for the adapter to say in its words ([`refused`]). The token
 //! is a secret: never in an error, and taken out of every vendor's words (`Vendor::scrub`).
@@ -23,7 +23,7 @@
 //!
 //! # Depends on
 //!
-//! `jsonwebtoken` (RS256, with aws-lc-rs), `form_urlencoded`, `connections::catalog::target`.
+//! `jsonwebtoken` (RS256, with aws-lc-rs), `form_urlencoded`, `engine::outbound::target`.
 
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -33,7 +33,7 @@ use reqwest::StatusCode;
 use serde_json::Value;
 
 use super::{Answer, Vendor};
-use crate::connections::catalog::target;
+use crate::engine::outbound::target;
 
 /// How long before its end a token is asked for again.
 const EARLY: Duration = Duration::from_secs(60);
@@ -182,7 +182,7 @@ impl Vendor {
             .map_err(|_| unreadable())?;
         let mut header = jsonwebtoken::Header::new(jsonwebtoken::Algorithm::RS256);
         header.kid = file["private_key_id"].as_str().map(str::to_string);
-        let now = crate::machines::now_secs();
+        let now = crate::engine::system::now_secs();
         let claims = serde_json::json!({
             "iss": email,
             "scope": scope,

@@ -36,7 +36,7 @@ impl Hub {
         Ok(MachineAdded {
             name: name.to_string(),
             code: code.clone(),
-            expires_at: crate::machines::now_secs() + crate::machines::devices::CODE_TTL_SECS,
+            expires_at: crate::engine::system::now_secs() + crate::machines::devices::CODE_TTL_SECS,
             linux: line("linux"),
             windows: line("windows"),
             approve: approved.then(|| format!("{hub}/device")),

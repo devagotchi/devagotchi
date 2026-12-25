@@ -191,7 +191,7 @@ impl Analytics {
         };
         let mut salt = self.salt.lock().expect("analytics salt");
         if salt.as_ref().is_none_or(|salt| salt.day != day) {
-            let mut bytes = crate::machines::random::<32>();
+            let mut bytes = crate::engine::system::random::<32>();
             let key = hmac::Key::new(hmac::HMAC_SHA256, &bytes);
             bytes.fill(0);
             std::hint::black_box(&bytes);
@@ -208,7 +208,7 @@ impl Analytics {
         self.event(
             Owner::Tenant(tenant.to_string()),
             kind,
-            crate::machines::now_secs(),
+            crate::engine::system::now_secs(),
         );
     }
 
@@ -217,7 +217,7 @@ impl Analytics {
         self.event(
             Owner::Account(account.to_string()),
             kind,
-            crate::machines::now_secs(),
+            crate::engine::system::now_secs(),
         );
     }
 
@@ -259,7 +259,7 @@ impl Analytics {
         if tenant.is_empty() {
             return;
         }
-        let at = crate::machines::now_secs();
+        let at = crate::engine::system::now_secs();
         self.queue(Record::Usage(model::Usage::call(
             tenant, tool, failed, cost, at,
         )));

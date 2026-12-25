@@ -55,6 +55,7 @@ export const content = {
     key_refused: { title: "The service refused that key", action: "Try again" },
     check_failed: { title: "The service could not check the key", action: "Try again" },
     service_unreachable: { title: "The service did not answer", action: "Try again" },
+    turned_off: { title: "This is turned off on this hub for now", action: "Try again" },
     issuer_unavailable: { title: "The hub could not reach its store", action: "Try again" },
   } as Record<string, { title: string; action: string } | undefined>,
   /** The page's own address (the engine's `PAGE_PATH`), and the query field its link carries. */

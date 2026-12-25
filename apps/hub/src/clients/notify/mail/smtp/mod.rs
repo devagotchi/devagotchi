@@ -299,7 +299,7 @@ fn written(message: &Outgoing) -> Result<(Message, String), MailError> {
     let from = Mailbox::new(message.from.name.clone(), parse(&message.from.address)?);
     let id = format!(
         "<{}@{}>",
-        hex::encode(crate::machines::random::<16>()),
+        hex::encode(crate::engine::system::random::<16>()),
         message.from.domain()
     );
     let mut builder = Message::builder().from(from);

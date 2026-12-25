@@ -128,7 +128,7 @@ pub async fn revoke(
 /// The code, once, with what to run on the machine. The page is never cached. With a
 /// downloads directory the hub hands out its own build: one line per OS (`/join`).
 fn code_page(hub: &str, name: &str, stored: &str, code: &str, joinable: bool) -> Response {
-    let until = pages::utc(devices::now_secs() + devices::CODE_TTL_SECS);
+    let until = pages::utc(crate::engine::system::now_secs() + devices::CODE_TTL_SECS);
     let product = escape(pages::site().name());
     let hub = hub.trim_end_matches('/');
     let (hub, name, stored, code) = (escape(hub), escape(name), escape(stored), escape(code));
@@ -244,7 +244,7 @@ pub async fn add_json(
         serde_json::json!({
             "name": name,
             "code": code,
-            "expires_at": devices::now_secs() + devices::CODE_TTL_SECS,
+            "expires_at": crate::engine::system::now_secs() + devices::CODE_TTL_SECS,
             "commands": commands,
         }),
     )

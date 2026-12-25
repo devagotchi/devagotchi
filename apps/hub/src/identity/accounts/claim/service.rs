@@ -22,8 +22,8 @@ use sqlx::Row;
 use super::{CODE_BYTES, ClaimCode, encode, normalize};
 use crate::{
     engine::store::{secs, transaction, unsecs},
+    engine::system::now_secs,
     identity::accounts::{Accounts, email::normalize_email, hash, tenants},
-    machines::now_secs,
 };
 
 /// The file, in the hub's state directory.
@@ -56,8 +56,12 @@ impl Accounts {
     /// The claim code to print: the one kept at `kept` while it is still the live one, else a new
     /// one, kept there. `None` on a claimed hub, whose kept code is removed.
     pub async fn live_claim_code(&self, kept: &Path) -> BridgeResult<Option<LiveClaim>> {
-        self.live_claim_code_at(kept, crate::machines::random::<CODE_BYTES>(), now_secs())
-            .await
+        self.live_claim_code_at(
+            kept,
+            crate::engine::system::random::<CODE_BYTES>(),
+            now_secs(),
+        )
+        .await
     }
 
     pub(crate) async fn live_claim_code_at(
@@ -80,8 +84,12 @@ impl Accounts {
 
     /// A new claim code, replacing the live one and the kept one: `claim-link --new`.
     pub async fn new_claim_code(&self, kept: &Path) -> BridgeResult<Option<LiveClaim>> {
-        self.new_claim_code_at(kept, crate::machines::random::<CODE_BYTES>(), now_secs())
-            .await
+        self.new_claim_code_at(
+            kept,
+            crate::engine::system::random::<CODE_BYTES>(),
+            now_secs(),
+        )
+        .await
     }
 
     pub(crate) async fn new_claim_code_at(
@@ -115,7 +123,7 @@ impl Accounts {
         self.mail_claim_code_at(
             kept,
             address,
-            crate::machines::random::<CODE_BYTES>(),
+            crate::engine::system::random::<CODE_BYTES>(),
             now_secs(),
         )
         .await

@@ -36,7 +36,7 @@ async fn calls_are_added_to_each_days_row_across_batches() {
         Ok::<_, crate::engine::store::Failed>(analytics::store::since_in(connection, 0).await?)
     })
     .unwrap();
-    let today = analytics::day_of(crate::machines::now_secs());
+    let today = analytics::day_of(crate::engine::system::now_secs());
     assert_eq!(
         rows,
         vec![

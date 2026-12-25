@@ -77,7 +77,7 @@ impl HandOffs {
         now: u64,
     ) -> HandOff {
         let handoff = HandOff {
-            id: format!("ho_{}", hex::encode(crate::machines::random::<16>())),
+            id: format!("ho_{}", hex::encode(crate::engine::system::random::<16>())),
             account: account.to_string(),
             machine: machine.to_string(),
             operation_id: operation_id.to_string(),

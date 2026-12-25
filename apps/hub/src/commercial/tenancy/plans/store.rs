@@ -50,7 +50,7 @@ impl Accounts {
             .map(|plan| plan.id.as_str())
             .collect::<Vec<_>>()
             .join(", ");
-        let now = crate::machines::now_secs();
+        let now = crate::engine::system::now_secs();
         let home = self.home_tenant().await?;
         transaction!(&self.store, |connection| {
             sqlx::query("DELETE FROM tenancy_plans")

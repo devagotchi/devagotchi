@@ -31,6 +31,7 @@ Read this before you change the code below or write a document in `.ai/ops/`.
 Recorded in other categories, and governing this one too:
 
 - [ADR 0033: The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan](../../../.ai/commercial/decisions/0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md): accepted. The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan.
+- [ADR 0046: A capability is a module, declared in its own front door](../../../.ai/engine/decisions/0046-a-capability-is-a-module-declared-in-its-own-front-door.md): proposed. A capability of the hub is a module that declares itself once in its own front door; the hub plugs in what it declares and names nothing inside it; and staff see every module, its health and its switch on one page.
 
 Recorded for every category:
 

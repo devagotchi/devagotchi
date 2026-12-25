@@ -56,7 +56,7 @@ pub(crate) fn routes() -> Router<AppState> {
 }
 
 pub fn now() -> i64 {
-    i64::try_from(crate::machines::now_secs()).unwrap_or(i64::MAX)
+    i64::try_from(crate::engine::system::now_secs()).unwrap_or(i64::MAX)
 }
 
 /// What the site serves now, or the page that says the hub could not read it.

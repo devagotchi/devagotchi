@@ -1,6 +1,7 @@
 //! The hub's typed API: every domain's endpoints, gathered in one list.
 //!
-//! - **Owns:** the list itself, one line per domain, in the order the domains are ported.
+//! - **Owns:** the list itself: each module's endpoints from its declaration
+//!   (`crate::engine::modules`), and one line for each domain that is not a module yet.
 //! - **Serves:** `devtool/api-codegen`, which writes the UI's typed client from it
 //!   (`apps/web/src/api/generated/`), with who may call each endpoint ([`needs`], the access matrix's
 //!   decision), the permissions and the flags the UI is given ([`permissions`], [`ui_flags`]),
@@ -9,7 +10,7 @@
 //! - **Depends on:** each domain's `http::ENDPOINTS`, declared beside its handlers; the MCP
 //!   tool list (`crate::clients::mcp`).
 //!
-//! A domain's endpoints are added here when it gains its typed API, never by another route.
+//! A module's endpoints come from its `MODULE`; no line is added here for one.
 
 use std::collections::BTreeMap;
 
@@ -19,13 +20,12 @@ use serde_json::{Map, Value};
 /// Each domain whose endpoints the UI calls: its name (the generated file's name) and its
 /// endpoints.
 pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
-    vec![
+    let mut domains: Vec<(&'static str, &'static [Endpoint])> = vec![
         ("client_catalog", crate::clients::catalog::http::ENDPOINTS),
         ("identity", crate::identity::http::ENDPOINTS),
         ("ops", crate::ops::http::ENDPOINTS),
         ("observe", crate::ops::observe::http::ENDPOINTS),
         ("machines", crate::machines::http::ENDPOINTS),
-        ("connections", crate::connections::http::ENDPOINTS),
         ("providers", crate::ops::providers::http::ENDPOINTS),
         ("settings", crate::ops::settings::http::ENDPOINTS),
         ("notify", crate::clients::notify::http::ENDPOINTS),
@@ -46,7 +46,10 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
         ("site", crate::site::manage::http::ENDPOINTS),
         ("flags", crate::ops::flags::http::ENDPOINTS),
         ("database", crate::engine::database::http::ENDPOINTS),
-    ]
+        ("modules", crate::engine::modules::http::ENDPOINTS),
+    ];
+    domains.extend(crate::engine::modules::service::api());
+    domains
 }
 
 /// The wire types of each domain whose model is in this crate, by the domain's name, for
@@ -66,6 +69,7 @@ pub mod models {
     pub use crate::deployment::updates::model as updates;
     pub use crate::engine::database::model as database;
     pub use crate::engine::events::model as events;
+    pub use crate::engine::modules::model as modules;
     /// The one answer's types (`identity::answer`), which identity's typed API serves.
     pub use crate::identity::answer::model as identity_answer;
     pub use crate::identity::authz::model as authz;

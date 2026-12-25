@@ -5,10 +5,8 @@
 use devagotchi_contracts::{BridgeError, BridgeResult};
 
 use super::Links;
-use crate::machines::{
-    devices::{Device, OWNED_LIMIT},
-    random,
-};
+use crate::engine::system::random;
+use crate::machines::devices::{Device, OWNED_LIMIT};
 
 impl Links {
     /// The enrolled record for `device`, if any (revoked ones included).

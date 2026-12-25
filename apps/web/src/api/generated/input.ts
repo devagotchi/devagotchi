@@ -146,7 +146,7 @@ export const inputGet: Endpoint<InputQuery, InputRequest> = {
   name: "input_get",
   method: "GET",
   path: "/api/v1/input/{id}",
-  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "input_not_yours", "input_expired", "input_answered", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "input_not_yours", "input_expired", "input_answered", "turned_off", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a secret: the page where the person answers what an AI asked, signed in as the account it asked for; the AI hands over its link and never reads it" },
   needs: "account",
 };
@@ -155,7 +155,7 @@ export const inputSubmit: Endpoint<InputSubmit, InputAnswered> = {
   name: "input_submit",
   method: "POST",
   path: "/api/v1/input/submit",
-  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "input_not_yours", "input_expired", "input_answered", "input_missing", "unknown_service", "invalid_name", "invalid_key", "key_refused", "check_failed", "service_unreachable", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "input_not_yours", "input_expired", "input_answered", "input_missing", "unknown_service", "invalid_name", "invalid_key", "key_refused", "check_failed", "service_unreachable", "turned_off", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a secret: only the person answers, signed in as the account the request was made for; a secret typed here goes to the sealed store, never to an AI" },
   needs: "account",
 };

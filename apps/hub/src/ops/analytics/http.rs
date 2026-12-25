@@ -98,7 +98,7 @@ pub async fn ops_insights_get(
         &me.id,
         crate::identity::authz::model::Permission::CustomersRead,
     );
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     let today = super::day_of(now);
     let Some(hub) = &state.passkeys else {
         // A hub with no accounts keeps no measurements: an empty answer that says so.

@@ -72,7 +72,7 @@ impl Report {
 fn value(round: &str) -> String {
     format!(
         "proof-{round}-{}",
-        hex::encode(crate::machines::random::<6>())
+        hex::encode(crate::engine::system::random::<6>())
     )
 }
 

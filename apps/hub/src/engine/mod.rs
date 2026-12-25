@@ -1,7 +1,8 @@
 //! Engine: the hub's shared plumbing: the typed API (`api`), the command line (`cli`), its
 //! configuration (`config`), the database tools (`database`), the event stream (`events`), the
-//! kernel's lexicon (`kernel`) and the Postgres store (`store`). The service of ADR 0034's category
-//! `engine`.
+//! kernel's lexicon (`kernel`), what a capability plugs into (`modules`, ADR 0046), what a call
+//! with a key obeys (`outbound`), the Postgres store (`store`), and the clock and random bytes
+//! (`system`). The service of ADR 0034's category `engine`.
 //!
 //! # Owns
 //!
@@ -28,4 +29,7 @@ pub(crate) mod config;
 pub(crate) mod database;
 pub(crate) mod events;
 pub(crate) mod kernel;
+pub mod modules;
+pub(crate) mod outbound;
 pub(crate) mod store;
+pub(crate) mod system;

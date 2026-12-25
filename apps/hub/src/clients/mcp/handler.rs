@@ -214,7 +214,7 @@ impl ServerHandler for Hub {
             };
             crate::ops::observe::errors::service::record(
                 crate::ops::observe::errors::model::ErrorRecord {
-                    at_ms: crate::machines::now_secs() * 1000,
+                    at_ms: crate::engine::system::now_secs() * 1000,
                     request_id: traced.request_id().to_string(),
                     surface: "mcp",
                     place: tool.to_string(),
@@ -264,7 +264,7 @@ impl ServerHandler for Hub {
         }
         if let Some(subject) = &subject {
             self.audit.telemetry.called(
-                crate::machines::now_secs(),
+                crate::engine::system::now_secs(),
                 subject.client.as_deref(),
                 plugin.as_deref(),
             );

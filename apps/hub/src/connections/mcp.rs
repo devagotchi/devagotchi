@@ -29,7 +29,10 @@ impl Hub {
             .tenant
             .clone()
             .ok_or_else(|| refuse("not_offered", "connections belong to an account"))?;
-        Ok((connections, tenant))
+        match connections.off(self, subject) {
+            Some(off) => Err(off),
+            None => Ok((connections, tenant)),
+        }
     }
 }
 

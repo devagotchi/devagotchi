@@ -6,7 +6,8 @@ use devagotchi_contracts::BridgeResult;
 use sqlx::Row;
 
 use crate::engine::store::{secs, transaction};
-use crate::machines::devices::{Devices, now_secs};
+use crate::engine::system::now_secs;
+use crate::machines::devices::Devices;
 
 /// A phone or browser a person turned notifications on from (Web Push). The keys are the
 /// browser's public half; the hub cannot read anything with them, only encrypt to it.

@@ -38,7 +38,7 @@ use sqlx::{AnyConnection, Row};
 use super::{Account, Accounts, account_in, hash};
 use crate::{
     engine::store::{Failed, secs, transaction, unsecs},
-    machines::now_secs,
+    engine::system::now_secs,
 };
 
 /// Crockford's base32: no I, L, O or U, so a code read off a screen is typed back right.
@@ -181,7 +181,7 @@ impl Accounts {
     /// it is claimed. The caller prints it; the store keeps only its hash.
     #[cfg(test)]
     pub async fn issue_claim_code(&self) -> BridgeResult<Option<ClaimCode>> {
-        self.issue_claim_code_at(crate::machines::random::<CODE_BYTES>(), now_secs())
+        self.issue_claim_code_at(crate::engine::system::random::<CODE_BYTES>(), now_secs())
             .await
     }
 

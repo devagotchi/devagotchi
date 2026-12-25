@@ -1137,7 +1137,7 @@ export const tenancyDomainSet: Endpoint<DomainSet, AddressChanged> = {
   name: "tenancy_domain_set",
   method: "POST",
   path: "/api/v1/tenancy/address/domains/set",
-  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_available", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "connection_not_found", "connection_key", "dns_not_supported", "dns_no_zone", "dns_refused", "dns_failed", "records_in_the_way", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_available", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "connection_not_found", "connection_key", "dns_not_supported", "dns_no_zone", "dns_refused", "dns_failed", "records_in_the_way", "turned_off", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the space's own address and its DNS: its person chooses them, signed in on its page" },
   needs: "account",
   flag: "tenancy.own_domains",

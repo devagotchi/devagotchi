@@ -84,7 +84,7 @@ pub(crate) fn run(command: DomainCommand) -> BridgeResult<()> {
         .build()
         .map_err(|error| BridgeError::new("runtime", error.to_string()))?;
     let found = runtime.block_on(facts(&resolver, &Rdap::default(), &name));
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     let today = crate::commercial::tenancy::access::model::date_of(now);
     let soon = crate::commercial::tenancy::access::model::date_of(now + 30 * 24 * 60 * 60);
     let answer = judge(

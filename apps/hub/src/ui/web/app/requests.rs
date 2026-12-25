@@ -3,7 +3,10 @@ use crate::ui::web::pages::escape;
 
 /// One key per rendered form; validation redisplays retain it until a successful redirect.
 pub(crate) fn request_id() -> String {
-    format!("form-{}", hex::encode(crate::machines::random::<16>()))
+    format!(
+        "form-{}",
+        hex::encode(crate::engine::system::random::<16>())
+    )
 }
 
 pub(crate) fn request_field(key: Option<&str>) -> String {

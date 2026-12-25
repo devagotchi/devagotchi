@@ -17,7 +17,7 @@ come last.
 | [`commercial`](../apps/hub/src/commercial/mod.rs) | Commercial: what a hub that hosts many customers adds: tenancy, organisations, plans and invites (`tenancy`), and the seam the commercial edition plugs into (`extensions`, ADR 0007). | 28 | 0 | 22 | 19 |
 | [`connections`](../apps/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/connections/plans/connections-gateway.md`). | 4 | 4 | 4 | 0 |
 | [`deployment`](../apps/hub/src/deployment/mod.rs) | Deployment: the hub's addresses and how it runs and stays current: its host names (`hosts`), the DNS records it keeps at a provider (`dns`), the composed server it starts (`serve`) and its updates (`updates`). | 10 | 0 | 2 | 3 |
-| [`engine`](../apps/hub/src/engine/mod.rs) | Engine: the hub's shared plumbing: the typed API (`api`), the command line (`cli`), its configuration (`config`), the database tools (`database`), the event stream (`events`), the kernel's lexicon (`kernel`) and the Postgres store (`store`). | 4 | 5 | 24 | 22 |
+| [`engine`](../apps/hub/src/engine/mod.rs) | Engine: the hub's shared plumbing: the typed API (`api`), the command line (`cli`), its configuration (`config`), the database tools (`database`), the event stream (`events`), the kernel's lexicon (`kernel`), what a capability plugs into (`modules`, ADR 0046), what a call with a key obeys (`outbound`), the Postgres store (`store`), and the clock and random bytes (`system`). | 5 | 5 | 24 | 22 |
 | [`identity`](../apps/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 32 | 0 | 57 | 61 |
 | [`machines`](../apps/hub/src/machines/mod.rs) | Machines: the computers, servers and devspaces that reach this hub, and everything the hub does to reach them (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 5 | 53 | 25 | 116 |
 | [`ops`](../apps/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 25 | 2 | 26 | 21 |
@@ -59,7 +59,7 @@ Commercial: what a hub that hosts many customers adds: tenancy, organisations, p
 
 Connections: a tenant's outside services, called through the hub (plan `.ai/connections/plans/connections-gateway.md`).
 
-- Files: `apps/`, `ask/`, `catalog/`, `email/`, `http.rs`, `mcp.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`, `vaultix/`
+- Files: `apps/`, `ask/`, `catalog/`, `email/`, `http.rs`, `mcp.rs`, `mod.rs`, `model.rs`, `module/`, `service.rs`, `store.rs`, `tests/`, `vaultix/`
 - Endpoints: `connections_add`, `connections_call`, `connections_list`, `connections_remove`
 - MCP tools: `connection_add`, `connection_call`, `connections`, `email_send`
 - Tables named: `auth_api_keys`, `connector_keys`, `hub_settings`, `input_requests`
@@ -77,10 +77,10 @@ Deployment: the hub's addresses and how it runs and stays current: its host name
 
 ## engine
 
-Engine: the hub's shared plumbing: the typed API (`api`), the command line (`cli`), its configuration (`config`), the database tools (`database`), the event stream (`events`), the kernel's lexicon (`kernel`) and the Postgres store (`store`).
+Engine: the hub's shared plumbing: the typed API (`api`), the command line (`cli`), its configuration (`config`), the database tools (`database`), the event stream (`events`), the kernel's lexicon (`kernel`), what a capability plugs into (`modules`, ADR 0046), what a call with a key obeys (`outbound`), the Postgres store (`store`), and the clock and random bytes (`system`).
 
-- Files: `api/`, `cli/`, `config/`, `database/`, `events/`, `kernel/`, `mod.rs`, `store/`
-- Endpoints: `database_get`, `database_vault_get`, `events_list`, `fixture_add`
+- Files: `api/`, `cli/`, `config/`, `database/`, `events/`, `kernel/`, `mod.rs`, `modules/`, `outbound/`, `store/`, `system/`
+- Endpoints: `database_get`, `database_vault_get`, `events_list`, `fixture_add`, `modules_list`
 - MCP tools: `dictionary_get`, `lexicon_handoff`, `lexicon_propose`, `lexicon_resolve`, `lexicon_review`
 - Tables named: `analytics_settings`, `auth_accounts`, `auth_identities`, `auth_passkeys`, `auth_sessions`, `auth_sign_in_settings`, `authz_roles`, `connector_keys`, `events_stream`, `feedback_requests`, `hub_secrets`, `hub_settings`, `kernel_lexicon_authority`, `kernel_lexicon_entries`, `kernel_lexicon_events`, `kernel_lexicon_receipts`, `oauth_tokens`, `observe_errors`, `observe_levels`, `observe_traces`, `providers_accounts`, `signal_sinks`, `tenancy_events`, `tenancy_tenants`
 - Open entries: `naming.domain-role-files` 19, `shape.tests-per-subject` 3

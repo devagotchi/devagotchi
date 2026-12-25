@@ -55,7 +55,7 @@ describe("HealthView", () => {
 
   it("is Service's first page, for service:read with no flag, with words for every refusal its endpoint declares", () => {
     const service = sections.find((section) => section.folder === "service");
-    expect(service?.pages.map((page) => page.href)).toEqual(["/cloud/service/health", "/cloud/service/errors", "/cloud/service/request", "/cloud/service/diagnostics"]);
+    expect(service?.pages.map((page) => page.href)).toEqual(["/cloud/service/health", "/cloud/service/modules", "/cloud/service/errors", "/cloud/service/request", "/cloud/service/diagnostics"]);
     for (const page of service?.pages ?? []) expect(page.requires).toEqual({ access: "service:read" });
     for (const code of observeHealthGet.refusals) expect(content.refusals[code], code).toBeTruthy();
   });

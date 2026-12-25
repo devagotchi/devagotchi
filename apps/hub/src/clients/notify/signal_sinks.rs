@@ -7,8 +7,8 @@ use sqlx::Row;
 
 use crate::engine::config::{SinkConfig, SinkFields};
 use crate::engine::store::{secs, transaction};
+use crate::engine::system::now_secs;
 use crate::identity::accounts::{Accounts, tenants};
-use crate::machines::now_secs;
 
 /// The names the token and the secret are sealed under, with the sink's name.
 pub fn sealed_as(sink: &str, what: &str) -> String {

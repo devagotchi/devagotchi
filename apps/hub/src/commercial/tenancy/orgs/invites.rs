@@ -29,7 +29,7 @@ impl Orgs {
             .filter(|note| !note.is_empty());
         let token = format!(
             "inv_{}",
-            URL_SAFE_NO_PAD.encode(crate::machines::random::<32>())
+            URL_SAFE_NO_PAD.encode(crate::engine::system::random::<32>())
         );
         let hash = token_hash(&token);
         let now = self.now();

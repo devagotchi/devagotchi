@@ -163,7 +163,7 @@ async fn staff_holding_service_read_read_the_installs_and_nobody_else_does() {
     let hub = devagotchi_store::or_skip!(hosted_with(None, |_, _| {
         json!({ "telemetry": { "receive": true } })
     }));
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     let today = day_of(now);
     let made = make(
         model::Making {

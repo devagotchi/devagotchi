@@ -13,7 +13,7 @@
 //! # Serves
 //!
 //! Nothing of its own: `connection_add` is in `super::mcp`, the page in `crate::agenticff::input::http`,
-//! which finish through [`Connections::answer_add`](super::Connections::answer_add).
+//! which finishes through the action the module declares (`super::module`).
 //!
 //! # Settings
 //!
@@ -24,3 +24,5 @@
 //! `super` (adding, the catalog, the connections' list), `input` (asking, the requests).
 
 mod service;
+
+pub(super) use service::CONNECTION_ADD;

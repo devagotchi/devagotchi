@@ -55,6 +55,7 @@ impl Row {
 }
 
 const PUSH: &str = crate::clients::notify::model::PUSH.key;
+const CONNECTIONS: &str = crate::connections::model::ON.key;
 const OWN_DOMAINS: &str = crate::commercial::tenancy::address::model::OWN_DOMAINS.key;
 
 /// Every typed endpoint (`crate::engine::api::endpoints()`), by domain, and who may call it.
@@ -125,6 +126,8 @@ pub const TABLE: &[Row] = &[
     row("observe_errors_get", Staff(ServiceRead)),
     row("observe_request_get", Staff(ServiceRead)),
     row("observe_levels_get", Staff(ServiceRead)),
+    // What the service is made of; turning a module off is `flags_set`, by who saves the settings.
+    row("modules_list", Staff(ServiceRead)),
     row("observe_advanced_set", Staff(SupportAccess)),
     row("observe_debug_set", Staff(ServiceManage)),
     // A person's own level 2 (`/ops/calls`' switch).
@@ -137,10 +140,10 @@ pub const TABLE: &[Row] = &[
     row("machines_list", Account),
     row("machines_waiting_get", Account),
     row("machines_approve", Account),
-    row("connections_list", Account),
-    row("connections_add", Account),
-    row("connections_remove", Account),
-    row("connections_call", Key),
+    row("connections_list", Account).flag(CONNECTIONS),
+    row("connections_add", Account).flag(CONNECTIONS),
+    row("connections_remove", Account).flag(CONNECTIONS),
+    row("connections_call", Key).flag(CONNECTIONS),
     // Phone notifications: unfinished on the hosted service (POA&M 14).
     row("notify_push_get", Account).flag(PUSH),
     row("notify_push_subscribe", Account).flag(PUSH),

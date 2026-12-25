@@ -27,7 +27,7 @@
 //!
 //! # Depends on
 //!
-//! `super` (the adapter, opened), `crate::machines::random` (the value written).
+//! `super` (the adapter, opened), `crate::engine::system::random` (the value written).
 
 pub mod cli;
 pub mod model;

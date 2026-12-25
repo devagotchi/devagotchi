@@ -58,7 +58,7 @@ async fn insights(hub: &Hosted, cookie: &str) -> (u16, Value) {
 
 /// A page visited today by `visitors`.
 async fn visited(hub: &Hosted, path: &str, visitors: &[&str]) {
-    let today = day_of(crate::machines::now_secs());
+    let today = day_of(crate::engine::system::now_secs());
     for visitor in visitors {
         sqlx::query(
             "INSERT INTO analytics_views

@@ -11,7 +11,7 @@ async fn the_chain_becomes_yesterdays_report_sent_only_a_day_after_the_first_sta
     let (url, bodies, _) = receiver(204).await;
     let config = config(&url);
     let http = service::client().unwrap();
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     // Lines before the hub first started with telemetry are never counted.
     line(&audit, "300000000000000009", "read_file", "ok").await;
     let first = service::pass_with(Status::On, &config, &audit, &http, now)
@@ -103,7 +103,7 @@ async fn a_refused_report_waits_is_tried_again_and_is_never_sent_once_too_old() 
     let (url, bodies, answer) = receiver(500).await;
     let config = config(&url);
     let http = service::client().unwrap();
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     service::pass_with(Status::On, &config, &audit, &http, now)
         .await
         .unwrap();
@@ -144,7 +144,7 @@ async fn off_keeps_no_report_and_no_count_and_sends_nothing_not_even_to_say_so()
     let (url, bodies, _) = receiver(204).await;
     let config = config(&url);
     let http = service::client().unwrap();
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     service::pass_with(Status::On, &config, &audit, &http, now)
         .await
         .unwrap();

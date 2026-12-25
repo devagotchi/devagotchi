@@ -20,7 +20,7 @@ async fn a_receiving_hub_keeps_a_report_that_checks_out_and_refuses_anything_els
             .body(body)
             .send()
     };
-    let today = day_of(crate::machines::now_secs());
+    let today = day_of(crate::engine::system::now_secs());
     let report = make(
         model::Making {
             id: "cd".repeat(16),
@@ -117,7 +117,7 @@ async fn the_default_report_address_is_where_the_hosted_service_receives() {
                 "mcp": format!("mcp.{domain}"), "api": format!("api.{domain}") }
         })
     }));
-    let today = day_of(crate::machines::now_secs());
+    let today = day_of(crate::engine::system::now_secs());
     let report = make(
         model::Making {
             id: "ef".repeat(16),

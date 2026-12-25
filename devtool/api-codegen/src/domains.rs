@@ -319,6 +319,10 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<events::EventsListQuery>()
                 .register::<events::EventsListAnswer>())
         }
+        "modules" => {
+            use devagotchi_hub::engine::api::models::modules;
+            Ok(Registry::default().register::<modules::ModulesAnswer>())
+        }
         "database" => {
             use devagotchi_hub::engine::api::models::database;
             Ok(Registry::default()

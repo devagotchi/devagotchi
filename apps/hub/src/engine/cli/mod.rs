@@ -333,7 +333,7 @@ pub(crate) fn manage(command: Command) -> BridgeResult<()> {
                     .ensure_owner(
                         config.owner_id(),
                         name.as_deref().unwrap_or("Owner"),
-                        machines::random::<16>(),
+                        crate::engine::system::random::<16>(),
                     )
                     .await?;
                 let token = if replace {

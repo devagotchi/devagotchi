@@ -12,7 +12,7 @@ use crate::commercial::tenancy::{
     tests::tenants::Hosted,
     web::tests::operator::{hub_on, operator_cookie},
 };
-use crate::connections::store::Held;
+use crate::connections::Held;
 use crate::identity::accounts::sign_in_settings::NewSignIn;
 
 /// An account signed up with a password, let in, holding `role` if any, signed in: its browser's

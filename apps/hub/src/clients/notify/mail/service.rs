@@ -418,7 +418,7 @@ impl Mail {
         to: &str,
         sent: &Result<Sent, MailError>,
     ) {
-        let now = crate::machines::now_secs();
+        let now = crate::engine::system::now_secs();
         *self.last.lock().unwrap_or_else(|p| p.into_inner()) =
             Some((now, sent.as_ref().err().cloned()));
         let Some(store) = &self.store else {
@@ -449,7 +449,7 @@ impl Mail {
         let Some(store) = &self.store else {
             return Ok((Vec::new(), 0, 0));
         };
-        let since = secs(crate::machines::now_secs().saturating_sub(86_400));
+        let since = secs(crate::engine::system::now_secs().saturating_sub(86_400));
         let (rows, (sent, failed)) = transaction!(store, |connection| {
             let rows = store::recent(connection, super::model::SHOWN as u64).await?;
             let counts = store::counts(connection, since).await?;

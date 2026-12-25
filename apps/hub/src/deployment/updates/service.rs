@@ -67,7 +67,7 @@ impl Updates {
 
 /// Now, in Unix seconds, as the files keep time.
 pub(crate) fn now() -> i64 {
-    i64::try_from(crate::machines::now_secs()).unwrap_or(i64::MAX)
+    i64::try_from(crate::engine::system::now_secs()).unwrap_or(i64::MAX)
 }
 
 /// The updater's report in `dir`, `None` before its first run or when it does not read.

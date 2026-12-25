@@ -188,7 +188,7 @@ pub(crate) async fn world_with(
     let devices = crate::machines::devices::test_registry().await?;
     for name in ["gus", "old"] {
         let code = devices
-            .issue_code(name, crate::machines::random::<16>())
+            .issue_code(name, crate::engine::system::random::<16>())
             .await
             .unwrap();
         devices.enroll(name, &code, "test-key", true).await.unwrap();

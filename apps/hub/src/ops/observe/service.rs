@@ -182,9 +182,12 @@ pub async fn begin(
         }
     };
     // Where every record the hub emits comes from: its install id, read once (`ops::telemetry`).
-    if let Err(error) =
-        crate::ops::telemetry::service::know_origin(config, store, crate::machines::now_secs())
-            .await
+    if let Err(error) = crate::ops::telemetry::service::know_origin(
+        config,
+        store,
+        crate::engine::system::now_secs(),
+    )
+    .await
     {
         tracing::warn!(target: "hub", code = %error.code, "the install's id was not read: {}", error.message);
     }
@@ -219,7 +222,7 @@ pub async fn running(
     store: &devagotchi_store::Store,
 ) {
     let levels = &hub.audit.diagnostics.levels;
-    if let Err(error) = levels.refresh(crate::machines::now_secs()).await {
+    if let Err(error) = levels.refresh(crate::engine::system::now_secs()).await {
         tracing::warn!(target: "hub", code = %error.code, "levels: {}", error.message);
     }
     tokio::spawn(super::levels::service::watch(hub.clone()));

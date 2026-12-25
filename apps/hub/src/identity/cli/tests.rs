@@ -173,8 +173,8 @@ fn a_test_password_is_four_groups_of_unmistakable_characters() {
         "{password}"
     );
     assert_ne!(
-        test_accounts::password(crate::machines::random::<16>()),
-        test_accounts::password(crate::machines::random::<16>())
+        test_accounts::password(crate::engine::system::random::<16>()),
+        test_accounts::password(crate::engine::system::random::<16>())
     );
 }
 

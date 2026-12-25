@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{StepStatus, WorkflowStatus};
 use crate::{
-    clients::mcp::Hub, identity::Subject, machines::now_secs,
+    clients::mcp::Hub, engine::system::now_secs, identity::Subject,
     machines::workflows::stored::WorkflowRow, site::Ctx,
 };
 
@@ -396,8 +396,8 @@ impl Hub {
                 definition,
                 machine_name.as_deref(),
                 workflows.link_ttl(),
-                crate::machines::random::<12>(),
-                crate::machines::random::<32>(),
+                crate::engine::system::random::<12>(),
+                crate::engine::system::random::<32>(),
                 now,
             )
             .await

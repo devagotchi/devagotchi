@@ -217,12 +217,6 @@ fn fingerprint(public_key: &str) -> String {
     hex::encode(&Sha256::digest(public_key.as_bytes())[..8])
 }
 
-pub fn random<const N: usize>() -> [u8; N] {
-    let mut bytes = [0u8; N];
-    getrandom::fill(&mut bytes).expect("operating system random source");
-    bytes
-}
-
 impl Links {
     pub fn new(config: Arc<HubConfig>, devices: Arc<Devices>, audit: Arc<Audit>) -> Self {
         Self {

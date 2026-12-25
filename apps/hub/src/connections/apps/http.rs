@@ -15,11 +15,11 @@ use axum::{
     response::Response,
     routing::post,
 };
-use devagotchi_contracts::{Ai, BridgeError, Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, BridgeError, Endpoint, Gate, HttpMethod};
 
 use crate::AppState;
 use crate::connections::http::{answer, refuse, unavailable, vaultix_refused};
-use crate::connections::model::{ADD_PATH, CALL_PATH, CallIn, KEYS_PATH};
+use crate::connections::model::{ADD_PATH, CALL_PATH, CallIn, KEYS_PATH, ON};
 
 /// `connections_call`: one call through a connection, by an app's server code with an API key
 /// that names the connection.
@@ -44,12 +44,13 @@ pub const CONNECTIONS_CALL: Endpoint = Endpoint {
         "vaultix_denied",
         "vaultix_secret_missing",
         "vaultix_unreachable",
+        "turned_off",
         "issuer_unavailable",
     ],
     ai: Ai::Later(
         "agenticff-factory-flow.md F3b: `connection_call` makes the same call with the same `CallIn`, but this one is an app's, by its key, and audited with the key; F3 joins an endpoint to its tool",
     ),
-    gate: None,
+    gate: Some(Gate::flag(ON.key)),
 };
 
 /// The bearer token of `Authorization: Bearer <token>`, if the request carries one.
@@ -135,6 +136,9 @@ pub async fn connections_call(
             return unavailable();
         }
     };
+    if let Some(off) = crate::ops::flags::http::gate(&state, &CONNECTIONS_CALL, Some(&subject)) {
+        return off;
+    }
     let input = match input {
         Ok(Json(input)) => input,
         Err(rejection) => {

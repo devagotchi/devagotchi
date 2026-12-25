@@ -271,7 +271,7 @@ pub async fn run(store: Store, process: String, mut received: mpsc::Receiver<Vec
                 }
             }
             _ = every.tick() => {
-                if let Err(error) = maintain(&store, crate::engine::store::secs(crate::machines::now_secs())).await {
+                if let Err(error) = maintain(&store, crate::engine::store::secs(crate::engine::system::now_secs())).await {
                     tracing::warn!(target: "hub", code = %error.code, "measurements: rolling up: {}", error.message);
                 }
             }

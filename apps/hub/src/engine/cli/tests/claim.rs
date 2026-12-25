@@ -130,9 +130,9 @@ fn the_claim_link_command_hands_out_the_claim_while_nobody_has() {
         second.link
     );
     assert!(second.proven, "loopback is this machine");
-    assert!(second.expires_at > crate::machines::now_secs());
+    assert!(second.expires_at > crate::engine::system::now_secs());
     assert!(
-        second.expires_at <= crate::machines::now_secs() + 3600,
+        second.expires_at <= crate::engine::system::now_secs() + 3600,
         "one hour"
     );
     let words = identity::cli::claim_words(&second, "then");

@@ -35,14 +35,14 @@ fn stored(credential: &NewCredential) -> Stored<'_> {
 fn every_algorithm_registers_and_signs_in() {
     for alg in [Alg::Es256, Alg::EdDsa, Alg::Rs256] {
         let mut phone = Authenticator::new(alg);
-        let challenge = crate::machines::random::<32>();
+        let challenge = crate::engine::system::random::<32>();
         let credential =
             verify_registration(rp(), &challenge, phone.register(&challenge).registration())
                 .unwrap_or_else(|refusal| panic!("{alg:?} registration: {refusal}"));
         assert_eq!(credential.id, phone.id);
         assert_eq!(credential.alg, alg);
         assert_eq!(credential.public_key, phone.spki());
-        let challenge = crate::machines::random::<32>();
+        let challenge = crate::engine::system::random::<32>();
         let sent = phone.assert(&challenge);
         let count = check_assertion(rp(), &challenge, stored(&credential), sent.assertion())
             .unwrap_or_else(|refusal| panic!("{alg:?} assertion: {refusal}"));

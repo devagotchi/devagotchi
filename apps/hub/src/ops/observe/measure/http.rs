@@ -71,7 +71,7 @@ pub async fn observe_health_get(
             PAGE,
         );
     }
-    let now = crate::engine::store::secs(crate::machines::now_secs());
+    let now = crate::engine::store::secs(crate::engine::system::now_secs());
     let step = match hours {
         1 => 60,
         24 => 900,

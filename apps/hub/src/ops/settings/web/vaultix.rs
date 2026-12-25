@@ -14,7 +14,7 @@ use axum::{
 use serde::Deserialize;
 
 use crate::AppState;
-use crate::connections::vaultix::{SEALED_AS, valid_url};
+use crate::connections::{VAULTIX_SEALED_AS, valid_vaultix_url};
 use crate::ops::settings::store::StoredVaultix;
 use crate::{
     agenticff::web::approvals::same_origin,
@@ -100,7 +100,7 @@ pub async fn save(
         );
     }
     let url = form.url.trim().trim_end_matches('/').to_string();
-    if let Err(why) = valid_url(&format!("{url}/")) {
+    if let Err(why) = valid_vaultix_url(&format!("{url}/")) {
         return refused(StatusCode::BAD_REQUEST, &why);
     }
     let client_id = form.client_id.trim();
@@ -128,7 +128,7 @@ pub async fn save(
             .map(|c| c.sealed_secret)
             .unwrap_or_default()
     } else {
-        sealer.seal(SEALED_AS, secret)
+        sealer.seal(VAULTIX_SEALED_AS, secret)
     };
     let vaultix = StoredVaultix {
         url,
@@ -137,7 +137,7 @@ pub async fn save(
         enabled: form.enabled.is_some(),
     };
     if vaultix.enabled {
-        let Some(opened) = sealer.open_value(SEALED_AS, &vaultix.sealed_secret) else {
+        let Some(opened) = sealer.open_value(VAULTIX_SEALED_AS, &vaultix.sealed_secret) else {
             return refused(
                 StatusCode::BAD_REQUEST,
                 "Give the machine identity's client secret.",

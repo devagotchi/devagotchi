@@ -116,7 +116,7 @@ pub(super) fn refuse(status: StatusCode, code: &str, message: &str, next: &str) 
         .into_response()
 }
 
-pub(super) fn answer(body: impl serde::Serialize) -> Response {
+pub(crate) fn answer(body: impl serde::Serialize) -> Response {
     ([(header::CACHE_CONTROL, "no-store")], Json(body)).into_response()
 }
 

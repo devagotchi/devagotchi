@@ -109,7 +109,8 @@ pub(crate) fn run_command(command: ProveCommand) -> BridgeResult<()> {
         let zone = crate::deployment::dns::zone::open(provider, &credentials, None)
             .map_err(|error| BridgeError::new("dns_failed", error.message()))?
             .ok_or_else(|| BridgeError::new("dns_not_supported", "no adapter"))?;
-        let on = crate::commercial::tenancy::access::model::date_of(crate::machines::now_secs());
+        let on =
+            crate::commercial::tenancy::access::model::date_of(crate::engine::system::now_secs());
         Ok::<Run, BridgeError>(
             run(Asked {
                 zone: &zone,

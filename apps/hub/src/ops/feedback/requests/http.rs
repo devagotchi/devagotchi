@@ -228,7 +228,7 @@ async fn answer(
     // Sent and kept together even if the browser goes away.
     let done = tokio::spawn(async move {
         let mail = input.mail.then(|| hub.mail().as_ref());
-        let now = crate::machines::now_secs();
+        let now = crate::engine::system::now_secs();
         requests
             .answer(&config, mail, &by, &input.id, &input.reply, now)
             .await
@@ -252,7 +252,7 @@ async fn close(
         return unavailable();
     };
     let done = requests
-        .close(&me.id, &input.id, crate::machines::now_secs())
+        .close(&me.id, &input.id, crate::engine::system::now_secs())
         .await;
     changed(&state, &me, done).await
 }

@@ -194,7 +194,7 @@ async fn reset(State(state): State<AppState>, headers: HeaderMap) -> Response {
             Some(("/admin/telemetry", "Telemetry")),
         );
     }
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     match super::service::reset_install(&state.hub.audit, &person.id, "web", now).await {
         Ok(_) => crate::ui::web::routes::see_other("/admin/telemetry?reset=1#install", &[]),
         Err(error) => {
@@ -213,7 +213,7 @@ async fn page(
         return response;
     }
     let config = &state.hub.config;
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
     let status = super::status(config);
     let read = async {
         let started = store::started_at(state.hub.audit.store(), now).await?;

@@ -101,7 +101,7 @@ impl Hub {
         // The helper must take a step from this hub before anyone is asked to approve one.
         let key = store::key(&accounts.store).await?;
         self.root_helper_ready(&binding, &key).await?;
-        let id = format!("rs_{}", hex::encode(crate::machines::random::<16>()));
+        let id = format!("rs_{}", hex::encode(crate::engine::system::random::<16>()));
         let (mut step, new) = store::ask(&accounts.store, &tenant, &id, &ask, now_ms()).await?;
         if new {
             self.announce_root_step(&step);

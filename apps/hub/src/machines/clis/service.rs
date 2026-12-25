@@ -1,16 +1,23 @@
 //! The person's go-ahead for an install, as an input request (`input::service`): what it asks,
 //! and what their answer records.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use devagotchi_contracts::{BridgeError, BridgeResult, NeedClass};
 
 use super::model::Installer;
-use crate::agenticff::input::service::Ask;
+use crate::agenticff::input::service::{Action, Ask};
 use crate::agenticff::input::store::{Answer, StoredNeed};
 
 /// The action an install's request finishes (`input::service::finish`).
 pub const AI_CLI_INSTALL: &str = "ai_cli_install";
+/// What finishes an install's request: the person's press, which asks no secret.
+pub(crate) const INSTALL_ACTION: Action = Action {
+    name: AI_CLI_INSTALL,
+    kept: |_, _, _, _| Box::pin(async { Ok(BTreeSet::new()) }),
+    finish: |_, _, _, _, answers| Box::pin(async move { finish(answers) }),
+    line: |request| (String::new(), request.id.clone()),
+};
 /// The one choice that approves it.
 pub const INSTALL: &str = "Install";
 /// What an approved request records.

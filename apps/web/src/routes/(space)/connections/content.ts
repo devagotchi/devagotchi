@@ -140,6 +140,7 @@ export const sendEmail = createServerFn({ method: "POST" })
     check_failed: { title: "The service could not check the key", action: "Try again" },
     service_unreachable: { title: "The service did not answer", action: "Try again" },
     connection_not_found: { title: "That connection is already gone", action: "Read your connections again" },
+    turned_off: { title: "Connections are turned off for now", action: "Try again" },
     issuer_unavailable: { title: "The hub could not reach its store", action: "Try again" },
   } as Record<string, { title: string; action: string } | undefined>,
   /** The hub's own pages this screen links to, and its own address (the engine's `ADD_PATH`). */

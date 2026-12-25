@@ -77,7 +77,7 @@ fn every_release_flag_is_off_on_the_hosted_services_builds_and_on_where_it_is_bu
 }
 
 #[test]
-fn each_flag_turned_on_for_one_account_is_on_for_that_account_alone() {
+fn each_flag_turned_on_for_one_account_changes_it_for_that_account_alone() {
     let flags = Flags::default();
     for flag in registry().filter(|flag| flag.flag_type() == FlagType::Boolean) {
         let only = [rule(vec![Condition::Account("acct_alice".into())], true)];
@@ -85,7 +85,9 @@ fn each_flag_turned_on_for_one_account_is_on_for_that_account_alone() {
         assert!(alice.on(), "{}", flag.key);
         assert_eq!(alice.reason, Reason::TargetingMatch);
         let bob = evaluate(flag, &only, &account("acct_bob", Edition::Hosted, "main"));
-        assert!(!bob.on(), "{}", flag.key);
+        // Everyone else keeps what it ships with: off, but for a module's switch, which ships on.
+        let module = crate::engine::modules::service::switches().any(|on| on.key == flag.key);
+        assert_eq!(bob.on(), module, "{}", flag.key);
         assert_eq!(bob.reason, Reason::Default);
         // Nothing set: the hub answers what the code declares.
         assert_eq!(

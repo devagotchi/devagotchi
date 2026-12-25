@@ -49,7 +49,7 @@ impl Events {
         account: &str,
         happened: &Happened<'_>,
     ) -> BridgeResult<Option<i64>> {
-        let now = crate::machines::now_secs();
+        let now = crate::engine::system::now_secs();
         transaction!(&self.store, |connection| {
             let Some(tenant) = self
                 .store

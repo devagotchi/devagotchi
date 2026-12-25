@@ -16,8 +16,8 @@ use super::model::{
 };
 use super::store::{self, Row};
 use crate::engine::store::{Store, secs, transaction, unsecs};
+use crate::engine::system::now_secs;
 use crate::identity::Sealer;
-use crate::machines::now_secs;
 
 fn refuse(code: &str, message: impl Into<String>) -> BridgeError {
     BridgeError::new(code, message)
@@ -118,7 +118,7 @@ impl Providers {
             Verdict::Refused(message) => return Err(refuse("credentials_refused", message)),
             Verdict::Failed(message) => return Err(refuse("check_failed", message)),
         };
-        let id = account_id(crate::machines::random::<16>());
+        let id = account_id(crate::engine::system::random::<16>());
         let mut settings = BTreeMap::new();
         let mut secrets = BTreeMap::new();
         for credential in &provider.credentials {
@@ -128,7 +128,7 @@ impl Providers {
             if credential.secret {
                 let sealed = Sealed {
                     sealed: self.sealer.seal(&seal_name(&id, &credential.id), value),
-                    hint: crate::connections::catalog::hint(value),
+                    hint: crate::engine::outbound::hint(value),
                 };
                 secrets.insert(credential.id.clone(), sealed);
             } else {

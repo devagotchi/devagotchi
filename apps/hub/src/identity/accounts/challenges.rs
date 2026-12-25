@@ -7,7 +7,7 @@ use sqlx::{AnyConnection, Row};
 use super::{Accounts, CHALLENGE_TTL_SECS, Ceremony, invalid_ceremony};
 use crate::{
     engine::store::{Failed, secs, transaction, unsecs},
-    machines::{now_secs, random},
+    engine::system::{now_secs, random},
 };
 
 /// A challenge: format (1), issued at (8, big endian), nonce (16), HMAC-SHA-256 (32).

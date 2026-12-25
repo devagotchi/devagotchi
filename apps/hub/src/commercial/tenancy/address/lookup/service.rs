@@ -151,7 +151,7 @@ impl Resolver {
 
 /// One question to one server: UDP, then TCP when the answer was truncated.
 async fn one(server: SocketAddr, name: &str, kind: u16) -> Result<Answer, String> {
-    let id = u16::from_be_bytes(crate::machines::random::<2>());
+    let id = u16::from_be_bytes(crate::engine::system::random::<2>());
     let question = model::query(id, name, kind)?;
     let local: SocketAddr = match server {
         SocketAddr::V4(_) => (Ipv4Addr::UNSPECIFIED, 0).into(),

@@ -175,13 +175,7 @@ pub(crate) async fn vault(
     for sink in accounts.stored_sinks().await? {
         secrets.extend(sealed_sink(&sink));
     }
-    if let Some(vaultix) = accounts.stored_vaultix().await? {
-        secrets.extend(sealed_vaultix(&vaultix));
-    }
-    let home = accounts.home_tenant().await?;
-    for connection in accounts.connections(&home).await? {
-        secrets.extend(sealed_connection(&home, &connection));
-    }
+    secrets.extend(crate::engine::modules::service::vault(accounts).await?);
     if let Some(providers) = providers {
         for account in providers.list().await? {
             secrets.extend(sealed_provider(&account));
@@ -191,7 +185,9 @@ pub(crate) async fn vault(
     Ok(VaultAnswer { secrets })
 }
 
-fn sealed(domain: &str, what: &str, of: &str, table: &str, name: String) -> Sealed {
+/// A sealed secret of `domain`: what it is, whose, the table it is in and the name it is sealed
+/// under; its time and hint are added where they are kept.
+pub(crate) fn sealed(domain: &str, what: &str, of: &str, table: &str, name: String) -> Sealed {
     Sealed {
         name,
         domain: domain.to_string(),
@@ -253,39 +249,6 @@ pub(crate) fn sealed_sink(sink: &crate::clients::notify::signal_sinks::StoredSin
         )
     })
     .collect()
-}
-
-/// The hub's machine identity at Vaultix: its client secret, kept with the hub's settings.
-pub(crate) fn sealed_vaultix(
-    vaultix: &crate::ops::settings::store::StoredVaultix,
-) -> Option<Sealed> {
-    (!vaultix.sealed_secret.is_empty()).then(|| {
-        sealed(
-            "connections",
-            "vaultix_secret",
-            &vaultix.url,
-            "hub_settings",
-            crate::connections::vaultix::model::SEALED_AS.to_string(),
-        )
-    })
-}
-
-/// A key the service's own space keeps for an outside service; none when Vaultix holds it.
-pub(crate) fn sealed_connection(
-    tenant: &str,
-    connection: &crate::connections::store::StoredConnection,
-) -> Option<Sealed> {
-    (!connection.sealed_key.is_empty()).then(|| Sealed {
-        sealed_at: Some(connection.updated_at),
-        hint: (!connection.hint.is_empty()).then(|| connection.hint.clone()),
-        ..sealed(
-            "connections",
-            "connection_key",
-            &connection.name,
-            "connector_keys",
-            crate::connections::Connections::sealed_as(tenant, &connection.name),
-        )
-    })
 }
 
 /// Each secret credential of a provider's account, with the hint it is shown by.

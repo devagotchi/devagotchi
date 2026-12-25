@@ -29,9 +29,9 @@ afterAll(() => {
   HTMLDialogElement.prototype.close = original.close;
 });
 
-const customer: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [], flags: { "notify.push": true }, entitlements: {} };
-const operator: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Jesse", staff: true, operator: true, settings: true, permissions: [...PERMISSIONS], flags: { "notify.push": true }, entitlements: {} };
-const signedOut: SessionAnswer = { builtin: false, needs_profile: false, signed_in: false, name: null, staff: false, operator: false, settings: false, permissions: [], flags: { "notify.push": true }, entitlements: {} };
+const customer: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [], flags: { "notify.push": true, "connections.on": true }, entitlements: {} };
+const operator: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Jesse", staff: true, operator: true, settings: true, permissions: [...PERMISSIONS], flags: { "notify.push": true, "connections.on": true }, entitlements: {} };
+const signedOut: SessionAnswer = { builtin: false, needs_profile: false, signed_in: false, name: null, staff: false, operator: false, settings: false, permissions: [], flags: { "notify.push": true, "connections.on": true }, entitlements: {} };
 
 const links = (name: string) => within(screen.getByRole("navigation", { name })).getAllByRole("link").map((link) => link.textContent);
 
@@ -58,6 +58,11 @@ describe("AppNav", () => {
     expect(within(menu).queryByRole("link", { name: /Cloud Admin/ })).toBeNull();
     expect(within(menu).queryByRole("link", { name: nav.settings })).toBeNull();
     expect(within(menu).getByRole("button", { name: nav.signOut }).closest("form")?.getAttribute("action")).toBe("/auth/logout");
+  });
+
+  it("leaves Connections out while staff have the module turned off", () => {
+    render(AppNav, { domains, session: { ...customer, flags: { ...customer.flags, "connections.on": false } }, path: "/home" });
+    expect(links(nav.label)).not.toContain("Connections");
   });
 
   it("gives an operator Cloud Admin first, then their account and the hub's settings", async () => {

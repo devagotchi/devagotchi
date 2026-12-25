@@ -20,7 +20,7 @@ use crate::identity::Subject;
 pub fn transfer_id(key: Option<&str>) -> String {
     let seed = match key {
         Some(key) => Sha256::digest(key.as_bytes()).to_vec(),
-        None => crate::machines::random::<16>().to_vec(),
+        None => crate::engine::system::random::<16>().to_vec(),
     };
     format!("copy-{}", hex::encode(&seed[..12]))
 }

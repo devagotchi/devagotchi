@@ -121,7 +121,7 @@ async fn set_status(c: &mut AnyConnection, step: &Step) -> Result<(), Failed> {
 
 /// The hub's root-step key, made on first use. Every hub instance on one store shares it.
 pub async fn key(store: &Store) -> BridgeResult<SigningKey> {
-    let seed = crate::machines::random::<32>();
+    let seed = crate::engine::system::random::<32>();
     let stored: Vec<u8> = transaction!(store, |c| {
         sqlx::query(
             "INSERT INTO hub_secrets (name, value) VALUES ('root_step_key', $1) \

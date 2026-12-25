@@ -112,7 +112,7 @@ pub async fn ops_dev_stats_set(
         );
     };
     let now = SystemTime::now();
-    let at = crate::machines::now_secs();
+    let at = crate::engine::system::now_secs();
     let seconds = set.on.then_some(DEV_STATS_FOR.as_secs());
     let levels = &state.hub.audit.diagnostics.levels;
     match levels

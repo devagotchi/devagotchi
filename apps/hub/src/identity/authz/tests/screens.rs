@@ -246,7 +246,7 @@ async fn a_role_given_until_a_time_stops_then_and_a_staff_member_keeps_their_own
     let owner = operator_cookie(&hub).await;
     let owner_id = hub.config.owner_id().unwrap().to_string();
     let (avery, avery_cookie) = person(&hub, "avery@example.com", None).await;
-    let now = crate::machines::now_secs();
+    let now = crate::engine::system::now_secs();
 
     for (body, refused) in [
         (

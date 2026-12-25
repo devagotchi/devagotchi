@@ -29,7 +29,7 @@ const customer: SessionAnswer = {
   operator: false,
   settings: false,
   permissions: [],
-  flags: { "notify.push": true },
+  flags: { "notify.push": true, "connections.on": true },
   entitlements: {},
 };
 const signedOut: SessionAnswer = { ...customer, signed_in: false, name: null, flags: {} };

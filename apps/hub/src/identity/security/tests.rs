@@ -272,9 +272,9 @@ async fn a_password_change_asks_for_the_current_one_unless_just_signed_in_and_en
     );
 
     // Signed in longer ago: the page asks for the current one, and checks it.
-    let then = crate::machines::now_secs() - FRESH_SECS - 60;
+    let then = crate::engine::system::now_secs() - FRESH_SECS - 60;
     let old = accounts
-        .open_session_at(&jesse.id, None, crate::machines::random::<32>(), then)
+        .open_session_at(&jesse.id, None, crate::engine::system::random::<32>(), then)
         .await
         .unwrap();
     let shown = page(send(&hub, IDENTITY_SECURITY_GET.path, &old, None).await).await;

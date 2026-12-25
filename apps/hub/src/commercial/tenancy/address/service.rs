@@ -312,7 +312,7 @@ impl Hub {
         let held = store::claims_of(store, tenant).await?.len();
         let most = self.domain_cap(subject, held)?;
         let replaces = input.replaces.as_deref().map(domain_of).transpose()?;
-        let token = hex::encode(crate::machines::random::<16>());
+        let token = hex::encode(crate::engine::system::random::<16>());
         let adding = Adding {
             host: &domain,
             token: &token,
@@ -324,7 +324,7 @@ impl Hub {
             tenant,
             &subject.id,
             adding,
-            crate::machines::now_secs(),
+            crate::engine::system::now_secs(),
         )
         .await
         {
@@ -359,7 +359,7 @@ impl Hub {
             .ok_or_else(|| missing(&domain))?;
         let (checked, both, mut message) =
             super::records::service::check(&self.domains.resolver(), &claim, ipv4, ipv6).await;
-        let now = crate::machines::now_secs();
+        let now = crate::engine::system::now_secs();
         let mut recorded = format!("{domain}: checked");
         if both {
             let made = store::make_live(store, tenant, &subject.id, &domain, now).await?;
@@ -436,7 +436,7 @@ impl Hub {
             tenant,
             &subject.id,
             &domain,
-            crate::machines::now_secs(),
+            crate::engine::system::now_secs(),
         )
         .await?;
         self.domains.mark(&domain, false);

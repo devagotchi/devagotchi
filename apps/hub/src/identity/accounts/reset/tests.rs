@@ -82,7 +82,7 @@ async fn a_link_lives_half_an_hour() {
             .unwrap()
             .unwrap();
         let token = accounts.issue_reset(&target).await.unwrap();
-        let now = crate::machines::now_secs();
+        let now = crate::engine::system::now_secs();
         let live = accounts
             .check_link_at(LinkPurpose::PasswordReset, &token, now + RESET_TTL_SECS - 5)
             .await;

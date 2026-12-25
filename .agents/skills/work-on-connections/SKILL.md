@@ -29,6 +29,7 @@ Read this before you change the code below or write a document in `.ai/connectio
 Recorded in other categories, and governing this one too:
 
 - [ADR 0039: A provider is data, permissions live in Postgres, and telemetry is OpenTelemetry](../../../.ai/ops/decisions/0039-a-provider-is-data-permissions-live-in-postgres-and-telemetry-is-opentelemetry.md): proposed. A provider is one file of data and a connected one is a row; permissions are `domain:action`, checked in Rust and in Postgres; and telemetry is OpenTelemetry, off until an endpoint is set.
+- [ADR 0046: A capability is a module, declared in its own front door](../../../.ai/engine/decisions/0046-a-capability-is-a-module-declared-in-its-own-front-door.md): proposed. A capability of the hub is a module that declares itself once in its own front door; the hub plugs in what it declares and names nothing inside it; and staff see every module, its health and its switch on one page.
 
 Recorded for every category:
 

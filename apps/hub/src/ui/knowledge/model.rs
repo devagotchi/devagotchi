@@ -7,12 +7,11 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// The hub's domains an entry may belong to: each is a folder under `apps/hub/src/` (a test
-/// holds that), so an entry's id says where in the product it belongs, the same way the
+/// The hub's domains an entry may belong to: each is a category under `apps/hub/src/` or a
+/// domain in one (a test holds that), so an entry's id says where in the product it belongs, the same way the
 /// code's folders and the UI's routes do.
-pub const DOMAINS: [&str; 12] = [
+pub const DOMAINS: [&str; 11] = [
     "agenticff",
-    "catalog",
     "connections",
     "identity",
     "kernel",

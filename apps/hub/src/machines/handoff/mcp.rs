@@ -67,7 +67,7 @@ impl Hub {
         };
         let links = view.interactive.map(|i| i.links).unwrap_or_default();
         let link = choose(&links, input.link)?;
-        let now = crate::machines::now_secs();
+        let now = crate::engine::system::now_secs();
         let handoff =
             self.links
                 .handoffs

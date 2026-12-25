@@ -9,11 +9,14 @@ use devagotchi_contracts::{BridgeError, NeedClass, SecretSet};
 use super::super::catalog::Service;
 use super::super::model::{ConnectionAdd, ConnectionAddAnswer, ConnectionAddCall, ConnectionAdded};
 use super::super::{Connections, refuse};
-use crate::agenticff::input::service::{self as input, Ask, CONNECTION_ADD, Inputs, rfc3339};
+use crate::agenticff::input::service::{self as input, Ask, Inputs, rfc3339};
 use crate::agenticff::input::store::{Answer, StoredNeed};
+use crate::engine::system::now_secs;
 use crate::identity::Subject;
-use crate::machines::now_secs;
 
+/// The action that adds a connection, by its tool's name.
+pub(in crate::connections) const CONNECTION_ADD: &str =
+    super::super::http::CONNECTIONS_ADD.audit_name();
 /// The field the key is asked as: `ConnectionAdd.key`.
 const KEY: &str = "key";
 

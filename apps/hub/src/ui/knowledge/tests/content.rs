@@ -3,11 +3,21 @@ use crate::ui::knowledge::{model::DOMAINS, service};
 #[test]
 fn every_domain_an_entry_may_name_is_a_folder_of_the_hub() {
     let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let categories: Vec<_> = std::fs::read_dir(&src)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.join("mod.rs").is_file())
+        .collect();
     for domain in DOMAINS {
+        let is_category = src.join(domain).join("mod.rs").is_file();
+        let homes = categories
+            .iter()
+            .filter(|category| category.join(domain).join("mod.rs").is_file())
+            .count();
         assert!(
-            src.join(domain).join("mod.rs").is_file(),
-            "knowledge names the domain `{domain}`, but apps/hub/src/{domain}/ is not a domain: \
-             entries are grouped by the code's own domains"
+            is_category || homes == 1,
+            "knowledge names `{domain}`, which is neither a category (apps/hub/src/{domain}/) nor \
+             one domain of one ({homes} found): entries are grouped by the code's own folders"
         );
     }
 }

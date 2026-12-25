@@ -75,7 +75,7 @@ async fn a_grant_ends_when_it_says_and_a_revoked_one_at_once() {
             .unwrap_err();
         assert_eq!(past.code, "invalid_grant");
 
-        let until = crate::machines::now_secs() + 3600;
+        let until = crate::engine::system::now_secs() + 3600;
         authz
             .grant(STAFF, "support", OWNER, Some(until))
             .await

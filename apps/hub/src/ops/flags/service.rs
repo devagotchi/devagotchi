@@ -334,7 +334,7 @@ impl Flags {
         } else {
             format!("{key}: {json}")
         };
-        let now = crate::machines::now_secs();
+        let now = crate::engine::system::now_secs();
         transaction!(store, |connection| {
             if rules.is_empty() {
                 store::clear_in(connection, key).await?;

@@ -4,6 +4,7 @@
 //! The types an endpoint takes or answers derive `specta::Type` under the crate's `typescript`
 //! feature (`devtool/api-codegen`, `apps/web/src/api/generated/connections.ts`).
 
+use crate::ops::flags::model::{Fixed, Flag, Kind};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -15,6 +16,20 @@ pub const KEYS_PATH: &str = "/app/keys";
 /// Where a person adds, checks and removes their connections: the screen
 /// (`apps/web/src/routes/(space)/connections/`), and where signing in returns to.
 pub const ADD_PATH: &str = "/connections";
+
+/// The switch staff turn connections off with, for everyone or by a rule, at Cloud Admin ›
+/// Service › Modules: every door refuses `turned_off` while it is off, and nothing kept is lost.
+pub const ON: Flag = Flag {
+    key: "connections.on",
+    kind: Kind::Ops,
+    default: Fixed::Bool(true),
+    rules: &[],
+    label: "Connections: outside services people connect for their agents and apps to call.",
+    off: "Connections are turned off on this hub for now. What you connected is kept.",
+    ui: true,
+    values: &[],
+    home: None,
+};
 
 /// What a call answered.
 #[derive(Debug, Serialize, JsonSchema)]

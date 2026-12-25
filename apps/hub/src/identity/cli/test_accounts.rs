@@ -13,7 +13,6 @@ use crate::{
     engine::config::{HubConfig, read as read_config},
     identity::accounts::{Account, Accounts},
     identity::accounts_at,
-    machines,
     ops::audit::{Audit, operator_event},
 };
 
@@ -104,7 +103,11 @@ pub(crate) async fn make(
     user_password: &str,
 ) -> BridgeResult<Made> {
     let admin = accounts
-        .ensure_owner(config.owner_id(), "Admin", machines::random::<16>())
+        .ensure_owner(
+            config.owner_id(),
+            "Admin",
+            crate::engine::system::random::<16>(),
+        )
         .await?;
     accounts
         .set_password_for_email(&admin.id, &options.admin_email, admin_password)
@@ -137,7 +140,8 @@ pub(crate) async fn make(
                 .await?
         }
         None => {
-            let id = crate::identity::accounts::new_account_id(machines::random::<16>());
+            let id =
+                crate::identity::accounts::new_account_id(crate::engine::system::random::<16>());
             let user = accounts.create(&id, "Test user", false).await?;
             accounts
                 .set_password_for_email(&user.id, &options.user_email, user_password)
@@ -159,8 +163,8 @@ pub(crate) fn run(options: TestAccounts) -> BridgeResult<()> {
         ));
     }
     let (admin_password, user_password) = (
-        password(machines::random::<16>()),
-        password(machines::random::<16>()),
+        password(crate::engine::system::random::<16>()),
+        password(crate::engine::system::random::<16>()),
     );
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()

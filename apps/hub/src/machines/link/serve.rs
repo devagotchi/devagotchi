@@ -14,11 +14,13 @@ use devagotchi_contracts::{
 use futures_util::{SinkExt, StreamExt};
 use tokio::sync::{OwnedSemaphorePermit, mpsc};
 
-use crate::{machines::now_secs, ops::audit::AuditEntry};
+use crate::{
+    engine::system::{now_secs, random},
+    ops::audit::AuditEntry,
+};
 
 use super::{
     Admitted, CALL_QUEUE, Links, Pending, RemotePending, RemoteSession, Session, fingerprint,
-    random,
 };
 
 pub(super) const HELLO_TIMEOUT: Duration = Duration::from_secs(10);

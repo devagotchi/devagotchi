@@ -59,7 +59,7 @@ its adapters are `apps/hub/src/deployment/dns/zone/` (each with its `proof.json`
    a customer's own connection (POA&M 97) open the same adapter with their own credentials. An
    entry without an adapter opens as `None`, and its caller says what to do by hand.
 3. **Every call through `Vendor::send`.** It goes to the entry's base (or a test's stand-in) and
-   only there (`connections::catalog::target`: a path, never a URL; no `..`, `?`, `#`, `@`), on
+   only there (`engine::outbound::target`: a path, never a URL; no `..`, `?`, `#`, `@`), on
    a client with a deadline and no redirect. An id or a name a vendor gave goes into a path only
    through `zone::model::segment`. AWS Signature Version 4 is computed in `vendor` and proven by
    AWS's own test vectors.

@@ -10,13 +10,12 @@
 //! name before any tenant is known, and a configured machine belongs to no account. `owner`
 //! decides who reaches a machine.
 
-use std::time::{SystemTime, UNIX_EPOCH};
-
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sha2::{Digest, Sha256};
 use sqlx::Row;
 
 use crate::engine::store::{Store, secs, transaction, unsecs};
+use crate::engine::system::now_secs;
 mod access;
 mod control;
 mod store;
@@ -45,13 +44,6 @@ pub struct Device {
     /// The account that added this machine with a code of its own; `None` for a broker
     /// the hub operator configured.
     pub owner: Option<String>,
-}
-
-pub fn now_secs() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or_default()
 }
 
 fn code_hash(code: &str) -> String {

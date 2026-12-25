@@ -66,7 +66,7 @@ async fn each_role_sees_what_its_permissions_and_the_customer_s_levels_open() {
     let (_, _, reader) = person(&hub, "reader@example.com", Some("read-only")).await;
     let (support_id, _, support) = person(&hub, "support@example.com", Some("support")).await;
     let store = hub.hub.audit.store().clone();
-    let now_ms = crate::machines::now_secs() * 1000;
+    let now_ms = crate::engine::system::now_secs() * 1000;
     let error = |request_id: &str, account: Option<&str>| ErrorRecord {
         at_ms: now_ms,
         request_id: request_id.into(),
@@ -372,7 +372,10 @@ async fn a_person_s_own_dev_stats_is_their_level_2_kept_and_on_the_chain() {
     // Read again by another process: kept in the store, not this hub's memory alone.
     let other = crate::ops::observe::levels::service::Levels::default();
     other.attach(hub.accounts.store().clone());
-    other.refresh(crate::machines::now_secs()).await.unwrap();
+    other
+        .refresh(crate::engine::system::now_secs())
+        .await
+        .unwrap();
     assert!(other.advanced(&me));
     let chain = hub.accounts.events(&tenant, 20).await.unwrap();
     assert!(
