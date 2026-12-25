@@ -20,6 +20,8 @@ use axum::{
 use super::schema::model::Section;
 use super::service::{Content, Entry};
 use crate::AppState;
+use crate::site::discovery::{Meta, whole_title};
+use crate::site::manage::model::{Edits, SitePage};
 use crate::site::{Ctx, Site};
 
 pub mod feed;
@@ -83,27 +85,50 @@ fn not_found() -> Response {
     )
 }
 
+/// A section's index's own words for search: its title and its description (`content/sections.json`).
+pub fn index_words(site: &Site, section: Section) -> (String, String) {
+    let ctx = Ctx::new(site);
+    let words = site.sections.section(section);
+    (ctx.plain(&words.title), ctx.plain(&words.description))
+}
+
+/// A section's index's head as served, with what staff set for it (Cloud Admin › Site): its words,
+/// and the head as written.
+pub fn index_head(
+    site: &Site,
+    public_url: &str,
+    section: Section,
+    edits: &Edits,
+) -> (Meta, String) {
+    let (title, description) = index_words(site, section);
+    let page = SitePage::of_section(section);
+    let meta = crate::site::manage::service::meta(site, page, &title, &description, edits);
+    let card = head::Card {
+        path: &meta.path,
+        title: &meta.title,
+        description: &meta.description,
+        noindex: meta.noindex,
+        image: meta.image.as_deref(),
+        entry: None,
+        json_ld: meta.json_ld.clone(),
+    };
+    let head = head::head(site, public_url, &card);
+    (meta, head)
+}
+
 async fn index_page(state: &AppState, section: Section) -> Response {
     let served = match served(state).await {
         Ok(served) => served,
         Err(page) => return page,
     };
-    let site = state.hub.config.site();
-    let ctx = Ctx::new(&site);
-    let words = site.sections.section(section);
-    let title = ctx.plain(&words.title);
-    let description = ctx.plain(&words.description);
-    let path = format!("/{}", section.as_str());
-    let card = head::Card {
-        path: &path,
-        title: &title,
-        description: &description,
-        entry: None,
-        json_ld: Vec::new(),
+    let edits = match crate::site::web::public::edits(state).await {
+        Ok(edits) => edits,
+        Err(page) => return page,
     };
-    let head = head::head(&site, &state.hub.config.public_url, &card);
+    let site = state.hub.config.site();
+    let (meta, head) = index_head(&site, &state.hub.config.public_url, section, &edits);
     let body = pages::index(&site, section, &served);
-    crate::web::pages::content(StatusCode::OK, &title, &body, &head, false, false)
+    crate::web::pages::content(StatusCode::OK, &meta.title, &body, &head, false, false)
 }
 
 async fn item_page(state: &AppState, section: Section, slug: &str) -> Response {
@@ -120,13 +145,15 @@ async fn item_page(state: &AppState, section: Section, slug: &str) -> Response {
     let site = state.hub.config.site();
     let ctx = Ctx::new(&site);
     let public_url = &state.hub.config.public_url;
-    let title = ctx.plain(&entry.item.title);
+    let title = whole_title(&site, &ctx.plain(&entry.item.title));
     let description = ctx.plain(&entry.item.description);
     let path = format!("/{}/{slug}", section.as_str());
     let card = head::Card {
         path: &path,
         title: &title,
         description: &description,
+        noindex: false,
+        image: None,
         entry: Some(entry),
         json_ld: head::json_ld(&site, public_url, entry),
     };
@@ -154,6 +181,7 @@ async fn tag_page(State(state): State<AppState>, Path(tag): Path<String>) -> Res
     let title = Ctx::new(&site)
         .with("tag", tag.clone())
         .plain(&site.sections.tag_title);
+    let title = whole_title(&site, &title);
     let description = Ctx::new(&site)
         .with("tag", tag.clone())
         .plain(&site.sections.tag_description);
@@ -162,6 +190,8 @@ async fn tag_page(State(state): State<AppState>, Path(tag): Path<String>) -> Res
         path: &path,
         title: &title,
         description: &description,
+        noindex: false,
+        image: None,
         entry: None,
         json_ld: Vec::new(),
     };

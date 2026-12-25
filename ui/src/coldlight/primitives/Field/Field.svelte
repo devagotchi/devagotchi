@@ -1,7 +1,7 @@
-<!-- Field: a labelled text input, or a text area when multiline. Its variants are in Field.variants.ts. -->
+<!-- Field: a labelled text input, or a text area when multiline, with a count of its characters against a limit when it has one. Its variants are in Field.variants.ts. -->
 <script lang="ts">
   import type { HTMLInputAttributes, HTMLTextareaAttributes } from "svelte/elements";
-  import { meta, type FieldType, type FieldWidth } from "./Field.variants.ts";
+  import { charactersIn, meta, type FieldType, type FieldWidth } from "./Field.variants.ts";
 
   interface Props extends Omit<HTMLInputAttributes, "children" | "type" | "value" | "id"> {
     label: string;
@@ -11,6 +11,10 @@
     multiline?: boolean;
     type?: FieldType;
     width?: FieldWidth;
+    /** The most characters it should hold: a count of them shows under the control. */
+    limit?: number;
+    /** The count's words, from the screen's content.ts: how many it holds of its limit. */
+    count?: (length: number, limit: number) => string;
   }
 
   let {
@@ -23,6 +27,8 @@
     width = meta.variants.width.default,
     required = false,
     disabled = false,
+    limit,
+    count = (length: number, most: number) => `${length} / ${most}`,
     "aria-describedby": describedBy,
     ...rest
   }: Props = $props();
@@ -31,8 +37,12 @@
   const id = $props.id();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
+  const countId = `${id}-count`;
+  const length = $derived(charactersIn(value));
+  const over = $derived(limit !== undefined && length > limit);
   const describedby = $derived(
-    [describedBy, hint ? hintId : undefined, error ? errorId : undefined].filter(Boolean).join(" ") || undefined,
+    [describedBy, hint ? hintId : undefined, limit !== undefined ? countId : undefined, error ? errorId : undefined].filter(Boolean).join(" ") ||
+      undefined,
   );
 </script>
 
@@ -65,6 +75,9 @@
       aria-describedby={describedby}
     />
   {/if}
+  {#if limit !== undefined}
+    <p class="count" id={countId} data-over={over ? "true" : undefined}>{count(length, limit)}</p>
+  {/if}
   {#if error}
     <p class="error" id={errorId}>{error}</p>
   {/if}
@@ -84,13 +97,25 @@
   }
 
   .hint,
+  .count,
   .error {
     margin: 0;
     font: var(--cl-type-small);
   }
 
-  .hint {
+  .hint,
+  .count {
     color: var(--cl-color-fg-muted);
+  }
+
+  /* The count sits at the control's end, and turns to the danger colour past its limit. */
+  .count {
+    align-self: flex-end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count[data-over="true"] {
+    color: var(--cl-color-danger-fg);
   }
 
   .error {

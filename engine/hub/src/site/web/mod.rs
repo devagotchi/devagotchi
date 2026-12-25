@@ -42,4 +42,6 @@ pub(crate) fn routes() -> Router<AppState> {
         // typed API Cloud Admin writes them with (`content/`).
         .merge(crate::content::web::routes())
         .merge(crate::content::http::routes())
+        // The typed API Cloud Admin › Site sets the pages' search words with (`site::manage`).
+        .merge(crate::site::manage::http::routes())
 }

@@ -457,8 +457,10 @@ A labelled text input, or a labelled text area when it takes more than one line.
 | `disabled` | `boolean` | It cannot be changed now. Say why in the hint. |
 | `name` | `string` | The form field's name. |
 | `autocomplete` | `string` | What the browser may fill in: email, username, current-password, off. |
+| `limit` | `number` | The most characters it should hold, such as a search title's 60: a count of them shows under the control, linked to it, and turns to the danger colour past the limit. Nothing stops the typing: the API refuses what is too long. |
+| `count` | `(length: number, limit: number) => string` | The count's words, from the screen's content.ts (42 of 60 characters). Without it the count is the numbers alone (42 / 60). |
 
-**Accessibility:** A native <input> or <textarea> with a <label> bound to it, so the label is its accessible name and clicking the label focuses it. The hint and the error are linked with aria-describedby; an error also sets aria-invalid. The control is at least 48 dp tall.
+**Accessibility:** A native <input> or <textarea> with a <label> bound to it, so the label is its accessible name and clicking the label focuses it. The hint, the count and the error are linked with aria-describedby, so the count is read when the control is reached, never on every key; an error also sets aria-invalid. The control is at least 48 dp tall.
 
 #### Heartbeat
 
@@ -1282,6 +1284,35 @@ A person's whole setup as a live map: them, their AI apps, the hub and their mac
 | `height` | `'compact' \| 'tall'` | See the height variants. |
 
 **Accessibility:** A figure named by its label, with its summary as visible words; the map itself is a picture of those words. Nothing on it takes focus or moves, so the keyboard passes by.
+
+#### LinkPreview
+
+A page as others show its link before anyone opens it: as a search engine lists it in its results (its address, its title as the link, its description), or as a share card in a chat or a social post (its picture, its site, its title and description). [src/coldlight/patterns/LinkPreview/](src/coldlight/patterns/LinkPreview/)
+
+**Use:** Beside the fields that set a page's search title, description and share picture, so a person sees what they are writing as the world will see it, while they type. Give it the words as the hub will serve them.
+
+**Instead:** A link a person follows: use a link. A summary of a page inside the app: use a Card.
+
+```svelte
+<LinkPreview look="search" label="How a search engine shows it" title="About · Acme" url="https://acme.example/about" description="Who we are." site="Acme" />
+```
+
+**look** (default `search`): Where the link is shown.
+
+- `search`: A search engine's result: the address over the title, the title as a link that stops at one line, the description under it.
+- `card`: A share card: the picture across the top (or a plain band when there is none), then the site's address, the title and the description.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What the preview is, as its accessible name (How a search engine shows it). |
+| `title` (required) | `string` | The page's title as it will be served. |
+| `url` (required) | `string` | The page's address. |
+| `description` (required) | `string` | The page's description as it will be served. |
+| `look` | `'search' \| 'card'` | See the look variants. |
+| `site` | `string` | The site's name, shown on a search result over its address. |
+| `image` | `string` | On a card, the address of its picture. Without it the card shows a plain band. |
+
+**Accessibility:** A figure named by its label: what it shows is read as plain text, its title never a link that goes anywhere, so it adds no stop to the keyboard's way through the page. Its picture is decorative (empty alt): the title says what the page is.
 
 #### MarkdownEditor
 

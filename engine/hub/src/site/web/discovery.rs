@@ -12,7 +12,10 @@ use axum::{
     response::{IntoResponse, Response},
 };
 
+use devagotchi_contracts::BridgeResult;
+
 use super::public::{kind, switch};
+use crate::site::manage::model::{Edits, SitemapLine};
 use crate::{AppState, site::discovery};
 
 fn text(body: String, content_type: &'static str) -> Response {
@@ -72,21 +75,41 @@ pub async fn robots(State(state): State<AppState>, headers: HeaderMap) -> Respon
     )
 }
 
-/// `/sitemap.xml`: the public pages; `/` only where it is a landing page (a hub with no
-/// web sign-in sends it to `/docs`); then what the site's content serves now (`crate::content`).
-pub async fn sitemap(State(state): State<AppState>) -> Response {
-    let served = match crate::content::web::served(&state).await {
-        Ok(served) => served,
-        Err(page) => return page,
-    };
+/// The sitemap's pages: the public pages; `/` only where it is a landing page (a hub with no
+/// web sign-in sends it to `/docs`); then what the site's content serves now (`crate::content`);
+/// none that staff set not to be indexed (`edits`). Cloud Admin › Site › Search lists these too.
+pub(crate) async fn sitemap_lines(
+    state: &AppState,
+    edits: &Edits,
+) -> BridgeResult<Vec<SitemapLine>> {
     let site = state.hub.config.site();
+    let served = crate::content::service::Content::of(state)
+        .served(&site, crate::content::web::now())
+        .await?;
     let landing = state.passkeys.is_some() || state.web.is_some();
     let public_url = &state.hub.config.public_url;
     let content = crate::content::web::feed::sitemap(&site, public_url, &served);
-    text(
-        discovery::sitemap_xml(&site, public_url, landing, &content),
-        "application/xml; charset=utf-8",
-    )
+    Ok(discovery::sitemap(
+        &site, public_url, landing, &content, edits,
+    ))
+}
+
+/// `/sitemap.xml`: [`sitemap_lines`].
+pub async fn sitemap(State(state): State<AppState>) -> Response {
+    let edits = match super::public::edits(&state).await {
+        Ok(edits) => edits,
+        Err(page) => return page,
+    };
+    match sitemap_lines(&state, &edits).await {
+        Ok(lines) => text(
+            discovery::sitemap_xml(&lines),
+            "application/xml; charset=utf-8",
+        ),
+        Err(error) => {
+            tracing::error!(target: "hub", "sitemap: {}", error.message);
+            super::public::store_away()
+        }
+    }
 }
 
 /// What `/.well-known/devagotchi.json` tells an AI beside `claim`, in plain words.

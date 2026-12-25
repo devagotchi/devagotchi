@@ -28,10 +28,15 @@ export const meta = {
     { name: "disabled", type: "boolean", description: "It cannot be changed now. Say why in the hint." },
     { name: "name", type: "string", description: "The form field's name." },
     { name: "autocomplete", type: "string", description: "What the browser may fill in: email, username, current-password, off." },
+    { name: "limit", type: "number", description: "The most characters it should hold, such as a search title's 60: a count of them shows under the control, linked to it, and turns to the danger colour past the limit. Nothing stops the typing: the API refuses what is too long." },
+    { name: "count", type: "(length: number, limit: number) => string", description: "The count's words, from the screen's content.ts (42 of 60 characters). Without it the count is the numbers alone (42 / 60)." },
   ],
-  a11y: "A native <input> or <textarea> with a <label> bound to it, so the label is its accessible name and clicking the label focuses it. The hint and the error are linked with aria-describedby; an error also sets aria-invalid. The control is at least 48 dp tall.",
+  a11y: "A native <input> or <textarea> with a <label> bound to it, so the label is its accessible name and clicking the label focuses it. The hint, the count and the error are linked with aria-describedby, so the count is read when the control is reached, never on every key; an error also sets aria-invalid. The control is at least 48 dp tall.",
   example: '<Field label="Email" type="email" autocomplete="email" hint="We send the sign-in link here." bind:value={email} />',
 } as const satisfies ComponentMeta;
 
 export type FieldWidth = keyof typeof meta.variants.width.values;
+
+/** How many characters `value` holds, as a person counts them (a letter with an accent is one). */
+export const charactersIn = (value: string | number | null | undefined): number => [...String(value ?? "")].length;
 export type FieldType = "text" | "email" | "password" | "url" | "search" | "number" | "datetime-local";

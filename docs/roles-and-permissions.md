@@ -28,8 +28,8 @@ The owner holds every permission without a role. A staff member holds roles besi
 | Support | `support:act-as` | Act as a customer for a ticket and a reason, for a time, as they see. | no | no | no | no | no |
 | Support | `requests:read` | See what visitors asked for on the site's Talk to an expert page: their name, email and words. | yes | no | yes | no | yes |
 | Support | `requests:answer` | Answer those requests, by email when the hub sends mail, and close them. | yes | no | yes | no | no |
-| The site's content | `content:read` | See the site's posts, guides, help and videos, drafts included. | yes | no | no | no | yes |
-| The site's content | `content:manage` | Write, publish, schedule, unpublish and delete the site's posts, guides, help and videos. | yes | no | no | no | no |
+| The site's content | `content:read` | See the site's posts, guides, help and videos, drafts included, and each page's words for search engines. | yes | no | no | no | yes |
+| The site's content | `content:manage` | Write, publish, schedule, unpublish and delete the site's posts, guides, help and videos; set each page's search title, description, share picture and indexing, and the search engines' codes. | yes | no | no | no | no |
 
 ## Feature flags
 
@@ -45,7 +45,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 
 ## Who may call each endpoint
 
-147 endpoints: 15 answer anyone, 53 any signed-in account on its own things, 78 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 8 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
+152 endpoints: 15 answer anyone, 53 any signed-in account on its own things, 83 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 8 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
 
 | Endpoint | Method and path | Needs | Flag | Entitlement | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -194,5 +194,10 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 | `content_restore` | `POST /api/v1/content/restore` | `content:manage` | — | — | no | no | yes | no | no | no | no | yes |
 | `content_preview` | `POST /api/v1/content/preview` | `content:read` | — | — | no | no | yes | no | no | no | yes | yes |
 | `content_video_props` | `GET /api/v1/content/video-props` | `content:read` | — | — | no | no | yes | no | no | no | yes | yes |
+| `site_pages_list` | `GET /api/v1/site/pages` | `content:read` | — | — | no | no | yes | no | no | no | yes | yes |
+| `site_page_save` | `POST /api/v1/site/pages/save` | `content:manage` | — | — | no | no | yes | no | no | no | no | yes |
+| `site_page_restore` | `POST /api/v1/site/pages/restore` | `content:manage` | — | — | no | no | yes | no | no | no | no | yes |
+| `site_search_get` | `GET /api/v1/site/search` | `content:read` | — | — | no | no | yes | no | no | no | yes | yes |
+| `site_verification_set` | `POST /api/v1/site/search/verification` | `content:manage` | — | — | no | no | yes | no | no | no | no | yes |
 | `flags_list` | `GET /api/v1/flags` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
 | `flags_set` | `POST /api/v1/flags/set` | `settings:manage` | — | — | no | no | yes | no | no | yes | no | yes |

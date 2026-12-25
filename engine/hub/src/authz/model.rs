@@ -220,10 +220,10 @@ impl Permission {
                 "Act as a customer for a ticket and a reason, for a time, as they see."
             }
             Permission::ContentRead => {
-                "See the site's posts, guides, help and videos, drafts included."
+                "See the site's posts, guides, help and videos, drafts included, and each page's words for search engines."
             }
             Permission::ContentManage => {
-                "Write, publish, schedule, unpublish and delete the site's posts, guides, help and videos."
+                "Write, publish, schedule, unpublish and delete the site's posts, guides, help and videos; set each page's search title, description, share picture and indexing, and the search engines' codes."
             }
             Permission::RequestsRead => {
                 "See what visitors asked for on the site's Talk to an expert page: their name, email and words."

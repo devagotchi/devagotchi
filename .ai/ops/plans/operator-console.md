@@ -142,7 +142,11 @@ truly manage my signups my customers their instances grainular control for staff
 6. Plans and prices: the free plan's limits, the paid tiers, the placement thresholds (intent 4).
 7. Payments: a provider connected, a purchase in test mode.
 8. Legal pages: terms and privacy written and published.
-9. Search and sharing: titles, descriptions, share images, the sitemap.
+9. Search and sharing: titles, descriptions, share images, the sitemap. Its screen is Cloud Admin ›
+   Site (POA&M 71 slice 1, built 2026-12-25, not committed): Pages sets each public page's search
+   title, description, share picture and whether it is indexed; Search shows the sitemap, the robots
+   rules and each page's structured data, and takes the Google and Bing verification codes. The
+   setup guide's Search step still opens its own guide and does not check these yet.
 10. Open sign-ups: closed, early access, or open.
 
 ### The console's sections (on `ops.`)
@@ -155,7 +159,7 @@ truly manage my signups my customers their instances grainular control for staff
 | Instances | shared cells, dedicated cells, managed instances: each one's tenants, load, build and health; make, update, back up, restore, move a tenant, retire |
 | Installs | self-managed installs reporting in: builds, systems, activity (POA&M 62) |
 | Revenue | plans (make, edit, version, archive), prices, credits, invoices, coupons, refunds |
-| Growth | pages, titles, descriptions, share images, sitemap; the funnel (POA&M 71) |
+| Growth | pages, titles, descriptions, share images, sitemap; the funnel (POA&M 71). The first part is the Site section (Pages, Search; slice 1, 2026-12-25, not committed); the funnel is to come |
 | Staff | people, roles and their permissions (make, edit, delete), invites, sessions, elevation, audit |
 | Settings | Service; Sign-in (a page per method); Sign-up fields (which fields each kind of account is asked: every customer, each plan's customers, staff; POA&M 325, built 2026-12-25, not committed); Email (a page per provider); Domains and addresses; Providers (a page per provider); Branding; Legal pages; Notifications; Security (passkeys for staff, session lengths); Backups |
 | Audit | every change: who, what, when; filter, export |
@@ -205,7 +209,7 @@ Endpoints read from the console's `http.rs` files: `tenancy_console_get`, `tenan
 | Email | old `/admin` only | | | | | | 07, 08 |
 | Service settings | yes | yes | (fixed) | yes | (fixed) | (fixed) | done |
 | Domains and addresses | the service's hosts (set at install): Settings › DNS | yes | a missing record: Fix | a record elsewhere: Fix | (fixed) | a replaced record only, ticked in Fix | 06, 96 |
-| Branding, legal, SEO | no (the site directory) | | | | | | 71 |
+| Branding, legal, SEO | SEO: Site › Pages, every public page (`site_pages_list`); branding and legal: no (the site directory) | a page's words, as the site's and as served | (each page is the site's) | a page's search title, description, share picture, indexed (`site_page_save`); the verification codes (`site_verification_set`) | indexed off: `noindex`, off the sitemap | back to the site's words (`site_page_restore`) | 71 |
 | Posts, guides, help, videos (Content) | yes | yes (the form) | yes, a draft | yes | unpublish: yes | yes (a site's own item hidden, restored) | 99 (branch `site-blog`, 2026-12-22) |
 | Instances and placements | no | | | | | | 60, 67 |
 | Installs | no | | | | | | 62 |

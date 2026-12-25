@@ -89,6 +89,25 @@ describe("Field", () => {
     expect(screen.getByRole("spinbutton", { name: "Count" })).toBeTruthy();
   });
 
+  it("counts what is typed against its limit, in its words, read with the control, and says when it is over", async () => {
+    const count = (n: number, most: number) => `${n} of ${most} characters`;
+    render(Field, { label: "Search title", hint: "What a search shows.", limit: 5, value: "abé", count });
+    const input = screen.getByRole("textbox", { name: "Search title" });
+    const described = () => (input.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id));
+    expect(described().map((node) => node?.textContent)).toEqual(["What a search shows.", "3 of 5 characters"]);
+    expect(described()[1]?.dataset.over).toBeUndefined();
+    await userEvent.type(input, "def");
+    expect(described()[1]?.textContent).toBe("6 of 5 characters");
+    expect(described()[1]?.dataset.over).toBe("true");
+  });
+
+  it("counts by numbers alone without words, and shows no count without a limit", () => {
+    render(Field, { label: "Title", limit: 60, value: "Hello" });
+    expect(screen.getByText("5 / 60")).toBeTruthy();
+    render(Field, { label: "Note", value: "Hello" });
+    expect(screen.getByRole("textbox", { name: "Note" }).hasAttribute("aria-describedby")).toBe(false);
+  });
+
   it("styles every variant it declares, and no other", () => {
     expectVariantsStyled(meta, source);
   });

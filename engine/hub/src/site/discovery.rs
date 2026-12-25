@@ -3,7 +3,9 @@
 //! and `/llms-full.txt` (that, with every public page inlined as Markdown), `/robots.txt`,
 //! `/sitemap.xml`, and the head of every public page: its description, its canonical link,
 //! its Open Graph and Twitter cards and, on the landing page, its JSON-LD
-//! (`SoftwareApplication`, `FAQPage` for the questions it shows, `HowTo` for its steps).
+//! (`SoftwareApplication`, `FAQPage` for the questions it shows, `HowTo` for its steps, `WebSite`
+//! and `Organization`) and the search engines' verification tags. What staff set in Cloud Admin ›
+//! Site (`site::manage`) is over the site's words in each head and the sitemap.
 //! The public pages' own addresses (canonical links, `og:url`, the JSON-LD's `url`s, the
 //! sitemap, `/llms.txt`'s page links) are the site's: `https://<site.json product.domain>`
 //! when the site names its marketing domain (`site_base`), else this hub's `public_url`. What
@@ -13,6 +15,7 @@
 
 use serde_json::{Value, json};
 
+use super::manage::model::{Edits, SitePage, SitemapLine};
 use super::{Front, Site, text::Ctx, text::attr};
 
 /// The public pages besides `/`, in the order `/llms-full.txt` inlines them.
@@ -161,43 +164,58 @@ pub fn robots_txt(site: &Site, own: &str) -> String {
     out
 }
 
-/// `/sitemap.xml`: the public pages at the site's own addresses (`site_base`), with the date
+/// The sitemap's pages: the public pages at the site's own addresses (`site_base`), with the date
 /// each was last changed where it says, then `more` (the content's sections and items, each with
-/// the day it last changed: `crate::content::web::feed::sitemap`). `landing`: whether this hub
-/// serves a landing page at `/` (one with no web sign-in sends `/` to its docs).
-pub fn sitemap_xml(
+/// the day it last changed: `crate::content::web::feed::sitemap`); a page staff set not to be
+/// indexed is left out (Cloud Admin › Site). `landing`: whether this hub serves a landing page at
+/// `/` (one with no web sign-in sends `/` to its docs). `/sitemap.xml` and Cloud Admin › Site ›
+/// Search both list these.
+pub fn sitemap(
     site: &Site,
     public_url: &str,
     landing: bool,
     more: &[(String, String)],
-) -> String {
-    let base = site_base(site, public_url);
-    let hub = base.as_str();
+    edits: &Edits,
+) -> Vec<SitemapLine> {
+    let hub = site_base(site, public_url);
+    let line = |loc: String, lastmod: Option<String>| SitemapLine { loc, lastmod };
+    let mut out = Vec::new();
+    if landing {
+        out.push(line(format!("{hub}/"), None));
+    }
+    for name in super::PAGES {
+        if let Some(page) = site.pages.get(name) {
+            out.push(line(format!("{hub}/{name}"), iso_date(&page.updated)));
+        }
+    }
+    out.push(line(format!("{hub}/connect"), None));
+    for (loc, lastmod) in more {
+        out.push(line(loc.clone(), Some(lastmod.clone())));
+    }
+    let hidden: Vec<String> = SitePage::ALL
+        .into_iter()
+        .filter(|page| !edits.indexed(*page))
+        .map(|page| format!("{hub}{}", page.path()))
+        .collect();
+    out.retain(|line| !hidden.contains(&line.loc));
+    out
+}
+
+/// `/sitemap.xml` of `lines` (`sitemap`).
+pub fn sitemap_xml(lines: &[SitemapLine]) -> String {
     let mut out = String::from(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
 <urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n",
     );
-    if landing {
-        out.push_str(&format!("  <url><loc>{}/</loc></url>\n", xml(hub)));
-    }
-    for name in super::PAGES {
-        let Some(page) = site.pages.get(name) else {
-            continue;
-        };
-        let lastmod = iso_date(&page.updated)
-            .map(|date| format!("<lastmod>{date}</lastmod>"))
+    for line in lines {
+        let lastmod = line
+            .lastmod
+            .as_ref()
+            .map(|day| format!("<lastmod>{}</lastmod>", xml(day)))
             .unwrap_or_default();
         out.push_str(&format!(
-            "  <url><loc>{}/{name}</loc>{lastmod}</url>\n",
-            xml(hub)
-        ));
-    }
-    out.push_str(&format!("  <url><loc>{}/connect</loc></url>\n", xml(hub)));
-    for (loc, lastmod) in more {
-        out.push_str(&format!(
-            "  <url><loc>{}</loc><lastmod>{}</lastmod></url>\n",
-            xml(loc),
-            xml(lastmod)
+            "  <url><loc>{}</loc>{lastmod}</url>\n",
+            xml(&line.loc)
         ));
     }
     out.push_str("</urlset>\n");
@@ -240,29 +258,40 @@ pub fn iso_date(text: &str) -> Option<String> {
 }
 
 /// What one public page tells search engines and link previews about itself.
-pub struct Meta<'a> {
+#[derive(Debug, Clone, Default)]
+pub struct Meta {
     /// Its path on the hub: `/`, `/docs`…
-    pub path: &'a str,
-    pub title: &'a str,
+    pub path: String,
+    /// Its whole title, as its `<title>` and its cards say it (`whole_title`).
+    pub title: String,
     /// Its own description, or empty for the product's.
-    pub description: &'a str,
-    /// Keep it out of search results (a hub nobody owns yet).
+    pub description: String,
+    /// Keep it out of search results (a hub nobody owns yet, a page staff set so).
     pub noindex: bool,
+    /// The site's picture its cards show, by name, over the site's preview (Cloud Admin › Site).
+    pub image: Option<String>,
+    /// The search engines' site verification tags it carries, as (meta name, code).
+    pub verify: Vec<(&'static str, String)>,
     pub json_ld: Vec<Value>,
 }
 
+/// A page's whole title from its own: the site's name after it.
+pub fn whole_title(site: &Site, own: &str) -> String {
+    format!("{own} · {}", site.name())
+}
+
 /// The head of a public page: its description, its canonical link and `og:url` at the
-/// site's own address (`site_base`), Open Graph and Twitter cards (with the site's preview picture,
-/// served by this hub, as their picture, when it has one) and its JSON-LD. The JSON-LD is
-/// data, never run: the pages' CSP has no `script-src` and needs none for it.
+/// site's own address (`site_base`), Open Graph and Twitter cards (with its picture or the site's
+/// preview, served by this hub, when it has one), its verification tags and its JSON-LD. The
+/// JSON-LD is data, never run: the pages' CSP has no `script-src` and needs none for it.
 pub fn head(site: &Site, public_url: &str, meta: &Meta) -> String {
     let hub = base(public_url);
     let url = format!("{}{}", site_base(site, public_url), meta.path);
-    let title = format!("{} · {}", meta.title, site.name());
+    let title = meta.title.as_str();
     let description = if meta.description.is_empty() {
         site.info.product.description.as_str()
     } else {
-        meta.description
+        meta.description.as_str()
     };
     let mut out = String::new();
     let mut tag = |kind: &str, key: &str, value: &str| {
@@ -277,12 +306,17 @@ pub fn head(site: &Site, public_url: &str, meta: &Meta) -> String {
     if meta.noindex {
         tag("name", "robots", "noindex");
     }
+    for (name, code) in &meta.verify {
+        tag("name", name, code);
+    }
     tag("property", "og:type", "website");
     tag("property", "og:site_name", site.name());
-    tag("property", "og:title", &title);
+    tag("property", "og:title", title);
     tag("property", "og:description", description);
     tag("property", "og:url", &url);
-    let picture = site.named(site.info.assets.preview.as_ref());
+    let picture = site
+        .named(meta.image.as_ref())
+        .or_else(|| site.named(site.info.assets.preview.as_ref()));
     if let Some(preview) = picture {
         tag("property", "og:image", &format!("{hub}{}", preview.url()));
         tag("property", "og:image:type", preview.mime);
@@ -300,7 +334,7 @@ pub fn head(site: &Site, public_url: &str, meta: &Meta) -> String {
             "summary"
         },
     );
-    tag("name", "twitter:title", &title);
+    tag("name", "twitter:title", title);
     tag("name", "twitter:description", description);
     if let Some(preview) = picture {
         tag("name", "twitter:image", &format!("{hub}{}", preview.url()));
@@ -410,6 +444,23 @@ pub fn landing_json_ld(site: &Site, front: Front, public_url: &str, mcp: &str) -
             "mainEntity": questions,
         }));
     }
+    // The site's own name and who runs it, as search engines name a site and show its logo.
+    out.push(json!({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": info.product.name,
+        "url": format!("{pages}/"),
+    }));
+    let mut organization = json!({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": info.operator.name,
+        "url": format!("{pages}/"),
+    });
+    if let Some(logo) = site.named(info.assets.logo.as_ref().or(info.assets.icon.as_ref())) {
+        organization["logo"] = format!("{hub}{}", logo.url()).into();
+    }
+    out.push(organization);
     out
 }
 

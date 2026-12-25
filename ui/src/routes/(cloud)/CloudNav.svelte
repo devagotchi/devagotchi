@@ -1,7 +1,7 @@
 <!-- CloudNav: Cloud Admin's section rail, built from the section folders' meta.ts: each section the person may open, with its icon, going to its first page; the section they are in marked. A section's pages are the page's own tabs (PageShell), not listed here. Beside the page on a computer; on a phone a row across the top that scrolls sideways. -->
 <script lang="ts">
   import type { LucideIcon } from "@lucide/svelte";
-  import { Activity, ChartColumn, Coins, Gauge, Inbox, LayoutGrid, Server, Settings, UserPlus, Users } from "@lucide/svelte";
+  import { Activity, ChartColumn, Coins, Gauge, Globe, Inbox, LayoutGrid, Server, Settings, UserPlus, Users } from "@lucide/svelte";
   import Icon from "#coldlight/primitives/Icon/Icon.svelte";
   import { cloud } from "./cloud.ts";
   import { sectionAt, type CloudSection } from "./section.ts";
@@ -29,7 +29,7 @@
   });
 
   /** Each section's generic icon, by the name its meta.ts gives. */
-  const icons: Record<string, LucideIcon> = { gauge: Gauge, door: UserPlus, inbox: Inbox, people: Users, coins: Coins, chart: ChartColumn, server: Server, gear: Settings, pulse: Activity };
+  const icons: Record<string, LucideIcon> = { gauge: Gauge, door: UserPlus, inbox: Inbox, people: Users, coins: Coins, chart: ChartColumn, server: Server, gear: Settings, pulse: Activity, globe: Globe };
 </script>
 
 <nav class="rail" aria-label={cloud.menu}>

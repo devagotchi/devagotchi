@@ -133,7 +133,13 @@ fn everything(site: &Site) -> Vec<(String, String)> {
     out.push(("robots.txt".into(), super::discovery::robots_txt(site, url)));
     out.push((
         "sitemap.xml".into(),
-        super::discovery::sitemap_xml(site, url, true, &[]),
+        super::discovery::sitemap_xml(&super::discovery::sitemap(
+            site,
+            url,
+            true,
+            &[],
+            &Default::default(),
+        )),
     ));
     for front in [
         Front::Unclaimed,
@@ -142,11 +148,10 @@ fn everything(site: &Site) -> Vec<(String, String)> {
         Front::Hosted,
     ] {
         let meta = super::discovery::Meta {
-            path: "/",
-            title: &site.info.product.tagline,
-            description: "",
-            noindex: false,
+            path: "/".into(),
+            title: super::discovery::whole_title(site, &site.info.product.tagline),
             json_ld: super::discovery::landing_json_ld(site, front, url, &format!("{url}/mcp")),
+            ..super::discovery::Meta::default()
         };
         out.push((
             format!("landing head ({})", front.key()),

@@ -50,6 +50,7 @@ authz = ["authz_"]
 hosts = ["hosts_"]
 flags = ["flags_"]
 database = ["database_"]
+site = ["site_"]
 
 [guidance]
 expected = """

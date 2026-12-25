@@ -250,14 +250,13 @@ pub(super) fn public(state: &AppState, path: &str, mut html: String) -> String {
         &site,
         &state.hub.config.public_url,
         &discovery::Meta {
-            path,
-            title: &title,
+            path: path.to_string(),
+            title: discovery::whole_title(&site, &title),
             description: description
                 .as_ref()
-                .map(|(text, _, _)| text.as_str())
-                .unwrap_or(""),
-            noindex: false,
-            json_ld: Vec::new(),
+                .map(|(text, _, _)| text.clone())
+                .unwrap_or_default(),
+            ..discovery::Meta::default()
         },
     );
     if !title.is_empty() {

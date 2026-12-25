@@ -50,3 +50,18 @@
 <Story name="Multiline" asChild>
   <Field label="Description" multiline hint="What this machine is for." />
 </Story>
+
+<Story name="With a limit" asChild>
+  <Field label="Search title" hint="What a search engine shows as the link." limit={60} value="Run your AI on your own servers" count={(n, most) => `${n} of ${most} characters`} />
+</Story>
+
+<Story name="Over its limit" asChild>
+  <Field
+    label="Description"
+    multiline
+    limit={60}
+    value="A description that runs on past what a search engine shows before it cuts the words short."
+    count={(n, most) => `${n} of ${most} characters`}
+    error="It holds at most 60 characters."
+  />
+</Story>

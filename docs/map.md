@@ -37,7 +37,7 @@ come last.
 | [`ops`](../engine/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 15 | 1 | 21 | 16 |
 | [`providers`](../engine/hub/src/providers/mod.rs) | Providers: the hub's own accounts at the services it runs on (DNS, email, text messages, sign-in, payments, telemetry), each a provider from the catalog (`engine/providers`), its credentials proven by the provider before they are kept (platform-foundations P3). | 5 | 0 | 1 | 0 |
 | [`settings`](../engine/hub/src/settings/mod.rs) | Settings: the hub's own settings page, `/admin`, for its owner, and the settings it keeps in Postgres: what each card sets, how it is saved, and the values in force after a save, with no restart. | 2 | 0 | 3 | 1 |
-| [`site`](../engine/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 0 | 5 | 28 |
+| [`site`](../engine/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 0 | 8 | 28 |
 | [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 28 | 0 | 22 | 19 |
 | [`updates`](../engine/hub/src/updates/mod.rs) | Updates: the hub's own updates as the operator sees and steers them from Cloud Admin › Settings › Updates ([the plan](../.ai/deployment/plans/operator-controlled-updates.md), ADR 0010). | 3 | 0 | 0 | 0 |
 | [`workflows`](../engine/hub/src/workflows/mod.rs) | Workflows with direct links (increment 68): the AI does the work, its person just clicks. | 0 | 5 | 1 | 6 |
@@ -302,10 +302,10 @@ Settings: the hub's own settings page, `/admin`, for its owner, and the settings
 
 The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code.
 
-- Files: `access_copy.rs`, `agents_copy.rs`, `analytics_copy.rs`, `app_copy.rs`, `assets.rs`, `assets_tests.rs`, `brand_tests.rs`, `catalog_copy.rs`, `check.rs`, `configuration_copy.rs`, `discovery.rs`, `load.rs`, `markdown.rs`, `mod.rs`, `model.rs`, `offers.rs`, `plans.rs`, `projects_copy.rs`, `pwa.rs`, `style.rs`, `tests/`, `text.rs`, `walkthrough/`, `watch.rs`, `web/`, `workflows.rs`
+- Files: `access_copy.rs`, `agents_copy.rs`, `analytics_copy.rs`, `app_copy.rs`, `assets.rs`, `assets_tests.rs`, `brand_tests.rs`, `catalog_copy.rs`, `check.rs`, `configuration_copy.rs`, `discovery.rs`, `load.rs`, `manage/`, `markdown.rs`, `mod.rs`, `model.rs`, `offers.rs`, `plans.rs`, `projects_copy.rs`, `pwa.rs`, `style.rs`, `tests/`, `text.rs`, `walkthrough/`, `watch.rs`, `web/`, `workflows.rs`
 - Endpoints: none
 - MCP tools: none
-- Tables named: `board_events`, `board_settings`, `project_members`, `tenancy_plans`, `tenancy_workflows`
+- Tables named: `board_events`, `board_settings`, `content_items`, `project_members`, `site_pages`, `site_verifications`, `tenancy_plans`, `tenancy_workflows`
 - Open entries: `layout.file-size-cap` 4, `layout.tests-with-their-domain` 2, `naming.domain-role-files` 21, `shape.tests-per-subject` 1
 
 ## tenancy

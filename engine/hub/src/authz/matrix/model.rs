@@ -250,6 +250,13 @@ pub const TABLE: &[Row] = &[
     row("content_restore", Staff(ContentManage)),
     row("content_preview", Staff(ContentRead)),
     row("content_video_props", Staff(ContentRead)),
+    // Cloud Admin › Site: the pages' search words and the search engines' codes, by the people who
+    // edit the site's words.
+    row("site_pages_list", Staff(ContentRead)),
+    row("site_page_save", Staff(ContentManage)),
+    row("site_page_restore", Staff(ContentManage)),
+    row("site_search_get", Staff(ContentRead)),
+    row("site_verification_set", Staff(ContentManage)),
     // The hub's feature flags: read as its settings are, changed as they are saved.
     row("flags_list", Staff(ServiceRead)),
     row("flags_set", Staff(SettingsManage)),

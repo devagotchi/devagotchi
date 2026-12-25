@@ -192,6 +192,7 @@ fn nomen_hubs_sign_in_with_their_providers_label() {
 
 #[tokio::test]
 async fn the_page_needs_nothing_the_plain_csp_refuses() {
+    let edits = Default::default();
     for front in [
         Front::Unclaimed,
         Front::Passkeys,
@@ -202,7 +203,8 @@ async fn the_page_needs_nothing_the_plain_csp_refuses() {
             Front::Hosted => crate::tenancy::access::Admission::Open,
             _ => crate::tenancy::access::Admission::Nobody,
         };
-        let (csp, html) = served(home(front, &admission.into(), URL, &format!("{URL}/mcp"))).await;
+        let mcp = format!("{URL}/mcp");
+        let (csp, html) = served(home(front, &admission.into(), URL, &mcp, &edits)).await;
         assert!(
             csp.starts_with("default-src 'none'; style-src 'self'; script-src 'self';")
                 && !csp.contains("unsafe")
@@ -448,6 +450,7 @@ async fn a_search_result_shows_what_it_does_and_an_icon() {
         &crate::tenancy::access::Admission::Nobody.into(),
         "https://hub.example",
         "https://hub.example/mcp",
+        &Default::default(),
     ))
     .await;
     assert!(

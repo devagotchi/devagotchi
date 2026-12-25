@@ -18,8 +18,14 @@ use crate::site::{Asset, Ctx, Site};
 /// One page's card.
 pub struct Card<'a> {
     pub path: &'a str,
+    /// Its whole title, as its `<title>` says it (`site::discovery::whole_title`, or the title staff
+    /// gave a section's index in Cloud Admin › Site).
     pub title: &'a str,
     pub description: &'a str,
+    /// Keep it out of search results: a section's index staff set so.
+    pub noindex: bool,
+    /// The site's picture staff chose for a section's index, by name, over the site's preview.
+    pub image: Option<&'a str>,
     /// The item it is, for an article's times, author, tags and picture.
     pub entry: Option<&'a Entry>,
     pub json_ld: Vec<Value>,
@@ -38,7 +44,7 @@ pub fn picture<'a>(site: &'a Site, item: Option<&Item>) -> Option<&'a Asset> {
 /// The page's `<head>` additions.
 pub fn head(site: &Site, public_url: &str, card: &Card) -> String {
     let url = format!("{}{}", site_base(site, public_url), card.path);
-    let title = format!("{} · {}", card.title, site.name());
+    let title = card.title;
     let description = if card.description.is_empty() {
         site.info.product.description.as_str()
     } else {
@@ -54,6 +60,9 @@ pub fn head(site: &Site, public_url: &str, card: &Card) -> String {
         }
     };
     tag("name", "description", description);
+    if card.noindex {
+        tag("name", "robots", "noindex");
+    }
     tag(
         "property",
         "og:type",
@@ -64,7 +73,7 @@ pub fn head(site: &Site, public_url: &str, card: &Card) -> String {
         },
     );
     tag("property", "og:site_name", site.name());
-    tag("property", "og:title", &title);
+    tag("property", "og:title", title);
     tag("property", "og:description", description);
     tag("property", "og:url", &url);
     if let Some(entry) = card.entry {
@@ -81,7 +90,10 @@ pub fn head(site: &Site, public_url: &str, card: &Card) -> String {
             tag("property", "article:tag", keyword);
         }
     }
-    let shown = picture(site, card.entry.map(|entry| &entry.item));
+    let shown = card
+        .image
+        .and_then(|name| site.assets.get(name))
+        .or_else(|| picture(site, card.entry.map(|entry| &entry.item)));
     if let Some(image) = shown {
         tag(
             "property",
@@ -103,7 +115,7 @@ pub fn head(site: &Site, public_url: &str, card: &Card) -> String {
             "summary"
         },
     );
-    tag("name", "twitter:title", &title);
+    tag("name", "twitter:title", title);
     tag("name", "twitter:description", description);
     out.push_str(&format!("<link rel=\"canonical\" href=\"{}\">", attr(&url)));
     out.push_str(&format!(

@@ -918,9 +918,19 @@
           "name": "autocomplete",
           "type": "string",
           "description": "What the browser may fill in: email, username, current-password, off."
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "description": "The most characters it should hold, such as a search title's 60: a count of them shows under the control, linked to it, and turns to the danger colour past the limit. Nothing stops the typing: the API refuses what is too long."
+        },
+        {
+          "name": "count",
+          "type": "(length: number, limit: number) => string",
+          "description": "The count's words, from the screen's content.ts (42 of 60 characters). Without it the count is the numbers alone (42 / 60)."
         }
       ],
-      "a11y": "A native <input> or <textarea> with a <label> bound to it, so the label is its accessible name and clicking the label focuses it. The hint and the error are linked with aria-describedby; an error also sets aria-invalid. The control is at least 48 dp tall.",
+      "a11y": "A native <input> or <textarea> with a <label> bound to it, so the label is its accessible name and clicking the label focuses it. The hint, the count and the error are linked with aria-describedby, so the count is read when the control is reached, never on every key; an error also sets aria-invalid. The control is at least 48 dp tall.",
       "example": "<Field label=\"Email\" type=\"email\" autocomplete=\"email\" hint=\"We send the sign-in link here.\" bind:value={email} />",
       "path": "src/coldlight/primitives/Field/"
     },
@@ -2524,6 +2534,67 @@
       "a11y": "A figure named by its label, with its summary as visible words; the map itself is a picture of those words. Nothing on it takes focus or moves, so the keyboard passes by.",
       "example": "<ConnectionMap label=\"Your setup\" summary=\"You, Claude, the hub and dabo, online\" person={…} apps={…} hub={…} machines={…} />",
       "path": "src/coldlight/patterns/ConnectionMap/"
+    },
+    {
+      "name": "LinkPreview",
+      "level": "pattern",
+      "summary": "A page as others show its link before anyone opens it: as a search engine lists it in its results (its address, its title as the link, its description), or as a share card in a chat or a social post (its picture, its site, its title and description).",
+      "use": "Beside the fields that set a page's search title, description and share picture, so a person sees what they are writing as the world will see it, while they type. Give it the words as the hub will serve them.",
+      "avoid": "A link a person follows: use a link. A summary of a page inside the app: use a Card.",
+      "variants": {
+        "look": {
+          "description": "Where the link is shown.",
+          "default": "search",
+          "values": {
+            "search": "A search engine's result: the address over the title, the title as a link that stops at one line, the description under it.",
+            "card": "A share card: the picture across the top (or a plain band when there is none), then the site's address, the title and the description."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the preview is, as its accessible name (How a search engine shows it)."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The page's title as it will be served."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "description": "The page's address."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "description": "The page's description as it will be served."
+        },
+        {
+          "name": "look",
+          "type": "'search' | 'card'",
+          "description": "See the look variants."
+        },
+        {
+          "name": "site",
+          "type": "string",
+          "description": "The site's name, shown on a search result over its address."
+        },
+        {
+          "name": "image",
+          "type": "string",
+          "description": "On a card, the address of its picture. Without it the card shows a plain band."
+        }
+      ],
+      "a11y": "A figure named by its label: what it shows is read as plain text, its title never a link that goes anywhere, so it adds no stop to the keyboard's way through the page. Its picture is decorative (empty alt): the title says what the page is.",
+      "example": "<LinkPreview look=\"search\" label=\"How a search engine shows it\" title=\"About · Acme\" url=\"https://acme.example/about\" description=\"Who we are.\" site=\"Acme\" />",
+      "path": "src/coldlight/patterns/LinkPreview/"
     },
     {
       "name": "MarkdownEditor",

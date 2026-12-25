@@ -40,6 +40,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
         ("events", crate::events::http::ENDPOINTS),
         ("authz", crate::authz::http::ENDPOINTS),
         ("content", crate::content::http::ENDPOINTS),
+        ("site", crate::site::manage::http::ENDPOINTS),
         ("flags", crate::flags::http::ENDPOINTS),
         ("database", crate::database::http::ENDPOINTS),
     ]
@@ -88,6 +89,8 @@ pub mod models {
     pub use crate::ops::telemetry::model as telemetry;
     pub use crate::providers::model as providers;
     pub use crate::settings::model as settings;
+    /// Cloud Admin › Site's types (`site::manage`).
+    pub use crate::site::manage::model as site;
     pub use crate::tenancy::operator::model as tenancy;
     pub use crate::updates::model as updates;
 }

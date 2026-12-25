@@ -192,9 +192,9 @@ async fn root(
     let here = crate::hosts::paths::service::here();
     let elsewhere = |part: Part| here.as_ref().and_then(|here| here.elsewhere(config, part));
     let door = crate::site::web::landing::Door::of(&state);
-    let front = |page: pages::Front| match (on, elsewhere(Part::Site)) {
+    let front = async |page: pages::Front| match (on, elsewhere(Part::Site)) {
         (Some(Part::App), Some(site)) => see_other(&format!("{site}{ROOT}"), &[]),
-        _ => pages::home(page, &door, &config.public_url, &config.mcp_endpoint()),
+        _ => crate::site::web::public::landing(&state, page, &door).await,
     };
     let arrive = |path: &str| match (on, elsewhere(Part::App)) {
         (Some(part), Some(app)) if part != Part::App => see_other(&format!("{app}{path}"), &[]),
@@ -205,22 +205,22 @@ async fn root(
         let hosted = config.hosting().takes_strangers();
         if !hosted {
             match hub.claimable().await {
-                Ok(true) => return front(pages::Front::Unclaimed),
+                Ok(true) => return front(pages::Front::Unclaimed).await,
                 Ok(false) => {}
                 Err(()) => return unavailable(),
             }
         }
         return match hub.who(&headers).await {
             Ok(Some(subject)) => arrive(landing_for(&state, &subject.id)),
-            Ok(None) if hosted => front(pages::Front::Hosted),
-            Ok(None) => front(pages::Front::Passkeys),
+            Ok(None) if hosted => front(pages::Front::Hosted).await,
+            Ok(None) => front(pages::Front::Passkeys).await,
             Err(()) => unavailable(),
         };
     }
     if signed_in(&state, &headers).await {
         arrive(landing(&state))
     } else if state.web.is_some() {
-        front(pages::Front::Nomen)
+        front(pages::Front::Nomen).await
     } else {
         see_other("/docs", &[])
     }

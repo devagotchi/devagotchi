@@ -64,6 +64,10 @@ pub async fn page(State(state): State<AppState>, Query(shown): Query<Shown>) -> 
     if let Some(away) = elsewhere(&state) {
         return away;
     }
+    let edits = match super::public::edits(&state).await {
+        Ok(edits) => edits,
+        Err(page) => return page,
+    };
     let site = state.hub.config.site();
     let words = &site.messages.expert;
     let ctx = Ctx::new(&site);
@@ -76,7 +80,7 @@ pub async fn page(State(state): State<AppState>, Query(shown): Query<Shown>) -> 
         };
         form(&ctx, words, &ask, None)
     };
-    drawn(&state, "expert", StatusCode::OK, &more)
+    drawn(&state, "expert", StatusCode::OK, &more, &edits)
 }
 
 /// `POST /expert`: the form sent. Kept, it goes on to the answer; refused, the page again.
@@ -89,12 +93,16 @@ pub async fn ask(
     if let Some(away) = elsewhere(&state) {
         return away;
     }
+    let edits = match super::public::edits(&state).await {
+        Ok(edits) => edits,
+        Err(page) => return page,
+    };
     let again = |status: StatusCode, code: &str| {
         let site = state.hub.config.site();
         let words = &site.messages.expert;
         let ctx = Ctx::new(&site);
         let more = form(&ctx, words, &ask, Some(words.refusals.of(code)));
-        drawn(&state, "expert", status, &more)
+        drawn(&state, "expert", status, &more, &edits)
     };
     if !crate::web::from_this_hub(&headers, &state.hub.config) {
         return again(StatusCode::FORBIDDEN, "not_from_this_hub");

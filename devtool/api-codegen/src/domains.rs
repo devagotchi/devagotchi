@@ -295,6 +295,17 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<content_editor::ContentPreview>()
                 .register::<content_editor::VideoProps>())
         }
+        "site" => {
+            use devagotchi_hub::api::models::site;
+            Ok(Registry::default()
+                .register::<site::SitePagesAnswer>()
+                .register::<site::SitePageSave>()
+                .register::<site::SitePageRef>()
+                .register::<site::SitePageChanged>()
+                .register::<site::SiteSearchAnswer>()
+                .register::<site::SiteVerificationSet>()
+                .register::<site::SiteSearchChanged>())
+        }
         "flags" => {
             use devagotchi_hub::api::models::flags;
             Ok(Registry::default()

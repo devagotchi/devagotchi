@@ -33,8 +33,9 @@
 //!
 //! # Owns
 //!
-//! No tables. The site directory above: its files, read and checked at start and again when
-//! they change (`watch`).
+//! The site directory above: its files, read and checked at start and again when they change
+//! (`watch`). In the hub's Postgres, through its sub-domain `manage`, what staff set in Cloud Admin
+//! › Site over the directory's words: `site_pages`, `site_verifications` (migration 0082).
 //!
 //! # Serves
 //!
@@ -44,6 +45,9 @@
 //! - `/assets/*`, the phone app's manifest (`pwa`), and every word, colour and name the other
 //!   domains' pages show.
 //! - `devagotchi hub check-site`.
+//! - Cloud Admin › Site's typed API (`manage::http::ENDPOINTS`): each public page's search words and
+//!   whether it is indexed, the search engines' verification codes, the sitemap, the robots rules
+//!   and each page's structured data as served.
 //!
 //! # Settings
 //!
@@ -70,6 +74,7 @@ mod check;
 pub(crate) mod configuration_copy;
 pub mod discovery;
 mod load;
+pub mod manage;
 mod markdown;
 pub(crate) mod model;
 pub mod offers;

@@ -304,7 +304,8 @@ async fn the_landing_pages_json_ld_parses_and_says_only_what_the_page_shows() {
     let (_, _, html) = get(&hub, "/").await;
     let data = json_ld(&html);
     let types: Vec<&str> = data.iter().map(|d| d["@type"].as_str().unwrap()).collect();
-    assert_eq!(types, ["SoftwareApplication", "HowTo", "FAQPage"]);
+    assert_eq!(types[..3], ["SoftwareApplication", "HowTo", "FAQPage"]);
+    assert_eq!(types[3..], ["WebSite", "Organization"]);
     for item in &data {
         assert_eq!(item["@context"], "https://schema.org");
     }
@@ -356,7 +357,8 @@ async fn the_landing_pages_json_ld_parses_and_says_only_what_the_page_shows() {
         1
     );
     let none = crate::tenancy::access::Admission::Nobody;
-    let new = crate::web::pages::home(Front::Unclaimed, &none.into(), url, &mcp);
+    let edits = Default::default();
+    let new = crate::web::pages::home(Front::Unclaimed, &none.into(), url, &mcp, &edits);
     let new = axum::body::to_bytes(new.into_body(), usize::MAX)
         .await
         .unwrap();

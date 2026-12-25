@@ -24,6 +24,7 @@ use focus::focus_sheet;
 pub use crate::mcp::Machine;
 pub use crate::site::Front;
 use crate::site::Site;
+use crate::site::manage::model::Edits;
 use crate::site::web::landing::Door;
 use head::{Kind, render};
 
@@ -137,19 +138,26 @@ fn bar_html(bar: &Bar, site: &Site, app: bool) -> String {
     )
 }
 
+/// `title` with the site's name after it, as a page's `<title>` says it.
+fn named(title: &str) -> String {
+    crate::site::discovery::whole_title(&site(), title)
+}
+
 pub fn html(status: StatusCode, title: &str, body: &str) -> Response {
-    render(status, title, body, Kind::Plain, "")
+    render(status, &named(title), body, Kind::Plain, "")
 }
 
 /// A public page (`/docs`, `/privacy`, …): a plain page with what search engines and link
-/// previews read in its head (`site/discovery.rs`).
+/// previews read in its head (`site/discovery.rs`). `title` is its whole title, as its head
+/// says it (`discovery::Meta`).
 pub fn public(status: StatusCode, title: &str, body: &str, head: &str) -> Response {
     render(status, title, body, Kind::Plain, head)
 }
 
 /// A page of the site's content (`crate::content`): a plain public page that may show the site's
 /// pictures, and, when it plays a video, loads the hub's player script and the video, its own
-/// file (`file`) or YouTube's privacy-enhanced player on a press (`youtube`).
+/// file (`file`) or YouTube's privacy-enhanced player on a press (`youtube`). `title` is its whole
+/// title, as its head says it.
 pub fn content(
     status: StatusCode,
     title: &str,
@@ -165,7 +173,13 @@ pub fn content(
 /// manifest, the icon and the hub's scripts may load, from this origin only. It is drawn in
 /// the app's frame (`app_page`) on `tab`.
 pub fn app(status: StatusCode, title: &str, body: &str, tab: Tab) -> Response {
-    render(status, title, body, Kind::App { tab, push: true }, "")
+    render(
+        status,
+        &named(title),
+        body,
+        Kind::App { tab, push: true },
+        "",
+    )
 }
 
 /// The phone app's tabs (`web/app/`), along the bottom of its frame.
@@ -181,7 +195,13 @@ pub enum Tab {
 /// A page of the phone app (`web/app/`): one fixed frame, the bar on top and the tabs at the
 /// bottom, with the page scrolling inside it. Its script is `/assets/app.js`.
 pub fn app_page(status: StatusCode, title: &str, body: &str, tab: Tab) -> Response {
-    render(status, title, body, Kind::App { tab, push: false }, "")
+    render(
+        status,
+        &named(title),
+        body,
+        Kind::App { tab, push: false },
+        "",
+    )
 }
 
 /// The icons of the tabs, drawn inline (the app's CSP loads none) in the text's colour.
@@ -274,7 +294,8 @@ pub fn workflow(
     passkey: bool,
     push: bool,
 ) -> Response {
-    let mut response = render(status, title, body, Kind::Workflow { passkey, push }, "");
+    let kind = Kind::Workflow { passkey, push };
+    let mut response = render(status, &named(title), body, kind, "");
     // Its forms post here: the browser sends a POST's true Origin only under `same-origin`.
     response.headers_mut().insert(
         header::REFERRER_POLICY,
@@ -286,25 +307,26 @@ pub fn workflow(
 /// A page that runs one of the hub's own scripts (`/assets/passkey.js`), loaded from this
 /// origin and talking only to it.
 pub fn scripted(status: StatusCode, title: &str, body: &str, script: &'static str) -> Response {
-    render(status, title, body, Kind::Script(script), "")
+    render(status, &named(title), body, Kind::Script(script), "")
 }
 
 /// A sign-in page, where a phone that is not signed in lands: the app installs from here
 /// too (`pages/head.rs`).
 pub fn sign_in(title: &str, body: &str) -> Response {
-    render(
-        StatusCode::OK,
-        title,
-        body,
-        Kind::SignIn { script: None },
-        "",
-    )
+    let kind = Kind::SignIn { script: None };
+    render(StatusCode::OK, &named(title), body, kind, "")
 }
 
 /// The one-owner hub's sign-in page, which can also sign in with a passkey (its script).
 pub fn passkey_sign_in(title: &str, body: &str) -> Response {
     let script = Some("/assets/passkey.js");
-    render(StatusCode::OK, title, body, Kind::SignIn { script }, "")
+    render(
+        StatusCode::OK,
+        &named(title),
+        body,
+        Kind::SignIn { script },
+        "",
+    )
 }
 
 /// A short page that says what happened and what to do next.
@@ -332,23 +354,14 @@ pub fn message(
 
 /// `/` for someone not signed in: the product page (`landing.rs`), its words and sign-up buttons
 /// as how a stranger gets in says (`door`). A hub nobody owns offers only the claim. The MCP
-/// address (`mcp`) is this hub's own endpoint, never a hosted one.
-pub fn home(front: Front, door: &Door, public_url: &str, mcp: &str) -> Response {
+/// address (`mcp`) is this hub's own endpoint, never a hosted one. Its head carries what staff
+/// set for it in Cloud Admin › Site (`edits`).
+pub fn home(front: Front, door: &Door, public_url: &str, mcp: &str, edits: &Edits) -> Response {
     let (title, body) = crate::site::web::landing::page(&front, door, public_url, mcp);
     let site = site();
-    let meta = crate::site::discovery::head(
-        &site,
-        public_url,
-        &crate::site::discovery::Meta {
-            path: "/",
-            title: &title,
-            description: "",
-            // A hub nobody owns yet is not one to find.
-            noindex: front == Front::Unclaimed,
-            json_ld: crate::site::discovery::landing_json_ld(&site, front, public_url, mcp),
-        },
-    );
-    render(StatusCode::OK, &title, &body, Kind::Landing, &meta)
+    let meta = crate::site::web::public::landing_meta(&site, front, &title, public_url, mcp, edits);
+    let head = crate::site::discovery::head(&site, public_url, &meta);
+    render(StatusCode::OK, &meta.title, &body, Kind::Landing, &head)
 }
 
 pub fn escape(text: &str) -> String {

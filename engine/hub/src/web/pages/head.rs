@@ -55,8 +55,9 @@ fn installable(site: &Site) -> String {
     )
 }
 
-/// A page: `meta` is what search engines and link previews read in its head, on the
-/// public pages only.
+/// A page: `title` is its whole title (the site's name after a page's own, or the title staff
+/// gave a public page); `meta` is what search engines and link previews read in its head, on
+/// the public pages only.
 pub(super) fn render(
     status: StatusCode,
     title: &str,
@@ -131,10 +132,9 @@ pub(super) fn render(
     let page = format!(
         "<!doctype html>\n<html lang=\"en\"{theme}><head><meta charset=\"utf-8\">\
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1{cover}\">\
-<title>{} · {}</title>{meta}<link rel=\"stylesheet\" href=\"/assets/hub.css\">{head}</head>\
+<title>{}</title>{meta}<link rel=\"stylesheet\" href=\"/assets/hub.css\">{head}</head>\
 <body{class}>{bar}<main>{banner}{body}</main>{tabs}</body></html>\n",
         escape(title),
-        escape(site.name()),
         // The frame reaches the phone's edges and keeps clear of them itself (`hub.css`).
         cover = if framed { ", viewport-fit=cover" } else { "" },
         class = match kind {
