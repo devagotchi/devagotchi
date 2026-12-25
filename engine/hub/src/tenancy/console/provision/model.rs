@@ -6,6 +6,7 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::identity::profile::fields::model::FieldAsks;
 use crate::tenancy::invites::address::model::SpaceAddress;
 use crate::tenancy::invites::model::{EarlyGrant, InviteMessage, InvitePlan, OfferIn};
 
@@ -28,19 +29,34 @@ pub struct CustomerForm {
     pub address_suffix: Option<String>,
     pub days: Vec<u16>,
     pub days_default: u16,
+    /// What a customer is asked (identity's sign-up fields, POA&M 325): on the default plan, and on
+    /// each plan, so the form asks only that.
+    pub fields: FieldAsks,
+    pub plan_fields: Vec<PlanFields>,
+}
+
+/// What a customer on one plan is asked.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct PlanFields {
+    pub plan: String,
+    pub fields: FieldAsks,
 }
 
 /// `POST /api/v1/tenancy/customers`: a customer staff add directly: their email and their names
-/// (the rest they give themselves), and what an invite to them would give: the plan (`None`: the
-/// site's default), an early-adopter grant, the team's note (`None`: the site's; empty: none), up
-/// to three offers and the friendly address for their space; and how many days their welcome link
-/// lives ([`WELCOME_DAYS`]).
+/// as the plan's customers are asked them (left out or empty when not asked or optional; the rest
+/// they give themselves), and what an invite to them would give: the plan (`None`: the site's
+/// default), an early-adopter grant, the team's note (`None`: the site's; empty: none), up to three
+/// offers and the friendly address for their space; and how many days their welcome link lives
+/// ([`WELCOME_DAYS`]).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]
 pub struct CustomerMake {
     pub email: String,
+    #[serde(default)]
     pub first_name: String,
+    #[serde(default)]
     pub last_name: String,
     #[serde(default)]
     pub plan: Option<String>,

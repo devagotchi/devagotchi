@@ -101,6 +101,10 @@ pub const TABLE: &[Row] = &[
     row("identity_welcome_set", Anyone),
     // The built-in account's sign-ins, for whoever sees the service's overview.
     row("identity_builtin_get", Staff(ServiceRead)),
+    // Which fields each kind of account is asked (POA&M 325): Settings › Sign-up fields, read as
+    // the service's settings are, changed by who saves them.
+    row("identity_fields_get", Staff(ServiceRead)),
+    row("identity_fields_set", Staff(SettingsManage)),
     row("identity_apps_list", Account),
     row("identity_app_scopes_set", Account),
     row("identity_app_end", Account),

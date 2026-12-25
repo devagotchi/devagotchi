@@ -2,10 +2,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { ApiError, call } from "../../api/call.ts";
-  import { identityInviteAccept, identityInviteCheck, identitySignUp, identitySignUpGet, type AgeAnswer } from "../../api/generated/identity.ts";
+  import { identityInviteAccept, identityInviteCheck, identitySignUp, identitySignUpGet } from "../../api/generated/identity.ts";
   import SignUpView from "./SignUpView.svelte";
   import { content } from "./content.ts";
-  import { inviteOf, returnOf, type PersonChoice, type SignUpView as View } from "./state.ts";
+  import { fieldsOf, inviteOf, personOf, returnOf, type PersonChoice, type SignUpView as View } from "./state.ts";
 
   let view = $state<View>({ kind: "loading" });
   let saving = $state(false);
@@ -46,11 +46,12 @@
   }
 
   async function signUp(person: PersonChoice, code: string) {
+    if (view.kind !== "form") return;
     saving = true;
     error = undefined;
     try {
       const made = await call(identitySignUp, {
-        person: { ...person, age: person.age as AgeAnswer },
+        person: personOf(person, fieldsOf(view)),
         invite: code || null,
         return_to: returnOf(window.location.search),
       });

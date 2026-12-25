@@ -45,7 +45,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 
 ## Who may call each endpoint
 
-145 endpoints: 15 answer anyone, 53 any signed-in account on its own things, 76 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 8 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
+147 endpoints: 15 answer anyone, 53 any signed-in account on its own things, 78 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 8 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
 
 | Endpoint | Method and path | Needs | Flag | Entitlement | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -77,6 +77,8 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 | `identity_welcome_check` | `POST /api/v1/identity/join` | anyone | — | — | yes | yes | yes | yes | yes | yes | yes | yes |
 | `identity_welcome_set` | `POST /api/v1/identity/join/password` | anyone | — | — | yes | yes | yes | yes | yes | yes | yes | yes |
 | `identity_builtin_get` | `GET /api/v1/identity/builtin` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
+| `identity_fields_get` | `GET /api/v1/identity/fields` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
+| `identity_fields_set` | `POST /api/v1/identity/fields` | `settings:manage` | — | — | no | no | yes | no | no | yes | no | yes |
 | `identity_apps_list` | `GET /api/v1/identity/apps` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `identity_app_scopes_set` | `POST /api/v1/identity/apps/scopes` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `identity_app_end` | `POST /api/v1/identity/apps/end` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |

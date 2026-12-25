@@ -1499,6 +1499,11 @@
           "description": "See the width variants."
         },
         {
+          "name": "labelHidden",
+          "type": "boolean",
+          "description": "Hide the label from sight and keep it for screen readers: a select in a table cell whose row and column headers already say what it chooses. The label still names the control."
+        },
+        {
           "name": "required",
           "type": "boolean",
           "description": "The form cannot be sent without a choice."

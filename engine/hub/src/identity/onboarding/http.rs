@@ -32,6 +32,7 @@ use super::service;
 use crate::AppState;
 use crate::identity::accounts::builtin;
 use crate::identity::http::{refuse, unavailable};
+use crate::identity::profile::fields::model::AccountKind;
 use crate::identity::web::passkeys::HubSignIn;
 use crate::ops::audit::AuditEntry;
 
@@ -256,6 +257,10 @@ async fn claim_of(
     let has_master = !needs_master(accounts)
         .await
         .map_err(|error| refused(&error, CLAIM_PATH))?;
+    let fields = accounts
+        .fields_for(AccountKind::Staff, None)
+        .await
+        .map_err(|error| refused(&error, CLAIM_PATH))?;
     let state = service::claim_state(
         allowed,
         claimable,
@@ -274,6 +279,7 @@ async fn claim_of(
             hub.mail().available(),
             accounts.claim_minutes(),
         ),
+        fields,
     })
 }
 
@@ -339,6 +345,10 @@ pub async fn identity_claim(
     if let Err(error) = hub.accounts().note_builtin_sign_in(&made.id, "claim").await {
         return refused(&error, CLAIM_PATH);
     }
+    let fields = match hub.accounts().fields_for(AccountKind::Staff, None).await {
+        Ok(fields) => fields,
+        Err(error) => return refused(&error, CLAIM_PATH),
+    };
     tracing::info!(target: "hub", "claimed; the built-in account is made, the master account is next");
     let cookies = match crate::identity::web::session::signed_in_as(&hub, &made).await {
         Ok(cookies) => cookies,
@@ -351,6 +361,7 @@ pub async fn identity_claim(
             builtin_username: builtin::USERNAME.to_string(),
             next: crate::web::ROOT.to_string(),
             mail: None,
+            fields,
         },
         &cookies,
     )

@@ -19,6 +19,7 @@ use axum::{
 };
 use devagotchi_contracts::{Ai, BridgeError, Endpoint, HttpMethod};
 
+use super::fields::model::{AccountKind, FieldAsks};
 use super::model::{
     GoogleFill, ProfileAnswer, ProfileSet, UsernameAnswer, UsernameQuery, UsernameState,
     WELCOME_PATH,
@@ -140,8 +141,13 @@ fn answer(body: impl serde::Serialize) -> Response {
     ([(header::CACHE_CONTROL, "no-store")], Json(body)).into_response()
 }
 
-/// `profile` as the page reads it, with what Google can fill on this hub and the age it asks for.
-fn shown(hub: &HubSignIn, profile: Profile, age_required: u8) -> ProfileAnswer {
+/// `profile` as the page reads it, with what Google can fill on this hub, the age it asks for and
+/// what its kind of account is asked.
+fn shown(
+    hub: &HubSignIn,
+    profile: Profile,
+    (age_required, fields): (u8, FieldAsks),
+) -> ProfileAnswer {
     let offered = hub.providers.get("google").is_some();
     ProfileAnswer {
         username: profile.username,
@@ -160,14 +166,38 @@ fn shown(hub: &HubSignIn, profile: Profile, age_required: u8) -> ProfileAnswer {
         age_attested: profile.age_attested.is_some(),
         age_required,
         passkeys: profile.passkeys,
+        fields,
     }
 }
 
-/// The age `subject`'s account asks for.
-async fn age_of(hub: &HubSignIn, subject: &Subject) -> Result<u8, BridgeError> {
-    match hub.accounts().get(&subject.id).await? {
-        Some(account) => hub.accounts().age_for_account(&account).await,
-        None => Ok(crate::identity::accounts::signup::model::ADULT_AGE),
+/// The age `subject`'s account asks for, and what its kind of account is asked (the one rule,
+/// `Accounts::fields_for`).
+async fn age_of(hub: &HubSignIn, subject: &Subject) -> Result<(u8, FieldAsks), BridgeError> {
+    let accounts = hub.accounts();
+    match accounts.get(&subject.id).await? {
+        Some(account) => Ok((
+            accounts.age_for_account(&account).await?,
+            accounts.fields_of_account(&account).await?,
+        )),
+        None => Ok((
+            crate::identity::accounts::signup::model::ADULT_AGE,
+            accounts.fields_for(AccountKind::Customer, None).await?,
+        )),
+    }
+}
+
+/// The name an account is shown by when its person gave no name: the one it has, unless it is a
+/// stand-in a new account carries, else its username.
+fn unnamed(account: &crate::identity::accounts::Account, username: &str) -> String {
+    let stand_in = [
+        crate::identity::accounts::identities::UNNAMED,
+        crate::identity::accounts::claim::DEFAULT_NAME,
+        "",
+    ];
+    if stand_in.contains(&account.name.trim()) {
+        username.trim().to_ascii_lowercase()
+    } else {
+        account.name.clone()
     }
 }
 
@@ -292,19 +322,15 @@ pub async fn identity_profile_set(
         }
         Err(error) => return store_failed(&error),
     };
-    // The names and the age first: someone under the age this account asks for is refused before
-    // anything is kept.
+    // The names and the age first, as this kind of account asks them: someone under the age it
+    // asks for is refused before anything is kept.
+    let age = input.age.map(|age| age.band());
     let done = accounts
-        .complete(
-            &account,
-            &input.first_name,
-            &input.last_name,
-            input.age.band(),
-        )
+        .complete(&account, &input.first_name, &input.last_name, age)
         .await;
-    let name = format!("{} {}", input.first_name.trim(), input.last_name.trim());
     let done = match done {
-        Ok(()) => {
+        Ok(named) => {
+            let name = named.unwrap_or_else(|| unnamed(&account, &input.username));
             accounts
                 .set_profile(&subject.id, &input.username, &name, input.email.as_deref())
                 .await

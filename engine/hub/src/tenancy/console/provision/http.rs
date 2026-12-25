@@ -17,8 +17,8 @@ use axum::{
 use devagotchi_contracts::{Ai, BridgeError, Endpoint, HttpMethod};
 
 use super::model::{
-    ADD_PATH, CustomerForm, CustomerMade, CustomerMake, WELCOME_DAYS, WELCOME_DAYS_DEFAULT,
-    WelcomeSend, WelcomeSent,
+    ADD_PATH, CustomerForm, CustomerMade, CustomerMake, PlanFields, WELCOME_DAYS,
+    WELCOME_DAYS_DEFAULT, WelcomeSend, WelcomeSent,
 };
 use super::service;
 use crate::AppState;
@@ -130,13 +130,31 @@ pub async fn tenancy_customer_form(State(state): State<AppState>, headers: Heade
     };
     let accounts = hub.accounts();
     let site = accounts.site();
+    let plans = crate::tenancy::invites::service::plans(&site);
+    // What each plan's customers are asked, so the form asks staff only that.
+    let mut plan_fields = Vec::with_capacity(plans.len());
+    for plan in &plans {
+        match accounts.customer_fields(Some(&plan.id)).await {
+            Ok(fields) => plan_fields.push(PlanFields {
+                plan: plan.id.clone(),
+                fields,
+            }),
+            Err(error) => return refused(&error),
+        }
+    }
+    let fields = match accounts.customer_fields(None).await {
+        Ok(fields) => fields,
+        Err(error) => return refused(&error),
+    };
     answer(CustomerForm {
-        plans: crate::tenancy::invites::service::plans(&site),
+        plans,
         note: site.info.early_access.invite.note.clone(),
         mail: hub.mail().available(),
         address_suffix: accounts.address_suffix().map(str::to_string),
         days: WELCOME_DAYS.to_vec(),
         days_default: WELCOME_DAYS_DEFAULT,
+        fields,
+        plan_fields,
     })
 }
 

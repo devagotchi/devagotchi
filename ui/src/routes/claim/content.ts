@@ -5,6 +5,8 @@
 
 export const content = {
   title: "Claim your hub",
+  /** A field this hub asks staff as optional (its sign-up fields). */
+  optional: (label: string) => `${label} (optional)`,
   summary: "Two steps and it is yours: a password for the hub's built-in account, then your own sign-in to run it.",
   loading: "Reading where this hub stands…",
   refusedTitle: "This page could not be read",

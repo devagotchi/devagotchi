@@ -40,6 +40,10 @@
   <Select label="Region (required)" options={regions} required />
 </Story>
 
+<Story name="Label hidden" asChild>
+  <Select label="Region of the first board" options={regions} value="eu" width="fit" labelHidden />
+</Story>
+
 <Story name="Disabled" asChild>
   <Select label="Region" options={regions} value="eu" hint="Set by your organisation." disabled />
 </Story>

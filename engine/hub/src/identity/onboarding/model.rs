@@ -9,6 +9,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::identity::accounts::signup::model::AgeBand;
+use crate::identity::profile::fields::model::FieldAsks;
 use crate::tenancy::invites::address::model::SpaceAddress;
 
 /// The claim page (`ui/src/routes/claim/`) and the sign-up page (`ui/src/routes/signup/`).
@@ -73,6 +74,8 @@ pub struct ClaimAnswer {
     /// the install's owner address, and what it lacks if not. `None` in every other state.
     #[serde(default)]
     pub mail: Option<ClaimMail>,
+    /// What the master account is asked: staff's rule (POA&M 325).
+    pub fields: FieldAsks,
 }
 
 /// Whether a fresh claim link can be emailed (`identity_claim_mail`): it goes only to the address
@@ -131,29 +134,36 @@ pub struct ClaimIn {
 }
 
 /// A person, as the sign-up form gives them: a username AND an email, both signing in with the
-/// password; a first and a last name; an age attestation.
+/// password; a first and a last name; an age attestation. A field the customer's rule does not ask
+/// (`FieldAsks`, POA&M 325) is left out or empty, and one it asks as optional may be.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]
 pub struct PersonIn {
     pub username: String,
     pub email: String,
+    #[serde(default)]
     pub first_name: String,
+    #[serde(default)]
     pub last_name: String,
     pub password: String,
-    pub age: AgeAnswer,
+    #[serde(default)]
+    pub age: Option<AgeAnswer>,
 }
 
 /// The hub's owner, as the claim's second step gives them: what staff need and no customer field
 /// (the operator, 2026-12-25: the ops side asks no age; ADR 0020, amended that day). A username
-/// AND an email, both signing in with the password, and a first and a last name.
+/// AND an email, both signing in with the password, and a first and a last name as staff's rule
+/// asks them (`ClaimAnswer::fields`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]
 pub struct OperatorIn {
     pub username: String,
     pub email: String,
+    #[serde(default)]
     pub first_name: String,
+    #[serde(default)]
     pub last_name: String,
     pub password: String,
 }
@@ -198,6 +208,8 @@ pub struct SignUpAnswer {
     pub age: u8,
     /// Where an existing account signs in.
     pub sign_in: String,
+    /// What a sign-up without an invite is asked: the customer's rule for the default plan.
+    pub fields: FieldAsks,
 }
 
 /// `POST /api/v1/identity/sign-up/invite`: a code to check before the form is sent.
@@ -216,6 +228,9 @@ pub struct InviteCheck {
     pub live: bool,
     pub plan_name: Option<String>,
     pub age: u8,
+    /// What a sign-up with it is asked: the customer's rule for its plan (the default plan's when it
+    /// is not live).
+    pub fields: FieldAsks,
     pub cohort: Option<String>,
     /// What a live invite says to its person (POA&M 316), as the engine wrote it from its plan,
     /// grant and the site's words: what they receive, the team's note, its offers.

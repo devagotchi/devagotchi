@@ -33,7 +33,7 @@ pub const IDENTITY_SIGN_UP_GET: Endpoint = Endpoint {
     path: "/api/v1/identity/sign-up",
     input: None,
     output: "SignUpAnswer",
-    refusals: &["not_found", "not_from_this_hub"],
+    refusals: &["not_found", "not_from_this_hub", "issuer_unavailable"],
     ai: AI,
     gate: None,
 };
@@ -111,11 +111,16 @@ pub async fn identity_sign_up_get(State(state): State<AppState>, headers: Header
         Err(refusal) => return refusal,
     };
     let mode = crate::tenancy::access::Admission::of(&state.hub.config).as_str();
+    let fields = match hub.accounts().customer_fields(None).await {
+        Ok(fields) => fields,
+        Err(error) => return refused(&error, SIGN_UP_PATH),
+    };
     answer(SignUpAnswer {
         mode: mode.to_string(),
         password_min: hub.accounts().password_min_length(),
         age: hub.accounts().age_for_plan(None),
         sign_in: "/auth/login".to_string(),
+        fields,
     })
 }
 
@@ -137,10 +142,15 @@ pub async fn identity_invite_check(
     let invite = match crate::tenancy::invites::service::live(accounts, &input.code).await {
         Ok(Some(invite)) => invite,
         Ok(None) => {
+            let fields = match accounts.customer_fields(None).await {
+                Ok(fields) => fields,
+                Err(error) => return refused(&error, SIGN_UP_PATH),
+            };
             return answer(InviteCheck {
                 live: false,
                 plan_name: None,
                 age: accounts.age_for_plan(None),
+                fields,
                 cohort: None,
                 receives: None,
                 note: None,
@@ -194,10 +204,15 @@ pub async fn identity_invite_check(
         .filter(|(_, free)| *free)
         .map(|(url, _)| url.as_str());
     let message = crate::tenancy::invites::service::message(&site, &invite, "", 0, promised);
+    let fields = match accounts.customer_fields(invite.plan.as_deref()).await {
+        Ok(fields) => fields,
+        Err(error) => return refused(&error, SIGN_UP_PATH),
+    };
     answer(InviteCheck {
         live: true,
         plan_name,
         age: accounts.age_for_plan(invite.plan.as_deref()),
+        fields,
         cohort: (!invite.cohort.is_empty()).then(|| invite.cohort.clone()),
         receives: Some(message.receives),
         note: Some(message.note),

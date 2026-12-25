@@ -5,7 +5,7 @@
 // `tenancy_invite_address`).
 
 import type { ApiError } from "../../../../../api/call.ts";
-import type { CustomerForm, CustomerMade, CustomerMake, InviteAddressIn, OfferDuration, OfferIn } from "../../../../../api/generated/tenancy.ts";
+import type { CustomerForm, CustomerMade, CustomerMake, FieldAsks, InviteAddressIn, OfferDuration, OfferIn } from "../../../../../api/generated/tenancy.ts";
 
 export type AddState =
   | { kind: "loading" }
@@ -61,8 +61,28 @@ export const blankCustomer = (form?: CustomerForm): CustomerChoice => ({
   days: String(form?.days_default ?? 7),
 });
 
-/** Whether all the form needs is there: their first and last name and their email. */
-export const complete = (choice: CustomerChoice) => [choice.first, choice.last, choice.email].every((typed) => typed.trim() !== "");
+/** What a customer on the plan chosen is asked (identity's sign-up fields, POA&M 325): the plan's,
+ * or the default plan's when none is chosen. */
+export function fieldsOf(form: CustomerForm, choice: CustomerChoice): FieldAsks {
+  if (!choice.plan) return form.fields;
+  return form.plan_fields.find((one) => one.plan === choice.plan)?.fields ?? form.fields;
+}
+
+/** Whether all the form needs is there: their email, and each name their plan's customers are
+ * required to give. */
+export function complete(choice: CustomerChoice, fields: FieldAsks): boolean {
+  const needed = [choice.email];
+  if (fields.first_name === "required") needed.push(choice.first);
+  if (fields.last_name === "required") needed.push(choice.last);
+  return needed.every((typed) => typed.trim() !== "");
+}
+
+/** The choice with a name their plan's customers are not asked left empty. */
+export const askedOf = (choice: CustomerChoice, fields: FieldAsks): CustomerChoice => ({
+  ...choice,
+  first: fields.first_name === "not_asked" ? "" : choice.first,
+  last: fields.last_name === "not_asked" ? "" : choice.last,
+});
 
 /** Whether the form offers a friendly address: `offered`; `not_in_plan` when the plan gives a random
  * address only; `none` when the hub gives spaces no addresses. Each part is the engine's answer. */

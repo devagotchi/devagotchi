@@ -50,6 +50,10 @@
 
 <Story name="An invite whose address was taken" args={{ view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: fixtures.addressGone } }} />
 
-<Story name="Made at its friendly address" args={{ view: { kind: "made", waiting: false, next: "/", address: fixtures.given } }} />
+<Story name="Asking fewer fields" args={{ view: { kind: "form", answer: fixtures.lean, invite: "" } }} />
+
+<Story name="An invite to a plan asked no age" args={{ view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: fixtures.noAge } }} />
+
+<Story name="Made at its friendly address"args={{ view: { kind: "made", waiting: false, next: "/", address: fixtures.given } }} />
 
 <Story name="Made with its address taken meanwhile" args={{ view: { kind: "made", waiting: false, next: "/", address: fixtures.kept } }} />

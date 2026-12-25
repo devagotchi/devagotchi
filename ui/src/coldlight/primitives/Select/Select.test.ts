@@ -59,6 +59,14 @@ describe("Select", () => {
     expect(select.name).toBe("channel");
   });
 
+  it("keeps a hidden label as the control's name, hidden from sight only", () => {
+    const { container } = render(Select, { label: "Region of the first board", options: regions, labelHidden: true });
+    expect(screen.getByRole("combobox", { name: "Region of the first board" })).toBeTruthy();
+    expect(container.querySelector("label")?.classList.contains("hidden")).toBe(true);
+    const shown = render(Select, { label: "Region", options: regions });
+    expect(shown.container.querySelector("label")?.classList.contains("hidden")).toBe(false);
+  });
+
   it("styles every variant it declares, and no other", () => {
     expectVariantsStyled(meta, source);
   });

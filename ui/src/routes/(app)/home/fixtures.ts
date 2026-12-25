@@ -226,6 +226,7 @@ const profile: ProfileAnswer = {
   age_attested: true,
   age_required: 16,
   passkeys: 0,
+  fields: { first_name: "required", last_name: "required", username: "required", email: "required", age: "required" },
 };
 
 const propagation: PropagationAnswer = {

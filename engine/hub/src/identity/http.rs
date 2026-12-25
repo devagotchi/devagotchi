@@ -91,6 +91,8 @@ pub const ENDPOINTS: &[Endpoint] = &[
     super::onboarding::reset::http::IDENTITY_PASSWORD_RESET,
     super::onboarding::welcome::http::IDENTITY_WELCOME_CHECK,
     super::onboarding::welcome::http::IDENTITY_WELCOME_SET,
+    super::profile::fields::http::IDENTITY_FIELDS_GET,
+    super::profile::fields::http::IDENTITY_FIELDS_SET,
 ];
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
@@ -404,6 +406,7 @@ pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .merge(super::apps::http::routes())
         .merge(super::profile::http::routes())
+        .merge(super::profile::fields::http::routes())
         .merge(super::security::http::routes())
         .merge(super::onboarding::http::routes())
         .route(IDENTITY_CONSENT_GET.path, get(identity_consent_get))

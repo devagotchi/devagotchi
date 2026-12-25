@@ -16,6 +16,8 @@ export const content = {
   checking: "Checking…",
   first: "First name",
   last: "Last name",
+  /** A field this hub asks as optional (its sign-up fields). */
+  optional: (label: string) => `${label} (optional)`,
   age: "Your age",
   ageHint: (age: number) => `You need to be ${age} or older for this account. We keep only your answer, never your date of birth.`,
   ages: {

@@ -23,6 +23,11 @@ export const meta = {
     { name: "hint", type: "string", description: "What the choice changes. Read out after the label." },
     { name: "error", type: "string", description: "Why the choice is refused and what to choose instead. When set, the select is marked invalid and the message is read out." },
     { name: "width", type: "'fill' | 'fit'", description: "See the width variants." },
+    {
+      name: "labelHidden",
+      type: "boolean",
+      description: "Hide the label from sight and keep it for screen readers: a select in a table cell whose row and column headers already say what it chooses. The label still names the control.",
+    },
     { name: "required", type: "boolean", description: "The form cannot be sent without a choice." },
     { name: "disabled", type: "boolean", description: "It cannot be changed now. Say why in the hint." },
     { name: "name", type: "string", description: "The form field's name." },

@@ -78,7 +78,10 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<identity::WelcomeIn>()
                 .register::<identity::WelcomeCheck>()
                 .register::<identity::WelcomeSet>()
-                .register::<identity::WelcomeDone>())
+                .register::<identity::WelcomeDone>()
+                // Which fields each kind of account is asked (`identity::profile::fields`).
+                .register::<identity::FieldsAnswer>()
+                .register::<identity::FieldsSet>())
         }
         "ops" => {
             use devagotchi_hub::api::models::ops;

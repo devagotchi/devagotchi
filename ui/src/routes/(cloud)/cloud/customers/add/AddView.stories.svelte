@@ -14,6 +14,7 @@
 <Story name="The form" args={{ view: { kind: "shown", form: fixtures.form } }} />
 <Story name="The form filled in" args={{ view: { kind: "shown", form: fixtures.form }, address: fixtures.free, start: { ...grace, address: "grace-hopper" } }} />
 <Story name="An address taken" args={{ view: { kind: "shown", form: fixtures.form }, address: fixtures.taken, start: { ...grace, address: "grace-hopper", addressTyped: true } }} />
+<Story name="A plan asking fewer names" args={{ view: { kind: "shown", form: fixtures.lean }, start: { plan: "pro" } }} />
 <Story name="On a hub without mail or addresses" args={{ view: { kind: "shown", form: fixtures.plain }, start: grace }} />
 <Story name="Adding" args={{ view: { kind: "shown", form: fixtures.form, busy: true }, start: grace }} />
 <Story name="The email has an account" args={{ view: { kind: "shown", form: fixtures.form, error: fixtures.emailTaken }, start: grace }} />

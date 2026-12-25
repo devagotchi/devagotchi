@@ -4,7 +4,7 @@
 // `identity_invite_check`); these are the page's around them.
 
 import type { ApiError } from "../../api/call.ts";
-import type { AgeAnswer, InviteCheck, SignUpAnswer, SpaceAddress } from "../../api/generated/identity.ts";
+import type { AgeAnswer, FieldAsks, InviteCheck, PersonIn, SignUpAnswer, SpaceAddress } from "../../api/generated/identity.ts";
 
 export type SignUpView =
   | { kind: "loading" }
@@ -52,13 +52,31 @@ export function returnOf(search: string): string | null {
  * plan's. */
 export const ageOf = (view: Extract<SignUpView, { kind: "form" }>) => (view.check?.live ? view.check.age : view.answer.age);
 
-/** Whether the form may be sent now: every field filled, and while sign-ups are closed a live
- * invite. The engine checks each one again. */
+/** What the form asks (the operator's sign-up fields, POA&M 325): the invite's plan's when a live
+ * invite says it, else the default plan's. A field not asked is not shown; one asked may be empty. */
+export const fieldsOf = (view: Extract<SignUpView, { kind: "form" }>): FieldAsks => (view.check?.live ? view.check.fields : view.answer.fields);
+
+/** Whether the form may be sent now: every field it requires filled, and while sign-ups are closed a
+ * live invite. The engine checks each one again. */
 export function sendable(view: Extract<SignUpView, { kind: "form" }>, person: PersonChoice): boolean {
-  const filled =
-    [person.username, person.email, person.first_name, person.last_name, person.password].every((value) => value.trim() !== "") &&
-    person.age !== "";
+  const fields = fieldsOf(view);
+  const needed = [person.username, person.email, person.password];
+  if (fields.first_name === "required") needed.push(person.first_name);
+  if (fields.last_name === "required") needed.push(person.last_name);
+  const filled = needed.every((value) => value.trim() !== "") && (fields.age !== "required" || person.age !== "");
   return filled && (view.answer.mode !== "closed" || view.check?.live === true);
+}
+
+/** The person as the engine takes them: what the form did not ask left empty, no age when none was
+ * chosen. */
+export function personOf(person: PersonChoice, fields: FieldAsks): PersonIn {
+  const asked = (field: "first_name" | "last_name") => (fields[field] === "not_asked" ? "" : person[field]);
+  return {
+    ...person,
+    first_name: asked("first_name"),
+    last_name: asked("last_name"),
+    age: fields.age === "not_asked" || person.age === "" ? null : person.age,
+  };
 }
 
 /** Which field a refusal belongs to, so it is shown there (ui.md Q7); `undefined`: the form's. */

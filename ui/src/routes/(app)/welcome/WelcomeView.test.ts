@@ -5,8 +5,8 @@ import { ApiError } from "../../../api/call.ts";
 import { identityProfileGet, identityProfileSet, identityUsernameCheck } from "../../../api/generated/identity.ts";
 import WelcomeView from "./WelcomeView.svelte";
 import { content } from "./content.ts";
-import { claimed, filled, free, taken } from "./fixtures.ts";
-import { suggestion, takeable } from "./state.ts";
+import { claimed, filled, free, nameless, staff, taken } from "./fixtures.ts";
+import { profileOf, suggestion, takeable } from "./state.ts";
 
 describe("WelcomeView", () => {
   it("starts from what the engine has: a suggested username, the address the password signs in with, Google offered", () => {
@@ -73,6 +73,27 @@ describe("WelcomeView", () => {
     expect(suggestion(filled)).toBe("jesse-example");
     expect(takeable(free, " Jesse ")).toBe(true);
     expect(takeable(free, "jess")).toBe(false);
+  });
+
+  it("asks only what this kind of account is asked: no age of staff, an optional name marked so", async () => {
+    const onsave = vi.fn();
+    const { rerender } = render(WelcomeView, { view: { kind: "shown", profile: staff }, onsave });
+    await rerender({ view: { kind: "shown", profile: staff }, onsave, check: free });
+    expect(screen.queryByLabelText(content.age)).toBeNull();
+    expect((screen.getByLabelText(content.optional(content.last)) as HTMLInputElement).required).toBe(false);
+    await userEvent.type(screen.getByLabelText(content.first), "Jesse");
+    const save = screen.getByRole("button", { name: content.save }) as HTMLButtonElement;
+    expect(save.disabled).toBe(false);
+    await userEvent.click(save);
+    const [choice] = onsave.mock.calls[0] as [Parameters<typeof profileOf>[1]];
+    expect(profileOf(staff, choice)).toEqual({ username: "jesse", first_name: "Jesse", last_name: "", email: null, age: null });
+  });
+
+  it("shows no name fields to an account whose plan is asked none", () => {
+    render(WelcomeView, { view: { kind: "shown", profile: nameless }, check: free });
+    expect(screen.queryByLabelText(content.first)).toBeNull();
+    expect(screen.queryByLabelText(content.last)).toBeNull();
+    expect(screen.getByLabelText(content.age)).toBeTruthy();
   });
 
   it("has words for every refusal the profile's endpoints declare", () => {

@@ -4,9 +4,9 @@
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 
-use super::super::identities::{Proven, insert_identity};
+use super::super::identities::{Proven, UNNAMED, insert_identity};
 use super::super::links::issue_in;
-use super::super::signup::model::check_part;
+use super::super::signup::model::{asked_part, display_name};
 use super::super::{
     Account, Accounts, LinkPurpose, account_in, create_in, email::normalize_email, hash,
     link_token, live_link, new_account_id, tenants,
@@ -74,7 +74,8 @@ fn login(email: &str) -> Proven {
 impl Accounts {
     /// Add a customer, by staff member `by`: invite `make` (to one address, used once, its plan,
     /// grant, note, offers and friendly address, its days the welcome link's too) made and taken
-    /// on behalf of the person it names, whose first and last name are these, in one transaction
+    /// on behalf of the person it names, whose first and last name are these as its plan's customers
+    /// are asked them (empty when not asked or optional), in one transaction
     /// (`mod.rs`). `invalid_email`, `invalid_name`, the invite's own refusals, `email_taken` when
     /// the address reaches an account already, and `sign_up_closed` while the hub takes nobody;
     /// nothing is made then.
@@ -88,11 +89,15 @@ impl Accounts {
         let email = (make.email.as_deref())
             .and_then(normalize_email)
             .ok_or_else(|| BridgeError::new("invalid_email", "that is not an email address"))?;
-        let first_name = check_part("first", first_name)?;
-        let last_name = check_part("last", last_name)?;
+        // Their names as the plan's customers are asked them (the one rule, POA&M 325).
+        let asks = self.customer_fields(make.plan.as_deref()).await?;
+        let first_name = asked_part("first", first_name, asks.first_name)?;
+        let last_name = asked_part("last", last_name, asks.last_name)?;
         let id = new_account_id(random::<16>());
+        let name = display_name(first_name.as_deref(), last_name.as_deref())
+            .unwrap_or_else(|| UNNAMED.to_string());
         let name = self
-            .check_name(&id, &format!("{first_name} {last_name}"))
+            .check_name(&id, &name)
             .map_err(|error| BridgeError::new("invalid_name", error.message))?
             .to_string();
         if self.is_operator_identity(&login(&email)) {
@@ -124,7 +129,8 @@ impl Accounts {
                 .invited_address_in(connection, &tenant, &invited, now)
                 .await?;
             create_in(&self.store, connection, &id, &name, false, &tenant, now).await?;
-            store::named_in(connection, &id, &email, &first_name, &last_name).await?;
+            let names = (first_name.as_deref(), last_name.as_deref());
+            store::named_in(connection, &id, &email, names).await?;
             let account = account_in(connection, &id)
                 .await?
                 .ok_or_else(|| BridgeError::new("account_store", "the account vanished"))?;

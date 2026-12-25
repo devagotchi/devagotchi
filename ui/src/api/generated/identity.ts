@@ -3,6 +3,18 @@
 
 import type { Endpoint } from "../call.ts";
 
+/**  A field an account says about its person. */
+export type AccountField = "first_name" | "last_name" | "username" | "email" | 
+/**  The age attestation: what was attested, never a date of birth. */
+"age";
+
+/**  The kinds of account a profile is declared for. */
+export type AccountKind = 
+/**  Everyone with a space of their own: a stranger's sign-up, an invite, a customer staff add. */
+"customer" | 
+/**  The owner, and anyone holding a staff role. */
+"staff";
+
 /**
  *  An account just made: where its browser goes now (signed in), and whether it waits to be let in
  *  (early access, no invite).
@@ -64,6 +76,15 @@ export type ApprovalForm = {
 	approve: string,
 	deny: string,
 };
+
+/**  Whether a field is asked of a kind of account. */
+export type Ask = 
+/**  Asked, and an account is not made or finished without it. */
+"required" | 
+/**  Asked, and may be left empty. */
+"asked" | 
+/**  Not shown, and nothing given for it is kept. */
+"not_asked";
 
 /**
  *  An authorization request, as the AI client sent it to `/oauth/authorize`: the input of
@@ -133,6 +154,8 @@ export type ClaimAnswer = {
 	 *  the install's owner address, and what it lacks if not. `None` in every other state.
 	 */
 	mail?: ClaimMail | null,
+	/**  What the master account is asked: staff's rule (POA&M 325). */
+	fields: FieldAsks,
 };
 
 /**  `POST /api/v1/identity/claim`: the code from the link, and the built-in account's password. */
@@ -287,6 +310,80 @@ export type EntitlementOffer = {
 	plans: string | null,
 };
 
+/**  What one kind of account is asked, field by field: on the wire, for the forms that ask them. */
+export type FieldAsks = {
+	first_name: Ask,
+	last_name: Ask,
+	username: Ask,
+	email: Ask,
+	age: Ask,
+};
+
+/**
+ *  One cell of the page's table: what it is set to (`None` on a plan's row: as for every customer),
+ *  what it asks now, and why it is locked if it is.
+ */
+export type FieldCell = {
+	field: AccountField,
+	ask: Ask | null,
+	asks: Ask,
+	locked: LockReason | null,
+};
+
+/**
+ *  One cell to set: its kind, the plan whose customers it is for (`None`: every customer, or
+ *  staff), its field and what it asks (`None`, on a plan's row only: as for every customer).
+ */
+export type FieldChange = {
+	kind: AccountKind,
+	plan?: string | null,
+	field: AccountField,
+	ask?: Ask | null,
+};
+
+/**
+ *  `GET /api/v1/identity/fields`: the table (every customer, each plan of the site, staff), the
+ *  latest changes, and whether the person reading changes it.
+ */
+export type FieldsAnswer = {
+	rows: FieldsRow[],
+	changes: FieldsChange[],
+	can_change: boolean,
+};
+
+/**
+ *  One change as the chain recorded it: who and when, and the cell it set (`ask` `None`: a plan's
+ *  cell back to what every customer is asked).
+ */
+export type FieldsChange = {
+	/**  RFC 3339. */
+	at: string,
+	by: string,
+	/**  Whether the person reading made it. */
+	you: boolean,
+	kind: AccountKind,
+	plan: string | null,
+	field: AccountField,
+	ask: Ask | null,
+};
+
+/**
+ *  One row of the table: a kind of account, the plan whose customers it is for, the age its age
+ *  attestation is held to, and its fields.
+ */
+export type FieldsRow = {
+	kind: AccountKind,
+	plan: string | null,
+	plan_name: string | null,
+	age: number,
+	cells: FieldCell[],
+};
+
+/**  `POST /api/v1/identity/fields`: the cells to change, all or none; the rest stay as they are. */
+export type FieldsSet = {
+	changes: FieldChange[],
+};
+
 /**  One form field and its value. */
 export type FormField = {
 	name: string,
@@ -311,6 +408,11 @@ export type InviteCheck = {
 	live: boolean,
 	plan_name: string | null,
 	age: number,
+	/**
+	 *  What a sign-up with it is asked: the customer's rule for its plan (the default plan's when it
+	 *  is not live).
+	 */
+	fields: FieldAsks,
 	cohort: string | null,
 	/**
 	 *  What a live invite says to its person (POA&M 316), as the engine wrote it from its plan,
@@ -357,6 +459,21 @@ export type InviteTaken = {
 export type IssuerView = {
 	url: string,
 };
+
+/**  Why a field is locked by the product, for the page to say in plain words. */
+export type LockReason = 
+/**  The email: password resets and welcome links go to it, and it signs in. */
+"sign_in" | 
+/**
+ *  The username: the operator's rule of 2026-12-22, "we require both [username and email]",
+ *  each signing in with the password.
+ */
+"both_sign_in" | 
+/**
+ *  Staff's age: the operator's side asks no customer field such as age (ADR 0020, amended
+ *  2026-12-25).
+ */
+"staff_no_age";
 
 /**  How many of each. */
 export type MoveCounts = {
@@ -443,13 +560,14 @@ export type OffersMove = "none" | "moves" | "yours_kept";
 /**
  *  The hub's owner, as the claim's second step gives them: what staff need and no customer field
  *  (the operator, 2026-12-25: the ops side asks no age; ADR 0020, amended that day). A username
- *  AND an email, both signing in with the password, and a first and a last name.
+ *  AND an email, both signing in with the password, and a first and a last name as staff's rule
+ *  asks them (`ClaimAnswer::fields`).
  */
 export type OperatorIn = {
 	username: string,
 	email: string,
-	first_name: string,
-	last_name: string,
+	first_name?: string,
+	last_name?: string,
 	password: string,
 };
 
@@ -500,15 +618,16 @@ export type Permission = "service:read" | "service:manage" | "customers:read" | 
 
 /**
  *  A person, as the sign-up form gives them: a username AND an email, both signing in with the
- *  password; a first and a last name; an age attestation.
+ *  password; a first and a last name; an age attestation. A field the customer's rule does not ask
+ *  (`FieldAsks`, POA&M 325) is left out or empty, and one it asks as optional may be.
  */
 export type PersonIn = {
 	username: string,
 	email: string,
-	first_name: string,
-	last_name: string,
+	first_name?: string,
+	last_name?: string,
 	password: string,
-	age: AgeAnswer,
+	age?: AgeAnswer | null,
 };
 
 /**  `GET /api/v1/identity/profile`: the signed-in person's profile, and what Google can fill. */
@@ -532,19 +651,25 @@ export type ProfileAnswer = {
 	age_required: number,
 	/**  How many passkeys sign them in: while none, Home offers one (MFA after, never first). */
 	passkeys: number,
+	/**
+	 *  What their kind of account is asked (POA&M 325): the page shows only what is asked, and
+	 *  marks what is optional.
+	 */
+	fields: FieldAsks,
 };
 
 /**
- *  `POST /api/v1/identity/profile`: everything every account says (ADR 0020): the username, the
- *  first and last name, the age attestation and, when the password does not sign in with one,
- *  the address the person chose.
+ *  `POST /api/v1/identity/profile`: what their kind of account says (ADR 0020, POA&M 325): the
+ *  username, the first and last name and the age attestation as `ProfileAnswer::fields` asks them
+ *  (left out or empty when not asked or optional) and, when the password does not sign in with
+ *  one, the address the person chose.
  */
 export type ProfileSet = {
 	username: string,
-	first_name: string,
-	last_name: string,
+	first_name?: string,
+	last_name?: string,
 	email: string | null,
-	age: AgeAnswer,
+	age?: AgeAnswer | null,
 };
 
 /**
@@ -705,6 +830,8 @@ export type SignUpAnswer = {
 	age: number,
 	/**  Where an existing account signs in. */
 	sign_in: string,
+	/**  What a sign-up without an invite is asked: the customer's rule for the default plan. */
+	fields: FieldAsks,
 };
 
 /**  `POST /api/v1/identity/sign-up`: a person, and an invite code when they have one. */
@@ -958,7 +1085,7 @@ export const identitySignUpGet: Endpoint<void, SignUpAnswer> = {
   name: "identity_sign_up_get",
   method: "GET",
   path: "/api/v1/identity/sign-up",
-  refusals: ["not_found", "not_from_this_hub"],
+  refusals: ["not_found", "not_from_this_hub", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
   needs: "anyone",
 };
@@ -1060,4 +1187,22 @@ export const identityWelcomeSet: Endpoint<WelcomeSet, WelcomeDone> = {
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "invalid_link", "password_short", "password_weak", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
   needs: "anyone",
+};
+/** `GET /api/v1/identity/fields` */
+export const identityFieldsGet: Endpoint<void, FieldsAnswer> = {
+  name: "identity_fields_get",
+  method: "GET",
+  path: "/api/v1/identity/fields",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "the hub's staff: what each kind of account is asked is a person's to decide, in Cloud Admin" },
+  needs: "service:read",
+};
+/** `POST /api/v1/identity/fields` */
+export const identityFieldsSet: Endpoint<FieldsSet, FieldsAnswer> = {
+  name: "identity_fields_set",
+  method: "POST",
+  path: "/api/v1/identity/fields",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "field_locked", "unknown_plan", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "the hub's staff: what each kind of account is asked is a person's to decide, in Cloud Admin" },
+  needs: "settings:manage",
 };

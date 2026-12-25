@@ -10,8 +10,14 @@
 //!   never a date of birth. Someone under the threshold is refused in plain words, and nothing is
 //!   made. The hub's owner is staff, not a customer, and is asked none (the operator, 2026-12-25:
 //!   the ops side asks no customer field such as age; ADR 0020, amended that day).
+//!
+//! Those are the defaults. Which of the fields each kind of account is asked, required or optional,
+//! is the operator's (`identity::profile::fields`, POA&M 325); [`asked_part`] and [`asked_age`]
+//! hold a field to what that rule asks.
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
+
+use crate::identity::profile::fields::model::Ask;
 
 /// The age a free plan asks for, and every other.
 pub const FREE_AGE: u8 = 16;
@@ -82,8 +88,46 @@ pub fn check_part(which: &str, name: &str) -> BridgeResult<String> {
     Ok(name.to_string())
 }
 
+/// A first or last name as a form asked it (`ask`): held to [`check_part`] when required, or when
+/// given while asked; none when not asked (anything sent is dropped), or asked and left empty.
+pub fn asked_part(which: &str, name: &str, ask: Ask) -> BridgeResult<Option<String>> {
+    match ask {
+        Ask::Required => check_part(which, name).map(Some),
+        Ask::Asked if name.trim().is_empty() => Ok(None),
+        Ask::Asked => check_part(which, name).map(Some),
+        Ask::NotAsked => Ok(None),
+    }
+}
+
+/// An age attestation as a form asked it (`ask`), held to `threshold`: an answer is needed when it
+/// is required and attested when given; none when it is not asked, or asked and left unanswered.
+pub fn asked_age(
+    band: Option<AgeBand>,
+    threshold: u8,
+    ask: Ask,
+) -> BridgeResult<Option<Attestation>> {
+    match (ask, band) {
+        (Ask::NotAsked, _) | (Ask::Asked, None) => Ok(None),
+        (Ask::Required, None) => Err(BridgeError::new(
+            "invalid_request",
+            "say whether you are old enough",
+        )),
+        (_, Some(band)) => attest(band, threshold).map(Some),
+    }
+}
+
+/// The name an account is shown by, from the names its person gave: both, the one given, or none.
+pub fn display_name(first: Option<&str>, last: Option<&str>) -> Option<String> {
+    match (first, last) {
+        (Some(first), Some(last)) => Some(format!("{first} {last}")),
+        (Some(one), None) | (None, Some(one)) => Some(one.to_string()),
+        (None, None) => None,
+    }
+}
+
 /// A person as a sign-up form gives them: a customer with their age attested, or the hub's owner
-/// (the claim's second step), who is asked none (`age: None`).
+/// (the claim's second step), who is asked none (`age: None`). A name left empty is one the form
+/// did not ask, or asked as optional.
 #[derive(Debug, Clone)]
 pub struct Person {
     pub username: String,
@@ -101,7 +145,8 @@ impl std::fmt::Display for Person {
     }
 }
 
-/// What an account still lacks of what every account says: what a profile gate asks for.
+/// What an account still lacks of what its kind of account is required to say: what a profile gate
+/// asks for (`names`: a first or last name that is required).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Missing {
     pub username: bool,

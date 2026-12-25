@@ -80,6 +80,20 @@ describe("AddView", () => {
     expect(screen.getByRole("button", { name: t.submit })).toBeTruthy();
   });
 
+  it("asks their names as the plan chosen asks them of its customers", async () => {
+    const onadd = vi.fn();
+    render(AddView, { view: { kind: "shown", form: fixtures.lean }, onadd });
+    expect(screen.getByLabelText(t.last)).toBeTruthy();
+    await userEvent.selectOptions(screen.getByLabelText(t.plan), "pro");
+    expect(screen.queryByLabelText(t.last)).toBeNull();
+    expect((screen.getByLabelText(t.optional(t.first)) as HTMLInputElement).required).toBe(false);
+    expect(screen.getByText(t.neededEmail)).toBeTruthy();
+    await userEvent.type(screen.getByLabelText(t.email), "grace@example.com");
+    await userEvent.click(screen.getByRole("button", { name: t.submit }));
+    const [choice, offered] = onadd.mock.calls[0] as [Parameters<typeof makeOf>[0], Parameters<typeof makeOf>[1]];
+    expect(makeOf(choice, offered)).toMatchObject({ email: "grace@example.com", first_name: "", last_name: "", plan: "pro" });
+  });
+
   it("has words for every refusal its endpoints declare", () => {
     for (const endpoint of [tenancyCustomerForm, tenancyCustomerMake]) {
       for (const code of endpoint.refusals) expect(content.refusals[code], code).toBeTruthy();

@@ -157,7 +157,7 @@ truly manage my signups my customers their instances grainular control for staff
 | Revenue | plans (make, edit, version, archive), prices, credits, invoices, coupons, refunds |
 | Growth | pages, titles, descriptions, share images, sitemap; the funnel (POA&M 71) |
 | Staff | people, roles and their permissions (make, edit, delete), invites, sessions, elevation, audit |
-| Settings | Service; Sign-in (a page per method); Email (a page per provider); Domains and addresses; Providers (a page per provider); Branding; Legal pages; Notifications; Security (passkeys for staff, session lengths); Backups |
+| Settings | Service; Sign-in (a page per method); Sign-up fields (which fields each kind of account is asked: every customer, each plan's customers, staff; POA&M 325, built 2026-12-25, not committed); Email (a page per provider); Domains and addresses; Providers (a page per provider); Branding; Legal pages; Notifications; Security (passkeys for staff, session lengths); Backups |
 | Audit | every change: who, what, when; filter, export |
 
 ### Built so far: the sections, their pages as tabs, every page one shape (2026-12-21)

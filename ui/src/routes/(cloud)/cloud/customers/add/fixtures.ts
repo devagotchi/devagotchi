@@ -4,7 +4,10 @@
 // server refused; the engine's answers about an address; and the refusals.
 
 import { ApiError } from "../../../../../api/call.ts";
-import type { CustomerForm, CustomerMade, InviteAddress } from "../../../../../api/generated/tenancy.ts";
+import type { CustomerForm, CustomerMade, FieldAsks, InviteAddress } from "../../../../../api/generated/tenancy.ts";
+
+/** What a customer is asked as the hub ships: everything. */
+const everything: FieldAsks = { first_name: "required", last_name: "required", username: "required", email: "required", age: "required" };
 
 const NOW = 1_800_000_000;
 
@@ -20,6 +23,11 @@ const form: CustomerForm = {
   address_suffix: "hub.example.com",
   days: [1, 7, 30],
   days_default: 7,
+  fields: everything,
+  plan_fields: [
+    { plan: "free", fields: everything },
+    { plan: "pro", fields: everything },
+  ],
 };
 
 const LINK = "https://app.example.com/join#dgl_3q8VxZ0pR2kLmN4sT6uW8yA1cE3gI5kM7oQ9sU1wY3a";
@@ -69,6 +77,8 @@ const free: InviteAddress = {
 export const fixtures = {
   form,
   plain: { ...form, mail: false, address_suffix: null } satisfies CustomerForm,
+  /** Pro asks its customers no last name, and their first name as optional. */
+  lean: { ...form, plan_fields: [{ plan: "free", fields: everything }, { plan: "pro", fields: { ...everything, first_name: "asked", last_name: "not_asked" } }] } satisfies CustomerForm,
   made,
   handedOver: { ...made, mailed: false, address: null } satisfies CustomerMade,
   mailRefused: { ...made, mailed: false, email_error: "the mail server refused the message: 550 mailbox unavailable" } satisfies CustomerMade,

@@ -52,6 +52,8 @@
 
 <Story name="Step two" args={{ view: { kind: "master", answer: fixtures.master } }} />
 
+<Story name="Step two asking fewer names" args={{ view: { kind: "master", answer: fixtures.masterFewer } }} />
+
 <Story name="Step two username taken" args={{ view: { kind: "master", answer: fixtures.master }, error: fixtures.taken }} />
 
 <Story name="Made" args={{ view: { kind: "made", next: "/cloud/overview/setup" } }} />

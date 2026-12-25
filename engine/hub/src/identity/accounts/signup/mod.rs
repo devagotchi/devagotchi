@@ -1,16 +1,21 @@
-//! Making a person's account with everything every account says (ADR 0020; POA&M 87): the master
-//! account the claim leads to ([`Accounts::make_master`]), a stranger's sign-up on a hosted hub,
-//! with an invite or by the sign-up rule ([`Accounts::sign_up_person`]), and the profile gate an older
-//! account passes at its next sign-in ([`Accounts::missing`], [`Accounts::complete`]). The rules
-//! are `model.rs`'s: a username and an email, both signing in with the password; a first and a
-//! last name; a customer's age attestation, never a date of birth (the owner is asked none).
+//! Making a person's account with what its kind of account says (ADR 0020; POA&M 87, 325): the
+//! master account the claim leads to ([`Accounts::make_master`]), a stranger's sign-up on a hosted
+//! hub, with an invite or by the sign-up rule ([`Accounts::sign_up_person`]), and the profile gate
+//! an older account passes at its next sign-in ([`Accounts::missing`], [`Accounts::complete`]). The
+//! rules are `model.rs`'s: a username and an email, both signing in with the password; a first and a
+//! last name; a customer's age attestation, never a date of birth (the owner is asked none). Which
+//! of them each kind of account is asked, required or optional, is the operator's
+//! (`identity::profile::fields`): every path here reads that one rule.
 
 pub mod model;
 #[cfg(test)]
 mod tests;
 
-use self::model::{ADULT_AGE, AgeBand, Attestation, FREE_AGE, Missing, Person, attest, check_part};
+use self::model::{
+    ADULT_AGE, AgeBand, Attestation, FREE_AGE, Missing, Person, asked_age, asked_part, display_name,
+};
 use super::{identities::Proven, *};
+use crate::identity::profile::fields::model::{AccountKind, FieldAsks};
 use crate::ops::analytics::funnel;
 use crate::tenancy::invites::address::model::SpaceAddress;
 
@@ -18,11 +23,12 @@ use crate::tenancy::invites::address::model::SpaceAddress;
 struct Checked {
     username: String,
     email: String,
-    first_name: String,
-    last_name: String,
+    /// Their names, when asked and given.
+    first_name: Option<String>,
+    last_name: Option<String>,
     name: String,
     hash: String,
-    /// A customer's age attestation; none for the hub's owner.
+    /// A customer's age attestation, when asked and given; none for the hub's owner.
     attestation: Option<Attestation>,
 }
 
@@ -55,33 +61,29 @@ impl Accounts {
         }
     }
 
-    /// `person` held to every rule, the age to `threshold` (`None`: the hub's owner, asked no age),
-    /// for account `id`: nothing is written, and the first rule it breaks says why.
+    /// `person` held to every rule and to what `asks` asks of their kind of account, the age to
+    /// `threshold`, for account `id`: nothing is written, and the first rule it breaks says why. A
+    /// field not asked is dropped; one asked as optional may be empty. With no name given, the
+    /// account is shown by its username.
     async fn checked_person(
         &self,
         id: &str,
         person: &Person,
-        threshold: Option<u8>,
+        asks: &FieldAsks,
+        threshold: u8,
     ) -> BridgeResult<Checked> {
         let username = super::profile::check_username(&person.username)?;
         let email = super::email::normalize_email(&person.email)
             .ok_or_else(|| BridgeError::new("invalid_email", "that is not an email address"))?;
-        let first_name = check_part("first", &person.first_name)?;
-        let last_name = check_part("last", &person.last_name)?;
-        let name = format!("{first_name} {last_name}");
+        let first_name = asked_part("first", &person.first_name, asks.first_name)?;
+        let last_name = asked_part("last", &person.last_name, asks.last_name)?;
+        let name = display_name(first_name.as_deref(), last_name.as_deref())
+            .unwrap_or_else(|| username.clone());
         let name = self
             .check_name(id, &name)
             .map_err(|error| BridgeError::new("invalid_name", error.message))?
             .to_string();
-        let attestation = match threshold {
-            Some(threshold) => {
-                let band = person.age.ok_or_else(|| {
-                    BridgeError::new("invalid_request", "say whether you are old enough")
-                })?;
-                Some(attest(band, threshold)?)
-            }
-            None => None,
-        };
+        let attestation = asked_age(person.age, threshold, asks.age)?;
         self.strong(&person.password, &[&username, &email])?;
         let hash = super::passwords::hash_of(&person.password).await?;
         Ok(Checked {
@@ -176,14 +178,15 @@ impl Accounts {
 
     /// The person's own master account, made on the claim page while the browser is signed in as
     /// the built-in account: the hub's owner, in its home tenant, staff and not a customer, so it is
-    /// asked no age and given no customer address (ADR 0020, amended 2026-12-25: a space of their
+    /// asked what staff are (never an age) and given no customer address (ADR 0020, amended 2026-12-25: a space of their
     /// own as a customer comes from an invite they send themselves). An owner the server made with
     /// no sign-in yet (`devagotchi hub owner`, its link unused) is filled in; `owner_exists` when
     /// the hub has its master account already.
     pub async fn make_master(&self, person: &Person) -> BridgeResult<Account> {
         let now = now_secs();
         let id = new_account_id(random::<16>());
-        let checked = self.checked_person(&id, person, None).await?;
+        let asks = self.fields_for(AccountKind::Staff, None).await?;
+        let checked = self.checked_person(&id, person, &asks, ADULT_AGE).await?;
         let made = transaction!(&self.store, |connection| {
             self.free_in(connection, &checked).await?;
             let home = super::tenants::home_in(connection).await?;
@@ -292,9 +295,9 @@ impl Accounts {
             None => None,
         };
         let id = new_account_id(random::<16>());
-        let checked = self
-            .checked_person(&id, person, Some(self.age_for_plan(plan.as_deref())))
-            .await?;
+        let asks = self.customer_fields(plan.as_deref()).await?;
+        let threshold = self.age_for_plan(plan.as_deref());
+        let checked = self.checked_person(&id, person, &asks, threshold).await?;
         let login = Proven {
             provider: "email".into(),
             subject: checked.email.clone(),
@@ -371,25 +374,15 @@ impl Accounts {
     /// The age `account` attests to at its profile gate: 18 for the hub's owner, its staff and the
     /// home tenant's people; on a customer's tenant, its plan's.
     pub async fn age_for_account(&self, account: &Account) -> BridgeResult<u8> {
-        if account.owner || self.authz.on_staff(true, false, &account.id) {
-            return Ok(ADULT_AGE);
-        }
-        let home = self.home_tenant().await?;
-        if account.tenant == home || account.tenant.is_empty() {
-            return Ok(ADULT_AGE);
-        }
-        let plan = self
-            .account_access(&account.id)
-            .await?
-            .and_then(|access| access.plan);
-        Ok(self.age_for_plan(plan.as_deref()))
+        Ok(self.profile_kind(account).await?.age)
     }
 
-    /// What `account` still lacks of what every account says: nothing for the built-in account or
-    /// one nobody has secured yet (an AI's guest), and no age for the hub's owner, who is staff;
-    /// `None` for no such account.
+    /// What `account` still lacks of what its kind of account is required to say
+    /// ([`Self::fields_of_account`]): nothing for the built-in account or one nobody has secured
+    /// yet (an AI's guest), nothing a field asked as optional or not asked, so no age for the
+    /// hub's owner and staff; `None` for no such account.
     pub async fn missing(&self, account: &str) -> BridgeResult<Option<Missing>> {
-        transaction!(&self.store, |connection| {
+        let found = transaction!(&self.store, |connection| {
             if self
                 .enter(connection, Lookup::Account(account))
                 .await?
@@ -400,7 +393,7 @@ impl Accounts {
             let Some(row) = sqlx::query(
                 "SELECT builtin, provisional, username IS NULL,
                    email IS NULL AND NOT EXISTS (SELECT 1 FROM auth_passwords WHERE account_id = $1),
-                   first_name IS NULL OR last_name IS NULL, age_attested IS NULL AND owner = 0
+                   first_name IS NULL, last_name IS NULL, age_attested IS NULL
                  FROM auth_accounts WHERE id = $1",
             )
             .bind(account)
@@ -410,53 +403,90 @@ impl Accounts {
                 return Ok(None);
             };
             if row.try_get::<bool, _>(0)? || row.try_get::<i64, _>(1)? == 1 {
+                return Ok(Some(None));
+            }
+            let lacks: [bool; 5] = [
+                row.try_get(2)?,
+                row.try_get(3)?,
+                row.try_get(4)?,
+                row.try_get(5)?,
+                row.try_get(6)?,
+            ];
+            Ok(Some(Some(lacks)))
+        })?;
+        let lacks = match found {
+            None => return Ok(None),
+            Some(None) | Some(Some([false, false, false, false, false])) => {
                 return Ok(Some(Missing::default()));
             }
-            Ok(Some(Missing {
-                username: row.try_get(2)?,
-                email: row.try_get(3)?,
-                names: row.try_get(4)?,
-                age: row.try_get(5)?,
-            }))
-        })
+            Some(Some(lacks)) => lacks,
+        };
+        let [username, email, first, last, age] = lacks;
+        let Some(holder) = self.get(account).await? else {
+            return Ok(None);
+        };
+        let asks = self.fields_of_account(&holder).await?;
+        Ok(Some(Missing {
+            username: username && asks.username.required(),
+            email: email && asks.email.required(),
+            names: first && asks.first_name.required() || last && asks.last_name.required(),
+            age: age && asks.age.required(),
+        }))
     }
 
-    /// The profile gate's second half: `account`'s first and last name and its age attestation,
-    /// held to [`Self::age_for_account`] (`too_young` otherwise, and nothing is saved). Its username
-    /// and email are `profile::set_profile`'s.
+    /// The profile gate's second half: `account`'s first and last name and its age attestation, as
+    /// its kind of account asks them ([`Self::fields_of_account`]): a required one must be given, an
+    /// optional one may be empty (and is then kept as none), one not asked is left as it is. The age
+    /// is held to [`Self::age_for_account`] (`too_young` otherwise, and nothing is saved). The name
+    /// it is shown by, from the names given; `None` when none was. Its username and email are
+    /// `profile::set_profile`'s.
     pub async fn complete(
         &self,
         account: &Account,
         first_name: &str,
         last_name: &str,
-        age: AgeBand,
-    ) -> BridgeResult<()> {
-        let first_name = check_part("first", first_name)?;
-        let last_name = check_part("last", last_name)?;
-        let name = format!("{first_name} {last_name}");
-        let name = self
-            .check_name(&account.id, &name)
-            .map_err(|error| BridgeError::new("invalid_name", error.message))?
-            .to_string();
-        let attestation = attest(age, self.age_for_account(account).await?)?;
+        age: impl Into<Option<AgeBand>>,
+    ) -> BridgeResult<Option<String>> {
+        let kind = self.profile_kind(account).await?;
+        let asks = self.fields_for(kind.kind, kind.plan.as_deref()).await?;
+        let first = asked_part("first", first_name, asks.first_name)?;
+        let last = asked_part("last", last_name, asks.last_name)?;
+        let name = match display_name(first.as_deref(), last.as_deref()) {
+            Some(name) => Some(
+                self.check_name(&account.id, &name)
+                    .map_err(|error| BridgeError::new("invalid_name", error.message))?
+                    .to_string(),
+            ),
+            None => None,
+        };
+        let attestation = asked_age(age.into(), kind.age, asks.age)?;
         let now = now_secs();
         transaction!(&self.store, |connection| {
             self.enter(connection, Lookup::Account(&account.id)).await?;
+            // Each field the form asked is kept as given; one it did not ask is left as it is.
             sqlx::query(
-                "UPDATE auth_accounts SET first_name = $1, last_name = $2, name = $3,
-                   age_attested = $4, age_threshold = $5, age_attested_at = $6
-                 WHERE id = $7",
+                "UPDATE auth_accounts SET
+                   first_name = CASE WHEN $1 THEN $2 ELSE first_name END,
+                   last_name = CASE WHEN $3 THEN $4 ELSE last_name END,
+                   name = COALESCE($5, name),
+                   age_attested = COALESCE($6, age_attested),
+                   age_threshold = COALESCE($7, age_threshold),
+                   age_attested_at = COALESCE($8, age_attested_at)
+                 WHERE id = $9",
             )
-            .bind(&first_name)
-            .bind(&last_name)
+            .bind(asks.first_name.asked())
+            .bind(&first)
+            .bind(asks.last_name.asked())
+            .bind(&last)
             .bind(&name)
-            .bind(attestation.attested)
-            .bind(i16::from(attestation.threshold))
-            .bind(secs(now))
+            .bind(attestation.as_ref().map(|kept| kept.attested))
+            .bind(attestation.as_ref().map(|kept| i16::from(kept.threshold)))
+            .bind(attestation.as_ref().map(|_| secs(now)))
             .bind(&account.id)
             .execute(&mut *connection)
             .await?;
             Ok(())
-        })
+        })?;
+        Ok(name)
     }
 }

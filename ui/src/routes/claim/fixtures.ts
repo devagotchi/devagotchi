@@ -2,9 +2,12 @@
 // stories and the tests.
 
 import { ApiError } from "../../api/call.ts";
-import type { ClaimAnswer } from "../../api/generated/identity.ts";
+import type { ClaimAnswer, FieldAsks } from "../../api/generated/identity.ts";
 
-const base = { password_min: 8, builtin_username: "admin", next: "/", mail: null };
+/** What staff are asked as the hub ships: their names, username and email; never an age. */
+const staff: FieldAsks = { first_name: "required", last_name: "required", username: "required", email: "required", age: "not_asked" };
+
+const base = { password_min: 8, builtin_username: "admin", next: "/", mail: null, fields: staff };
 
 export const fixtures = {
   open: { ...base, state: "open", mail: { owner_email: true, mail: true, minutes: 60 } } satisfies ClaimAnswer,
@@ -12,6 +15,8 @@ export const fixtures = {
   openNoMail: { ...base, state: "open", mail: { owner_email: true, mail: false, minutes: 60 } } satisfies ClaimAnswer,
   openNeither: { ...base, state: "open", mail: { owner_email: false, mail: false, minutes: 60 } } satisfies ClaimAnswer,
   master: { ...base, state: "master" } satisfies ClaimAnswer,
+  /** The operator set staff asked no first name and the last name as optional. */
+  masterFewer: { ...base, state: "master", fields: { ...staff, first_name: "not_asked", last_name: "asked" } } satisfies ClaimAnswer,
   done: { ...base, state: "done" } satisfies ClaimAnswer,
   notHere: { ...base, state: "not_here" } satisfies ClaimAnswer,
   code: "7K2M-Q9XD-4HTR-8BWN-3CVF-6PJA",

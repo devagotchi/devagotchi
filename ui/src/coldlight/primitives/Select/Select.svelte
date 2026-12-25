@@ -10,6 +10,9 @@
     hint?: string;
     error?: string;
     width?: SelectWidth;
+    /** Hide the label from sight, not from screen readers: a select in a table cell whose row and
+     * column already say what it chooses. */
+    labelHidden?: boolean;
   }
 
   let {
@@ -19,6 +22,7 @@
     hint,
     error,
     width = meta.variants.width.default,
+    labelHidden = false,
     required = false,
     disabled = false,
     "aria-describedby": describedBy,
@@ -35,7 +39,7 @@
 </script>
 
 <div class="select" data-width={width}>
-  <label class="label" for={id}>{label}</label>
+  <label class="label" class:hidden={labelHidden} for={id}>{label}</label>
   {#if hint}
     <p class="hint" id={hintId}>{hint}</p>
   {/if}
@@ -61,6 +65,7 @@
 <style>
   /* The same order as a Field: the label, how to choose, the control, what is wrong with it. */
   .select {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--cl-space-2xs);
@@ -69,6 +74,17 @@
   .label {
     color: var(--cl-color-fg-default);
     font: var(--cl-type-label);
+  }
+
+  /* Hidden from sight, not from screen readers: the label still names the control. */
+  .label.hidden {
+    position: absolute;
+    inline-size: 1ch;
+    block-size: 1ch;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .hint,

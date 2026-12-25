@@ -47,6 +47,18 @@ describe("ClaimView", () => {
     });
   });
 
+  it("asks the operator's names as staff's sign-up fields say: one not asked, one optional", async () => {
+    const onmaster = vi.fn();
+    render(ClaimView, { view: { kind: "master", answer: fixtures.masterFewer }, onmaster });
+    expect(screen.queryByLabelText(content.master.first)).toBeNull();
+    expect((screen.getByLabelText(content.optional(content.master.last)) as HTMLInputElement).required).toBe(false);
+    await userEvent.type(screen.getByLabelText(content.master.username), "ada");
+    await userEvent.type(screen.getByLabelText(content.master.email), "ada@example.com");
+    await userEvent.type(screen.getByLabelText(content.master.password), "a quiet lantern by the orchard");
+    await userEvent.click(screen.getByRole("button", { name: content.master.submit }));
+    expect(onmaster).toHaveBeenCalledWith({ first_name: "", last_name: "", username: "ada", email: "ada@example.com", password: "a quiet lantern by the orchard" });
+  });
+
   it("shows a taken username at the username field, in plain words", () => {
     render(ClaimView, { view: { kind: "master", answer: fixtures.master }, error: fixtures.taken });
     expect(screen.getByLabelText(content.master.username).getAttribute("aria-invalid")).toBe("true");

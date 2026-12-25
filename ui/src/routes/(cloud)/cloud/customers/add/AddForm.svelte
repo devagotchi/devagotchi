@@ -1,4 +1,4 @@
-<!-- AddForm: adding a customer directly (POA&M 325): who they are (first and last name and email, all needed), what they receive (the plan, an early-adopter offer, the team's note, which starts as the site's words, and up to three offers, each a coupon's terms), the friendly address their space gets where the hub gives addresses and the plan includes one (proposed by the engine from their name and checked as staff type), and how long their welcome link works. Draws only: the page asks the engine. -->
+<!-- AddForm: adding a customer directly (POA&M 325): who they are (their email, and their first and last name as the plan chosen asks them of its customers: not shown when not asked, marked optional when only asked), what they receive (the plan, an early-adopter offer, the team's note, which starts as the site's words, and up to three offers, each a coupon's terms), the friendly address their space gets where the hub gives addresses and the plan includes one (proposed by the engine from their name and checked as staff type), and how long their welcome link works. Draws only: the page asks the engine. -->
 <script lang="ts">
   import type { CustomerForm, InviteAddress, InviteAddressIn } from "../../../../../api/generated/tenancy.ts";
   import Button from "#coldlight/primitives/Button/Button.svelte";
@@ -7,7 +7,8 @@
   import Field from "#coldlight/primitives/Field/Field.svelte";
   import Select from "#coldlight/primitives/Select/Select.svelte";
   import { content } from "./content.ts";
-  import { addressOffer, askOf, blankCustomer, blankOffer, complete, keptLabel, OFFERS_MAX, type AddressOffer, type CustomerChoice } from "./state.ts";
+  import type { Ask } from "../../../../../api/generated/tenancy.ts";
+  import { addressOffer, askedOf, askOf, blankCustomer, blankOffer, complete, fieldsOf, keptLabel, OFFERS_MAX, type AddressOffer, type CustomerChoice } from "./state.ts";
 
   interface Props {
     form: CustomerForm;
@@ -54,18 +55,33 @@
     choice.addressTyped && choice.address.trim() === "" ? t.addressEmpty : refused ? t.addressIntro(form.address_suffix ?? "") : (current?.message ?? t.addressChecking),
   );
 
+  // Their names as the plan chosen asks them of its customers.
+  const fields = $derived(fieldsOf(form, choice));
+  const ready = $derived(complete(choice, fields));
+  const label = (words: string, ask: Ask) => (ask === "required" ? words : t.optional(words));
+  const needed = $derived.by(() => {
+    const names = [fields.first_name === "required" ? t.names.first : "", fields.last_name === "required" ? t.names.last : ""].filter(Boolean);
+    return names.length === 2 ? t.needed : names.length === 1 ? t.neededOne(names[0] ?? "") : t.neededEmail;
+  });
+
   function add(event: SubmitEvent) {
     event.preventDefault();
-    if (complete(choice)) onadd?.(choice, offered);
+    if (ready) onadd?.(askedOf(choice, fields), offered);
   }
 </script>
 
 <Card title={t.title}>
   <form class="form" onsubmit={add}>
-    <div class="pair">
-      <Field label={t.first} bind:value={choice.first} autocomplete="off" required maxlength={64} />
-      <Field label={t.last} bind:value={choice.last} autocomplete="off" required maxlength={64} />
-    </div>
+    {#if fields.first_name !== "not_asked" || fields.last_name !== "not_asked"}
+      <div class="pair">
+        {#if fields.first_name !== "not_asked"}
+          <Field label={label(t.first, fields.first_name)} bind:value={choice.first} autocomplete="off" required={fields.first_name === "required"} maxlength={64} />
+        {/if}
+        {#if fields.last_name !== "not_asked"}
+          <Field label={label(t.last, fields.last_name)} bind:value={choice.last} autocomplete="off" required={fields.last_name === "required"} maxlength={64} />
+        {/if}
+      </div>
+    {/if}
     <Field label={t.email} type="email" bind:value={choice.email} hint={t.emailHint} autocomplete="off" spellcheck="false" autocapitalize="none" required />
     <p class="note">{form.mail ? t.emailed : t.handOver}</p>
     <fieldset class="group">
@@ -122,9 +138,9 @@
       <Select label={t.days} options={days} bind:value={choice.days} />
       <p class="note">{t.linkHint}</p>
     </fieldset>
-    {#if !complete(choice)}<p class="note">{t.needed}</p>{/if}
+    {#if !ready}<p class="note">{needed}</p>{/if}
     <div class="actions">
-      <Button tone="accent" emphasis="solid" type="submit" {busy} disabled={!complete(choice)}>{t.submit}</Button>
+      <Button tone="accent" emphasis="solid" type="submit" {busy} disabled={!ready}>{t.submit}</Button>
     </div>
   </form>
 </Card>

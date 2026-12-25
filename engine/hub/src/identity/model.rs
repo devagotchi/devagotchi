@@ -294,7 +294,12 @@ pub use super::onboarding::model::{
     PropagationAnswer, PropagationSet, ResetAnswer, ResetAsk, ResetAsked, ResetDone, ResetSet,
     SentField, SignUpAnswer, SignUpIn, WelcomeCheck, WelcomeDone, WelcomeIn, WelcomeSet,
 };
-/// The connected apps' wire types live in `identity::apps::model`; the codegen reads them here.
+/// The sign-up fields' wire types live in `identity::profile::fields::model`.
+pub use super::profile::fields::model::{
+    AccountField, AccountKind, Ask, FieldAsks, FieldCell, FieldChange, FieldsAnswer, FieldsChange,
+    FieldsRow, FieldsSet, LockReason,
+};
+/// The profile's wire types live in `identity::profile::model`; the codegen reads them here.
 pub use super::profile::model::{
     GoogleFill, ProfileAnswer, ProfileSet, UsernameAnswer, UsernameQuery, UsernameState,
     WELCOME_PATH,

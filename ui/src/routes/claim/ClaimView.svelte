@@ -11,7 +11,8 @@
   import PasswordField from "#coldlight/primitives/PasswordField/PasswordField.svelte";
   import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
   import { content as t, withMin } from "./content.ts";
-  import { blankOperator, fieldOf, filled, mailNeeds, type ClaimView, type MailAsk, type OperatorChoice } from "./state.ts";
+  import type { Ask, FieldAsks } from "../../api/generated/identity.ts";
+  import { blankOperator, fieldOf, filled, mailNeeds, operatorOf, type ClaimView, type MailAsk, type OperatorChoice } from "./state.ts";
 
   interface Props {
     view: ClaimView;
@@ -49,10 +50,13 @@
     if (code.trim() && builtin) onclaim?.(code.trim(), builtin);
   }
 
-  function master(event: SubmitEvent) {
+  function master(event: SubmitEvent, fields: FieldAsks) {
     event.preventDefault();
-    if (filled(person)) onmaster?.(person);
+    if (filled(person, fields)) onmaster?.(operatorOf(person, fields));
   }
+
+  /** A field's label: as it is when required, marked optional when only asked. */
+  const label = (words: string, ask: Ask) => (ask === "required" ? words : t.optional(words));
 </script>
 
 <PageShell title={t.title} summary={t.summary} width="reading">
@@ -137,17 +141,24 @@
     {/if}
   {:else if view.kind === "master"}
     {@const min = view.answer.password_min}
+    {@const fields = view.answer.fields}
     <Reveal>
       <Card title={t.master.card} emphasis="raised">
         <div class="lead">
           <Visual kind="person" size="medium" />
           <p class="muted">{t.master.intro}</p>
         </div>
-        <form class="form" onsubmit={master}>
-          <div class="pair">
-            <Field label={t.master.first} bind:value={person.first_name} autocomplete="given-name" required error={said("first_name")} />
-            <Field label={t.master.last} bind:value={person.last_name} autocomplete="family-name" required />
-          </div>
+        <form class="form" onsubmit={(event) => master(event, fields)}>
+          {#if fields.first_name !== "not_asked" || fields.last_name !== "not_asked"}
+            <div class="pair">
+              {#if fields.first_name !== "not_asked"}
+                <Field label={label(t.master.first, fields.first_name)} bind:value={person.first_name} autocomplete="given-name" required={fields.first_name === "required"} error={said("first_name")} />
+              {/if}
+              {#if fields.last_name !== "not_asked"}
+                <Field label={label(t.master.last, fields.last_name)} bind:value={person.last_name} autocomplete="family-name" required={fields.last_name === "required"} />
+              {/if}
+            </div>
+          {/if}
           <Field
             label={t.master.username}
             bind:value={person.username}
@@ -181,7 +192,7 @@
             <Notice tone="danger" title={t.refusals[error.code] ?? t.refusedTitle} live>{error.message}</Notice>
           {/if}
           <div class="actions">
-            <Button tone="accent" type="submit" busy={saving} disabled={!filled(person)}>{t.master.submit}</Button>
+            <Button tone="accent" type="submit" busy={saving} disabled={!filled(person, fields)}>{t.master.submit}</Button>
           </div>
           <p class="muted small">{t.master.later}</p>
         </form>

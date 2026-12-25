@@ -46,6 +46,11 @@ export const content = {
     dayLabel: (n: number) => (n === 1 ? "1 day" : `${n} days`),
     linkHint: "The link lets them choose their password once. After that they sign in with their email.",
     needed: "Fill in their first name, last name and email to add them.",
+    neededOne: (name: string) => `Fill in their ${name} and email to add them.`,
+    neededEmail: "Fill in their email to add them.",
+    names: { first: "first name", last: "last name" },
+    /** A name the plan's customers are asked as optional (Settings › Sign-up fields). */
+    optional: (label: string) => `${label} (optional)`,
     submit: "Add the customer",
   },
   made: {

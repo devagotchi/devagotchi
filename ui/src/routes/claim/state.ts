@@ -4,7 +4,7 @@
 // are the page's around it.
 
 import type { ApiError } from "../../api/call.ts";
-import type { ClaimAnswer, ClaimMail, OperatorIn } from "../../api/generated/identity.ts";
+import type { ClaimAnswer, ClaimMail, FieldAsks, OperatorIn } from "../../api/generated/identity.ts";
 
 export type ClaimView =
   | { kind: "loading" }
@@ -59,9 +59,21 @@ export function fieldOf(code: string): keyof OperatorChoice | "code" | undefined
   return undefined;
 }
 
-/** Whether every field is filled: the hub checks each one again. */
-export const filled = (person: OperatorChoice) =>
-  [person.username, person.email, person.first_name, person.last_name, person.password].every((value) => value.trim() !== "");
+/** Whether every field staff are required to give is filled (`fields`, the operator's sign-up fields
+ * for staff): the hub checks each one again. */
+export function filled(person: OperatorChoice, fields: FieldAsks): boolean {
+  const needed = [person.username, person.email, person.password];
+  if (fields.first_name === "required") needed.push(person.first_name ?? "");
+  if (fields.last_name === "required") needed.push(person.last_name ?? "");
+  return needed.every((value) => value.trim() !== "");
+}
+
+/** The operator as the engine takes them: a name staff are not asked left empty. */
+export const operatorOf = (person: OperatorChoice, fields: FieldAsks): OperatorIn => ({
+  ...person,
+  first_name: fields.first_name === "not_asked" ? "" : person.first_name,
+  last_name: fields.last_name === "not_asked" ? "" : person.last_name,
+});
 
 /** Asking for a fresh claim link by email (`identity_claim_mail`): not yet, on its way, sent, or refused. */
 export type MailAsk =

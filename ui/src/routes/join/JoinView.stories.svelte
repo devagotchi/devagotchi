@@ -9,6 +9,7 @@
 <Story name="Loading" args={{ view: { kind: "loading" } }} />
 <Story name="Ready" args={{ view: { kind: "ready", check: fixtures.check } }} />
 <Story name="Ready on a plain plan" args={{ view: { kind: "ready", check: fixtures.plain } }} />
+<Story name="Ready with no first name" args={{ view: { kind: "ready", check: { ...fixtures.plain, first_name: "" } } }} />
 <Story name="Saving" args={{ view: { kind: "ready", check: fixtures.check }, saving: true }} />
 <Story name="A weak password" args={{ view: { kind: "ready", check: fixtures.check }, error: fixtures.weak }} />
 <Story name="Refused while saving" args={{ view: { kind: "ready", check: fixtures.check }, error: fixtures.store }} />

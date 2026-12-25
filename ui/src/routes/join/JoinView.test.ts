@@ -22,6 +22,12 @@ describe("JoinView", () => {
     expect(screen.queryByText(content.ready.offers)).toBeNull();
   });
 
+  it("greets someone added with no first name, as their plan may ask none", () => {
+    render(JoinView, { view: { kind: "ready", check: { ...fixtures.plain, first_name: "" } } });
+    expect(screen.getByText(content.ready.hello(""))).toBeTruthy();
+    expect(content.ready.hello("")).toBe("Welcome.");
+  });
+
   it("takes the password with its strength, and shows a refusal at the field", async () => {
     const onset = vi.fn();
     const { rerender } = render(JoinView, { view: { kind: "ready", check: fixtures.check }, onset });

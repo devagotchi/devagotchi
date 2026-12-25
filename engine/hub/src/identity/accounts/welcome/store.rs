@@ -44,13 +44,13 @@ fn built(sql: String) -> sqlx::AssertSqlSafe<String> {
     sqlx::AssertSqlSafe(sql)
 }
 
-/// Give `account` its person's address and names, as staff typed them.
+/// Give `account` its person's address and first and last name, as staff typed them (none for one
+/// its kind of account is not asked, or left empty as optional).
 pub(super) async fn named_in(
     connection: &mut AnyConnection,
     account: &str,
     email: &str,
-    first_name: &str,
-    last_name: &str,
+    (first_name, last_name): (Option<&str>, Option<&str>),
 ) -> Result<(), sqlx::Error> {
     let (sql, values) = Query::update()
         .table(AuthAccounts::Table)
@@ -67,7 +67,7 @@ pub(super) async fn named_in(
     Ok(())
 }
 
-/// `account`'s address and first name, when it has both.
+/// `account`'s address, when it has one, and its first name (empty when it gave none).
 pub(super) async fn person_in(
     connection: &mut AnyConnection,
     account: &str,
@@ -85,7 +85,7 @@ pub(super) async fn person_in(
     };
     let email: Option<String> = row.try_get(0)?;
     let first_name: Option<String> = row.try_get(1)?;
-    Ok(email.zip(first_name))
+    Ok(email.map(|email| (email, first_name.unwrap_or_default())))
 }
 
 /// Whether `account` signs in with a password already.

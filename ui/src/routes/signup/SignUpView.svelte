@@ -1,7 +1,7 @@
-<!-- SignUpView: the sign-up page in each state (ADR 0020): the rule now, an invite code (from the link or typed, checked before the form is sent) with what it gives (POA&M 316: what they receive, the team's note, its offers), and every field every account says: a username and an email, both signing in (an invite sent to one address fills it); a first and a last name; the password with its strength; an age attestation held to the plan the person gets. An invite to an address that has an account here is taken into it instead: accepted by that account signed in, or signed in to first. Once made, where the space answers when the invite proposed a friendly address (POA&M 322): at it, or why not. Draws only: +page.svelte calls the engine. -->
+<!-- SignUpView: the sign-up page in each state (ADR 0020): the rule now, an invite code (from the link or typed, checked before the form is sent) with what it gives (POA&M 316: what they receive, the team's note, its offers), and the fields the operator's sign-up fields ask of a customer on that plan (POA&M 325; a field not asked is not shown, one asked is marked optional): a username and an email, both signing in (an invite sent to one address fills it); a first and a last name; the password with its strength; an age attestation held to the plan the person gets. An invite to an address that has an account here is taken into it instead: accepted by that account signed in, or signed in to first. Once made, where the space answers when the invite proposed a friendly address (POA&M 322): at it, or why not. Draws only: +page.svelte calls the engine. -->
 <script lang="ts">
   import type { ApiError } from "../../api/call.ts";
-  import type { AgeAnswer } from "../../api/generated/identity.ts";
+  import type { AgeAnswer, Ask } from "../../api/generated/identity.ts";
   import Visual from "#coldlight/blocks/Visual/Visual.svelte";
   import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
   import Button from "#coldlight/primitives/Button/Button.svelte";
@@ -13,7 +13,7 @@
   import Select from "#coldlight/primitives/Select/Select.svelte";
   import { content as t, withMin } from "./content.ts";
   import InviteDetails from "./InviteDetails.svelte";
-  import { ageOf, blankPerson, fieldOf, sendable, type PersonChoice, type SignUpView } from "./state.ts";
+  import { ageOf, blankPerson, fieldOf, fieldsOf, sendable, type PersonChoice, type SignUpView } from "./state.ts";
 
   interface Props {
     view: SignUpView;
@@ -46,6 +46,8 @@
   });
   const taken = $derived(view.kind === "form" && view.check?.live === true && view.check.account === true);
 
+  /** A field's label: as it is when required, marked optional when only asked. */
+  const label = (words: string, ask: Ask) => (ask === "required" ? words : t.optional(words));
   const at = $derived(error ? fieldOf(error.code) : undefined);
   const said = (field: string) => (error && at === field ? error.message : undefined);
   const ages: Array<{ value: AgeAnswer | ""; label: string }> = [
@@ -98,6 +100,7 @@
   {:else}
     {@const age = ageOf(view)}
     {@const min = view.answer.password_min}
+    {@const fields = fieldsOf(view)}
     <Reveal>
       <Card title={t.card} emphasis="raised">
         <div class="lead">
@@ -138,10 +141,16 @@
             </Notice>
           {/if}
           {#if !taken}
-          <div class="pair">
-            <Field label={t.first} bind:value={person.first_name} autocomplete="given-name" required error={said("first_name")} />
-            <Field label={t.last} bind:value={person.last_name} autocomplete="family-name" required />
-          </div>
+          {#if fields.first_name !== "not_asked" || fields.last_name !== "not_asked"}
+            <div class="pair">
+              {#if fields.first_name !== "not_asked"}
+                <Field label={label(t.first, fields.first_name)} bind:value={person.first_name} autocomplete="given-name" required={fields.first_name === "required"} error={said("first_name")} />
+              {/if}
+              {#if fields.last_name !== "not_asked"}
+                <Field label={label(t.last, fields.last_name)} bind:value={person.last_name} autocomplete="family-name" required={fields.last_name === "required"} />
+              {/if}
+            </div>
+          {/if}
           <Field
             label={t.username}
             bind:value={person.username}
@@ -163,7 +172,9 @@
             required
             error={said("password")}
           />
-          <Select label={t.age} options={ages} bind:value={person.age} hint={t.ageHint(age)} required error={said("age")} />
+          {#if fields.age !== "not_asked"}
+            <Select label={label(t.age, fields.age)} options={ages} bind:value={person.age} hint={t.ageHint(age)} required={fields.age === "required"} error={said("age")} />
+          {/if}
           {/if}
           {#if error && !at}
             <Notice tone="danger" title={t.refusals[error.code] ?? t.refusedTitle} live>{error.message}</Notice>

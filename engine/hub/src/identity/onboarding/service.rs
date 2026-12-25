@@ -13,7 +13,7 @@ pub fn person_of(input: PersonIn) -> Person {
         first_name: input.first_name,
         last_name: input.last_name,
         password: input.password,
-        age: Some(input.age.band()),
+        age: input.age.map(|age| age.band()),
     }
 }
 

@@ -10,7 +10,8 @@ export const content = {
   refusedTitle: "This page could not be read",
   retry: "Try again",
   ready: {
-    hello: (name: string) => `Welcome, ${name}.`,
+    /** Their first name when staff gave one: their plan may ask none (Settings › Sign-up fields). */
+    hello: (name: string) => (name.trim() ? `Welcome, ${name}.` : "Welcome."),
     receives: "What you receive",
     note: "A note from the team",
     offers: "Your offers",

@@ -43,6 +43,8 @@ export const content = {
   check: "Check the code",
   first: "First name",
   last: "Last name",
+  /** A field this hub asks as optional (its sign-up fields). */
+  optional: (label: string) => `${label} (optional)`,
   username: "Username",
   usernameHint: "3 to 32 lowercase letters, digits and dashes. You can sign in with it.",
   email: "Email",

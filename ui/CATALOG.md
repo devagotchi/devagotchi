@@ -768,6 +768,7 @@ A labelled choice of one value from a known list, on the platform's own picker. 
 | `hint` | `string` | What the choice changes. Read out after the label. |
 | `error` | `string` | Why the choice is refused and what to choose instead. When set, the select is marked invalid and the message is read out. |
 | `width` | `'fill' \| 'fit'` | See the width variants. |
+| `labelHidden` | `boolean` | Hide the label from sight and keep it for screen readers: a select in a table cell whose row and column headers already say what it chooses. The label still names the control. |
 | `required` | `boolean` | The form cannot be sent without a choice. |
 | `disabled` | `boolean` | It cannot be changed now. Say why in the hint. |
 | `name` | `string` | The form field's name. |

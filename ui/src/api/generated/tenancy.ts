@@ -63,6 +63,15 @@ export type AdmitIn = {
 	plan?: string | null,
 };
 
+/**  Whether a field is asked of a kind of account. */
+export type Ask = 
+/**  Asked, and an account is not made or finished without it. */
+"required" | 
+/**  Asked, and may be left empty. */
+"asked" | 
+/**  Not shown, and nothing given for it is kept. */
+"not_asked";
+
 /**  `GET /api/v1/tenancy/console`: everything the operator console shows, for the hub's staff. */
 export type ConsoleAnswer = {
 	/**  Whether the person changes things here (an operator) or only sees them (staff). */
@@ -162,6 +171,12 @@ export type CustomerForm = {
 	address_suffix: string | null,
 	days: number[],
 	days_default: number,
+	/**
+	 *  What a customer is asked (identity's sign-up fields, POA&M 325): on the default plan, and on
+	 *  each plan, so the form asks only that.
+	 */
+	fields: FieldAsks,
+	plan_fields: PlanFields[],
 };
 
 /**
@@ -200,15 +215,16 @@ export type CustomerMade = {
 
 /**
  *  `POST /api/v1/tenancy/customers`: a customer staff add directly: their email and their names
- *  (the rest they give themselves), and what an invite to them would give: the plan (`None`: the
- *  site's default), an early-adopter grant, the team's note (`None`: the site's; empty: none), up
- *  to three offers and the friendly address for their space; and how many days their welcome link
- *  lives ([`WELCOME_DAYS`]).
+ *  as the plan's customers are asked them (left out or empty when not asked or optional; the rest
+ *  they give themselves), and what an invite to them would give: the plan (`None`: the site's
+ *  default), an early-adopter grant, the team's note (`None`: the site's; empty: none), up to three
+ *  offers and the friendly address for their space; and how many days their welcome link lives
+ *  ([`WELCOME_DAYS`]).
  */
 export type CustomerMake = {
 	email: string,
-	first_name: string,
-	last_name: string,
+	first_name?: string,
+	last_name?: string,
 	plan?: string | null,
 	grant?: EarlyGrant | null,
 	note?: string | null,
@@ -362,6 +378,15 @@ export type EarlyGrant = {
 	cohort: string,
 	/**  When the grant ends, `YYYY-MM-DD`; empty: it does not. */
 	ends?: string,
+};
+
+/**  What one kind of account is asked, field by field: on the wire, for the forms that ask them. */
+export type FieldAsks = {
+	first_name: Ask,
+	last_name: Ask,
+	username: Ask,
+	email: Ask,
+	age: Ask,
 };
 
 /**  What an accepted invite left, as kept: the account, its space, its plan and grant, its offers. */
@@ -646,6 +671,12 @@ export type PlanChoice = {
 	name: string,
 	/**  The plan a new customer gets. */
 	default: boolean,
+};
+
+/**  What a customer on one plan is asked. */
+export type PlanFields = {
+	plan: string,
+	fields: FieldAsks,
 };
 
 /**  One plan as the console shows and edits it. */

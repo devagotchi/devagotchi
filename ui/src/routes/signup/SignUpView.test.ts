@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import SignUpView from "./SignUpView.svelte";
 import { content } from "./content.ts";
 import { fixtures } from "./fixtures.ts";
-import { blankPerson, fieldOf, inviteOf, returnOf, sendable } from "./state.ts";
+import { blankPerson, fieldOf, inviteOf, personOf, returnOf, sendable } from "./state.ts";
 
 async function fill() {
   await userEvent.type(screen.getByLabelText(content.first), "Grace");
@@ -100,6 +100,33 @@ describe("SignUpView", () => {
     render(SignUpView, { view: { kind: "made", waiting: false, next: "/", address: fixtures.kept } });
     expect(screen.getByText(content.made.kept)).toBeTruthy();
     expect(screen.getByText(fixtures.kept.message)).toBeTruthy();
+  });
+
+  it("asks only the fields the hub asks, marking the optional ones, and sends without them", async () => {
+    const onsignup = vi.fn();
+    render(SignUpView, { view: { kind: "form", answer: fixtures.lean, invite: "" }, onsignup });
+    expect(screen.queryByLabelText(content.first)).toBeNull();
+    expect((screen.getByLabelText(content.optional(content.last)) as HTMLInputElement).required).toBe(false);
+    expect((screen.getByLabelText(content.optional(content.age)) as HTMLSelectElement).required).toBe(false);
+    await userEvent.type(screen.getByLabelText(content.username), "grace");
+    await userEvent.type(screen.getByLabelText(content.email), "grace@example.com");
+    await userEvent.type(screen.getByLabelText(content.password), "a quiet lantern by the orchard");
+    await userEvent.click(screen.getByRole("button", { name: content.submit }));
+    const [person] = onsignup.mock.calls[0] as [Parameters<typeof personOf>[0]];
+    expect(personOf(person, fixtures.lean.fields)).toEqual({
+      username: "grace",
+      email: "grace@example.com",
+      first_name: "",
+      last_name: "",
+      password: "a quiet lantern by the orchard",
+      age: null,
+    });
+  });
+
+  it("follows the invite's plan: no age asked there", () => {
+    render(SignUpView, { view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: fixtures.noAge } });
+    expect(screen.queryByLabelText(content.age)).toBeNull();
+    expect(screen.getByLabelText(content.first)).toBeTruthy();
   });
 
   it("takes an invite to an account it has into that account, or asks to sign in to it first", async () => {

@@ -2,7 +2,7 @@
 // is the engine's (`identity_username_check`), for exactly the name it names.
 
 import type { ApiError } from "../../../api/call.ts";
-import type { AgeAnswer, ProfileAnswer, UsernameAnswer } from "../../../api/generated/identity.ts";
+import type { AgeAnswer, ProfileAnswer, ProfileSet, UsernameAnswer } from "../../../api/generated/identity.ts";
 
 export type WelcomeState =
   | { kind: "loading" }
@@ -18,13 +18,27 @@ export type ProfileChoice = {
   age: AgeAnswer | "";
 };
 
-/** Whether the form may be saved: a takeable username, both names, an email when the password
- * signs in with none, and an age. The engine checks each one again. */
+/** Whether the form may be saved: a takeable username, each name this kind of account requires
+ * (`profile.fields`, the operator's sign-up fields), an email when the password signs in with none,
+ * and an age when it is required. The engine checks each one again. */
 export const complete = (profile: ProfileAnswer, choice: ProfileChoice) =>
-  choice.first_name.trim() !== "" &&
-  choice.last_name.trim() !== "" &&
+  (profile.fields.first_name !== "required" || choice.first_name.trim() !== "") &&
+  (profile.fields.last_name !== "required" || choice.last_name.trim() !== "") &&
   (profile.sign_in_email !== null || choice.email.trim() !== "") &&
-  choice.age !== "";
+  (profile.fields.age !== "required" || choice.age !== "");
+
+/** The choice as the engine takes it: what the form did not ask left empty, no age when none was
+ * chosen. */
+export function profileOf(profile: ProfileAnswer, choice: ProfileChoice): ProfileSet {
+  const asked = (field: "first_name" | "last_name") => (profile.fields[field] === "not_asked" ? "" : choice[field]);
+  return {
+    username: choice.username,
+    first_name: asked("first_name"),
+    last_name: asked("last_name"),
+    email: choice.email || null,
+    age: profile.fields.age === "not_asked" || choice.age === "" ? null : choice.age,
+  };
+}
 
 /** A username as the engine keeps it: trimmed and lowercase. */
 export const kept = (typed: string) => typed.trim().toLowerCase();
