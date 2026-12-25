@@ -152,7 +152,7 @@ its adapters are `apps/hub/src/deployment/dns/zone/` (each with its `proof.json`
 
 | Check | Holds | Lives in |
 |---|---|---|
-| Every entry reads, sits where its kind and id say, names only its own credentials, dated, over HTTPS | 1 | `services/ops/providers/src/tests.rs` |
+| Every entry reads, sits where its kind and id say, names only its own credentials, dated, over HTTPS | 1 | `services/ops/providers/src/tests/mod.rs` |
 | Every DNS entry has an adapter and a stand-in; each entry's check | 2, 9 | `dns/tests/conformance.rs` |
 | The conformance claims, for every adapter | 4, 6, 7, 9 | `dns/tests/conformance.rs` |
 | Each vendor's catch | 1, 4 | `dns/tests/limits.rs` |

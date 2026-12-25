@@ -34,7 +34,7 @@ here as agreement to pseudonymous collection, and his acceptance of this decisio
 What the tree has (main at `d31541cc`; the inventory has every row):
 
 - **Permissions are proven; nothing else is.** 95 typed endpoints each have a reviewed decision in
-  `engine/hub/src/authz/tests/matrix.rs` (4 answer anyone, 49 any account on its own things, 41 staff
+  `apps/hub/src/identity/authz/tests/matrix.rs` (4 answer anyone, 49 any account on its own things, 41 staff
   by one of 19 permissions, 1 an API key), proven over HTTP for every built-in role and in Postgres
   (`devagotchi.authz_can`), and published as [docs/roles-and-permissions.md](../../../docs/roles-and-permissions.md).
   Beside them, 232 literal routes in 43 files are gated by other mechanisms with no row.
@@ -83,7 +83,7 @@ What the tree has (main at `d31541cc`; the inventory has every row):
 | Gate | The question | Its one evaluator | Its source | Changed by | Refusal when the answer is no |
 |---|---|---|---|---|---|
 | **Permission** | who may | `authz::Authz::can` (built) | roles and grants (`authz_*`) | `staff:manage`, `roles:manage`, audited | as the matrix: `401` signed out, `404 not_found` off the staff, `403 not_permitted` |
-| **Flag** | whether something is on, for this caller's context | `flags::Flags::get(key, &Context)`, a new domain `engine/hub/src/flags/` (`flags_*`) | each domain's flags as data, their rules in Postgres | `settings:manage`, through settings' one save path, audited | release flag off: `404 not_available`; ops flag off: `503 turned_off`, `next` saying who turns it back on |
+| **Flag** | whether something is on, for this caller's context | `flags::Flags::get(key, &Context)`, a new domain `apps/hub/src/ops/flags/` (`flags_*`) | each domain's flags as data, their rules in Postgres | `settings:manage`, through settings' one save path, audited | release flag off: `404 not_available`; ops flag off: `503 turned_off`, `next` saying who turns it back on |
 | **Entitlement** | what the plan or edition includes | `entitlements::Entitlements::get(key, tenant)`, a new core domain `engine/hub/src/entitlements/` (`entitlements_*`) | the site's plans (core), the edition's `PlanPolicy` (the cloud's billing and offers), and overrides with an end date (POA&M 98) | billing and `customers:manage`, audited | not included: `403 not_in_plan`, `next` the plans address; all used: `403 plan_limit` (kept), `next` the same |
 
 1. **Never one standing in for another.** No permission is a flag, no plan is a role ("Pro" is not a

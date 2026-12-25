@@ -12,11 +12,11 @@ date: 2026-12-24
 The plugins plan's G3 (`.ai/clients/plans/plugins.md`) has the hub serve every view, `ui://devagotchi/board`,
 `ui://devagotchi/ticket` and `ui://devagotchi/approval`, as MCP Apps resources over the network. One view
 works the other way today: the setup run's view (`ui://devagotchi/deploy`, POA&M 253) is built from
-`ui/src/views/deploy` into one self-contained file by `vite.views.config.ts`, carried inside the
+`apps/web/src/views/deploy` into one self-contained file by `vite.views.config.ts`, carried inside the
 `devagotchi` binary, and served by the local `devagotchi mcp --deploy` that the `devagotchi-deploy`
 plugin starts; tool results carry the run's state as data. ColdLight lives inside the app
-(`ui/src/coldlight`), not yet a package (POA&M 103), and `npm run catalog` already writes
-`ui/catalog.json`: every component with its props and variants, for an AI to choose from. ADR 0017
+(`apps/web/src/coldlight`), not yet a package (POA&M 103), and `npm run catalog` already writes
+`apps/web/catalog.json`: every component with its props and variants, for an AI to choose from. ADR 0017
 lets the UI take three typed signals only (actions, events, intents), and ADR 0024 types them from
 the engine to the UI and the AI.
 
@@ -54,7 +54,7 @@ and functions that can also trigger".
    JSON-RPC over `postMessage`. The view's HTML is read once per bundle version. (Proposed.)
 4. **The signals are typed.** A fixed view takes ADR 0017's actions, events and intents, in the
    types ADR 0024 generates. A surface an AI composes is an A2UI 1.0 message drawn only from
-   ColdLight's components, through a catalog generated from `ui/catalog.json`; A2UI runs inside an
+   ColdLight's components, through a catalog generated from `apps/web/catalog.json`; A2UI runs inside an
    MCP App as A2UI's own guide shows. (Proposed.)
 5. **Data reaches a local view through the link.** The local adapter asks the hub for a view's data
    over local IPC to the link, which already holds the machine's connection to its hub, so the
@@ -95,7 +95,7 @@ and functions that can also trigger".
 
 | Rule | State | Holds |
 |---|---|---|
-| a tool result of any view-linked tool carries no HTML (`interfaces/mcp` tests) | new | points 1, 3 |
+| a tool result of any view-linked tool carries no HTML (`services/clients/mcp` tests) | new | points 1, 3 |
 | the bundle holds every registered view, named by its hash (`ui` build test) | new | point 2 |
 | a test host reads each view's resource once per bundle version | new | point 3 |
 | every A2UI component in a signal is in the generated catalog (contract test) | new | point 4 |
@@ -108,7 +108,7 @@ Proposed as POA&M items:
 - ColdLight packaged and the views bundled by hash (with POA&M 103).
 - The local view server in `devagotchi mcp`, every view registered, results data only.
 - The link's local IPC for a view's data.
-- The A2UI catalog generated from `ui/catalog.json`, and A2UI drawn inside an MCP App.
+- The A2UI catalog generated from `apps/web/catalog.json`, and A2UI drawn inside an MCP App.
 - G3's `board`, `ticket` and `approval` moved into the bundle; the hub's copy served once per
   version for clients with no local MCP.
 - A plugin for each marketplace client (Claude, Codex, the others in the client catalog) that

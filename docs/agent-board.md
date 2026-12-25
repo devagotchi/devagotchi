@@ -94,7 +94,7 @@ protocol adds comes from what works elsewhere (§7).
 | What it replaces | The Go hub's tasks/notes/deps/leases/events, ported not run beside; the Go hub freezes behind a superseded banner once parity tests pass (increment 11). |
 | Authoritative state | Hosted boards: tenant/project-scoped Postgres tables in the existing hub `Store` (ADR 0001). Standalone boards: the same tables in the Postgres `DEVAGOTCHI_BOARD_STORAGE_URL` names (or `storage` in `.devagotchi/config.json`), under one fixed local tenant (ADR 0005). A bound client's future offline cache holds cache/pending operations only (ADR 0002). `board.jsonl` is an export, never authority. |
 | Dependencies and failure | SQLx Postgres storage for every board's transactions. No silent local fallback when the hub/database is down; a standalone board with no Postgres named is refused (`no_storage`). Durable outbox to required ClickHouse exposes export lag/backpressure. Broken chains are reported, never silently repaired. |
-| Acceptance | `apps/hub/src/agenticff/tests.rs`: lanes, fencing after expiry, reaper → attention, readiness through `blocks`, assignee priority, WIP, handoff, force-release, version conflicts, transitions, filters, append-only triggers, chain tampering, workflow replacement, discovered work. |
+| Acceptance | `apps/hub/src/agenticff/tests/mod.rs`: lanes, fencing after expiry, reaper → attention, readiness through `blocks`, assignee priority, WIP, handoff, force-release, version conflicts, transitions, filters, append-only triggers, chain tampering, workflow replacement, discovered work. |
 
 Rejected: a board per machine (tickets outlive machines), Dolt or another versioned database.
 The original rejection of centralized hosted board storage is superseded by ADR 0001;

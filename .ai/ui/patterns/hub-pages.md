@@ -168,7 +168,7 @@ area needs next.
      struct in `apps/hub/src/site/model.rs` has no Rust `Default` and no `#[serde(default)]`,
      on the struct or on any field. `AppCopy` is the model for this, except its `delegate`
      field (see the known violations). Closed inputs follow [G2](../../engine/patterns/shared-rules.md).
-   - A site's JSON merges over the built-in one (`apps/hub/src/site.rs`, `merge_json`), so
+   - A site's JSON merges over the built-in one (`apps/hub/src/site/mod.rs`, `merge_json`), so
      a site needs no Rust defaults.
    - No brand appears in the code (`apps/hub/src/site/brand_tests.rs`).
 

@@ -547,7 +547,7 @@ Fixed in f13b8e1 (B0): `server_url()`, the REQUIRE flag, the `SKIPPED:` text, an
   testing::postgres().await` passes without the URL -> `let test =
   or_skip!(testing::postgres()); holds(test.store.clone()).await;`, and rename each as a claim
   (B6).
-- `apps/hub/src/engine/cli/tests.rs` (258) and `apps/hub/src/identity/cli/tests.rs` (66, 187):
+- `apps/hub/src/engine/cli/tests/mod.rs` (258) and `apps/hub/src/identity/cli/tests.rs` (66, 187):
   synchronous tests skip with `let Some(url) = runtime.block_on(empty_postgres()) else {
   return; };` -> `or_skip_blocking!` (B6).
 - `apps/hub/src/engine/store/tests.rs`

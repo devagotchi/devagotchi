@@ -26,7 +26,7 @@ ADR 0009 gave `.ai/` one work order, one decision log, plans by area and checked
 and cards. What is still open (main at acf9519b):
 
 - **Routers in two boundaries of 22.** The root `AGENTS.md` (95 lines, with `CLAUDE.md` importing it)
-  and `engine/hub/` and `ui/` have one; no crate under `platform/`, `runtime/`, `interfaces/` or
+  and `apps/hub/` and `ui/` have one; no crate under `platform/`, `runtime/`, `interfaces/` or
   `devtool/`, no other engine crate, no app, `deploy/` nor AgenticFF's repository has one.
 - **Plans in two homes** (finding 13): about 18 of the 33 files in `docs/` are plans, specs or
   research, and the root `AGENTS.md` sends every agent to `docs/implementation-and-release-plan.md`

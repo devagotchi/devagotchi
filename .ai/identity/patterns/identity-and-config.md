@@ -54,7 +54,7 @@ All ranges below were re-read at main 2b3feec.
   - `DEPLOY_TIME` (:183-254): every other key, with why.
   - `SPLIT_SECTIONS` (:259-265) and `PAGE_ONLY` (:269).
   - `Setting::find` and `Setting::parse` (:288-308).
-- `apps/hub/src/engine/config/live.rs`:
+- `apps/hub/src/engine/config/live/mod.rs`:
   - `LiveSettings` (:30-131) with `get`, `set` and `with_saved`. A pinned key is skipped (:119).
     A saved value out of range is logged and left out (:122-127).
   - `Pinned::from` (:136-163): what the file or the environment set.
@@ -615,10 +615,10 @@ Re-verified at main 2b3feec. Line numbers are given where they help find the spo
 
 ### Layout and front doors
 
-- `apps/hub/src/engine/config/live.rs` beside `config/live/` (layout rule 2): one module, two homes
+- `apps/hub/src/engine/config/live/mod.rs` beside `config/live/` (layout rule 2): one module, two homes
   -> `git mv apps/hub/src/engine/config/live.rs apps/hub/src/engine/config/live/mod.rs`; `mod catalog;`
   and `mod tests;` already resolve.
-- `apps/hub/src/engine/config/live.rs` (module doc, line 1): cites "hub-settings M7", but the plan's
+- `apps/hub/src/engine/config/live/mod.rs` (module doc, line 1): cites "hub-settings M7", but the plan's
   M7 is Network providers and the live settings are M9 (G11) -> say M9.
 - `apps/hub/src/engine/config/mod.rs` and `apps/hub/src/identity/login/mod.rs` (front doors, layout rule 7):
   neither has Owns / Serves / Settings / Depends on -> `config/mod.rs`: Owns nothing in Postgres

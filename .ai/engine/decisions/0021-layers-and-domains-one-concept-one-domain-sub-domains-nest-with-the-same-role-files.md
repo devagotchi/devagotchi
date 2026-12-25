@@ -159,7 +159,7 @@ The written rules are good and the code half follows them (main at acf9519b, 202
   and `machines/access/`'s 58 files become its sub-domains (findings 6 and 7), domain by domain in
   program step 7's order.
 - Layout rule 0's interfaces sentence and its crate table, the domain template and
-  `engine/hub/AGENTS.md` change in the commit that accepts this, so no pattern contradicts it.
+  `apps/hub/AGENTS.md` change in the commit that accepts this, so no pattern contradicts it.
 - The three wrong-way crate edges are removed one by one; until then the baseline names them.
 - Pre-release: every move updates every caller; nothing is re-exported to keep an old path.
 
@@ -176,7 +176,7 @@ The written rules are good and the code half follows them (main at acf9519b, 202
 | `layout.front-door-size` | new, for POA&M 111: a `mod.rs` holds at most 200 lines (the `max_lines` engine) | point 6 |
 | `boundary.other-domains-through-their-service` | new, for POA&M 111: no `crate::<domain>::{store,http,mcp,web}` outside `<domain>/` (a new engine that compares the importing file's domain); baseline today's | point 5 |
 | `docs.area-card-per-domain` | new, for POA&M 111: every hub domain folder that is not a wiring folder has its card | point 8 |
-| lexicon `owner` | `runtime/devagotchi/tests/ai_lexicon.rs` extended: each `owner` names a domain that exists, and no concept has two | point 5 |
+| lexicon `owner` | `apps/devagotchi/tests/ai_lexicon.rs` extended: each `owner` names a domain that exists, and no concept has two | point 5 |
 
 ## The work it creates
 
@@ -227,8 +227,8 @@ Read 2026-12-22, from the maintainers' own pages:
 ### The problem
 
 Point 1 put the code in layers, so one service was spread over many folders: on main at ea16d8cd
-(2026-12-25) the machines category's code was in nine (`engine/machine-engine`, `engine/documents`,
-`platform/ipc`, `runtime/link`, `runtime/root-helper`, `config`, and the hub's `machines`,
+(2026-12-25) the machines category's code was in nine (`services/machines/machine-engine`, `services/machines/documents`,
+`services/machines/ipc`, `services/machines/link`, `services/machines/root-helper`, `config`, and the hub's `machines`,
 `catalog` and `workflows`), and the hub held its 35 domains side by side in one `src/`. ADR 0034
 already names each category and the folders it governs. The operator, 2026-12-25: "I want it
 moved; I am in pre-release".
@@ -247,9 +247,9 @@ moved; I am in pre-release".
    surface, never in a cycle (AgenticFF still `platform/` only, and what it needs from a host a
    trait it defines); `apps/` the services and `platform/`; `devtool/` anything, to read it.
 2. **The services are the categories.** `services/machines/` (`engine`, the broker that was
-   `engine/machine-engine`; `documents`; `ipc`; `link`; `root-helper`; `config`),
+   `services/machines/machine-engine`; `documents`; `ipc`; `link`; `root-helper`; `config`),
    `services/clients/` (`mcp`, `connectors`, `plugins`), `services/agenticff/` (the submodule),
-   `services/deployment/deploy` (was `engine/deploy`), `services/ops/providers`,
+   `services/deployment/deploy` (was `services/deployment/deploy`), `services/ops/providers`,
    `services/security/vault`. A crate keeps its package name (`devagotchi-machine-engine`,
    `devagotchi-deploy`).
 3. **The hub's domains are grouped by the same categories.** `apps/hub/src/<group>/`, whose

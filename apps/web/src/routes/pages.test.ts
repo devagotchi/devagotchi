@@ -146,7 +146,7 @@ describe("no page decides on its own", () => {
       .filter(([, source]) => /import\.meta\.glob\s*[<(]/.test(source))
       .map(([path]) => path)
       .sort();
-    expect(globbing).toEqual(["./(space)/+layout.svelte", "./(ops)/sections.ts"]);
+    expect(globbing).toEqual(["./(ops)/sections.ts", "./(space)/+layout.svelte"]);
   });
 
   it("reads permissions and flags through the one answer's rules alone", () => {

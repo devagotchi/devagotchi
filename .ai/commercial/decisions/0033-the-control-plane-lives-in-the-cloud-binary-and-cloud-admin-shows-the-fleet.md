@@ -29,7 +29,7 @@ are 0033-a and on until the POA&M numbers them.
 - What the commercial repository grew instead (scratch clone at `0f8a121`): one crate, `crates/cloud`,
   with domains as folders (`billing/`, `costs/`, each with `model`, `service`, `http`, `tests`), its own
   migrations (`migrations/0001_billing_providers.sql`), its rows of the access matrix
-  (`crates/cloud/src/access.rs`), and its pages laid over core's Cloud Admin (`ui/src/routes/(ops)/cloud/<section>/`,
+  (`crates/cloud/src/access.rs`), and its pages laid over core's Cloud Admin (`apps/web/src/routes/(ops)/cloud/<section>/`,
   each section from its `meta.ts`). Cloud Admin is core's UI with the edition's pages, not a separate
   web app.
 - [ADR 0027](../../ops/decisions/0027-who-may-what-is-on-what-the-plan-includes-and-what-we-learn.md) (accepted
@@ -91,7 +91,7 @@ spaces, and machines and AI apps keep working; sign-ups, moves and jobs wait.
 
 ### 4. The screens: Cloud Admin › Fleet
 
-A new section in the edition's overlay (`ui/src/routes/(ops)/cloud/fleet/`, its pages from its
+A new section in the edition's overlay (`apps/web/src/routes/(ops)/cloud/fleet/`, its pages from its
 `meta.ts`), every page core's PageShell, on the computer and on the phone from the same API:
 
 | Page | Shows | Acts | Read with / changed with |

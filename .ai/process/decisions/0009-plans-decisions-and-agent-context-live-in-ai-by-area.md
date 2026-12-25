@@ -26,7 +26,7 @@ planning has been bullshit and wasted as you keep working it new and never being
    a new one supersedes it, and the old one's status says by which.
 3. **Plans and research by area:** `.ai/areas/<area>/<slug>.md`, one area per code boundary: a
    hub domain is `hub-<domain>` (it governs `engine/hub/src/<domain>/` and its route in
-   `ui/src/routes/`), a layer or crate keeps its name (`agenticff`, `machine-engine`, `ui`,
+   `apps/web/src/routes/(access)/`), a layer or crate keeps its name (`agenticff`, `machine-engine`, `ui`,
    `deploy`, `devtool`, `product` for what crosses every boundary). Each area has a card
    (`README.md`): what it governs, its live documents and its decisions.
 4. **Front matter on every plan:** `status` (proposed, active, done, superseded, stale), `area`,
@@ -52,7 +52,7 @@ removes by naming one canonical and superseding the other.
 
 ## Consequences
 
-- An agent working in `engine/hub/src/identity/` reads `.ai/areas/hub-identity/README.md` and
+- An agent working in `apps/hub/src/identity/` reads `.ai/areas/hub-identity/README.md` and
   finds every live plan and decision for it there; nothing about identity lives anywhere else.
 - Old paths (`.ai/dev/plans/…`, `docs/adr/…`, `.ai/docs/…`) are gone; every link was rewritten.
 - 85 documents left the agents' default reading (done and superseded) without losing history.

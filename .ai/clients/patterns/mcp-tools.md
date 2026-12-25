@@ -190,7 +190,7 @@ hints. Its input is the contracts type itself, since the adapter has no `machine
   by `set_caller` on both surfaces.
 - **I5.** A hub tool that acts on a machine takes a flat input whose first field is `machine`,
   and maps it field by field into the `contracts` input (`ReadFileInput` in
-  `apps/hub/src/machines/files.rs`). Field docs are copied verbatim from the contract.
+  `apps/hub/src/machines/files/mod.rs`). Field docs are copied verbatim from the contract.
 
 ### Outputs
 
@@ -257,7 +257,7 @@ it except on taking the subject. For MCP tools in particular:
 
 - **AU1.** The helpers are `Hub::call` (machine tools), `board_call` / `board_call_scoped` (board
   tools) and `Hub::recorded` (everything else). `Hub::recorded` lands in B1 beside `Hub::record`
-  in `apps/hub/src/ops/audit.rs`; B4 replaces `record_workflow`, `record_offers` and the inline
+  in `apps/hub/src/ops/audit/mod.rs`; B4 replaces `record_workflow`, `record_offers` and the inline
   copies with it. `Hub::recorded` takes the whole `Result` and has no outcome-taking variant. The
   outcome vocabulary is the one `devagotchi_contracts::history::failed` reads
   (`platform/contracts/src/history/mod.rs`, `failed`): anything but `ok` or `running` counts as a failure
@@ -551,7 +551,7 @@ it is in brackets.
 
 ### A2 hints stated and honest; A3 same hints on both surfaces
 
-- `apps/hub/src/machines/files.rs` (`write_file`): `idempotent_hint = true`; the adapter's
+- `apps/hub/src/machines/files/mod.rs` (`write_file`): `idempotent_hint = true`; the adapter's
   says false, and `append` writes again -> `idempotent_hint = false`. [B1]
 - `apps/hub/src/machines/system.rs` and `services/clients/mcp/src/adapter/system_tools.rs`
   (`set_config_value`): `destructive_hint = false`, but lowering `max_operations` retires
@@ -613,14 +613,14 @@ it is in brackets.
 
 ### I3 defaults are the contract's
 
-- `apps/hub/src/machines/files.rs` (`list_directory` `unwrap_or(200)`, `edit_file`
+- `apps/hub/src/machines/files/mod.rs` (`list_directory` `unwrap_or(200)`, `edit_file`
   `unwrap_or(1)`), `apps/hub/src/machines/search.rs` (`search_files` `unwrap_or(100)`),
   `apps/hub/src/machines/system.rs` (`list_processes` `unwrap_or(200)`),
   `apps/hub/src/machines/history.rs` (`get_recent_tool_calls` `unwrap_or(50)`): literals
   repeating private contracts fns -> `pub const DEFAULT_*` plus `pub fn default_*` in contracts,
   and hub fields of the contract's type with `#[serde(default =
   "devagotchi_contracts::default_*")]` (C4). [B1]
-- `apps/hub/src/machines/files.rs` (`read_file` and `read_multiple_files`,
+- `apps/hub/src/machines/files/mod.rs` (`read_file` and `read_multiple_files`,
   `Option` plus `unwrap_or(MAX_FILE_READ_BYTES)`): the constant is right but `Option` widens the
   hub's inputSchema -> the C4 form; move `read_multiple_files`' default into
   `services/clients/mcp/src/files.rs`. [B1]
@@ -715,14 +715,14 @@ it is in brackets.
 - `apps/hub/src/machines/workflows/mcp.rs` (`record_workflow`), `apps/hub/src/site/offers/mcp.rs`
   (`record_offers`), `apps/hub/src/connections/mod.rs` (inline in `connections` and
   `connection_call`), `apps/hub/src/engine/kernel/mcp.rs` (`change`),
-  `apps/hub/src/machines/files.rs` (inline in `read_multiple_files` and `read_image`),
+  `apps/hub/src/machines/files/mod.rs` (inline in `read_multiple_files` and `read_image`),
   `apps/hub/src/machines/run.rs` (inline in `run`): eight hand-written copies of "outcome,
-  record, wrap" -> one `Hub::recorded` beside `Hub::record` in `apps/hub/src/ops/audit.rs`. [B1
+  record, wrap" -> one `Hub::recorded` beside `Hub::record` in `apps/hub/src/ops/audit/mod.rs`. [B1
   adds it; B4 replaces the copies]
 
 ### AU2 audit failure after the effect (G7, C9)
 
-- `apps/hub/src/ops/audit.rs` (`Hub::record`, whose doc says a failure "fails the call"),
+- `apps/hub/src/ops/audit/mod.rs` (`Hub::record`, whose doc says a failure "fails the call"),
   `apps/hub/src/clients/mcp/hub.rs` (`Hub::call`, `self.record(..).await?` after the broker answered),
   `apps/hub/src/agenticff/mcp/calls.rs` (`board_call_scoped`, `return Err(refuse(error,
   ticket))` after the store call) and every helper above: a committed effect is reported as a
@@ -740,7 +740,7 @@ it is in brackets.
   another reader's cursor") ->
   `describe::{RUN, OPERATION_START, OPERATION_LIST, OPERATION_GET, OPERATION_WAIT,
   OPERATION_READ, OPERATION_CANCEL}`, about "the machine", used on both surfaces. [B1]
-- `services/clients/mcp/src/adapter/file_tools.rs` against `apps/hub/src/machines/files.rs` and
+- `services/clients/mcp/src/adapter/file_tools.rs` against `apps/hub/src/machines/files/mod.rs` and
   `apps/hub/src/machines/search.rs` (all 10 file tools; `SEARCH_DESCRIPTION` and
   `SEARCH_ON_MACHINE` differ only in a prefix): two texts each ->
   `describe::{READ_FILE, LIST_DIRECTORY, SEARCH_FILES, WRITE_FILE, EDIT_FILE,
@@ -768,7 +768,7 @@ it is in brackets.
 - `apps/hub/src/clients/mcp/callers/mod.rs` (`operation_list`, `operation_input`,
   `operation_resize`) and `apps/hub/src/clients/mcp/tools/operations.rs` (the other five
   `operation_*`): machine tools outside the machines domain, three of them in a front door ->
-  all eight to `apps/hub/src/machines/operations.rs` as `operations_router`, merged in
+  all eight to `apps/hub/src/machines/operations/mod.rs` as `operations_router`, merged in
   `machine_router()`; `callers/mod.rs` keeps `caller`, `send_hinted` and `outdated`. [B1]
 - `apps/hub/src/clients/mcp/tools/machines.rs` (`machines`, `machine_add`, `machine_update`) ->
   `apps/hub/src/machines/manage.rs`; `whoami` stays in `apps/hub/src/clients/mcp/`. With both moves

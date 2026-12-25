@@ -50,7 +50,7 @@ and adds nothing:
 | Decision | Owner |
 |---|---|
 | What runs or changes on a machine | the broker (`services/machines/machine-engine`) |
-| What a board does | `HostedBoard` (`services/agenticff/src/hosted.rs` and `services/agenticff/src/hosted/`) |
+| What a board does | `HostedBoard` (`services/agenticff/src/hosted/mod.rs` and `services/agenticff/src/hosted/`) |
 | SQL, transactions, tenant scope | `Store` (`platform/store`) |
 | Wire shapes, bounds, defaults, compared words | `platform/contracts` |
 | A tool's description | `platform/contracts/src/describe.rs` |
@@ -85,7 +85,7 @@ and `"container"` written on both sides.
 - A store or service failure is never a "no", an empty list, "signed out" or a 404. It is 503
   `unavailable` on pages, `issuer_unavailable` on JSON, and a coded tool error over MCP.
 - No success-shaped fallbacks: no `.ok()` or `unwrap_or_default()` on stored data that is shown
-  or decided on. Use `decode` (`services/agenticff/src/hosted.rs`), which refuses with
+  or decided on. Use `decode` (`services/agenticff/src/hosted/mod.rs`), which refuses with
   `board_damaged`.
 - An MCP tool returns refusals as a tool execution error: `isError: true`, with the
   `{code, message}` JSON as the answer's one text block, the same shape as every answer
@@ -114,7 +114,7 @@ fails to compile until each table decides. A decoder that expects one kind keeps
   `ok`, `running` or the returned error's code. Detail goes in the target.
 - Write the line through `Hub::call` (`apps/hub/src/clients/mcp/hub.rs`), `board_call` /
   `board_call_scoped` (`apps/hub/src/agenticff/mcp/calls.rs`), or `Hub::recorded` (a
-  `Result` in, the line written, `Json` out; B1 adds it to `apps/hub/src/ops/audit.rs`,
+  `Result` in, the line written, `Json` out; B1 adds it to `apps/hub/src/ops/audit/mod.rs`,
   where the free `fn recorded` today is a row decoder, not this). There is no `?` or
   `return Err` before it, except on taking the subject.
 - Before the effect, a failed audit write refuses the call (`audit_write`). After a committed

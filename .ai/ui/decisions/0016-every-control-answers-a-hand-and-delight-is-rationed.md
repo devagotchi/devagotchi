@@ -59,7 +59,7 @@ driven by the voice's loudness, reduced motion respected).
 
 4. **Optimistic where it can be undone, and undo instead of "are you sure?"** (Q4, Q6). An endpoint
    whose Rust data names its reverse (generated into the client) may be called through
-   `optimistic()` in `ui/src/api/`: the change shows at once, the hub's answer settles it, a refusal
+   `optimistic()` in `apps/web/src/api/`: the change shows at once, the hub's answer settles it, a refusal
    puts it back and shows the Refusal ([ADR 0017](0017-the-ui-takes-actions-events-and-intents-as-typed-signals-only.md)).
    A toast (the absorbed toaster) offers Undo for ten seconds. Approvals, grants, claims and anything
    that spends are never optimistic ([ADR 0002](../../agenticff/decisions/0002-bound-board-offline-cache-and-queued-drafts.md)).

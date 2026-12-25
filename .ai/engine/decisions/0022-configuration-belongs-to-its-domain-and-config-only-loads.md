@@ -24,7 +24,7 @@ configurable."
 
 What the hub has (main at acf9519b):
 
-- **One struct for every domain.** `HubConfig` (`engine/hub/src/config/mod.rs`) has 26 public
+- **One struct for every domain.** `HubConfig` (`apps/hub/src/engine/config/mod.rs`) has 26 public
   fields, and `config/` holds the section types of other domains in 12 files of its own
   (`analytics.rs`, `machines.rs`, `tenancy.rs`, `workflows.rs`, `shippin.rs` …) plus `hosts/`,
   `telemetry/` and `live/`. 88 files outside `config/` import `crate::config`, so any domain can read
@@ -134,7 +134,7 @@ What the hub has (main at acf9519b):
 
 | Rule | State | Holds |
 |---|---|---|
-| C7 test, `engine/hub/src/config/live/tests.rs` (`SETTINGS` ranges equal `check()`'s) | in place; moves to `settings/tests/` | point 3 |
+| C7 test, `apps/hub/src/engine/config/live/tests.rs` (`SETTINGS` ranges equal `check()`'s) | in place; moves to `settings/tests/` | point 3 |
 | C4 test, every config key a setting or deploy-time | in place; runs per domain | point 8 |
 | `boundary.hosting-through-the-seam` | enforced | the hosting seam stays the one question asked of config |
 | `boundary.config-sections-in-their-domain` | new, for POA&M 111: no `pub struct <X>Config` under `config/` but `HubConfig`; baseline today's | points 1, 4 |

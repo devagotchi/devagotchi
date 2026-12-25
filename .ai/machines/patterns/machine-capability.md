@@ -540,7 +540,7 @@ Checked at main `2b3feec`. Plan B1 fixes all of them unless noted.
   `pub const MAX_LIST_ENTRIES: u32 = 1000;` and
   `pub const MAX_LIST_DEPTH: u32 = 3;` in `platform/contracts/src/files.rs`, used by the broker's
   checks in `Scope::list`.
-- `services/machines/machine-engine/src/broker/settings.rs` (`OUTPUT_LIMIT`, `OPERATIONS`, `CONCURRENT`,
+- `services/machines/machine-engine/src/broker/settings/mod.rs` (`OUTPUT_LIMIT`, `OPERATIONS`, `CONCURRENT`,
   `checked`) and `platform/contracts/src/describe.rs` (`SET_CONFIG_VALUE`): the ranges are
   private; `checked` writes "1..=4096" and "1..=64" as literals, and the description restates
   "1024 to 16777216", "1 to 4096" and "1 to 64". -> Range constants beside
@@ -590,7 +590,7 @@ Checked at main `2b3feec`. Plan B1 fixes all of them unless noted.
 - 16 tools with two descriptions written separately: `run` and six `operation_*` tools in
   `services/clients/mcp/src/adapter.rs`, nine file tools in `services/clients/mcp/src/adapter/file_tools.rs`, and on
   the hub `apps/hub/src/machines/run.rs`, `apps/hub/src/clients/mcp/tools/operations.rs` (five),
-  `apps/hub/src/clients/mcp/callers/mod.rs` (`operation_list`) and `apps/hub/src/machines/files.rs`
+  `apps/hub/src/clients/mcp/callers/mod.rs` (`operation_list`) and `apps/hub/src/machines/files/mod.rs`
   (nine). They have drifted: the hub's `edit_file` says you are told how many times `old_text`
   occurs, the hub's `operation_read` drops "Reading does not advance another reader's cursor",
   only the local `operation_start` says "For most commands use run instead", and the hub's `run`
@@ -614,7 +614,7 @@ Checked at main `2b3feec`. Plan B1 fixes all of them unless noted.
 
 ### Rule 10: blocking work on the blocking pool (G6)
 
-- `services/machines/machine-engine/src/broker/settings.rs` (`Broker::set_config`, `save`,
+- `services/machines/machine-engine/src/broker/settings/mod.rs` (`Broker::set_config`, `save`,
   `Broker::config_view`, `account_name`): `save` runs `std::fs` read, write, set_permissions and
   rename on an async worker under the registry lock, and `account_name` runs sysinfo on one for
   `get_config` too. Saving under the lock is deliberate; doing it on an async worker is not. ->
@@ -649,7 +649,7 @@ Checked at main `2b3feec`. Plan B1 fixes all of them unless noted.
 
 ### Rule 15: the hub input is the contract input plus `machine`
 
-- `apps/hub/src/machines/files.rs` (`read_file`, `list_directory`, `edit_file`,
+- `apps/hub/src/machines/files/mod.rs` (`read_file`, `list_directory`, `edit_file`,
   `read_multiple_files`), `apps/hub/src/machines/search.rs` (`search_files`),
   `apps/hub/src/machines/system.rs` (`list_processes`) and
   `apps/hub/src/machines/history.rs` (`get_recent_tool_calls`): the hub restates contract
@@ -661,7 +661,7 @@ Checked at main `2b3feec`. Plan B1 fixes all of them unless noted.
   (G3, C4); the hub fields take the contract's type with
   `#[serde(default = "devagotchi_contracts::default_*")]` and pass through unchanged.
 - `apps/hub/src/machines/search.rs`, `apps/hub/src/machines/system.rs` and
-  `apps/hub/src/machines/files.rs` (the input structs): the hub field docs differ from the
+  `apps/hub/src/machines/files/mod.rs` (the input structs): the hub field docs differ from the
   contract's. `regex` drops "(Rust syntax, like ripgrep's)", `force` drops "On Windows a process
   is always ended at once", `pid` has no doc, ranges read "1 to 1000" against "1..=1000", and
   paths say "on that machine". -> Copy the contract's docs verbatim.
@@ -676,7 +676,7 @@ Checked at main `2b3feec`. Plan B1 fixes all of them unless noted.
 
 ### Rule 16: the same annotations
 
-- `apps/hub/src/machines/files.rs` (`write_file`): `idempotent_hint = true`; the local
+- `apps/hub/src/machines/files/mod.rs` (`write_file`): `idempotent_hint = true`; the local
   `write_file` says `false`. With `append` the same arguments add content again. -> `false`.
 - `services/clients/mcp/src/adapter/system_tools.rs` and `apps/hub/src/machines/system.rs`
   (`read_url`): `destructive_hint = false` and `idempotent_hint = true` on a read-only tool. ->
@@ -687,7 +687,7 @@ Checked at main `2b3feec`. Plan B1 fixes all of them unless noted.
 
 ### Rule 17: one composite implementation
 
-- `services/clients/mcp/src/adapter/file_tools.rs` and `apps/hub/src/machines/files.rs`
+- `services/clients/mcp/src/adapter/file_tools.rs` and `apps/hub/src/machines/files/mod.rs`
   (`read_multiple_files`): each tool restates `max_bytes_each.unwrap_or(MAX_FILE_READ_BYTES)`.
   -> Move the default into `read_many` in `services/clients/mcp/src/files.rs`, which both call.
 

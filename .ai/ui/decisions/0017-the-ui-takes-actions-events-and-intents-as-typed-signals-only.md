@@ -29,7 +29,7 @@ each listed once and typed: an **action** ("do this"), an **event** ("this happe
 stream and a section refreshes when its entities change; "a value the panel does not know is shown
 as unknown or stale, never as zero".
 
-What Devagotchi has: actions, as the client generated from the hub's Rust (`ui/src/api/generated/`),
+What Devagotchi has: actions, as the client generated from the hub's Rust (`apps/web/src/api/generated/`),
 sent by `call` and `stream`, each endpoint carrying how an AI may call it (`ai`: tool, scope, effect);
 ESLint refuses `fetch` anywhere else. Events: `events_list` is generated and read by no page; the
 live stream (E3) is not built; seven pages poll with `setInterval`. Intents: none; the dock that
@@ -44,7 +44,7 @@ render them, each its own way.
    irreversible) sets how strict its confirmation is, for a button and for the AI alike.
 
 2. **Events: the account's one stream, typed by kind.** The catalog of kinds (`events::model::Kind`,
-   ADR 0008) is generated into `ui/src/api/generated/events.ts` as a union on `kind`, each with its
+   ADR 0008) is generated into `apps/web/src/api/generated/events.ts` as a union on `kind`, each with its
    typed `facts`. The event itself is the envelope every surface reads: `seq`, `kind`, `actor`
    (machine, person, AI or system, with its name), `subject`, `session`, `client`, `facts`, `words`
    (written once, from the catalog), `link`, `at`. The UI never writes its own sentence for an event.
@@ -62,7 +62,7 @@ render them, each its own way.
    the page. A test fails when an intent has no handler.
 
 4. **How a component stays live.** One connection per browser to `events_stream` (server-sent events,
-   E3), shared by the tabs, in `ui/src/api/live.ts`. A section names the entities and kinds it shows;
+   E3), shared by the tabs, in `apps/web/src/api/live.ts`. A section names the entities and kinds it shows;
    `live(endpoint, input, { kinds, subject })` reads once and re-reads (or patches) when a matching
    event arrives, and the shell says what changed and who did it. A reconnect resumes from the last
    `seq`; a cursor too old re-reads. Views stay pure: data comes in as props from the page. No
@@ -112,7 +112,7 @@ render them, each its own way.
 Proposed POA&M items ([the POA&M](../../poam.md)), added there on 2026-12-22 and open until this
 decision is accepted:
 
-- **127** The signals: `ui/src/api/live.ts` on `events_stream`, the event kinds generated as types,
+- **127** The signals: `apps/web/src/api/live.ts` on `events_stream`, the event kinds generated as types,
   `intents.ts` with its handlers in the AppShell, reads refreshed by kind, no `setInterval` in a
   route, unknown and stale shown as such.
 - **128** One Refusal block for every `ApiError`; unreachable and signed-out once in the shell.
