@@ -672,6 +672,11 @@ A small panel a button opens beside itself, for a few lines a person asks to see
 - `start`: Its start edge: the usual, for a button at the start of a line.
 - `end`: Its end edge: for a button at the end of a line, so the panel stays on the screen.
 
+**side** (default `below`): Which side of the button the panel opens on, so it stays on the screen.
+
+- `below`: Under the button: the usual, for a button near the top of the screen.
+- `above`: Over the button: for a button at the foot of the screen or of a side menu.
+
 | Prop | Type | |
 |---|---|---|
 | `label` (required) | `string` | The button's words: what opening it shows (What it can never do). |
@@ -681,6 +686,7 @@ A small panel a button opens beside itself, for a few lines a person asks to see
 | `trigger` | `Snippet` | What the button shows in place of its words (an avatar); the words become its accessible name. |
 | `open` | `boolean` | Whether the panel is showing. Bindable. |
 | `align` | `'start' \| 'end'` | See the align variants. |
+| `side` | `'below' \| 'above'` | See the side variants. |
 
 **Accessibility:** The button says whether the panel is open (aria-expanded) and which panel it opens (aria-controls). Opening moves focus into the panel, a non-modal dialog named by its title; Escape and the close button close it and put focus back on the button. A press outside it closes it, and so does moving focus out of it. The button and the close button are at least 48 dp.
 
@@ -1395,7 +1401,7 @@ Who reaches which outside service through the hub, as a map the person edits (Sv
 
 #### UserMenu
 
-Who is signed in, as an avatar at the top right that opens their menu: their account, the other view their role allows (Cloud Admin, or back to their dashboard), and signing out. [src/coldlight/patterns/UserMenu/](src/coldlight/patterns/UserMenu/)
+Who is signed in, as an avatar at the top right that opens their menu: which view they are in, their account, the other view their role allows (Cloud Admin, or back to their dashboard), and signing out. [src/coldlight/patterns/UserMenu/](src/coldlight/patterns/UserMenu/)
 
 **Use:** Once, at the end of an app shell's top bar, for whoever is signed in.
 
@@ -1419,6 +1425,8 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `items` (required) | `UserMenuItem[]` | Where the menu goes, in order; a `switch` item is the move to another view. |
 | `signOut` | `{ label; action }` | The sign-out button and the address its form posts to. |
 | `view` | `'customer' \| 'admin'` | See the view variants. |
+| `side` | `'below' \| 'above'` | Where the menu opens: above the avatar at the foot of a side menu, so it stays on the screen. |
+| `here` | `string` | Which view they are in, in words, under their role (In your dashboard, In Cloud Admin): the ring says it too, and colour is never the only sign. |
 
 **Accessibility:** A Popover: the avatar is a button named by its label that says whether the menu is open; the menu is a non-modal dialog titled by the person's name, closed with Escape. Its places are plain links, and signing out is a form's button, so it works without script.
 

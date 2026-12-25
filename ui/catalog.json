@@ -1314,6 +1314,14 @@
             "start": "Its start edge: the usual, for a button at the start of a line.",
             "end": "Its end edge: for a button at the end of a line, so the panel stays on the screen."
           }
+        },
+        "side": {
+          "description": "Which side of the button the panel opens on, so it stays on the screen.",
+          "default": "below",
+          "values": {
+            "below": "Under the button: the usual, for a button near the top of the screen.",
+            "above": "Over the button: for a button at the foot of the screen or of a side menu."
+          }
         }
       },
       "props": [
@@ -1355,6 +1363,11 @@
           "name": "align",
           "type": "'start' | 'end'",
           "description": "See the align variants."
+        },
+        {
+          "name": "side",
+          "type": "'below' | 'above'",
+          "description": "See the side variants."
         }
       ],
       "a11y": "The button says whether the panel is open (aria-expanded) and which panel it opens (aria-controls). Opening moves focus into the panel, a non-modal dialog named by its title; Escape and the close button close it and put focus back on the button. A press outside it closes it, and so does moving focus out of it. The button and the close button are at least 48 dp.",
@@ -2777,7 +2790,7 @@
     {
       "name": "UserMenu",
       "level": "pattern",
-      "summary": "Who is signed in, as an avatar at the top right that opens their menu: their account, the other view their role allows (Cloud Admin, or back to their dashboard), and signing out.",
+      "summary": "Who is signed in, as an avatar at the top right that opens their menu: which view they are in, their account, the other view their role allows (Cloud Admin, or back to their dashboard), and signing out.",
       "use": "Once, at the end of an app shell's top bar, for whoever is signed in.",
       "avoid": "Navigation within a view (use the view's own menu or tabs), or anyone signed out (show a Sign in link).",
       "variants": {
@@ -2830,6 +2843,16 @@
           "name": "view",
           "type": "'customer' | 'admin'",
           "description": "See the view variants."
+        },
+        {
+          "name": "side",
+          "type": "'below' | 'above'",
+          "description": "Where the menu opens: above the avatar at the foot of a side menu, so it stays on the screen."
+        },
+        {
+          "name": "here",
+          "type": "string",
+          "description": "Which view they are in, in words, under their role (In your dashboard, In Cloud Admin): the ring says it too, and colour is never the only sign."
         }
       ],
       "a11y": "A Popover: the avatar is a button named by its label that says whether the menu is open; the menu is a non-modal dialog titled by the person's name, closed with Escape. Its places are plain links, and signing out is a form's button, so it works without script.",
