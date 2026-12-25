@@ -4,7 +4,7 @@
 
 Holds: Who people are and what they may do: accounts, sign-in, the claim, sessions, roles and permissions (for every screen, Cloud Admin's too).
 
-Governs: [`apps/hub/src/identity`](../../apps/hub/src/identity), `apps/web/src/routes/(app)/apps`.
+Governs: [`apps/hub/src/identity`](../../apps/hub/src/identity), `apps/web/src/routes/(space)/apps`.
 
 ## Decisions
 

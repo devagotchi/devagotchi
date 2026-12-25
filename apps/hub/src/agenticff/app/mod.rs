@@ -1,6 +1,6 @@
 //! AgenticFF in the person's app: their boards with the agents at work on them, one board's
 //! tickets, one ticket's whole story with a note or a close, and the approvals that wait for
-//! them, as typed endpoints the app's screens (`apps/web/src/routes/(app)/agenticff/`) are drawn from,
+//! them, as typed endpoints the app's screens (`apps/web/src/routes/(space)/agenticff/`) are drawn from,
 //! phone first. The shapes are `crate::agenticff::model`'s.
 //!
 //! # Owns

@@ -1,5 +1,5 @@
 //! The consent JSON's wire types (`GET /api/v1/identity/consent`, [`crate::identity::http`]):
-//! what the approval screen (`apps/web/src/routes/oauth/authorize/`) shows a person before they let an
+//! what the approval screen (`apps/web/src/routes/(access)/oauth/authorize/`) shows a person before they let an
 //! AI app in, and the form it posts back to `POST /oauth/authorize` (`web/oauth.rs` `decide`).
 //! The screen draws only what this answer says: the switches and their words, what the app can
 //! never do, the session lengths, and every field name and value its form sends, so the form the

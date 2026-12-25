@@ -47,7 +47,7 @@ The original AgenticFF screens, by the domain each goes to:
   edited, and `call` is the one fetch.
 
 **U3. Folders are the navigation.**
-- Routes mirror the engine's domains: `apps/web/src/routes/(app)/<domain>/<tab>/+page.svelte`.
+- Routes mirror the engine's domains: `apps/web/src/routes/(space)/<domain>/<tab>/+page.svelte`.
 - Each domain folder has a `meta.ts` with its label, order and icon. The navigation and tabs
   are built from those files (`import.meta.glob`), never wired by hand.
 - Check: every engine domain with an `http.rs` has a route folder, and every route folder has

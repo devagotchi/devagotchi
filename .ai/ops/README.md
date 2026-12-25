@@ -1,12 +1,12 @@
 # Ops
 
-Cloud Admin is the operator's and staff's console: its screens are under `apps/web/src/routes/(cloud)/`.
+Cloud Admin is the operator's and staff's console: its screens are under `apps/web/src/routes/(ops)/`.
 
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
 Holds: Running the service: Cloud Admin and its staff screens, measurement, diagnostics, feature flags, settings, the operator's providers and feedback. Who may open a staff screen is identity's.
 
-Governs: [`apps/hub/src/ops`](../../apps/hub/src/ops), [`services/ops`](../../services/ops), [`platform/diagnostics`](../../platform/diagnostics), `apps/web/src/routes/(cloud)`, `apps/web/src/routes/(app)/ops`, `apps/web/src/routes/(app)/feedback`.
+Governs: [`apps/hub/src/ops`](../../apps/hub/src/ops), [`services/ops`](../../services/ops), [`platform/diagnostics`](../../platform/diagnostics), `apps/web/src/routes/(ops)`, `apps/web/src/routes/(space)/ops`, `apps/web/src/routes/(space)/feedback`.
 
 ## Decisions
 

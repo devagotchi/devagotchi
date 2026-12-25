@@ -1,5 +1,5 @@
 //! A fresh claim link by email's typed endpoint (ADR 0020, amended 2026-12-23), behind the claim
-//! page's "Email me a fresh claim link" (`apps/web/src/routes/claim/`):
+//! page's "Email me a fresh claim link" (`apps/web/src/routes/(access)/claim/`):
 //!
 //! - [`IDENTITY_CLAIM_MAIL`]: a new one-hour claim link, mailed to the install's owner address and
 //!   only to it; the answer says only that a link is on its way if the hub has that address. It is

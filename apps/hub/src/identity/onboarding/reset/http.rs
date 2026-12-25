@@ -1,5 +1,5 @@
 //! Password reset by email's typed endpoints (ADR 0020; `identity::accounts::reset`), behind the
-//! app's reset page (`apps/web/src/routes/reset/`):
+//! app's reset page (`apps/web/src/routes/(access)/reset/`):
 //!
 //! - [`IDENTITY_PASSWORD_RESET_GET`]: whether this hub can send the link (it has a mail server, from
 //!   the email provider in use or its configuration), and the shortest password it takes.

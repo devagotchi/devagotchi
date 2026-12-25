@@ -2,7 +2,7 @@
 //! served by its handler here, and mounted from its declaration, so its path is written once.
 //!
 //! - [`IDENTITY_CONSENT_GET`]: what the approval screen (`/oauth/authorize`, served from the
-//!   UI's build: `apps/web/src/routes/oauth/authorize/`) shows before a person lets an AI app in, and
+//!   UI's build: `apps/web/src/routes/(access)/oauth/authorize/`) shows before a person lets an AI app in, and
 //!   the form it posts. The browser posts that form itself to `POST /oauth/authorize`
 //!   (`web/oauth.rs` `decide`), which reads the same switches and answers with the redirect to
 //!   the app (`connect-scopes-and-guest-merge.md` M4).

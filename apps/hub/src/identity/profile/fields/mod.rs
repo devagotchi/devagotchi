@@ -22,7 +22,7 @@
 //!
 //! `identity_fields_get` (`service:read`) and `identity_fields_set` (`settings:manage`), listed in
 //! identity's endpoints: Cloud Admin › Settings › Sign-up fields
-//! (`apps/web/src/routes/(cloud)/cloud/settings/fields/`).
+//! (`apps/web/src/routes/(ops)/cloud/settings/fields/`).
 //!
 //! # Settings
 //!

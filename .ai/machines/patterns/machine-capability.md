@@ -83,7 +83,7 @@ Also update:
 - the export root `BrokerContracts` (`platform/contracts/src/bin/export-contracts.rs`), then run
   `node deploy/scripts/generate-contracts.cjs`;
 - both servers' instructions: the adapter's `#[tool_handler(instructions = ...)]` in
-  `services/clients/mcp/src/adapter.rs`, and `mcp.instructions` in `apps/hub/site/default/site.json`;
+  `services/clients/mcp/src/adapter.rs`, and `mcp.instructions` in `apps/site/default/site.json`;
 - the *Serves* section of `apps/hub/src/machines/mod.rs`;
 - `.ai/machines/research/2026-12-05-desktop-commander-gaps.md`. A changed tool schema is noted there and in the
   changelog. Tool schemas change freely in alpha (C17); the link wire does not.

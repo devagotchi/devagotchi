@@ -18,7 +18,7 @@ use serde_json::json;
 use crate::AppState;
 use crate::ui::web::routes::{Who, who};
 
-/// The page that lists every ask (`apps/web/src/routes/(app)/asks/`).
+/// The page that lists every ask (`apps/web/src/routes/(space)/asks/`).
 pub const ASKS_PAGE: &str = "/asks";
 
 /// `asks_list`.

@@ -140,7 +140,7 @@ Accepted on those words.
 - Deploy: `deploy/compose/compose.yaml`'s Caddyfile serves every name on demand and the IP with
   its own certificate; `DEVAGOTCHI_CADDY_SITES` and `DEVAGOTCHI_CUSTOM_DOMAINS` are gone;
   `update.sh`'s hosts mend is retired.
-- UI: Cloud Admin › Settings › Domains (`ui/src/routes/(cloud)/cloud/settings/domains/`).
+- UI: Cloud Admin › Settings › Domains (`ui/src/routes/(ops)/cloud/settings/domains/`).
 - The person's own diagnostics at `/ops/tokens` and `/ops/calls` stay the app's: `/ops` itself is
   Cloud Admin's entry. Moving them out of `/ops/` belongs with the UI's navigation work.
 - Not yet: links the hub writes outside a request (mail, pushes) still name the install's public

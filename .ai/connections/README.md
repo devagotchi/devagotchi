@@ -4,7 +4,7 @@
 
 Holds: Outside services a customer's agents and apps reach through the hub: the connections gateway, keys kept in a vault, the AI gateway.
 
-Governs: [`apps/hub/src/connections`](../../apps/hub/src/connections), `apps/web/src/routes/(app)/connections`.
+Governs: [`apps/hub/src/connections`](../../apps/hub/src/connections), `apps/web/src/routes/(space)/connections`.
 
 ## Decisions
 

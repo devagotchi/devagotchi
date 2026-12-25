@@ -4,7 +4,7 @@ Root [AGENTS.md](../../AGENTS.md) holds; this file only routes you inside `apps/
 
 - **Read the area card first.** The design library, the shell and the console:
   [.ai/ui/README.md](../../.ai/ui/README.md). A domain's screens in
-  `src/routes/(app)/<domain>/` belong to that domain's card, its category's card, `.ai/<category>/README.md` (each hub domain's category is in `.ai/taxonomy.toml`).
+  `src/routes/(space)/<domain>/` belong to that domain's card, its category's card, `.ai/<category>/README.md` (each hub domain's category is in `.ai/taxonomy.toml`).
   How screens are built: [the UI pattern](../../.ai/ui/patterns/ui.md); the components and tokens:
   [CATALOG.md](CATALOG.md).
 - **Base component first.** A screen uses ColdLight (`src/coldlight/`); a component it needs and
@@ -15,7 +15,7 @@ Root [AGENTS.md](../../AGENTS.md) holds; this file only routes you inside `apps/
   word), `fixtures.ts`, `state.ts`. A page never imports another page's files.
 - **The client is generated** (`src/api/generated/`, from the hub's Rust); never edit it.
 - **White-label words:** no product name in `content.ts`; the hub's site names the product
-  (`apps/hub/site/`), so one build serves any brand.
+  (`apps/site/`), so one build serves any brand.
 - **Story names become JavaScript names:** letters, digits and spaces only (no `×`), or
   Storybook's build stops.
 

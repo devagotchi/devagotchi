@@ -1,5 +1,5 @@
 //! The hub's settings as typed endpoints (`.ai/engine/patterns/api.md`), for Cloud Admin → Settings →
-//! Service (`apps/web/src/routes/(cloud)/cloud/settings/service`): the settings the hub reads while
+//! Service (`apps/web/src/routes/(ops)/cloud/settings/service`): the settings the hub reads while
 //! it runs (`crate::engine::config::live`), the same ones `/admin`'s cards save, through the same path
 //! (`super::service`).
 //!

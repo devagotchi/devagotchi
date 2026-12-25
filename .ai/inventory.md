@@ -574,8 +574,8 @@ UI: the types generated from those comments (`ui/src/api/generated/{agenticff,in
 ConnectionMap pattern (`ui/src/coldlight/patterns/ConnectionMap/ConnectionMap.{stories.svelte,test.ts,variants.ts}`)
 and the catalog generated from it (`ui/catalog.json`, `ui/CATALOG.md`); three design canvases
 (`ui/design/canvas/{ChatCards,Main,SignIn}.dc.html`); the agenticff and asks screens' fixtures and
-tests (`ui/src/routes/(app)/agenticff/{fixtures.ts,approvals/fixtures.ts,approvals/ApprovalsView.test.ts,board/fixtures.ts,ticket/fixtures.ts,ticket/TicketView.test.ts}`,
-`ui/src/routes/(app)/asks/{fixtures.ts,AsksView.test.ts}`); and
+tests (`ui/src/routes/(space)/agenticff/{fixtures.ts,approvals/fixtures.ts,approvals/ApprovalsView.test.ts,board/fixtures.ts,ticket/fixtures.ts,ticket/TicketView.test.ts}`,
+`ui/src/routes/(space)/asks/{fixtures.ts,AsksView.test.ts}`); and
 `ui/src/service-worker/notify.test.ts`. POA&M 236 renames them; this list is its closing check.
 
 The redacted names stay in the public git history up to the commits that replaced them; whether to

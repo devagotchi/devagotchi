@@ -20,7 +20,7 @@ use super::{inputs, read, runbook, steps, support};
 /// core, so this test cannot open them. Each with where it was read.
 const COMMERCIAL: [(&str, &str); 1] = [(
     "/cloud/revenue/payments",
-    "devagotchi-cloud's apps/web/src/routes/(cloud)/cloud/revenue/payments (Revenue › Payments: \
+    "devagotchi-cloud's apps/web/src/routes/(ops)/cloud/revenue/payments (Revenue › Payments: \
      billingProvidersConnect, the keys checked with the provider first), and its setup.ts, which \
      sends the setup guide's payments step there in place of core's /billing/providers, which \
      core does not serve; read 2026-12-23",
@@ -36,7 +36,7 @@ struct Typed {
     holds: &'static [&'static str],
 }
 
-const PROVIDERS_PAGE: &str = "apps/web/src/routes/(cloud)/cloud/settings/providers/+page.svelte";
+const PROVIDERS_PAGE: &str = "apps/web/src/routes/(ops)/cloud/settings/providers/+page.svelte";
 
 /// The code that takes a secret on the setup run's own page (POA&M 324): the page's route, the
 /// field that sends it, and the save through the one seam (`devagotchi_vault::source`).
@@ -70,7 +70,7 @@ pub fn into_the_vault(setup: &Value, id: &str) -> bool {
                 .is_some_and(|value| value.starts_with("vaultix://") && value.contains('#'))
     })
 }
-const CLAIM_PAGE: &str = "apps/web/src/routes/claim/+page.svelte";
+const CLAIM_PAGE: &str = "apps/web/src/routes/(access)/claim/+page.svelte";
 const SIGN_IN_CARDS: &str = "apps/hub/src/identity/web/sign_in_cards.rs";
 
 /// Each secret the operator types on a page of the hub: the one table `paste_on` is held to.

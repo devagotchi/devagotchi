@@ -1,5 +1,5 @@
 //! Machines' wire types for the UI (`.ai/engine/patterns/api.md`): what the add-a-machine screen
-//! (`apps/web/src/routes/(app)/machines/add/`) sends and reads. Adding is `machine_add`'s own input and
+//! (`apps/web/src/routes/(space)/machines/add/`) sends and reads. Adding is `machine_add`'s own input and
 //! answer (`mcp::schema`), so the screen and an AI get the same lines; whether the machine is
 //! ready is [`MachineReady`], from `machines::readiness`.
 //!
@@ -50,7 +50,7 @@ pub struct MachineReady {
 }
 
 /// `GET /api/v1/machines`: the person's machines and where each is now, the MCP tool
-/// `machines`' own answer, for the home dashboard (`apps/web/src/routes/(app)/home/`).
+/// `machines`' own answer, for the home dashboard (`apps/web/src/routes/(space)/home/`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 pub struct MachinesAnswer {

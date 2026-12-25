@@ -10,7 +10,7 @@ from [the template](../process/patterns/plan-template.md).
 
 Holds: The person's machines and their tools: the broker, the link, joining, documents, root steps, workflows and the desktop inspector (Desktop Commander parity).
 
-Governs: [`apps/hub/src/machines`](../../apps/hub/src/machines), [`services/machines`](../../services/machines), [`apps/desktop`](../../apps/desktop), `apps/web/src/routes/(app)/machines`.
+Governs: [`apps/hub/src/machines`](../../apps/hub/src/machines), [`services/machines`](../../services/machines), [`apps/desktop`](../../apps/desktop), `apps/web/src/routes/(space)/machines`.
 
 ## Decisions
 

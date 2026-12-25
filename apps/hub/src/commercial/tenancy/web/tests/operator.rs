@@ -28,7 +28,7 @@ pub(crate) fn site_dir(
             serde_json::from_str(&std::fs::read_to_string(base.join("site.json")).unwrap()).unwrap()
         }
         None => {
-            serde_json::from_str(include_str!("../../../../../site/default/site.json")).unwrap()
+            serde_json::from_str(include_str!("../../../../../../site/default/site.json")).unwrap()
         }
     };
     edit(&mut value);
@@ -156,7 +156,7 @@ async fn operator_page(hub: Hosted) {
     // The operator's page: the mode and how to change it, and the person waiting.
     let operator = operator_cookie(&hub).await;
     let (_, account) = Hosted::text(hub.get("/account", Some(&operator)).await).await;
-    // The account page leads the operator to the operator console (`apps/web/src/routes/(cloud)/cloud/`).
+    // The account page leads the operator to the operator console (`apps/web/src/routes/(ops)/cloud/`).
     assert!(
         account.contains("href=\"/cloud/customers/accounts\""),
         "{account}"

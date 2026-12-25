@@ -169,7 +169,7 @@ pub(super) fn site_dir(root: &std::path::Path, items: &[(&str, &str)]) -> std::p
     std::fs::create_dir_all(site.join("content")).unwrap();
     std::fs::write(
         site.join("site.json"),
-        include_str!("../../../../site/default/site.json"),
+        include_str!("../../../../../site/default/site.json"),
     )
     .unwrap();
     for (path, text) in items {

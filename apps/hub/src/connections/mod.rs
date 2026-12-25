@@ -20,7 +20,7 @@
 //!   (agentic factory flow F4, `ask`).
 //! - `GET /api/v1/connections`, `POST /api/v1/connections/add` and
 //!   `POST /api/v1/connections/remove` (`http`), for the connections screen
-//!   (`apps/web/src/routes/(app)/connections/`, at `model::ADD_PATH`).
+//!   (`apps/web/src/routes/(space)/connections/`, at `model::ADD_PATH`).
 //! - `POST /api/v1/connections/call`: an app's server code calls a connection with an API key
 //!   that names it (X3, `apps`).
 //!

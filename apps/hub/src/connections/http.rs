@@ -1,7 +1,7 @@
 //! Connections' typed endpoints (`.ai/engine/patterns/api.md`), each declared in [`ENDPOINTS`],
 //! served by its handler here and mounted from its declaration.
 //!
-//! For the connections screen (`apps/web/src/routes/(app)/connections/`), as the signed-in person:
+//! For the connections screen (`apps/web/src/routes/(space)/connections/`), as the signed-in person:
 //!
 //! - [`CONNECTIONS_LIST`]: the account's connections (never a key), the services it can add,
 //!   and where an app calls them.

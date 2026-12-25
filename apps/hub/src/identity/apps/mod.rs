@@ -10,7 +10,7 @@
 //!
 //! `GET /api/v1/identity/apps`, `POST /api/v1/identity/apps/scopes` and
 //! `POST /api/v1/identity/apps/end` ([`http`]), for the connected apps screen
-//! (`apps/web/src/routes/(app)/apps/`, at `identity::model::APPS_PATH`). An app refused a tool for a
+//! (`apps/web/src/routes/(space)/apps/`, at `identity::model::APPS_PATH`). An app refused a tool for a
 //! switch it lacks is pointed there (`scope_missing`'s `next`).
 //!
 //! # Depends on

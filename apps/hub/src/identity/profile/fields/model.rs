@@ -16,7 +16,7 @@ use devagotchi_contracts::BridgeError;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// Cloud Admin › Settings › Sign-up fields (`apps/web/src/routes/(cloud)/cloud/settings/fields/`).
+/// Cloud Admin › Settings › Sign-up fields (`apps/web/src/routes/(ops)/cloud/settings/fields/`).
 pub const FIELDS_PATH: &str = "/cloud/settings/fields";
 /// The event each change is on the home tenant's chain as.
 pub const CHANGED_EVENT: &str = "identity.fields_changed";

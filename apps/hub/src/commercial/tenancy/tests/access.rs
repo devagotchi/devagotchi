@@ -18,7 +18,7 @@ pub(crate) fn site_dir(
     edit: impl FnOnce(&mut Value),
 ) -> std::path::PathBuf {
     let mut value: Value =
-        serde_json::from_str(include_str!("../../../../site/default/site.json")).unwrap();
+        serde_json::from_str(include_str!("../../../../../site/default/site.json")).unwrap();
     edit(&mut value);
     let site = dir.join(name);
     std::fs::create_dir_all(&site).unwrap();

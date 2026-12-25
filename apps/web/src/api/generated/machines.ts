@@ -92,7 +92,7 @@ export type MachineWaiting = {
 
 /**
  *  `GET /api/v1/machines`: the person's machines and where each is now, the MCP tool
- *  `machines`' own answer, for the home dashboard (`apps/web/src/routes/(app)/home/`).
+ *  `machines`' own answer, for the home dashboard (`apps/web/src/routes/(space)/home/`).
  */
 export type MachinesAnswer = {
 	machines: MachineRow[],

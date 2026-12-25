@@ -31,7 +31,7 @@ Two phone shells exist today:
   `engine/hub/src/web/assets/app.js` (install banner, swipes between tabs, the Go-to sheet, the focus
   lease) and `web/hub.css`. The installed app opens it: `start_url: "/app"` in
   `engine/hub/src/site/pwa.rs`.
-- **The SvelteKit app at phone width** (`ui/src/routes/(app)/AppNav.svelte`): a tab bar, the Go-to
+- **The SvelteKit app at phone width** (`ui/src/routes/(space)/AppNav.svelte`): a tab bar, the Go-to
   sheet and swipes, rebuilt on 2026-12-20, beside the frame.
 
 Neither has the assistant, an AI to talk to or a portal into the services. The operator's earlier

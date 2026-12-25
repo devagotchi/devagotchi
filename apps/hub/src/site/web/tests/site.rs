@@ -27,7 +27,7 @@ async fn every_page_of_a_hub_with_a_neutral_site_names_only_that_site() {
     // Before anyone owns it: the claim, the public pages and the sign-in pages.
     for (path, expected) in [
         ("/", StatusCode::OK),
-        // The claim page is the app's (`apps/web/src/routes/claim/`): a hub built without it has none.
+        // The claim page is the app's (`apps/web/src/routes/(access)/claim/`): a hub built without it has none.
         ("/claim", StatusCode::NOT_FOUND),
         ("/docs", StatusCode::OK),
         ("/privacy", StatusCode::OK),

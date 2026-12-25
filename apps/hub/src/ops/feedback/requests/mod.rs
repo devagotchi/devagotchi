@@ -19,7 +19,7 @@
 //!   requests an hour from one address and [`service::PER_HOUR`] from everyone; a field people
 //!   never see that a program fills is refused.
 //! - Its typed API (`http::ENDPOINTS`), for Cloud Admin › Requests
-//!   (`apps/web/src/routes/(cloud)/cloud/requests/expert/`): `feedback_requests_list` with
+//!   (`apps/web/src/routes/(ops)/cloud/requests/expert/`): `feedback_requests_list` with
 //!   `requests:read`, `feedback_request_answer` and `feedback_request_close` with `requests:answer`.
 //! - [`service::tell_owner`]: the email to the hub's owner address about a new request.
 //!

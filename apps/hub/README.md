@@ -239,7 +239,7 @@ and instructions every AI client is given. Design tokens and content are kept ap
 code that lays them out, so one hub binary serves any brand.
 
 With no site configured the hub serves the built-in one, compiled in from
-[`site/default/`](site/default/). To serve your own, point `site.dir` at a directory, or set
+[`site/default/`](../site/default). To serve your own, point `site.dir` at a directory, or set
 `DEVAGOTCHI_SITE_DIR` (it wins over the file):
 
 ```json

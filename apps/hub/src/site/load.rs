@@ -19,12 +19,12 @@ pub(super) struct Files {
 
 macro_rules! builtin_text {
     ($($path:literal),* $(,)?) => {
-        [$(($path, include_str!(concat!("../../site/default/", $path)))),*]
+        [$(($path, include_str!(concat!("../../../site/default/", $path)))),*]
     };
 }
 macro_rules! builtin_assets {
     ($($name:literal),* $(,)?) => {
-        [$(($name, &include_bytes!(concat!("../../site/default/assets/", $name))[..])),*]
+        [$(($name, &include_bytes!(concat!("../../../site/default/assets/", $name))[..])),*]
     };
 }
 

@@ -1,5 +1,5 @@
 //! Ops' wire types (`.ai/patterns/api.md`): what the token devtools page reads (token economy
-//! TOK6, `apps/web/src/routes/(app)/ops/tokens/`). What a signed-in person's own calls cost an AI, by
+//! TOK6, `apps/web/src/routes/(space)/ops/tokens/`). What a signed-in person's own calls cost an AI, by
 //! tool and by session over a window; what each surface's tool list and instructions cost
 //! before any call; and one call's detail. The numbers are TOK1's (`devagotchi_contracts::
 //! CallCost`, `ListCost`): bytes as sent, text tokens estimated at about four characters a
@@ -13,7 +13,7 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// The token page's address (`apps/web/src/routes/(app)/ops/tokens/`): where signing in returns to.
+/// The token page's address (`apps/web/src/routes/(space)/ops/tokens/`): where signing in returns to.
 pub const TOKENS_PATH: &str = "/ops/tokens";
 
 /// The windows the page offers, in hours: the last hour, day and week.
@@ -247,7 +247,7 @@ pub struct CallDetail {
     pub hops: Vec<HopTime>,
 }
 
-/// The calls page (`apps/web/src/routes/(app)/ops/calls/`): build, dev stats and the export.
+/// The calls page (`apps/web/src/routes/(space)/ops/calls/`): build, dev stats and the export.
 pub const CALLS_PATH: &str = "/ops/calls";
 
 /// `GET` and `POST /api/v1/ops/dev-stats`: whether the person has dev stats on (their diagnostic

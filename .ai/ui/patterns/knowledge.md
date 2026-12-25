@@ -14,7 +14,7 @@ find it in the same place:
 | What | Where | Example (`machines`) |
 |---|---|---|
 | The engine | `apps/hub/src/<domain>/` (its role files: [layout.md](../../engine/patterns/layout.md)) | `apps/hub/src/machines/` |
-| The screens | `apps/web/src/routes/(app)/<domain>/<tab>/` ([ui.md](ui.md) U3) | `apps/web/src/routes/(app)/machines/add/` |
+| The screens | `apps/web/src/routes/(space)/<domain>/<tab>/` ([ui.md](ui.md) U3) | `apps/web/src/routes/(space)/machines/add/` |
 | The generated client | `apps/web/src/api/generated/<domain>.ts` ([api.md](../../engine/patterns/api.md)) | `machines.ts` |
 | The knowledge | ids `<domain>.<topic>.<slug>` in `content/knowledge.json` | `machines.join.one-line` |
 
@@ -35,7 +35,7 @@ or `deep`. Longer than the limit belongs in the docs, linked from a drop's `refs
 
 ## Where it lives and who may change it
 
-- **Content, not code.** `apps/hub/site/default/content/knowledge.json` holds the built-in
+- **Content, not code.** `apps/site/default/content/knowledge.json` holds the built-in
   entries, keyed by id. An operator's site directory may hold its own `content/knowledge.json`:
   it merges entry by entry, so a site adds an entry or replaces one by giving its id, and keeps
   every other built-in one.
@@ -59,7 +59,7 @@ or `deep`. Longer than the limit belongs in the docs, linked from a drop's `refs
    such entry) the screen works exactly as before, and its test says so.
 5. Its stories and tests use the built-in entries as `knowledge_list` answers them (`fixtures.ts`).
 
-Exemplar: `apps/web/src/routes/(app)/machines/add/` (two terms, why one line is enough, facts while
+Exemplar: `apps/web/src/routes/(space)/machines/add/` (two terms, why one line is enough, facts while
 waiting), its `fixtures.ts`, and the tests "explains its words…", "offers a sourced fact…" and
 "works the same with no knowledge…".
 

@@ -1,12 +1,12 @@
 # Site
 
-The public site devagotchi.com is served by the hub from the site directory (`apps/hub/site/`); a white-label deployment brings its own.
+The public site devagotchi.com is served by the hub from the site directory (`apps/site/`); a white-label deployment brings its own.
 
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
 Holds: The public site: its pages, words, content (blog, guides, help), offers and search.
 
-Governs: [`apps/hub/src/site`](../../apps/hub/src/site), [`apps/hub/site`](../../apps/hub/site), [`apps/website`](../../apps/website), [`apps/turnkey-video`](../../apps/turnkey-video).
+Governs: [`apps/hub/src/site`](../../apps/hub/src/site), [`apps/site`](../../apps/site), [`apps/website`](../../apps/website), [`apps/turnkey-video`](../../apps/turnkey-video).
 
 ## Decisions
 

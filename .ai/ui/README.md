@@ -5,7 +5,7 @@ The rules every screen follows are [ui.md](patterns/ui.md) (U1 to U23) and the U
 - **Owns:** every screen of Devagotchi (the hub's pages, the website and the desktop inspector
   as each converts) and ColdLight, its design system: the tokens, primitives, blocks, templates
   and patterns, their stories, their tests and the catalog. A domain's own screens, in
-  `apps/web/src/routes/(app)/<domain>/`, are also its category's (the taxonomy names them).
+  `apps/web/src/routes/(space)/<domain>/`, are also its category's (the taxonomy names them).
 - **Depends on:** the engine's JSON interfaces only, through `apps/web/src/api/` (U2). Nothing in the
   Rust workspace depends on it.
 - **Intake:** components from other projects come in only by being rewritten here to ui.md;

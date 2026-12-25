@@ -4,7 +4,7 @@ use std::{path::Path, process::Command};
 #[test]
 fn hub_loads_builtin_and_overridden_site_in_the_real_binary() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    for site in ["apps/hub/site/default", "tests/fixtures/neutral-site"] {
+    for site in ["apps/site/default", "tests/fixtures/neutral-site"] {
         let output = Command::new(env!("CARGO_BIN_EXE_devagotchi"))
             .args(["hub", "check-site"])
             .arg(root.join(site).canonicalize().unwrap())

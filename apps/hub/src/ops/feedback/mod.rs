@@ -19,7 +19,7 @@
 //!
 //! # Serves
 //!
-//! - `feedback_get` (`http`), for the page `/feedback` (`apps/web/src/routes/(app)/feedback/`).
+//! - `feedback_get` (`http`), for the page `/feedback` (`apps/web/src/routes/(space)/feedback/`).
 //! - The MCP tool `give_feedback` (`mcp`): the same action, for the person's AI.
 //! - `requests`: the site's Talk to an expert form's requests, and Cloud Admin › Requests'
 //!   `feedback_requests_list`, `feedback_request_answer` and `feedback_request_close`.

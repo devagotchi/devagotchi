@@ -1,7 +1,7 @@
 //! AgenticFF for a person, as the app's typed API gives it (`agenticff/app/http.rs`): their
 //! boards and the agents at work on them, one board's tickets, one ticket's whole story, and
 //! the approvals that wait for them with the steps they approved ahead of time. The app's
-//! screens (`apps/web/src/routes/(app)/agenticff/`) are drawn from these, phone first.
+//! screens (`apps/web/src/routes/(space)/agenticff/`) are drawn from these, phone first.
 //!
 //! These are the screen's shapes, made from AgenticFF's own (`devagotchi_agenticff::Ticket`,
 //! `Note`, `Event`, `Standing`, `Suggestion`): times are milliseconds since the epoch, as the

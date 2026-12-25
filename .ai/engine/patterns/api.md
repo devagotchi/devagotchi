@@ -5,7 +5,7 @@ Rust; the UI's types and its calls are generated from them, so the UI can call o
 hub serves, with exactly the shapes it answers, and a change to the Rust that is not
 regenerated fails CI. The rules G1 to G14 in [README.md](shared-rules.md) hold here too. The
 exemplar is the client catalog: `services/clients/connectors/src/model.rs` (`ConnectorsAnswer`),
-`apps/hub/src/clients/catalog/`, `apps/web/src/routes/connect/`.
+`apps/hub/src/clients/catalog/`, `apps/web/src/routes/(access)/connect/`.
 
 ## The shape, the same in every domain
 
@@ -83,7 +83,7 @@ When the AI calls the tool without what only the person can give, the tool answe
 `needs_input` (`devagotchi_contracts::NeedsInput`: the needs, each `ask` or `secret` with its
 question, the request's id and `next`, the hub's page `/input?request=<id>`). The request is
 kept in the `input` domain (`apps/hub/src/agenticff/input/`), bound to the tenant and the account that
-called. The person answers on that page (`apps/web/src/routes/(app)/input/`, through `input_get` and
+called. The person answers on that page (`apps/web/src/routes/(space)/input/`, through `input_get` and
 `input_submit`, both person only), signed in as that account; any other account is refused. A
 secret goes from the page to the action's sealed store, and the AI, calling the tool again with
 the request's id, sees it only as `{field, set: true, label, set_at}`. The first such action

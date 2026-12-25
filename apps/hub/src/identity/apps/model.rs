@@ -1,5 +1,5 @@
 //! The connected apps' wire types (`/api/v1/identity/apps*`, [`super::http`]): what the
-//! connected apps screen (`apps/web/src/routes/(app)/apps/`) shows and sends. Times cross as RFC 3339
+//! connected apps screen (`apps/web/src/routes/(space)/apps/`) shows and sends. Times cross as RFC 3339
 //! text in UTC, as the ops page's do. Re-exported from `identity::model`, where the codegen
 //! reads the domain's types.
 

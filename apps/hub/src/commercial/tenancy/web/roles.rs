@@ -367,7 +367,7 @@ pub async fn take(
         .spend_role_link(&field.token, &subject.id)
         .await
     {
-        // The operator console (`apps/web/src/routes/(cloud)/cloud/`).
+        // The operator console (`apps/web/src/routes/(ops)/cloud/`).
         Ok(_) => see_other("/cloud/customers/accounts", &[]),
         Err(error) if error.code == "invalid_link" => pages::message(
             StatusCode::CONFLICT,

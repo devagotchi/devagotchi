@@ -88,7 +88,7 @@ fn no_brand_literal_is_left_in_the_hubs_code() {
     }
     assert!(
         found.is_empty(),
-        "names belong in the site (apps/hub/site/default), not the code:\n{}",
+        "names belong in the site (apps/site/default), not the code:\n{}",
         found.join("\n")
     );
 }

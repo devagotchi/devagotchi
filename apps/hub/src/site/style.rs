@@ -88,7 +88,7 @@ fn known() -> &'static BTreeMap<&'static str, Vec<String>> {
     static KNOWN: std::sync::OnceLock<BTreeMap<&'static str, Vec<String>>> =
         std::sync::OnceLock::new();
     KNOWN.get_or_init(|| {
-        let builtin: Tokens = serde_json::from_str(include_str!("../../site/default/tokens.json"))
+        let builtin: Tokens = serde_json::from_str(include_str!("../../../site/default/tokens.json"))
             .expect("the built-in tokens parse");
         let names = |map: &BTreeMap<String, String>| map.keys().cloned().collect::<Vec<_>>();
         BTreeMap::from([

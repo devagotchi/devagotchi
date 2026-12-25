@@ -17,7 +17,7 @@
 //! # Serves
 //!
 //! - `GET /api/v1/input/{id}` and `POST /api/v1/input/submit` (`http`), for the page
-//!   `/input?request=<id>` (`apps/web/src/routes/(app)/input/`, at `model::PAGE_PATH`).
+//!   `/input?request=<id>` (`apps/web/src/routes/(space)/input/`, at `model::PAGE_PATH`).
 //! - No MCP tool of its own: each action's tool asks (`connection_add`, in `connections`).
 //!
 //! # Settings

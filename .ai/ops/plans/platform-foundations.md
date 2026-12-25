@@ -99,7 +99,7 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   yet run against Cloudflare itself, and devagotchi.com's records are not yet set through it. Next:
   the Cloud Admin screen (`/cloud/settings/dns`), then the commercial server's records.
 - 2026-12-21: the hub's DNS domain is on main (c6cab96b, acd923b4). The Cloud Admin screen built,
-  on branch `dns-screen`, not yet on main: Settings › DNS (`apps/web/src/routes/(cloud)/cloud/settings/dns/`,
+  on branch `dns-screen`, not yet on main: Settings › DNS (`apps/web/src/routes/(ops)/cloud/settings/dns/`,
   `service:read`, after Updates) says in one line whether every address is right, how many need a
   change, or why the provider was not read with its next step (Providers, or Check again); shows the
   provider, the domain (a pending zone explained: its nameservers do not point there yet) and the

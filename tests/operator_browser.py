@@ -190,7 +190,7 @@ class Person:
 
 def site(work: Path) -> Path:
     """The built-in site with two plans."""
-    value = json.loads((ROOT / "apps/hub/site/default/site.json").read_text(encoding="utf-8"))
+    value = json.loads((ROOT / "apps/site/default/site.json").read_text(encoding="utf-8"))
     value["plans"] = [
         {"id": "free", "name": "Free", "price": "Free", "default": True,
          "limits": {"projects": 1, "machines": 2}},
@@ -263,7 +263,7 @@ def main() -> int:
             assert "You own this hub" in page.inner_text("main")
             # Every account says who its person is before the app and Cloud Admin (ADR 0020).
             finish(page, url, "jesse", "Jesse", "Hall", "jesse@hub.test")
-            # The operator reaches Cloud Admin from their avatar menu (apps/web/src/routes/(cloud)/, #395).
+            # The operator reaches Cloud Admin from their avatar menu (apps/web/src/routes/(ops)/, #395).
             page.goto(f"{url}/home")
             page.get_by_role("button", name="Your menu").click()
             assert page.get_by_role("link", name="Cloud Admin").count() == 1, "the menu leads there"

@@ -4,7 +4,7 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// The page that finishes an account (`apps/web/src/routes/(app)/welcome/`).
+/// The page that finishes an account (`apps/web/src/routes/(space)/welcome/`).
 pub const WELCOME_PATH: &str = "/welcome";
 
 /// `GET /api/v1/identity/profile`: the signed-in person's profile, and what Google can fill.

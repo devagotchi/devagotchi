@@ -7,7 +7,7 @@
 //!
 //! # Serves
 //!
-//! the UI's `/connect` page (`apps/web/src/routes/connect`) and any agent that reads
+//! the UI's `/connect` page (`apps/web/src/routes/(access)/connect`) and any agent that reads
 //! the answer, through one typed endpoint ([`http::ENDPOINTS`]).
 //!
 //! # Settings

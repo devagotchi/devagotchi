@@ -91,7 +91,7 @@ pub fn supported() -> Vec<&'static str> {
 pub const SCOPE_MISSING: &str = "scope_missing";
 
 /// Where, on this hub, a person turns an app's switches on: their connected apps
-/// (`apps/web/src/routes/(app)/apps/`, `identity::apps`).
+/// (`apps/web/src/routes/(space)/apps/`, `identity::apps`).
 pub const APPS_PATH: &str = "/apps";
 
 /// The words a person reads for one switch.

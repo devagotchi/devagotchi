@@ -38,9 +38,9 @@ use sha2::{Digest, Sha256};
 
 pub(crate) use http::page_leading_to;
 
-/// The home dashboard's page (`apps/web/src/routes/(app)/home/`).
+/// The home dashboard's page (`apps/web/src/routes/(space)/home/`).
 pub const HOME_PATH: &str = "/home";
-/// Cloud Admin's first page (`apps/web/src/routes/(cloud)/cloud/`): running the hosted service.
+/// Cloud Admin's first page (`apps/web/src/routes/(ops)/cloud/`): running the hosted service.
 pub const CLOUD_PATH: &str = "/cloud";
 
 /// Where a signed-in person lands: their home dashboard when this hub's UI build has it, else

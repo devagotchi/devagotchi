@@ -12,12 +12,12 @@ use crate::commercial::tenancy::invites::address::model::SpaceAddress;
 use crate::identity::accounts::signup::model::AgeBand;
 use crate::identity::profile::fields::model::FieldAsks;
 
-/// The claim page (`apps/web/src/routes/claim/`) and the sign-up page (`apps/web/src/routes/signup/`).
+/// The claim page (`apps/web/src/routes/(access)/claim/`) and the sign-up page (`apps/web/src/routes/(access)/signup/`).
 pub const CLAIM_PATH: &str = "/claim";
 pub const SIGN_UP_PATH: &str = "/signup";
-/// The reset page (`apps/web/src/routes/reset/`).
+/// The reset page (`apps/web/src/routes/(access)/reset/`).
 pub const RESET_PATH: &str = "/reset";
-/// The welcome page (`apps/web/src/routes/join/`), where a customer staff added sets their password
+/// The welcome page (`apps/web/src/routes/(access)/join/`), where a customer staff added sets their password
 /// (POA&M 325); their welcome link opens it, its token after `#`.
 pub const JOIN_PATH: &str = "/join";
 /// Where the claim lands once the owner's account is made: Cloud Admin's setup guide, the

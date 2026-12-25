@@ -29,8 +29,8 @@ updated: 2026-12-25
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
 | O1 | `tenancy/console/` (model, service, http): `tenancy_console_get` for staff; `tenancy_admit`, `tenancy_plan_set`, `tenancy_role_link_make`, `tenancy_role_remove` for operators; `identity_session_get` for the navigation | staff roles | `tenancy::console::tests::endpoints` on Postgres; the API's pattern tests | done |
-| O2 | The app's navigation (`(app)/AppNav.svelte`, `shell.ts`): domains from `meta.ts` (`import.meta.glob`), each shown by what it declares it needs (`access`, `flag`) and the one answer allows (ADR 0027 point 2; `audience` gone 2026-12-23), the current domain's tabs, who is signed in, the account and settings links | O1 | `AppNav.test.ts`, its stories | done |
-| O3 | `(app)/tenancy/customers` and `(app)/tenancy/staff`: views, words, recorded fixtures, stories for every state, tests | O1 | `CustomersView.test.ts`, `StaffView.test.ts`; `npm run check`, `lint`, `test`, `catalog:check`, `build` | done |
+| O2 | The app's navigation (`(space)/AppNav.svelte`, `shell.ts`): domains from `meta.ts` (`import.meta.glob`), each shown by what it declares it needs (`access`, `flag`) and the one answer allows (ADR 0027 point 2; `audience` gone 2026-12-23), the current domain's tabs, who is signed in, the account and settings links | O1 | `AppNav.test.ts`, its stories | done |
+| O3 | `(space)/tenancy/customers` and `(space)/tenancy/staff`: views, words, recorded fixtures, stories for every state, tests | O1 | `CustomersView.test.ts`, `StaffView.test.ts`; `npm run check`, `lint`, `test`, `catalog:check`, `build` | done |
 | O4 | The account page's link and the role link lead to `/tenancy/customers` | O3 | `tenancy::web::tests::{roles, operator}` | done |
 | O5 | Delete the Rust `/operator` page, its forms and Staff section, once the console is in use | O3 | its tests moved to the console's | next |
 

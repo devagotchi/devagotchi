@@ -1,5 +1,5 @@
 //! The operator console: running a hosted hub as a service, in the UI's
-//! `apps/web/src/routes/(cloud)/cloud/` (increment 377).
+//! `apps/web/src/routes/(ops)/cloud/` (increment 377).
 //!
 //! # Owns
 //!

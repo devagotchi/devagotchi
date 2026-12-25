@@ -1,6 +1,6 @@
 // Passkeys on the hub's own pages: make one from an owner link, or for the account this browser
 // is signed in to (its first, or another once the session stepped up); sign in with one; or
-// approve a root step. Claiming a hub is the app's own page (apps/web/src/routes/claim/), not this.
+// approve a root step. Claiming a hub is the app's own page (apps/web/src/routes/(access)/claim/), not this.
 // The hub checks everything; this only moves bytes between the browser's WebAuthn API and
 // the hub, base64url on the wire. No other script runs on these pages.
 "use strict";

@@ -26,7 +26,7 @@
 //!
 //! `site.dir` in the hub's config (or `DEVAGOTCHI_SITE_DIR`) names the directory. Only
 //! `site.json` is required there: any other file left out is the built-in default's
-//! (`apps/hub/site/default/`), and `tokens.json` and `messages.json` may give just the
+//! (`apps/site/default/`), and `tokens.json` and `messages.json` may give just the
 //! values they change. The directory is read and checked once, when the hub starts; one
 //! that does not check out stops the start with what is wrong and where. With no directory
 //! the built-in default serves, compiled into the binary.

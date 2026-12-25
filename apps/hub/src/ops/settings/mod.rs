@@ -19,7 +19,7 @@
 //!   (`/admin/vaultix`, `web::vaultix`) and Signal sinks (`/admin/sinks/{name}`,
 //!   `/admin/sinks/{name}/remove`, `web::sinks`). Only the owner sees it (`web::owner`); anyone
 //!   else gets an unknown path's answer.
-//! - The app's Cloud Admin → Settings → Service (`apps/web/src/routes/(cloud)/cloud/settings/service`):
+//! - The app's Cloud Admin → Settings → Service (`apps/web/src/routes/(ops)/cloud/settings/service`):
 //!   `settings_list` and `settings_save` (`http`), the same live settings saved by the same path
 //!   as `/admin`'s cards (`service`). The owner and operators change them; staff read them.
 //!

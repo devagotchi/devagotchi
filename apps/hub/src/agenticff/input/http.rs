@@ -1,6 +1,6 @@
 //! Input's typed endpoints (`.ai/engine/patterns/api.md`), each declared in [`ENDPOINTS`], served by
 //! its handler here and mounted from its declaration. For the page where a person answers an
-//! AI's request (`apps/web/src/routes/(app)/input/`, at `model::PAGE_PATH`):
+//! AI's request (`apps/web/src/routes/(space)/input/`, at `model::PAGE_PATH`):
 //!
 //! - [`INPUT_GET`]: the request, without any secret: what answering does and each question.
 //! - [`INPUT_SUBMIT`]: the answers. A secret goes straight to the action's sealed store; the

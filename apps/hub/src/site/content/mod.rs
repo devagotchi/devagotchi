@@ -16,7 +16,7 @@
 //!
 //! - Its typed API (`http::ENDPOINTS`): `content_list`, `content_save`, `content_publish`,
 //!   `content_unpublish`, `content_delete`, `content_restore`, and `content_preview` and
-//!   `content_video_props` (`editor`), for Cloud Admin › Content (`apps/web/src/routes/(cloud)/cloud/content/`).
+//!   `content_video_props` (`editor`), for Cloud Admin › Content (`apps/web/src/routes/(ops)/cloud/content/`).
 //!   `content:read` sees; `content:manage` changes.
 //! - The public pages (`web::routes`, mounted with the site's by `site::web::routes`): `/blog`,
 //!   `/guides`, `/videos`, `/changelog`, `/help`, `/<section>/<slug>`, `/tags/<tag>`, `/feed.xml`,

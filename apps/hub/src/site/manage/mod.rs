@@ -18,7 +18,7 @@
 //!
 //! Its typed API (`http::ENDPOINTS`): `site_pages_list`, `site_page_save`, `site_page_restore`,
 //! `site_search_get`, `site_verification_set`, for Cloud Admin › Site
-//! (`apps/web/src/routes/(cloud)/cloud/site/`). `content:read` sees; `content:manage` changes. The
+//! (`apps/web/src/routes/(ops)/cloud/site/`). `content:read` sees; `content:manage` changes. The
 //! structured-data check of each page's head (`check`).
 //!
 //! # Settings

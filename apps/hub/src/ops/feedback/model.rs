@@ -1,5 +1,5 @@
 //! Feedback's wire types for the UI (`.ai/engine/patterns/api.md`): what the feedback page
-//! (`apps/web/src/routes/(app)/feedback/`) and the MCP tool `give_feedback` answer. Nothing a person
+//! (`apps/web/src/routes/(space)/feedback/`) and the MCP tool `give_feedback` answer. Nothing a person
 //! wrote is in them: the person writes on the page, and their browser takes it to the address.
 //!
 //! The types derive `specta::Type` under the crate's `typescript` feature (`devtool/api-codegen`).

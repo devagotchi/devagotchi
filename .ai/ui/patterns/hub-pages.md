@@ -164,7 +164,7 @@ area needs next.
 7. **Every word is the site's.**
    - Titles, labels, buttons and refusals come from `pages::site().messages.<section>`, and
      values are filled through `Ctx`.
-   - A section's default words live in `apps/hub/site/default/content/messages.json`. Its
+   - A section's default words live in `apps/site/default/content/messages.json`. Its
      struct in `apps/hub/src/site/model.rs` has no Rust `Default` and no `#[serde(default)]`,
      on the struct or on any field. `AppCopy` is the model for this, except its `delegate`
      field (see the known violations). Closed inputs follow [G2](../../engine/patterns/shared-rules.md).

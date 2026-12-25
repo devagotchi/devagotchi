@@ -12,7 +12,7 @@
 //! # Serves
 //!
 //! `tenancy_plans_get` (staff) and `tenancy_plans_set` (operators), `http.rs`, for the
-//! console's Plans tab (`apps/web/src/routes/(cloud)/cloud/plans/`).
+//! console's Plans tab (`apps/web/src/routes/(ops)/cloud/plans/`).
 //!
 //! # Depends on
 //!

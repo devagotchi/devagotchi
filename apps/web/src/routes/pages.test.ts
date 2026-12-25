@@ -16,9 +16,9 @@
 import { describe, expect, it } from "vitest";
 import type { Endpoint } from "../api/call.ts";
 import type { Requires } from "./access.svelte.ts";
-import type { DomainMeta } from "./(app)/domain.ts";
-import { domainsOf } from "./(app)/shell.ts";
-import { sections } from "./(cloud)/sections.ts";
+import type { DomainMeta } from "./(space)/domain.ts";
+import { domainsOf } from "./(space)/shell.ts";
+import { sections } from "./(ops)/sections.ts";
 
 type AnyEndpoint = Endpoint<unknown, unknown>;
 
@@ -70,26 +70,26 @@ function pages(): Page[] {
     section.pages
       .filter((page) => !page.external)
       .map((page) => {
-        const own = `./(cloud)/cloud/${section.folder}/${page.folder}/`;
+        const own = `./(ops)/cloud/${section.folder}/${page.folder}/`;
         // A section whose pages are one folder drawn per tab (Content's `[tab]`).
-        const folder = filesOf(own).length > 0 ? own : `./(cloud)/cloud/${section.folder}/[tab]/`;
+        const folder = filesOf(own).length > 0 ? own : `./(ops)/cloud/${section.folder}/[tab]/`;
         return { name: page.href, folder, requires: page.requires };
       }),
   );
-  // The app's domains as its layout reads them (`./<folder>/meta.ts` from inside `(app)`): a
+  // The app's domains as its layout reads them (`./<folder>/meta.ts` from inside `(space)`): a
   // glob's parentheses are a pattern's own, so the folders are found by every meta.ts here.
   const metas = Object.fromEntries(
     Object.entries(import.meta.glob<{ meta: DomainMeta }>("./**/meta.ts", { eager: true }))
-      .filter(([path]) => /^\.\/\(app\)\/[^/]+\/meta\.ts$/.test(path))
-      .map(([path, module]) => [path.replace("./(app)/", "./"), module]),
+      .filter(([path]) => /^\.\/\(space\)\/[^/]+\/meta\.ts$/.test(path))
+      .map(([path, module]) => [path.replace("./(space)/", "./"), module]),
   );
   const domains = domainsOf(metas).map((domain) => ({
     name: domain.href,
-    folder: `./(app)/${domain.folder}/`,
+    folder: `./(space)/${domain.folder}/`,
     requires: domain.requires,
   }));
   // The pages outside both shells declare nothing: they read what anyone or any account may.
-  const others = ["./account/", "./claim/", "./connect/", "./signup/", "./reset/", "./join/", "./oauth/"].map((folder) => ({
+  const others = ["./(access)/account/", "./(access)/claim/", "./(access)/connect/", "./(access)/signup/", "./(access)/reset/", "./(access)/join/", "./(access)/oauth/"].map((folder) => ({
     name: folder,
     folder,
     requires: {},
@@ -102,8 +102,8 @@ describe("every page's declaration", () => {
 
   it("finds every page and what it reads, every endpoint with its decision", () => {
     for (const endpoint of endpoints.values()) expect(endpoint.needs, endpoint.name).toBeDefined();
-    expect(all.filter((page) => page.folder.startsWith("./(app)/")).length).toBeGreaterThanOrEqual(10);
-    expect(all.filter((page) => page.folder.startsWith("./(cloud)/")).length).toBeGreaterThanOrEqual(15);
+    expect(all.filter((page) => page.folder.startsWith("./(space)/")).length).toBeGreaterThanOrEqual(10);
+    expect(all.filter((page) => page.folder.startsWith("./(ops)/")).length).toBeGreaterThanOrEqual(15);
     for (const page of all) {
       expect(filesOf(page.folder).length, `${page.name}: no files in ${page.folder}`).toBeGreaterThan(0);
     }
@@ -146,7 +146,7 @@ describe("no page decides on its own", () => {
       .filter(([, source]) => /import\.meta\.glob\s*[<(]/.test(source))
       .map(([path]) => path)
       .sort();
-    expect(globbing).toEqual(["./(app)/+layout.svelte", "./(cloud)/sections.ts"]);
+    expect(globbing).toEqual(["./(space)/+layout.svelte", "./(ops)/sections.ts"]);
   });
 
   it("reads permissions and flags through the one answer's rules alone", () => {

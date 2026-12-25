@@ -12,7 +12,7 @@ updated: 2026-12-23
   88 (service, tier and space settings), 39 (flags), 41 (payments), 46 (AgenticFF in the app), 11 and
   14 (what reaches the phone). Each keeps its own row; this plan says how the chat uses them.
 - Governs (all new): `apps/hub/src/chat/` and its migration in `apps/hub/migrations/`;
-  `apps/web/src/routes/(app)/chat/` and the AssistantDock ([components](../../ui/plans/components.md));
+  `apps/web/src/routes/(space)/chat/` and the AssistantDock ([components](../../ui/plans/components.md));
   the machine capability `model_chat` in `services/machines/machine-engine/`; the AI kind of the provider
   catalog (`services/ops/providers/catalog/ai/`); `services/clients/plugins/devagotchi/skills/chat/`; in
   `devagotchi/devagotchi-cloud`, the service-paid AI and its metering.
@@ -50,7 +50,7 @@ the space once the customer connects them.
 
 | What | Where | State |
 |---|---|---|
-| A chat domain, channels, messages | nowhere: no `apps/hub/src/chat/`, no `apps/web/src/routes/(app)/chat/`, no `crates/chat` in the cloud | missing. The cloud plan names `crates/chat` and C7 "Enterprise chat" ([cloud-edition](../../commercial/plans/cloud-edition.md)), not started; `extensions.rs` names "chat" as a hosted listener of events, which nothing implements |
+| A chat domain, channels, messages | nowhere: no `apps/hub/src/chat/`, no `apps/web/src/routes/(space)/chat/`, no `crates/chat` in the cloud | missing. The cloud plan names `crates/chat` and C7 "Enterprise chat" ([cloud-edition](../../commercial/plans/cloud-edition.md)), not started; `extensions.rs` names "chat" as a hosted listener of events, which nothing implements |
 | The chat overlay | [launch-ui](../../ui/plans/launch-ui.md) L10, the AssistantDock of [components](../../ui/plans/components.md) (U16) | designed and approved as a look (C0); not built |
 | AI apps connecting to the hub | the MCP endpoint with OAuth (`apps/hub/src/identity/accounts/oauth/`), the plugins (`services/clients/plugins/devagotchi`), in-chat cards (`apps/hub/src/clients/mcp/apps/`: ask, machines, usage) | built: Claude, ChatGPT, Codex, Cursor and Grok call the hub's tools; the hub cannot speak into their chat (item 58) |
 | AI identities | `oauth_clients` and `oauth_tokens`, registered agents (`auth_agents`), API keys (ADR 0006 point 5) | built: an AI acts for a person, listed and revocable |
@@ -220,8 +220,8 @@ MCP tools: `chat_channels`, `chat_read` and `chat_post` only, held to the tool-l
 | Part | Repository and folder | Why there |
 |---|---|---|
 | Channels, members, messages, threads, AIs, turns, stream, MCP tools | core, `apps/hub/src/chat/` from the domain template | D1, D2 |
-| The screens and the dock | core, `apps/web/src/routes/(app)/chat/`, the AssistantDock in `apps/web/src/coldlight/` | one shell |
-| Provided channel templates | core's site directory (`apps/hub/site/default/`), the operator's own on a white-label site | words are the site's |
+| The screens and the dock | core, `apps/web/src/routes/(space)/chat/`, the AssistantDock in `apps/web/src/coldlight/` | one shell |
+| Provided channel templates | core's site directory (`apps/site/default/`), the operator's own on a white-label site | words are the site's |
 | Model facts: wire format, models, context sizes, dated prices | core, `services/ops/providers/catalog/ai/<vendor>.json` (a seventh kind, platform-foundations D1) | one source for routes 3, 4 and 6 |
 | The wire-format adapters | core, `apps/hub/src/chat/models/` | the hub may call out; the machine engine does not on its own |
 | The local route | core, `services/machines/machine-engine` capability `model_chat`, carried by the link | D9 |

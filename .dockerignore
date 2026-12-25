@@ -6,6 +6,7 @@
 !platform/
 !services/
 !apps/hub/
+!apps/site/
 !apps/devagotchi/
 !apps/desktop/src-tauri/
 !apps/web/

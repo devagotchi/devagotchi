@@ -1,12 +1,12 @@
 //! Machines' typed endpoints (`.ai/engine/patterns/api.md`), for the add-a-machine screen
-//! (`apps/web/src/routes/(app)/machines/add/`): each declared in [`ENDPOINTS`], served by its handler
+//! (`apps/web/src/routes/(space)/machines/add/`): each declared in [`ENDPOINTS`], served by its handler
 //! here and mounted from its declaration.
 //!
 //! - [`MACHINES_ADD`]: add one of the person's machines: `machine_add`'s own answer, the line
 //!   for each system and where to approve the code the machine shows (`Hub::machine_added`).
 //!   It is the MCP tool `machine_add` too: the screen's button and the AI's tool are one action.
 //! - [`MACHINES_LIST`]: the person's machines and where each is now: the MCP tool `machines`'
-//!   own answer, for the home dashboard (`apps/web/src/routes/(app)/home/`).
+//!   own answer, for the home dashboard (`apps/web/src/routes/(space)/home/`).
 //! - [`MACHINES_READY_GET`]: where that machine is now (`machines::readiness`): not joined,
 //!   joined and not connected, connected with its broker silent, or online. The screen asks
 //!   again, less often each time, until it is online.

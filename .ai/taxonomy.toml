@@ -102,7 +102,7 @@ title = "Site"
 holds = "The public site: its pages, words, content (blog, guides, help), offers and search"
 code = [
   "apps/hub/src/site",
-  "apps/hub/site",
+  "apps/site",
   "apps/website",
   "apps/turnkey-video",
 ]
@@ -130,16 +130,16 @@ code = [
   "apps/hub/src/ops",
   "services/ops",
   "platform/diagnostics",
-  "apps/web/src/routes/(cloud)",
-  "apps/web/src/routes/(app)/ops",
-  "apps/web/src/routes/(app)/feedback",
+  "apps/web/src/routes/(ops)",
+  "apps/web/src/routes/(space)/ops",
+  "apps/web/src/routes/(space)/feedback",
 ]
 
 [[categories]]
 name = "identity"
 title = "Identity"
 holds = "Who people are and what they may do: accounts, sign-in, the claim, sessions, roles and permissions (for every screen, Cloud Admin's too)"
-code = ["apps/hub/src/identity", "apps/web/src/routes/(app)/apps"]
+code = ["apps/hub/src/identity", "apps/web/src/routes/(space)/apps"]
 
 [[categories]]
 name = "commercial"
@@ -168,7 +168,7 @@ code = [
   "apps/hub/src/machines",
   "services/machines",
   "apps/desktop",
-  "apps/web/src/routes/(app)/machines",
+  "apps/web/src/routes/(space)/machines",
 ]
 
 [[categories]]
@@ -181,14 +181,14 @@ code = [
   ".claude-plugin",
   ".codex",
   ".agents/plugins",
-  "apps/web/src/routes/(app)/notify",
+  "apps/web/src/routes/(space)/notify",
 ]
 
 [[categories]]
 name = "connections"
 title = "Connections"
 holds = "Outside services a customer's agents and apps reach through the hub: the connections gateway, keys kept in a vault, the AI gateway"
-code = ["apps/hub/src/connections", "apps/web/src/routes/(app)/connections"]
+code = ["apps/hub/src/connections", "apps/web/src/routes/(space)/connections"]
 
 [[categories]]
 name = "ui"
@@ -203,9 +203,9 @@ holds = "The Agentic Factory Flow: the board agents share, tickets, notes, hando
 code = [
   "services/agenticff",
   "apps/hub/src/agenticff",
-  "apps/web/src/routes/(app)/agenticff",
-  "apps/web/src/routes/(app)/input",
-  "apps/web/src/routes/(app)/asks",
+  "apps/web/src/routes/(space)/agenticff",
+  "apps/web/src/routes/(space)/input",
+  "apps/web/src/routes/(space)/asks",
 ]
 
 [[categories]]

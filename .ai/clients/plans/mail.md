@@ -12,7 +12,7 @@ updated: 2026-12-23
   properly folder organized and nested taxonomy aligned where it has providers for all the big third
   party as well as support custom."
 - Governs: `apps/hub/src/clients/notify/mail/`, `services/ops/providers/catalog/email/`, the email half of
-  `services/ops/providers/src/model.rs`, `apps/web/src/routes/(cloud)/cloud/settings/email/`.
+  `services/ops/providers/src/model.rs`, `apps/web/src/routes/(ops)/cloud/settings/email/`.
 - Decisions: [ADR 0021](../../engine/decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md)
   (point 5: mail's owner is `notifications`, sub-domain `mail`; point 3: nesting stops two levels
   below a domain), [ADR 0022](../../engine/decisions/0022-configuration-belongs-to-its-domain-and-config-only-loads.md)

@@ -16,7 +16,7 @@
 //!
 //! - Its typed API (`http::ENDPOINTS`): `hosts_list`, `hosts_add`, `hosts_check`,
 //!   `hosts_remove`, for Cloud Admin › Settings › Domains
-//!   (`apps/web/src/routes/(cloud)/cloud/settings/domains/`).
+//!   (`apps/web/src/routes/(ops)/cloud/settings/domains/`).
 //! - `paths`: which part each path is, and the layer every request passes
 //!   (`paths::http::route`), which marks the name it came on (`paths::service::Here`) so every
 //!   absolute URL the hub writes names it: the OAuth issuer, the protected-resource metadata, the

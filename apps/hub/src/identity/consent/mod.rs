@@ -1,5 +1,5 @@
 //! Consent: what a person sees and chooses before an AI app connects to their account. The
-//! approval screen is the UI's (`apps/web/src/routes/oauth/authorize/`); the hub serves it on
+//! approval screen is the UI's (`apps/web/src/routes/(access)/oauth/authorize/`); the hub serves it on
 //! `GET /oauth/authorize` once the request checks out (`web/oauth.rs`).
 //!
 //! # Owns

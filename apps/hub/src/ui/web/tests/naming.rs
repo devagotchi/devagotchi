@@ -30,7 +30,7 @@ fn assert_names_no_other_product(what: &str, text: &str) {
 #[tokio::test]
 async fn no_other_product_is_named_in_the_site_any_page_or_the_mcp_surface() {
     // Every file of the built-in site, as written.
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("site/default");
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../site/default");
     let mut files = vec![dir];
     while let Some(path) = files.pop() {
         if path.is_dir() {

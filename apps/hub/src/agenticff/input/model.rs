@@ -1,5 +1,5 @@
 //! Input's wire types for the UI (`.ai/engine/patterns/api.md`): what the page where a person answers
-//! an AI's request (`apps/web/src/routes/(app)/input/`) reads and sends. No secret is in any answer:
+//! an AI's request (`apps/web/src/routes/(space)/input/`) reads and sends. No secret is in any answer:
 //! a secret's value is only ever in [`InputSubmit`], on its way to the sealed store.
 //!
 //! The types derive `specta::Type` under the crate's `typescript` feature (`devtool/api-codegen`).

@@ -239,7 +239,7 @@ pub async fn authorize(
     let Some(origin) = super::passkeys::origin_of(&checked.redirect_uri) else {
         return refuse_page("Its redirect address has no origin.");
     };
-    // The approval screen is the UI's (`apps/web/src/routes/oauth/authorize/`): it reads the consent
+    // The approval screen is the UI's (`apps/web/src/routes/(access)/oauth/authorize/`): it reads the consent
     // JSON for this same request and posts its form here. Approving redirects to the app, so
     // its form may lead there and nowhere else; its POST keeps its true origin under the UI
     // pages' `same-origin` referrer policy (`decide` refuses `Origin: null`).

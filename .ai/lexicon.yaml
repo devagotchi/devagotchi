@@ -34,7 +34,7 @@ terms:
   - term: knowledge entry
     plain: "a short piece of help the screens show: a word explained, why a step is done, a sourced fact"
     means: "an entry of content/knowledge.json keyed <domain>.<topic>.<slug>, of kind term, drop or did_you_know, checked when the site is read and served by knowledge_list"
-    where: [.ai/ui/patterns/knowledge.md, apps/hub/src/ui/knowledge/mod.rs, apps/hub/site/default/content/knowledge.json]
+    where: [.ai/ui/patterns/knowledge.md, apps/hub/src/ui/knowledge/mod.rs, apps/site/default/content/knowledge.json]
     also: [knowledge drop, KnowledgeDrop, did you know, DidYouKnow, factoid, tooltip help, term]
 
   - term: front door
@@ -220,7 +220,7 @@ terms:
   - term: dev stats
     plain: "a switch in the app that logs your calls in detail everywhere and shows each one's hops, and turns itself off after a day"
     means: "a per-account toggle on the hub (24 hours, in memory); its calls carry debug=true, which opens each process's debug window; the drawer and /ops/calls show the hops"
-    where: [apps/hub/src/ops/diagnostics/mod.rs, "apps/web/src/routes/(app)/ops/calls/CallsView.svelte"]
+    where: [apps/hub/src/ops/diagnostics/mod.rs, "apps/web/src/routes/(space)/ops/calls/CallsView.svelte"]
     also: [debug mode, dev mode, diagnostics, "toggle dev stats"]
 
   - term: diagnostics bundle
@@ -264,7 +264,7 @@ terms:
   - term: scope
     plain: "a switch for one kind of thing a connected AI may do"
     means: "coarse checkable OAuth scopes chosen on the approval screen and carried by the token"
-    where: [apps/hub/src/identity/model.rs, apps/hub/src/identity/consent/model.rs, apps/web/src/routes/oauth/authorize/ApproveView.svelte]
+    where: [apps/hub/src/identity/model.rs, apps/hub/src/identity/consent/model.rs, apps/web/src/routes/(access)/oauth/authorize/ApproveView.svelte]
     also: [permission switch, "what the AI can do", consent page, approval page]
 
   - term: connected app

@@ -1,7 +1,7 @@
 //! Providers' typed endpoints (`.ai/engine/patterns/api.md`): each declared once as an `Endpoint`,
 //! listed in `ENDPOINTS`, and mounted from its declaration by `routes()`.
 //!
-//! For Cloud Admin → Settings → Providers (`apps/web/src/routes/(cloud)/cloud/settings/providers`):
+//! For Cloud Admin → Settings → Providers (`apps/web/src/routes/(ops)/cloud/settings/providers`):
 //!
 //! - [`PROVIDERS_LIST`]: every kind's catalog and the accounts connected, to staff.
 //! - [`PROVIDERS_CONNECT`]: connect an account, its credentials checked by the provider first.

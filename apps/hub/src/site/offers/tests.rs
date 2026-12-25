@@ -712,7 +712,7 @@ pub(crate) fn builtin_with(
     edit: impl FnOnce(&mut Value),
 ) -> std::path::PathBuf {
     let site = dir.join("site");
-    let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("site/default");
+    let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../site/default");
     for sub in ["", "content", "assets"] {
         std::fs::create_dir_all(site.join(sub)).unwrap();
         for entry in std::fs::read_dir(source.join(sub)).unwrap() {

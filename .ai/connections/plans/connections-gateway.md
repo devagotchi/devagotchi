@@ -28,7 +28,7 @@ updated: 2026-12-22
   [hub settings](../../ops/archive/hub-settings.md) (sealed secrets, `crate::sealed`), [API keys](../../identity/archive/api-keys.md)
   (`KeyLimits`: a key that may call only what it was made for). Code: the hub's
   `apps/hub/src/connections/` (front door `mod.rs`; sub-domains `catalog/`, `apps/`, `email/`,
-  `vaultix/`), its screen `apps/web/src/routes/(app)/connections/`, the Vaultix card
+  `vaultix/`), its screen `apps/web/src/routes/(space)/connections/`, the Vaultix card
   `apps/hub/src/ops/settings/web/vaultix.rs`.
 
 ## Why this shape (research of 2026-11-14, primary sources in the factory plan)

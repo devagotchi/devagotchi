@@ -13,7 +13,7 @@ pub const CALL_PATH: &str = "/api/v1/connections/call";
 /// Where a person makes an API key, and names the connections it may call.
 pub const KEYS_PATH: &str = "/app/keys";
 /// Where a person adds, checks and removes their connections: the screen
-/// (`apps/web/src/routes/(app)/connections/`), and where signing in returns to.
+/// (`apps/web/src/routes/(space)/connections/`), and where signing in returns to.
 pub const ADD_PATH: &str = "/connections";
 
 /// What a call answered.

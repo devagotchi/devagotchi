@@ -9,7 +9,7 @@ updated: 2026-12-23
 
 - Work order: POA&M item 93 (with 04 and 05), Sprint 0.
 - Governs: `deploy/compose/` (the host's updater, backups, installer, compose file),
-  `apps/hub/src/deployment/updates/` (new domain), `apps/web/src/routes/(cloud)/cloud/settings/updates/`, and the
+  `apps/hub/src/deployment/updates/` (new domain), `apps/web/src/routes/(ops)/cloud/settings/updates/`, and the
   commercial edition's release workflow (`devagotchi/devagotchi-cloud`).
 - Decisions: [ADR 0010](../decisions/0010-devagotchi-com-follows-main-while-channels-are-built.md)
   (devagotchi.com stays on `main` until the operator moves it; the channels are built and the
@@ -104,7 +104,7 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
   folder, a file for one, and a failed `apt-get`. Run here: `bash -n`, `shellcheck -S warning`
   (clean), the harness (all pass). Not run: `tests/deploy_scripts.sh` (CI); a real systemd.
 
-- 2026-12-21: U3 built: Cloud Admin › Settings › Updates (`apps/web/src/routes/(cloud)/cloud/settings/updates/`)
+- 2026-12-21: U3 built: Cloud Admin › Settings › Updates (`apps/web/src/routes/(ops)/cloud/settings/updates/`)
   and ColdLight's `Timeline`; the rollback dialog names `roll_back_to`, and Roll back waits while
   there is nothing to return to. 596 UI tests, build and Storybook pass, against fixtures.
 - 2026-12-21: U4 built in `devagotchi/devagotchi-cloud` (cb01d8a): a tag `vX.Y.Z` builds `:X.Y.Z`,

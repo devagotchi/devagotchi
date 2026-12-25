@@ -55,7 +55,7 @@ What the tree has (main at `d31541cc`; the inventory has every row):
 - **The UI decides in places.** Cloud Admin's page-to-permission map is the UI's own (`access` in each
   section's `meta.ts`) and is wrong for Overview › Summary, which Support and Operations open and are
   refused on (it reads `customers:read` and `insights:read` endpoints); the `Permission` type is typed
-  by hand (`(cloud)/section.ts`); "this edition has Billing" is a folder glob; setup readiness is
+  by hand (`(ops)/section.ts`); "this edition has Billing" is a folder glob; setup readiness is
   computed in `cloud/setup.ts`. `identity_session_get` gives permissions to staff only, and no flags or
   entitlements.
 - **What is measured learns little about a journey.** Visits are counted with a daily-rotating HMAC

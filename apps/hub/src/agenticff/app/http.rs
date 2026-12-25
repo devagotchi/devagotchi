@@ -1,5 +1,5 @@
 //! AgenticFF's typed endpoints for the person's app (`.ai/engine/patterns/api.md`), drawn phone first
-//! in `apps/web/src/routes/(app)/agenticff/`: their boards with the agents at work, one board's
+//! in `apps/web/src/routes/(space)/agenticff/`: their boards with the agents at work, one board's
 //! tickets, one ticket's story with a note or a close, and the approvals that wait for them.
 //! Who is asking comes from the browser's session, never from the request; a read comes only
 //! from this hub's own pages, and a change carries this hub's origin too. Every change is the

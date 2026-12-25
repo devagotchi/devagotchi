@@ -64,7 +64,7 @@ hub declares is counted as `other`, so nothing typed can reach a report.
 To `https://devagotchi.com/api/v1/telemetry/reports`, the project's own hub (the hosted service,
 which receives on every name it answers, its site's included), unless the deploy says otherwise.
 The address is the site's `links.telemetry`
-(`apps/hub/site/default/site.json`); `telemetry.endpoint` or `DEVAGOTCHI_TELEMETRY_ENDPOINT`
+(`apps/site/default/site.json`); `telemetry.endpoint` or `DEVAGOTCHI_TELEMETRY_ENDPOINT`
 replaces it. That hub keeps each report by its `id`, with the install it came from, and never
 reads the sender's address into what it keeps; it holds the address in memory for at most an
 hour, only to limit how many reports one address may send. Its staff read the installs, added

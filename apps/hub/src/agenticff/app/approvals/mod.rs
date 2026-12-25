@@ -1,4 +1,4 @@
-//! The approvals screen of the person's app (`apps/web/src/routes/(app)/agenticff/approvals/`, the
+//! The approvals screen of the person's app (`apps/web/src/routes/(space)/agenticff/approvals/`, the
 //! address a push and the asks list send the person to: `model::approval_page`): what waits for
 //! their yes or no on every board they decide on, and what they approved ahead of time.
 //!

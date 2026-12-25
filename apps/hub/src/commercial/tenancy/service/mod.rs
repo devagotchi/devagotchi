@@ -2,7 +2,7 @@
 //! to see overview of devagotchi as a commercially offered product"): what is set up and what is
 //! not (sign-in providers, mail, who gets in, plans and prices, staff) and how it runs (the build
 //! that is live, the database's tenant isolation). The console's Overview draws its setup
-//! checklist and health from it (`apps/web/src/routes/(cloud)/cloud/overview/`).
+//! checklist and health from it (`apps/web/src/routes/(ops)/cloud/overview/`).
 //!
 //! # Owns
 //!

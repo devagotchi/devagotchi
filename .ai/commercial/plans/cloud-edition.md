@@ -256,7 +256,7 @@ now: it is tenancy code, so it moves to the private repository with the rest of 
 ADR 0007 M2 ([tenancy to the cloud](tenancy-to-cloud.md), slice M2e). The table
 above still names `crates/domains` in the cloud as its home; that is where M2e takes it.
 
-1. **Adding a domain.** On `/account/address` (now the UI's page, `apps/web/src/routes/(app)/account/address/`,
+1. **Adding a domain.** On `/account/address` (now the UI's page, `apps/web/src/routes/(space)/account/address/`,
    over `tenancy_address_get` and its changes) a person adds `example.com` or `hub.example.com`.
    Refused: not a domain, a special-use name (`.test`, `.local`, ...), the service's own domain
    or a name under it (`domain_is_the_service`), a name under one of `tenancy.domains`

@@ -1,5 +1,5 @@
 //! The welcome page's typed endpoints (POA&M 325; `identity::accounts::welcome`), behind the app's
-//! welcome page (`apps/web/src/routes/join/`), which a customer staff added opens from their welcome link:
+//! welcome page (`apps/web/src/routes/(access)/join/`), which a customer staff added opens from their welcome link:
 //!
 //! - [`IDENTITY_WELCOME_CHECK`]: what the link gives: their address and first name, what they
 //!   receive (the plan, a grant, their friendly address), the team's note and their offers, and the

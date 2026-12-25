@@ -1,7 +1,7 @@
 //! How strong a new password is (ADR 0020: the built-in account's password and every person's are
 //! checked when they are chosen). NIST SP 800-63B-4, 3.1.1.2: a length floor, no composition rules,
 //! and a check against values known to be common, expected or guessable. The claim, sign-up and
-//! master-account pages draw the same score as the person types (`apps/web/src/routes/claim/state.ts`
+//! master-account pages draw the same score as the person types (`apps/web/src/routes/(access)/claim/state.ts`
 //! mirrors it); this is the one that decides. No IO here.
 
 /// What a password scores, 0 (refused) to 4 (strong), and why it is refused when it is.
