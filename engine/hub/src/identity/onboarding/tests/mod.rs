@@ -1,6 +1,6 @@
 //! The first accounts over HTTP, the whole router as it serves (ADR 0020, POA&M 87): the claim, the
-//! master account, sign-up with and without an invite, the profile gate and the offer to make the
-//! same login elsewhere. A file per subject; on the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`).
+//! master account, sign-up with and without an invite, the welcome link of a customer staff added,
+//! the profile gate and the offer to make the same login elsewhere. A file per subject; on the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`).
 
 mod admission;
 mod claim;
@@ -8,6 +8,7 @@ mod claim_mail;
 mod propagation;
 mod reset;
 mod sign_up;
+mod welcome;
 
 use reqwest::header;
 use serde_json::Value;

@@ -119,6 +119,6 @@ describe("CustomersView", () => {
     for (const endpoint of [tenancyConsoleGet, tenancyAdmit, tenancyPlanSet]) {
       for (const code of endpoint.refusals) expect(content.refusals[code], code).toBeTruthy();
     }
-    expect(sections.find((section) => section.folder === "customers")?.pages.map((page) => page.folder)).toEqual(["accounts", "staff", "roles"]);
+    expect(sections.find((section) => section.folder === "customers")?.pages.map((page) => page.folder)).toEqual(["accounts", "add", "staff", "roles"]);
   });
 });

@@ -311,7 +311,8 @@ pub struct InviteMade {
 }
 
 /// What an invite says, in the site's words (`site.json` `early_access.invite`), these built in
-/// unless the site says them. `{product}`, `{plan}`, `{price}`, `{cohort}`, `{day}`, `{percent}`,
+/// unless the site says them; and the welcome of a customer staff added, which is an invite taken
+/// on their behalf. `{product}`, `{plan}`, `{price}`, `{cohort}`, `{day}`, `{percent}`,
 /// `{months}`, `{days}` and `{address}` are filled in. An offer's words are its label.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields, default)]
@@ -333,6 +334,11 @@ pub struct InviteCopy {
     pub forever: String,
     pub accept: String,
     pub signature: String,
+    /// The welcome of a customer staff added (POA&M 325): its subject, its first line, and the
+    /// line before its link, which sets their password.
+    pub welcome_subject: String,
+    pub welcome_opening: String,
+    pub welcome_accept: String,
 }
 
 impl Default for InviteCopy {
@@ -356,6 +362,11 @@ impl Default for InviteCopy {
             forever: s("{percent}% off for life"),
             accept: s("Accept it within {days} days with this link; it works once:"),
             signature: s("The {product} team"),
+            welcome_subject: s("Your {product} account is ready"),
+            welcome_opening: s("Your {product} account is ready."),
+            welcome_accept: s(
+                "Choose your password within {days} days with this link; it works once:",
+            ),
         }
     }
 }

@@ -114,7 +114,7 @@
         {t.made.body}
         <div class="made">
           <span class="note">{t.made.link}</span>
-          <Code code={view.made.link} copyLabel={t.made.copy} copiedLabel={t.made.copied} copyFailedLabel={t.made.copyFailed} />
+          <Code display="text" code={view.made.link} copyLabel={t.made.copy} copiedLabel={t.made.copied} copyFailedLabel={t.made.copyFailed} />
           <span class="note">{t.made.code}</span>
           <Code code={view.made.code} copyLabel={t.made.copy} copiedLabel={t.made.copied} copyFailedLabel={t.made.copyFailed} />
         </div>

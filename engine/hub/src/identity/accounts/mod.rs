@@ -37,6 +37,7 @@ pub mod sign_in_settings;
 pub mod signup;
 pub mod stepup;
 pub mod tenants;
+pub mod welcome;
 
 use aws_lc_rs::hmac;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
@@ -96,12 +97,14 @@ pub fn valid_account_id(id: &str) -> bool {
     crate::identity::auth::valid_org(id)
 }
 
-/// What a one-time link is for: the owner's sign-in from the server, or a password reset mailed
-/// to an account's address (`reset`).
+/// What a one-time link is for: the owner's sign-in from the server, a password reset mailed
+/// to an account's address (`reset`), or the welcome of a customer staff added, which sets
+/// their first password (`welcome`, POA&M 325).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LinkPurpose {
     Owner,
     PasswordReset,
+    Welcome,
 }
 
 impl LinkPurpose {
@@ -109,15 +112,18 @@ impl LinkPurpose {
         match self {
             LinkPurpose::Owner => "owner",
             LinkPurpose::PasswordReset => "password_reset",
+            LinkPurpose::Welcome => "welcome",
         }
     }
 
     /// How long a link of this purpose stays good: the owner's [`LINK_TTL_SECS`], a reset
-    /// [`reset::RESET_TTL_SECS`].
-    fn ttl_secs(self) -> u64 {
+    /// [`reset::RESET_TTL_SECS`]; a welcome link's is chosen by staff as it is made, so it has
+    /// none of its own.
+    fn ttl_secs(self) -> Option<u64> {
         match self {
-            LinkPurpose::Owner => LINK_TTL_SECS,
-            LinkPurpose::PasswordReset => reset::RESET_TTL_SECS,
+            LinkPurpose::Owner => Some(LINK_TTL_SECS),
+            LinkPurpose::PasswordReset => Some(reset::RESET_TTL_SECS),
+            LinkPurpose::Welcome => None,
         }
     }
 }

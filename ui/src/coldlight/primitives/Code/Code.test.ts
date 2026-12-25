@@ -40,6 +40,16 @@ describe("Code", () => {
     expect(screen.queryByText("toml")).toBeNull();
   });
 
+  it("keeps its lines and wraps them as text, with nothing to scroll or focus", () => {
+    const { container } = render(Code, { code: "line one\nline two", display: "text" });
+    const wrapper = container.querySelector(".code") as HTMLElement;
+    expect(wrapper.dataset.display).toBe("text");
+    const pre = container.querySelector("pre") as HTMLElement;
+    expect(pre.classList.contains("wraps")).toBe(true);
+    expect(pre.hasAttribute("tabindex")).toBe(false);
+    expect(pre.textContent).toBe("line one\nline two");
+  });
+
   it("has no copy button or live region unless their labels are given", () => {
     render(Code, { code: command });
     expect(screen.queryByRole("button")).toBeNull();

@@ -75,6 +75,60 @@ export type ConsoleAnswer = {
 	plans: PlanChoice[],
 };
 
+/**
+ *  `GET /api/v1/tenancy/customers`: what Customers › Add a customer offers: the plans a customer
+ *  may be put on, the team's note to start with (the site's), whether the hub sends mail (so the
+ *  welcome is emailed), the name a friendly address goes on, and the days a welcome link may live.
+ */
+export type CustomerForm = {
+	plans: InvitePlan[],
+	note: string,
+	mail: boolean,
+	/**  `None`: this hub gives spaces no addresses of their own. */
+	address_suffix: string | null,
+	days: number[],
+	days_default: number,
+};
+
+/**
+ *  A customer just added: their account and space, the invite made and taken for them (as
+ *  Sign-ups › Invites lists it), their welcome link (shown this once) and when it ends, whether it
+ *  was emailed to them (else staff hand it over, with the message) and, when the mail server
+ *  refused, why; what the welcome says; and what became of their friendly address.
+ */
+export type CustomerMade = {
+	account: string,
+	tenant: string,
+	name: string,
+	email: string,
+	invite: string,
+	link: string,
+	expires_at: number,
+	mailed: boolean,
+	email_error?: string | null,
+	message: InviteMessage,
+	address?: SpaceAddress | null,
+};
+
+/**
+ *  `POST /api/v1/tenancy/customers`: a customer staff add directly: their email and their names
+ *  (the rest they give themselves), and what an invite to them would give: the plan (`None`: the
+ *  site's default), an early-adopter grant, the team's note (`None`: the site's; empty: none), up
+ *  to three offers and the friendly address for their space; and how many days their welcome link
+ *  lives ([`WELCOME_DAYS`]).
+ */
+export type CustomerMake = {
+	email: string,
+	first_name: string,
+	last_name: string,
+	plan?: string | null,
+	grant?: EarlyGrant | null,
+	note?: string | null,
+	offers?: OfferIn[],
+	address?: string | null,
+	days: number,
+};
+
 /**  One customer (a tenant) as the console lists it. */
 export type CustomerRow = {
 	tenant: string,
@@ -642,6 +696,21 @@ export type SignUpSet = {
 	mode: string,
 };
 
+/**
+ *  What became of the friendly address an invite proposed, once it was accepted (POA&M 322): the
+ *  space answers at it, or keeps the address it had, and why.
+ */
+export type SpaceAddress = {
+	/**  The address the invite proposed, whole. */
+	proposed: string,
+	/**  Whether the space answers at it now. */
+	given: boolean,
+	/**  Where the space answers: the address proposed when given, else the one it keeps. */
+	answers: string | null,
+	/**  What happened, in words: where the space answers, and when not at the address proposed, why. */
+	message: string,
+};
+
 /**  One tenant, its plan and how it holds it, and what it used. */
 export type TenantUsage = {
 	tenant: string,
@@ -918,4 +987,22 @@ export const tenancyInviteAddress: Endpoint<InviteAddressIn, InviteAddress> = {
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "invalid_address", "unknown_plan", "unknown_invite"],
   ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
   needs: "invites:manage",
+};
+/** `GET /api/v1/tenancy/customers` */
+export const tenancyCustomerForm: Endpoint<void, CustomerForm> = {
+  name: "tenancy_customer_form",
+  method: "GET",
+  path: "/api/v1/tenancy/customers",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_email", "invalid_name", "email_taken", "invalid_invite", "invalid_address", "unknown_plan", "sign_up_closed"],
+  ai: { kind: "person_only", why: "the hub's staff: who becomes a customer, and on what, is a person's to decide, in Cloud Admin" },
+  needs: "customers:manage",
+};
+/** `POST /api/v1/tenancy/customers` */
+export const tenancyCustomerMake: Endpoint<CustomerMake, CustomerMade> = {
+  name: "tenancy_customer_make",
+  method: "POST",
+  path: "/api/v1/tenancy/customers",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_email", "invalid_name", "email_taken", "invalid_invite", "invalid_address", "unknown_plan", "sign_up_closed"],
+  ai: { kind: "person_only", why: "the hub's staff: who becomes a customer, and on what, is a person's to decide, in Cloud Admin" },
+  needs: "customers:manage",
 };

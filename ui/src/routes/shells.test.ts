@@ -1,8 +1,8 @@
 // Every page a signed-in person opens in the app is inside one of the two shells, the app's
 // ((app)/+layout.svelte) or Cloud Admin's ((cloud)/+layout.svelte), so it has their navigation
 // (POA&M 195: /account/address had none). Only the pages someone opens before or beside the app
-// stand alone: the landing, the claim, sign-up, the password reset, connecting a client, an AI
-// app's approval screen and moving a guest account in.
+// stand alone: the landing, the claim, sign-up, the password reset, the welcome of a customer the
+// team added, connecting a client, an AI app's approval screen and moving a guest account in.
 
 import { describe, expect, it } from "vitest";
 
@@ -13,6 +13,7 @@ const ALONE = [
   "./account/move-guest/+page.svelte",
   "./claim/+page.svelte",
   "./connect/+page.svelte",
+  "./join/+page.svelte",
   "./oauth/authorize/+page.svelte",
   "./reset/+page.svelte",
   "./signup/+page.svelte",

@@ -114,6 +114,7 @@ pub use crate::tenancy::address::model::{
 pub use crate::tenancy::console::model::{
     AdmitIn, ConsoleAnswer, CustomerRow, PlanChoice, PlanSet, RoleLinkIn, RoleLinkMade, SignUpSet,
 };
+pub use crate::tenancy::console::provision::model::{CustomerForm, CustomerMade, CustomerMake};
 pub use crate::tenancy::invites::address::model::{
     AddressState, InviteAddress, InviteAddressIn, SpaceAddress,
 };

@@ -50,7 +50,7 @@
   {/if}
   {#if sent !== "email"}
     <span class="note">{t.whole}</span>
-    <Code code={message.body} copyLabel={made.copy} copiedLabel={made.copied} copyFailedLabel={made.copyFailed} />
+    <Code display="text" code={message.body} copyLabel={made.copy} copiedLabel={made.copied} copyFailedLabel={made.copyFailed} />
   {/if}
 </Notice>
 

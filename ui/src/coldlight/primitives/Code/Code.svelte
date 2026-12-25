@@ -49,7 +49,7 @@
     {@render controls()}
   </span>
 {:else}
-  <div {...rest} class="code" data-display="block" data-language={language}>
+  <div {...rest} class="code" data-display={display} data-language={language}>
     {#if language || copyLabel || copiedLabel || copyFailedLabel}
       <div class="bar">
         {#if language}
@@ -58,10 +58,15 @@
         <span class="controls">{@render controls()}</span>
       </div>
     {/if}
-    <!-- A long line scrolls inside the block; tabindex lets a keyboard scroll it
-         (the WAI pattern for a scrollable region, which Svelte's heuristic cannot tell from a static one). -->
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <pre tabindex="0"><code bind:this={text}>{code}</code></pre>
+    {#if display === "text"}
+      <!-- Text a person reads whole: its lines wrap, so there is nothing to scroll. -->
+      <pre class="wraps"><code bind:this={text}>{code}</code></pre>
+    {:else}
+      <!-- A long line scrolls inside the block; tabindex lets a keyboard scroll it
+           (the WAI pattern for a scrollable region, which Svelte's heuristic cannot tell from a static one). -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <pre tabindex="0"><code bind:this={text}>{code}</code></pre>
+    {/if}
   </div>
 {/if}
 
@@ -81,7 +86,8 @@
     overflow-wrap: anywhere;
   }
 
-  .code[data-display="block"] {
+  .code[data-display="block"],
+  .code[data-display="text"] {
     display: grid;
     min-inline-size: 0;
     border: var(--cl-line-thin) solid var(--cl-color-border-default);
@@ -122,5 +128,11 @@
     padding: var(--cl-space-s);
     overflow-x: auto;
     font: var(--cl-type-code);
+  }
+
+  pre.wraps {
+    overflow-x: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 </style>

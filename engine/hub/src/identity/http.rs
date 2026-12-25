@@ -89,6 +89,8 @@ pub const ENDPOINTS: &[Endpoint] = &[
     super::onboarding::reset::http::IDENTITY_PASSWORD_RESET_GET,
     super::onboarding::reset::http::IDENTITY_PASSWORD_RESET_ASK,
     super::onboarding::reset::http::IDENTITY_PASSWORD_RESET,
+    super::onboarding::welcome::http::IDENTITY_WELCOME_CHECK,
+    super::onboarding::welcome::http::IDENTITY_WELCOME_SET,
 ];
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.

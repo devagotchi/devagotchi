@@ -10,7 +10,8 @@
 //!
 //! Its typed endpoints (`http.rs`, listed with the operator's in one `tenancy` client):
 //! `tenancy_console_get` for the hub's staff, and `tenancy_admit`, `tenancy_plan_set`,
-//! `tenancy_role_link_make` and `tenancy_role_remove` for an operator alone.
+//! `tenancy_role_link_make` and `tenancy_role_remove` for an operator alone; adding a customer
+//! directly is its sub-domain `provision` (POA&M 325).
 //!
 //! # Settings
 //!
@@ -23,6 +24,7 @@
 
 pub mod http;
 pub mod model;
+pub mod provision;
 mod service;
 
 #[cfg(test)]

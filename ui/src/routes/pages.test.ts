@@ -89,7 +89,7 @@ function pages(): Page[] {
     requires: domain.requires,
   }));
   // The pages outside both shells declare nothing: they read what anyone or any account may.
-  const others = ["./account/", "./claim/", "./connect/", "./signup/", "./reset/", "./oauth/"].map((folder) => ({
+  const others = ["./account/", "./claim/", "./connect/", "./signup/", "./reset/", "./join/", "./oauth/"].map((folder) => ({
     name: folder,
     folder,
     requires: {},

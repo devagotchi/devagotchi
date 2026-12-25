@@ -2,7 +2,7 @@
 status: active
 category: ops
 type: plan
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 
 # The operator console, and the app's navigation
@@ -191,12 +191,12 @@ spaghetti text project". Branch `ui-structure`, not pushed.
 Endpoints read from the console's `http.rs` files: `tenancy_console_get`, `tenancy_usage_get`,
 `tenancy_admit`, `tenancy_plan_set`, `tenancy_sign_up_set`, `tenancy_role_link_make`,
 `tenancy_role_remove`, `tenancy_plans_get`, `tenancy_plans_set`, `tenancy_service_get`,
-`providers_*`, `settings_list`, `settings_save`.
+`tenancy_customer_form`, `tenancy_customer_make`, `providers_*`, `settings_list`, `settings_save`.
 
 | Resource | List | Read | Create | Edit | Switch off | Delete | POA&M |
 |---|---|---|---|---|---|---|---|
 | Sign-ups | yes | no detail | invite: no | admit: yes | decline: no | no | 77 |
-| Customers | yes | no detail page | (sign-up) | plan: yes | suspend: no | no | 51, 77 |
+| Customers | yes | no detail page | sign-up; Add a customer (`tenancy_customer_make`: their account and space at once, a welcome link) | plan: yes | suspend: no | no | 51, 77, 325 |
 | Staff | yes (`authz_staff_get`) | each role, who gave it, since, until | role link (Read-only, Admin); a role given for good or until a day (`authz_grant`) | the end of a grant (give it again) | a grant runs out by itself | role taken away (`authz_revoke`) | 76 |
 | Roles and permissions | yes (`authz_roles_get`) | each role's permissions in plain words, by area | a role of the service's own (`authz_role_make`) | name, words, permissions (`authz_role_edit`) | (a role nobody holds allows nothing) | once nobody holds it (`authz_role_delete`) | 76 |
 | Plans | yes | yes | in the catalog | yes | archive: no | no | 41 |

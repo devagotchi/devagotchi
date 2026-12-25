@@ -7,9 +7,9 @@
 //!   hub: what staff need and no customer field; the browser is signed in as it and lands in Cloud
 //!   Admin's setup guide (`CLAIMED_PATH`).
 //! - [`IDENTITY_BUILTIN_GET`]: the built-in account and its sign-ins, for Cloud Admin.
-//! - Sign-up (`signup/http.rs`), a fresh claim link by email (`claim_mail/http.rs`) and the offer
-//!   to make the same login elsewhere (`propagation/http.rs`), which share this file's checks and
-//!   answers.
+//! - Sign-up (`signup/http.rs`), a fresh claim link by email (`claim_mail/http.rs`), the offer
+//!   to make the same login elsewhere (`propagation/http.rs`) and the welcome page of a customer
+//!   staff added (`welcome/http.rs`), which share this file's checks and answers.
 //!
 //! The changes come from this hub's own pages only; who is asking comes from the browser's session.
 
@@ -458,4 +458,5 @@ pub(crate) fn routes() -> Router<AppState> {
         .merge(super::propagation::http::routes())
         .merge(super::reset::http::routes())
         .merge(super::claim_mail::http::routes())
+        .merge(super::welcome::http::routes())
 }

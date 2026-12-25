@@ -194,7 +194,7 @@ impl Permission {
             }
             Permission::CustomersRead => "See the customers and their accounts.",
             Permission::CustomersManage => {
-                "Let a customer in, move one to a plan, comp one for a while."
+                "Add a customer, let one in, move one to a plan, comp one for a while."
             }
             Permission::InvitesManage => {
                 "Make and revoke invite codes, and see who signed up with each."

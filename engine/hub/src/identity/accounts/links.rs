@@ -1,4 +1,4 @@
-//! One-time links (the owner's first passkey, later invites and resets): issuing one, replacing the account's passkeys with one, and checking one is live.
+//! One-time links (the owner's first passkey, resets and a welcome): issuing one, replacing the account's passkeys with one, and checking one is live.
 
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use devagotchi_contracts::{BridgeError, BridgeResult};
@@ -49,10 +49,25 @@ impl Accounts {
         now: u64,
         replaces: bool,
     ) -> BridgeResult<String> {
+        let ttl = purpose.ttl_secs().ok_or_else(|| {
+            BridgeError::new(
+                "link_lifetime",
+                "a welcome link's lifetime is chosen as it is made",
+            )
+        })?;
         let token = link_token(random);
         transaction!(&self.store, |connection| {
             self.enter(connection, Lookup::Account(account)).await?;
-            issue_in(connection, purpose, account, &token, now, replaces).await
+            issue_in(
+                connection,
+                purpose,
+                account,
+                &token,
+                now,
+                now + ttl,
+                replaces,
+            )
+            .await
         })?;
         Ok(token)
     }
@@ -99,14 +114,15 @@ pub(super) fn link_token(random: [u8; 32]) -> String {
     format!("dgl_{}", URL_SAFE_NO_PAD.encode(random))
 }
 
-/// Keep `token` as `account`'s live link for `purpose`, superseding its unused one, inside
-/// a transaction the caller holds.
+/// Keep `token` as `account`'s live link for `purpose` until `expires_at`, superseding its unused
+/// one, inside a transaction the caller holds.
 pub(super) async fn issue_in(
     connection: &mut AnyConnection,
     purpose: LinkPurpose,
     account: &str,
     token: &str,
     now: u64,
+    expires_at: u64,
     replaces: bool,
 ) -> Result<(), Failed> {
     let holder = account_in(connection, account)
@@ -130,7 +146,7 @@ pub(super) async fn issue_in(
     .bind(hash(token))
     .bind(purpose.as_str())
     .bind(account)
-    .bind(secs(now + purpose.ttl_secs()))
+    .bind(secs(expires_at))
     .bind(i64::from(replaces))
     .bind(&holder.tenant)
     .execute(&mut *connection)

@@ -26,8 +26,10 @@ pub struct ResetTarget {
 
 impl Accounts {
     /// Who a reset for `login` (an email or a username) reaches: the account whose password signs
-    /// in with that address or username, else the account a verified address of its reaches;
-    /// `None` for nobody, a disabled account, and the built-in account.
+    /// in with that address or username, else the account the address signs in to with no password
+    /// yet (a customer staff added, their welcome link unused: `welcome`), else the account a
+    /// verified address of its reaches; `None` for nobody, a disabled account, and the built-in
+    /// account.
     pub async fn reset_target(&self, login: &str) -> BridgeResult<Option<ResetTarget>> {
         let login = login.trim();
         let email = if login.contains('@') {
@@ -51,6 +53,15 @@ impl Accounts {
                         .await?;
                 if by_password.is_some() {
                     return Ok(by_password);
+                }
+                let by_login: Option<String> = sqlx::query_scalar(
+                    "SELECT account FROM auth_identities WHERE provider = 'email' AND subject = $1",
+                )
+                .bind(&email)
+                .fetch_optional(&mut *connection)
+                .await?;
+                if by_login.is_some() {
+                    return Ok(by_login);
                 }
             }
             if self
@@ -106,8 +117,10 @@ impl Accounts {
     }
 
     /// Spend reset link `token`: `password` becomes the password of its account, signing in with
-    /// the address the reset was for (`email`), and every session of the account ends. `invalid_link`
-    /// for a link used, expired, superseded or unknown; `builtin_reset` for the built-in account.
+    /// the address its password signs in with, else the address the reset was for (`email`), else
+    /// the address it signs in to with no password yet, and every session of the account ends.
+    /// `invalid_link` for a link used, expired, superseded or unknown; `builtin_reset` for the
+    /// built-in account.
     pub async fn reset_password(
         &self,
         token: &str,
@@ -135,11 +148,20 @@ impl Accounts {
                     .fetch_optional(&mut *connection)
                     .await?
                     .flatten();
-            Ok((password_email, username))
+            // The address it signs in to with no password yet: a customer staff added (`welcome`).
+            let email_login: Option<String> = sqlx::query_scalar(
+                "SELECT subject FROM auth_identities WHERE account = $1 AND provider = 'email'
+                 ORDER BY created_at LIMIT 1",
+            )
+            .bind(&account)
+            .fetch_optional(&mut *connection)
+            .await?;
+            Ok((password_email, username, email_login))
         })?;
-        let (password_email, username) = held;
+        let (password_email, username, email_login) = held;
         let login = password_email
             .or_else(|| email.and_then(normalize_email))
+            .or(email_login)
             .ok_or_else(|| {
                 BridgeError::new("invalid_link", "this link is used, expired or unknown")
             })?;

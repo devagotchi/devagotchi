@@ -2,10 +2,11 @@
 //! and 0079): the hub's own rows, not a tenant's, so no row security; only each code's SHA-256. Every
 //! change is an event on the home tenant's chain (`invite.made`, `invite.sent`, `invite.revoked`,
 //! `invite.used`). An accepted invite's plan, grant and offers are the tenant's own access
-//! (`tenancy::access::store`). The statements added for POA&M 316 are SeaQuery's (ADR 0023 point 3).
+//! (`tenancy::access::store`). The statements added for POA&M 316 and 325 are SeaQuery's (ADR 0023
+//! point 3).
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
-use sea_query::{Expr, ExprTrait, Iden, PostgresQueryBuilder, Query};
+use sea_query::{Alias, Expr, ExprTrait, Iden, Order, PostgresQueryBuilder, Query};
 use sea_query_sqlx::SqlxBinder;
 use sqlx::{AnyConnection, Row, any::AnyRow};
 
@@ -22,9 +23,17 @@ enum TenancyInvites {
     SentVia,
     SentAt,
     OpenedAt,
+    CreatedAt,
 }
 
 use TenancyInvites as I;
+
+#[derive(Iden)]
+enum TenancyInviteUses {
+    Table,
+    InviteId,
+    AccountId,
+}
 
 /// A statement SeaQuery wrote: its text from the builder alone, every value a bound parameter.
 fn built(sql: String) -> sqlx::AssertSqlSafe<String> {
@@ -145,44 +154,54 @@ async fn chain_in(
 /// Keep a new invite under `hash`, and record it.
 pub async fn insert(store: &Store, invite: &Stored, hash: &str) -> BridgeResult<()> {
     transaction!(store, |connection| {
-        sqlx::query(
-            "INSERT INTO tenancy_invites (id, hash, hint, label, uses_max, uses, expires_at, plan,
-               basis, cohort, grant_ends_at, created_by, created_at, email, note, offers, address)
-             VALUES ($1, $2, $3, $4, $5, 0, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)",
-        )
-        .bind(&invite.id)
-        .bind(hash)
-        .bind(&invite.hint)
-        .bind(&invite.label)
-        .bind(
-            invite
-                .uses_max
-                .map(|n| i32::try_from(n).unwrap_or(i32::MAX)),
-        )
-        .bind(secs(invite.expires_at))
-        .bind(&invite.plan)
-        .bind(invite.basis.as_str())
-        .bind(&invite.cohort)
-        .bind(invite.grant_ends_at.map(secs))
-        .bind(&invite.created_by)
-        .bind(secs(invite.created_at))
-        .bind(&invite.email)
-        .bind(&invite.note)
-        .bind(kept_offers(&invite.offers))
-        .bind(&invite.address)
-        .execute(&mut *connection)
-        .await?;
-        chain_in(
-            store,
-            connection,
-            &invite.created_by,
-            "invite.made",
-            &invite.id,
-            invite.created_at,
-        )
-        .await?;
-        Ok(())
+        insert_in(store, connection, invite, hash).await
     })
+}
+
+/// [`insert`], inside the caller's transaction: adding a customer keeps the invite made for them
+/// in the transaction that takes it (POA&M 325). Leaves the transaction scoped to the home tenant.
+pub(crate) async fn insert_in(
+    store: &Store,
+    connection: &mut AnyConnection,
+    invite: &Stored,
+    hash: &str,
+) -> Result<(), Failed> {
+    sqlx::query(
+        "INSERT INTO tenancy_invites (id, hash, hint, label, uses_max, uses, expires_at, plan,
+           basis, cohort, grant_ends_at, created_by, created_at, email, note, offers, address)
+         VALUES ($1, $2, $3, $4, $5, 0, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)",
+    )
+    .bind(&invite.id)
+    .bind(hash)
+    .bind(&invite.hint)
+    .bind(&invite.label)
+    .bind(
+        invite
+            .uses_max
+            .map(|n| i32::try_from(n).unwrap_or(i32::MAX)),
+    )
+    .bind(secs(invite.expires_at))
+    .bind(&invite.plan)
+    .bind(invite.basis.as_str())
+    .bind(&invite.cohort)
+    .bind(invite.grant_ends_at.map(secs))
+    .bind(&invite.created_by)
+    .bind(secs(invite.created_at))
+    .bind(&invite.email)
+    .bind(&invite.note)
+    .bind(kept_offers(&invite.offers))
+    .bind(&invite.address)
+    .execute(&mut *connection)
+    .await?;
+    chain_in(
+        store,
+        connection,
+        &invite.created_by,
+        "invite.made",
+        &invite.id,
+        invite.created_at,
+    )
+    .await
 }
 
 /// Every invite, newest first, each with who used it, newest first.
@@ -234,6 +253,32 @@ pub async fn find(store: &Store, hash: &str) -> BridgeResult<Option<Stored>> {
         .as_ref()
         .map(stored_row)
         .transpose()?)
+    })
+}
+
+/// The invite `account` took, if any: for a customer staff added, the one made for them, whose
+/// note and offers their welcome page shows (POA&M 325). The newest when it took several.
+pub async fn taken_by(store: &Store, account: &str) -> BridgeResult<Option<Stored>> {
+    use TenancyInviteUses as U;
+    transaction!(store, |connection| {
+        let used = Query::select()
+            .column(U::InviteId)
+            .from(U::Table)
+            .and_where(Expr::col(U::AccountId).eq(account))
+            .to_owned();
+        let (sql, values) = Query::select()
+            .columns(COLUMNS.split(',').map(|column| Alias::new(column.trim())))
+            .from(I::Table)
+            .and_where(Expr::col(I::Id).in_subquery(used))
+            .order_by(I::CreatedAt, Order::Desc)
+            .limit(1)
+            .build_sqlx(PostgresQueryBuilder);
+        Ok(sqlx::query_with(built(sql), values)
+            .fetch_optional(&mut *connection)
+            .await?
+            .as_ref()
+            .map(stored_row)
+            .transpose()?)
     })
 }
 

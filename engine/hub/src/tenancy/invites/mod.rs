@@ -13,7 +13,9 @@
 //!
 //! `tenancy_invites_list`, `tenancy_invite_make`, `tenancy_invite_preview`,
 //! `tenancy_invite_revoke` (`http.rs`), for Cloud Admin, and `tenancy_invite_address`
-//! (`address`, POA&M 322); `store::redeem_in` for the sign-up (`identity::accounts::signup`).
+//! (`address`, POA&M 322); `store::redeem_in` for the sign-up (`identity::accounts::signup`); and
+//! `service::drawn`, `store::insert_in` and `store::taken_by` for a customer staff add, whose
+//! invite is made and taken on their behalf (`identity::accounts::welcome`, POA&M 325).
 //!
 //! # Depends on
 //!

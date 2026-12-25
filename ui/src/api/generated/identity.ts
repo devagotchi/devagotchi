@@ -753,6 +753,44 @@ export type UsernameState = "free" | "yours" | "taken" | "invalid" | "reserved";
 /**  A flag's value: on or off, or a word. */
 export type Value = boolean | string;
 
+/**
+ *  What a live welcome link gives its person: the address their account signs in with and their
+ *  first name, as staff typed them; what they receive (the plan, its features, a grant, their
+ *  friendly address), the team's note and their offers, as the engine wrote them from the invite
+ *  made for them; and the shortest password it takes. A link used, expired or unknown is refused
+ *  (`invalid_link`) and says nothing of the account.
+ */
+export type WelcomeCheck = {
+	email: string,
+	first_name: string,
+	plan_name: string | null,
+	receives: string[],
+	note: string,
+	offers: string[],
+	/**  The friendly address their space answers at, whole, when it was given one. */
+	address: string | null,
+	password_min: number,
+};
+
+/**
+ *  The password is set and the browser signed in: where it goes now, the page that asks what
+ *  every account still says (their username and age attestation: the profile gate).
+ */
+export type WelcomeDone = {
+	next: string,
+};
+
+/**  `POST /api/v1/identity/join`: a welcome link's token, to read what it gives (POA&M 325). */
+export type WelcomeIn = {
+	token: string,
+};
+
+/**  `POST /api/v1/identity/join/password`: the welcome link's token and the first password. */
+export type WelcomeSet = {
+	token: string,
+	password: string,
+};
+
 /** `GET /api/v1/identity/consent` */
 export const identityConsentGet: Endpoint<AuthorizeQuery, ConsentAnswer> = {
   name: "identity_consent_get",
@@ -1002,6 +1040,24 @@ export const identityPasswordReset: Endpoint<ResetSet, ResetDone> = {
   method: "POST",
   path: "/api/v1/identity/password-reset",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "invalid_link", "builtin_reset", "password_short", "password_weak", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "anyone",
+};
+/** `POST /api/v1/identity/join` */
+export const identityWelcomeCheck: Endpoint<WelcomeIn, WelcomeCheck> = {
+  name: "identity_welcome_check",
+  method: "POST",
+  path: "/api/v1/identity/join",
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "invalid_link", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "anyone",
+};
+/** `POST /api/v1/identity/join/password` */
+export const identityWelcomeSet: Endpoint<WelcomeSet, WelcomeDone> = {
+  name: "identity_welcome_set",
+  method: "POST",
+  path: "/api/v1/identity/join/password",
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "invalid_link", "password_short", "password_weak", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
   needs: "anyone",
 };

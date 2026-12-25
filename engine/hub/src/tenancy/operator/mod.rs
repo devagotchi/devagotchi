@@ -118,11 +118,16 @@ async fn view_in(
     .fetch_one(&mut *connection)
     .await?;
     let hosts = crate::tenancy::hosts::store::hosts_in(connection, tenant).await?;
+    // The address its password signs in with; else the account's own, as staff who added the
+    // customer typed it before they chose a password (POA&M 325).
     if let Some(first) = accounts.first() {
-        person.email = sqlx::query_scalar("SELECT email FROM auth_passwords WHERE account_id = $1")
-            .bind(first)
-            .fetch_optional(&mut *connection)
-            .await?;
+        person.email = sqlx::query_scalar(
+            "SELECT COALESCE((SELECT email FROM auth_passwords WHERE account_id = $1),
+               (SELECT email FROM auth_accounts WHERE id = $1))",
+        )
+        .bind(first)
+        .fetch_one(&mut *connection)
+        .await?;
     }
     Ok(TenantView {
         tenant: tenant.to_string(),

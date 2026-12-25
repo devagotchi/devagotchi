@@ -96,6 +96,10 @@ pub const TABLE: &[Row] = &[
     row("identity_password_reset_get", Anyone),
     row("identity_password_reset_ask", Anyone),
     row("identity_password_reset", Anyone),
+    // The welcome link of a customer staff added (POA&M 325): opened signed out, its token the
+    // authority, the answer the same `invalid_link` for any link that does not work.
+    row("identity_welcome_check", Anyone),
+    row("identity_welcome_set", Anyone),
     // The built-in account's sign-ins, for whoever sees the service's overview.
     row("identity_builtin_get", Staff(ServiceRead)),
     row("identity_apps_list", Account),
@@ -210,6 +214,10 @@ pub const TABLE: &[Row] = &[
     row("tenancy_invite_preview", Staff(InvitesManage)),
     // The friendly address an invite proposes, checked as it is typed (POA&M 322): the same.
     row("tenancy_invite_address", Staff(InvitesManage)),
+    // Adding a customer directly (POA&M 325): their account and space made at once, as an invite
+    // taken on their behalf; whoever lets customers in and moves their plans.
+    row("tenancy_customer_form", Staff(CustomersManage)),
+    row("tenancy_customer_make", Staff(CustomersManage)),
     row("tenancy_plans_get", Staff(BillingRead)),
     row("tenancy_plans_set", Staff(PlansManage)),
     row("tenancy_service_get", Staff(ServiceRead)),

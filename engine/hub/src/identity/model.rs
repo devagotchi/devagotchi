@@ -292,7 +292,7 @@ pub use super::onboarding::model::{
     AccountMade, AgeAnswer, BuiltinAnswer, ClaimAnswer, ClaimIn, ClaimMail, ClaimMailed,
     ClaimState, InviteCheck, InviteCheckIn, InviteTaken, IssuerView, OperatorIn, PersonIn,
     PropagationAnswer, PropagationSet, ResetAnswer, ResetAsk, ResetAsked, ResetDone, ResetSet,
-    SentField, SignUpAnswer, SignUpIn,
+    SentField, SignUpAnswer, SignUpIn, WelcomeCheck, WelcomeDone, WelcomeIn, WelcomeSet,
 };
 /// The connected apps' wire types live in `identity::apps::model`; the codegen reads them here.
 pub use super::profile::model::{

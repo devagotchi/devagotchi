@@ -26,7 +26,7 @@ Recorded in other categories, and governing this one too:
 
 ## Plans
 
-- [The operator console, and the app's navigation](plans/operator-console.md): plan, active, updated 2026-12-22
+- [The operator console, and the app's navigation](plans/operator-console.md): plan, active, updated 2026-12-25
 - [Platform foundations: one provider registry, full RBAC on Postgres, true telemetry](plans/platform-foundations.md): plan, active, updated 2026-12-22
 
 ## Research

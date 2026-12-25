@@ -186,6 +186,24 @@ fn new_id(random: [u8; 10]) -> String {
     format!("inv_{}", &plain["acct_".len().."acct_".len() + 16])
 }
 
+/// The invite `make` asks for, by `by` at `now`, held to every rule, with its id and code, nothing
+/// written: its stored form, its code and the code as kept (a customer staff add too, POA&M 325).
+pub(crate) async fn drawn(
+    accounts: &Accounts,
+    make: &InviteMake,
+    by: &str,
+    now: u64,
+) -> BridgeResult<(Stored, String, String)> {
+    let mut invite = checked(&accounts.site(), make, by, now)?;
+    invite.address = accounts.invite_address_checked(make).await?;
+    let code = crockford(&crate::machines::random::<CODE_BYTES>());
+    let plain = crockford_normalized(&code, CODE_CHARS)
+        .ok_or_else(|| BridgeError::new("invite_code", "the new code did not read back"))?;
+    invite.id = new_id(crate::machines::random::<10>());
+    invite.hint = plain[CODE_CHARS - 4..].to_string();
+    Ok((invite, code, crate::identity::accounts::hash(&plain)))
+}
+
 /// Make the invite `make` asks for, by `by`: kept, recorded, and its code with the sign-up link
 /// (on `base`, the address the person's request came on) handed back this once.
 pub async fn make(
@@ -196,19 +214,8 @@ pub async fn make(
 ) -> BridgeResult<InviteMade> {
     let now = now_secs();
     let site = accounts.site();
-    let mut invite = checked(&site, make, by, now)?;
-    invite.address = accounts.invite_address_checked(make).await?;
-    let code = crockford(&crate::machines::random::<CODE_BYTES>());
-    let plain = crockford_normalized(&code, CODE_CHARS)
-        .ok_or_else(|| BridgeError::new("invite_code", "the new code did not read back"))?;
-    invite.id = new_id(crate::machines::random::<10>());
-    invite.hint = plain[CODE_CHARS - 4..].to_string();
-    store::insert(
-        accounts.store(),
-        &invite,
-        &crate::identity::accounts::hash(&plain),
-    )
-    .await?;
+    let (invite, code, hash) = drawn(accounts, make, by, now).await?;
+    store::insert(accounts.store(), &invite, &hash).await?;
     let link = format!("{}{SIGN_UP_PATH}#invite={code}", base.trim_end_matches('/'));
     let address = (invite.address.as_deref()).and_then(|label| accounts.invite_address_url(label));
     let says = invite.email.is_some() || !invite.note.is_empty() || !invite.offers.is_empty();
@@ -230,11 +237,9 @@ pub async fn preview(
     make: &InviteMake,
     by: &str,
 ) -> BridgeResult<super::model::InviteMessage> {
-    let site = accounts.site();
-    let invite = checked(&site, make, by, now_secs())?;
-    let label = accounts.invite_address_checked(make).await?;
-    let address = label.and_then(|label| accounts.invite_address_url(&label));
-    let link = "(the invite's link)";
+    let (invite, _, _) = drawn(accounts, make, by, now_secs()).await?;
+    let address = (invite.address.as_deref()).and_then(|label| accounts.invite_address_url(label));
+    let (site, link) = (accounts.site(), "(the invite's link)");
     Ok(message(&site, &invite, link, make.days, address.as_deref()))
 }
 
@@ -317,7 +322,7 @@ pub async fn live(accounts: &Accounts, code: &str) -> BridgeResult<Option<Stored
 }
 
 /// `text` with each `{name}` of `fill` in place, the product's name for `{product}`.
-fn filled(site: &Site, text: &str, fill: &[(&str, String)]) -> String {
+pub(crate) fn filled(site: &Site, text: &str, fill: &[(&str, String)]) -> String {
     let mut out = text.replace("{product}", site.name());
     for (name, value) in fill {
         out = out.replace(&format!("{{{name}}}"), value);

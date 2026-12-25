@@ -74,7 +74,11 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<identity::ResetAsk>()
                 .register::<identity::ResetAsked>()
                 .register::<identity::ResetSet>()
-                .register::<identity::ResetDone>())
+                .register::<identity::ResetDone>()
+                .register::<identity::WelcomeIn>()
+                .register::<identity::WelcomeCheck>()
+                .register::<identity::WelcomeSet>()
+                .register::<identity::WelcomeDone>())
         }
         "ops" => {
             use devagotchi_hub::api::models::ops;
@@ -262,7 +266,10 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<tenancy::InviteRevoke>()
                 .register::<tenancy::InviteMessage>()
                 .register::<tenancy::InviteAddressIn>()
-                .register::<tenancy::InviteAddress>())
+                .register::<tenancy::InviteAddress>()
+                .register::<tenancy::CustomerForm>()
+                .register::<tenancy::CustomerMake>()
+                .register::<tenancy::CustomerMade>())
         }
         "content" => {
             use devagotchi_hub::api::models::{content, content_editor};

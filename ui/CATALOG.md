@@ -234,6 +234,7 @@ Code, a path, a command or an ID, set in the code face and kept exactly as writt
 
 - `block`: Its own block: a command or a snippet of several lines. It scrolls sideways inside itself rather than wrapping.
 - `inline`: Inside a sentence: a path, a flag or an ID. It wraps anywhere rather than widening the page.
+- `text`: Its own block for text a person reads whole and sends on, such as a link or a message: it keeps its lines and wraps them, so nothing hides past the edge.
 
 | Prop | Type | |
 |---|---|---|
@@ -242,9 +243,9 @@ Code, a path, a command or an ID, set in the code face and kept exactly as writt
 | `copyLabel` | `string` | The label of a copy button (Copy). Without it there is no button. |
 | `copiedLabel` | `string` | What is announced, and shown, once the text is on the clipboard (Copied). |
 | `copyFailedLabel` | `string` | What is announced, and shown, when the clipboard refuses and the text is selected to copy by hand (Copy it by hand; the text is selected). |
-| `display` | `'block' \| 'inline'` | See the display variants. |
+| `display` | `'block' \| 'inline' \| 'text'` | See the display variants. |
 
-**Accessibility:** Inline it is a <code>; as a block it is <pre><code>, focusable so a keyboard can scroll a long line. The copy button is a Button, at least 48 dp. A copy is announced through a polite live region (role=status). If the clipboard refuses, the text is selected instead, ready to copy by hand.
+**Accessibility:** Inline it is a <code>; as a block it is <pre><code>, focusable so a keyboard can scroll a long line; as text it is <pre><code> that wraps, with nothing to scroll. The copy button is a Button, at least 48 dp. A copy is announced through a polite live region (role=status). If the clipboard refuses, the text is selected instead, ready to copy by hand.
 
 #### CountUp
 

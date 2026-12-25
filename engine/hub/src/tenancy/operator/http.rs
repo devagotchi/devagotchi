@@ -67,6 +67,8 @@ pub const ENDPOINTS: &[Endpoint] = &[
     crate::tenancy::invites::http::TENANCY_INVITE_REVOKE,
     crate::tenancy::invites::http::TENANCY_INVITE_PREVIEW,
     crate::tenancy::invites::address::http::TENANCY_INVITE_ADDRESS,
+    crate::tenancy::console::provision::http::TENANCY_CUSTOMER_FORM,
+    crate::tenancy::console::provision::http::TENANCY_CUSTOMER_MAKE,
 ];
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
@@ -203,4 +205,5 @@ pub(crate) fn routes() -> Router<AppState> {
         .merge(crate::tenancy::plans::http::routes())
         .merge(crate::tenancy::service::http::routes())
         .merge(crate::tenancy::invites::http::routes())
+        .merge(crate::tenancy::console::provision::http::routes())
 }
