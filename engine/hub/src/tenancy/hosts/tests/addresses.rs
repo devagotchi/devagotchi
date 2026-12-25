@@ -1,14 +1,14 @@
-//! Every space's automatic address, as M1's journey walks it: the owner's own space answers at
-//! their username's address the moment their master account is made (and at the next start, for a
-//! master account made before the hub listed a suffix), everyone else's at its random name; no
-//! space takes a part's name or a label of the suffix; and the edge gets a certificate for a live
-//! space's address under the suffix, and for no other name there. Over HTTP on the test Postgres.
+//! Every space's automatic address: each answers at its random name, the hub's own (home) tenant
+//! too, and the owner is given no username address, at the claim or at any start (the owner is
+//! staff, not a customer: ADR 0020, amended 2026-12-25); no space takes a part's name or a label
+//! of the suffix; and the edge gets a certificate for a live space's address under the suffix,
+//! and for no other name there. Over HTTP on the test Postgres.
 
 use axum::http::{StatusCode, header};
 use serde_json::json;
 
 use super::super::{model::HostKind, store};
-use crate::identity::accounts::signup::model::{AgeBand, Person};
+use crate::identity::accounts::signup::model::Person;
 use crate::store::transaction;
 use crate::tenancy::tests::hosted::{Hosted, hosted_with};
 
@@ -25,7 +25,7 @@ async fn hub_on(store: Option<&str>, domains: &[&str]) -> Option<Hosted> {
 }
 
 /// The claim, as its page makes it: the built-in account's password, then the master account
-/// `username`. The master account's id.
+/// `username`, asked no age. The master account's id.
 async fn claimed(hub: &Hosted, username: &str) -> String {
     let accounts = &hub.accounts;
     let code = accounts.issue_claim_code().await.unwrap().unwrap().code;
@@ -40,7 +40,7 @@ async fn claimed(hub: &Hosted, username: &str) -> String {
             first_name: "Ada".into(),
             last_name: "Lovelace".into(),
             password: "a quiet lantern by the orchard".into(),
-            age: AgeBand::EighteenOrOlder,
+            age: None,
         })
         .await
         .unwrap()
@@ -58,7 +58,7 @@ async fn ask(hub: &Hosted, name: &str) -> StatusCode {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn the_owners_space_answers_at_their_username_and_everyone_elses_at_a_random_name() {
+async fn the_owner_gets_no_username_address_and_every_space_answers_at_its_random_name() {
     let Some(hub) = hub_on(None, &[SUFFIX]).await else {
         return;
     };
@@ -70,14 +70,10 @@ async fn the_owners_space_answers_at_their_username_and_everyone_elses_at_a_rand
     assert_eq!(before[0].1, HostKind::Random);
 
     claimed(&hub, "Ada").await;
-    let mut after = store::hosts_of(db, &home).await.unwrap();
-    after.sort_by_key(|(_, kind)| *kind == HostKind::Username);
+    let after = store::hosts_of(db, &home).await.unwrap();
     assert_eq!(
-        after,
-        [
-            before[0].clone(),
-            (format!("ada.{SUFFIX}"), HostKind::Username)
-        ]
+        after, before,
+        "the claim gives the owner no username address"
     );
 
     // A second person's space: its random name alone (their plan's username is ADR 0027's
@@ -96,13 +92,13 @@ async fn the_owners_space_answers_at_their_username_and_everyone_elses_at_a_rand
     assert_eq!(theirs[0].1, HostKind::Random);
 
     // Both answer for certificates; a name nobody holds under the suffix does not.
-    for host in [&after[0].0, &after[1].0, &theirs[0].0] {
+    for host in [&after[0].0, &theirs[0].0] {
         assert_eq!(ask(&hub, host).await, StatusCode::OK, "{host}");
     }
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn an_owner_made_before_the_hub_listed_a_suffix_gets_their_address_at_the_next_start() {
+async fn a_start_gives_the_owner_no_username_address_either() {
     let Some(url) = crate::store::testing::empty_postgres().await else {
         return;
     };
@@ -117,21 +113,20 @@ async fn an_owner_made_before_the_hub_listed_a_suffix_gets_their_address_at_the_
     );
     drop(first);
 
+    // The next start, now listing a suffix, gives the home tenant its random name and the owner
+    // no username address.
     let again = hub_on(Some(&url), &[SUFFIX]).await.unwrap();
-    let mut hosts = store::hosts_of(again.accounts.store(), &home)
+    let hosts = store::hosts_of(again.accounts.store(), &home)
         .await
         .unwrap();
-    hosts.sort_by_key(|(_, kind)| *kind == HostKind::Username);
     let kinds: Vec<HostKind> = hosts.iter().map(|(_, kind)| *kind).collect();
-    assert_eq!(kinds, [HostKind::Random, HostKind::Username], "{hosts:?}");
-    assert_eq!(hosts[1].0, format!("ada.{SUFFIX}"));
+    assert_eq!(kinds, [HostKind::Random], "{hosts:?}");
     // A third start changes nothing.
     drop(again);
     let third = hub_on(Some(&url), &[SUFFIX]).await.unwrap();
-    let mut held = store::hosts_of(third.accounts.store(), &home)
+    let held = store::hosts_of(third.accounts.store(), &home)
         .await
         .unwrap();
-    held.sort_by_key(|(_, kind)| *kind == HostKind::Username);
     assert_eq!(held, hosts);
 }
 

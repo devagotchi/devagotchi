@@ -2,7 +2,7 @@
 //! the claim stands for a browser (ADR 0020). The offer to make the same login elsewhere is
 //! `propagation/service.rs`'s.
 
-use super::model::{ClaimMail, ClaimState, PersonIn};
+use super::model::{ClaimMail, ClaimState, OperatorIn, PersonIn};
 use crate::identity::accounts::signup::model::Person;
 
 /// `input` as the accounts take a person.
@@ -13,7 +13,19 @@ pub fn person_of(input: PersonIn) -> Person {
         first_name: input.first_name,
         last_name: input.last_name,
         password: input.password,
-        age: input.age.band(),
+        age: Some(input.age.band()),
+    }
+}
+
+/// The claim's owner as the accounts take a person: staff, asked no age.
+pub fn operator_of(input: OperatorIn) -> Person {
+    Person {
+        username: input.username,
+        email: input.email,
+        first_name: input.first_name,
+        last_name: input.last_name,
+        password: input.password,
+        age: None,
     }
 }
 

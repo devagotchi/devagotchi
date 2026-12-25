@@ -7,14 +7,16 @@ A fresh hosted hub, as a commercial install starts (sign-ups closed, the spaces'
 the UI build it serves:
 
 1. The claim: `devagotchi hub claim-link` hands out the link; the person sets the built-in
-   account's password, then makes their own master account, and lands in the hub signed in.
-2. As a customer: the operator opens their own space in the app (Home), which is the hub's home
-   tenant, theirs (one account with roles: the owner is a customer too).
+   account's password, then makes their own sign-in (no age, no customer field), and lands in
+   Cloud Admin's setup guide signed in.
+2. The operator opens the hub's own space in the app (Home), the hub's home tenant: staff, not a
+   customer (ADR 0020, amended 2026-12-25); a space of theirs as a customer comes by invite.
 3. Their AI connects through the hub's own OAuth: dynamic client registration and PKCE, the
    consent approved in the browser, the code exchanged for tokens; MCP `whoami` answers as the
    operator, in their own space.
-3b. Their own space's automatic address: the address page lists `<username>.<suffix>` beside its
-   random name, and an AI client given only `https://<username>.<suffix>/mcp` finds that address's
+3b. The hub's own space's automatic address: the address page lists its random name alone (the
+   operator, staff, is given no username address), and an AI client given only that address's
+   `/mcp` finds that address's
    protected-resource metadata, registers with the hub's own authorization server, has the person
    sign in and consent in the browser, and `whoami` there answers with the operator's own space.
 4. Cloud Admin › Sign-ups › Invites: an invite made; its link shown once.
@@ -377,7 +379,7 @@ def main() -> int:
             # 2. As a customer: their own space, the app's Home.
             operator.goto(url + "/home")
             until(lambda: "Welcome back, Ada Lovelace" in operator.inner_text("main"), "the operator's Home")
-            print("PASS 2 the operator opens their own space in the app as a customer")
+            print("PASS 2 the operator opens the hub's own space in the app")
 
             # 2b. The app's pages under the hub's own policy, as the person has them on a computer.
             the_app_pages(operator, browser, url, until, ACCEPT_STACK_CA)
@@ -391,18 +393,18 @@ def main() -> int:
             assert operator_space and mine.get("access") == "admitted", mine
             print(f"PASS 3 an AI connected through DCR, PKCE and consent; whoami: the operator, space {operator_space}")
 
-            # 3b. Their own space's automatic address: their username's, beside its random name.
+            # 3b. The hub's own space's automatic address: its random name alone; the operator is
+            # staff and is given no username address (ADR 0020, amended 2026-12-25).
             operator.goto(url + "/home")
             rows = {row["kind"]: row for row in addresses_of(operator)}
-            assert set(rows) == {"random", "username"}, rows
-            assert rows["username"]["host"] == f"{OPERATOR['username']}.{suffix}", rows
+            assert set(rows) == {"random"}, rows
             assert rows["random"]["host"].endswith(f".{suffix}"), rows
-            operator_mcp = rows["username"]["mcp"]
+            operator_mcp = rows["random"]["mcp"]
             at_mine, there = connect_at(operator, operator_mcp, "Claude at my address")
             assert there.get("tenant") == operator_space and there.get("owner") is True, there
             assert there.get("subject") == mine.get("subject"), (mine, there)
-            print(f"PASS 3b the operator's space answers at {operator_mcp}: discovery names it, the hub's "
-                  f"sign-in and consent, whoami there is their own space {operator_space}")
+            print(f"PASS 3b the hub's own space answers at its random address {operator_mcp} and at no username "
+                  f"address: discovery names it, the hub's sign-in and consent, whoami there is space {operator_space}")
 
             # 4. An invite from Cloud Admin.
             operator.goto(url + "/cloud/signups/invites")

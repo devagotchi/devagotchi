@@ -290,9 +290,9 @@ pub use super::consent::{
 /// The first accounts' wire types live in `identity::onboarding::model`.
 pub use super::onboarding::model::{
     AccountMade, AgeAnswer, BuiltinAnswer, ClaimAnswer, ClaimIn, ClaimMail, ClaimMailed,
-    ClaimState, InviteCheck, InviteCheckIn, InviteTaken, IssuerView, PersonIn, PropagationAnswer,
-    PropagationSet, ResetAnswer, ResetAsk, ResetAsked, ResetDone, ResetSet, SentField,
-    SignUpAnswer, SignUpIn,
+    ClaimState, InviteCheck, InviteCheckIn, InviteTaken, IssuerView, OperatorIn, PersonIn,
+    PropagationAnswer, PropagationSet, ResetAnswer, ResetAsk, ResetAsked, ResetDone, ResetSet,
+    SentField, SignUpAnswer, SignUpIn,
 };
 /// The connected apps' wire types live in `identity::apps::model`; the codegen reads them here.
 pub use super::profile::model::{

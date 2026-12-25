@@ -149,26 +149,6 @@ pub async fn assign_missing(
     Ok(named)
 }
 
-/// The owner's own space (`home`) takes the owner's `username` as its address, when it holds no
-/// username yet ([`owner_address_in`]): at the store's opening, for a hub whose master account
-/// was made before it listed suffixes.
-pub async fn assign_owner(
-    store: &Store,
-    home: &str,
-    username: &str,
-    domains: &[String],
-    names: &NamesFile,
-    now: u64,
-) -> BridgeResult<Option<String>> {
-    if domains.is_empty() {
-        return Ok(None);
-    }
-    transaction!(store, |c| {
-        store.scope(c, home).await?;
-        owner_address_in(c, home, username, domains, names, now).await
-    })
-}
-
 /// `tenant` takes `label` as its username on `suffix` (one of `domains`), and its address
 /// `<label>.<suffix>` routes to it beside its random name. A label is one namespace across
 /// every suffix, so a name taken on one is taken on all (`name_taken`). A tenant holds one
@@ -245,47 +225,10 @@ pub async fn take_username_in(
     Ok(host)
 }
 
-/// The hub's owner's own space (its home tenant, scope set) takes the owner's username as its
-/// address on the first suffix, beside its random name, when it holds none yet: what the owner
-/// has by right (ADR 0027 point 3, `address.kinds`). `None` when the hub lists no suffix or the
-/// space holds a username already; a username that may not be an address here (a name the hub
-/// keeps, taken by another space) is said in the hub's log and leaves the random name alone.
-pub async fn owner_address_in(
-    c: &mut AnyConnection,
-    home: &str,
-    username: &str,
-    domains: &[String],
-    names: &NamesFile,
-    now: u64,
-) -> Result<Option<String>, Failed> {
-    let Some(suffix) = domains.first() else {
-        return Ok(None);
-    };
-    let held: Option<String> = sqlx::query_scalar(
-        "SELECT host FROM tenancy_hosts WHERE tenant_id = $1 AND kind = 'username'",
-    )
-    .bind(home)
-    .fetch_optional(&mut *c)
-    .await?;
-    if held.is_some() {
-        return Ok(None);
-    }
-    match given_username_in(c, home, username, domains, names, now).await? {
-        Ok(host) => Ok(Some(host)),
-        Err(refused) => {
-            tracing::warn!(target: "hub",
-                "the owner's space keeps its random address: {username:?} is not an address on {suffix} ({})",
-                refused.message
-            );
-            Ok(None)
-        }
-    }
-}
-
 /// [`take_username_in`] on the first of `domains`, a refusal answered rather than failed: what a
-/// space is given without asking for it (the owner's own username, an invite's friendly address,
-/// POA&M 322), which keeps its random address when the label may not be its. The transaction
-/// stays whole: nothing is written before a refusal, and a label taken a moment ago conflicts
+/// space is given without asking for it (an invite's friendly address, POA&M 322), which keeps
+/// its random address when the label may not be its. The transaction stays whole: nothing is
+/// written before a refusal, and a label taken a moment ago conflicts
 /// without an error (`name_taken`), as one the space holds already does (`username_held`).
 pub async fn given_username_in(
     c: &mut AnyConnection,

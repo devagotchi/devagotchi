@@ -89,7 +89,7 @@ def claim_over_http(link: str, person: dict, builtin: str, hub: str | None = Non
     status, answer, body = post("/api/v1/identity/master", {
         "username": person["username"], "email": person["email"],
         "first_name": person["first"], "last_name": person["last"],
-        "password": person["password"], "age": "eighteen_or_older",
+        "password": person["password"],
     }, cookies(answer))
     assert status == 200 and json.loads(body)["username"] == person["username"], (status, body)
     return cookies(answer)

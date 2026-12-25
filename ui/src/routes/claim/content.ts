@@ -5,11 +5,11 @@
 
 export const content = {
   title: "Claim your hub",
-  summary: "Two steps and it is yours: a password for the hub's built-in account, then your own account.",
+  summary: "Two steps and it is yours: a password for the hub's built-in account, then your own sign-in to run it.",
   loading: "Reading where this hub stands…",
   refusedTitle: "This page could not be read",
   retry: "Try again",
-  steps: { label: "Your progress", one: "Step 1 of 2: the built-in password", two: "Step 2 of 2: your own account" },
+  steps: { label: "Your progress", one: "Step 1 of 2: the built-in password", two: "Step 2 of 2: your own sign-in" },
   open: {
     card: "Set the built-in password",
     intro:
@@ -43,8 +43,9 @@ export const content = {
       "Run install.sh again with --owner-email and the owner's address (a re-run keeps everything else), and connect a mail account on the server with the hub's providers connect smtp command, then restart the hub. Or print a fresh link there now with the hub's claim-link --new command.",
   },
   master: {
-    card: "Make your own account",
-    intro: "This is you: you sign in with your username or your email, and the password you choose here.",
+    card: "Your own sign-in",
+    intro:
+      "This is you, running the service: you sign in with your username or your email and the password you choose here, and land in Cloud Admin. Customers come in by invite, you too if you want a space of your own.",
     username: "Username",
     usernameHint: "3 to 32 lowercase letters, digits and dashes.",
     email: "Email",
@@ -53,18 +54,10 @@ export const content = {
     last: "Last name",
     password: "Your password",
     passwordHint: "At least {n} characters, different from the built-in one.",
-    age: "Your age",
-    ageHint: "You need to be 18 or older to run a hub. We only keep your answer, never your date of birth.",
-    ages: {
-      choose: "Choose one",
-      eighteen_or_older: "I am 18 or older",
-      sixteen_or_seventeen: "I am 16 or 17",
-      under_sixteen: "I am under 16",
-    },
-    submit: "Make my account",
-    later: "After this you can add a passkey or an authenticator from your home page.",
+    submit: "Make my sign-in and open Cloud Admin",
+    later: "After this you can add a passkey or an authenticator from Your account, in the menu under your name.",
   },
-  made: { title: "Your account is ready", body: "Taking you to your hub…" },
+  made: { title: "Your sign-in is ready", body: "Opening Cloud Admin's setup guide…" },
   done: {
     title: "This hub is claimed",
     body: "It has an owner already. If that is you, sign in with your username or email.",
@@ -97,7 +90,6 @@ export const content = {
     invalid_email: "That is not an email address",
     email_taken: "That email already has an account",
     invalid_name: "That name cannot be used",
-    too_young: "You are under the age this needs",
     sign_in_required: "Sign in as the built-in account first",
     not_builtin: "Only right after the claim",
     owner_exists: "This hub has its account already",

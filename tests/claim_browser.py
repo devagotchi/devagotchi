@@ -17,8 +17,9 @@ secure context) with an empty store, and the UI build the binary serves. Then:
 2. The link opens the claim page with the code filled in, and the code leaves the address bar.
 3. Step 1: the built-in account's password, its strength drawn as it is typed (a weak one is
    refused by the hub, at the field).
-4. Step 2: the master account (username, email, first and last name, password, age 18 or older);
-   someone under 18 is refused in plain words. It lands in the hub, signed in.
+4. Step 2: the operator's own sign-in (username, email, first and last name, password), with no
+   age and no customer field (ADR 0020, amended 2026-12-25). It lands in Cloud Admin's setup
+   guide, signed in as staff.
 5. Signed out, the person signs in with their username; signed out again, with their email.
    Then they forget it: "Forgot password?" asks for a link, a stand-in mail server receives it,
    the link sets a new password, and the new one signs in.
@@ -218,18 +219,25 @@ def claim_in_browser(page, link: str, url: str, person: dict, builtin: str = BUI
     page.get_by_label("Built-in account password").fill(builtin)
     page.get_by_role("button", name="Save the password and continue").click()
     page.get_by_label("First name").wait_for(timeout=15_000)
-    fill_person(page, person, "I am 18 or older", password_label="Your password")
-    page.get_by_role("button", name="Make my account").click()
+    fill_person(page, person, None, password_label="Your password")
+    page.get_by_role("button", name=OPERATOR_SUBMIT).click()
     page.wait_for_url(lambda now: "/claim" not in now, timeout=20_000)
 
 
-def fill_person(page, person: dict, age: str, password_label: str = "Password") -> None:
+# The claim's second step's button: the operator's sign-in, then Cloud Admin.
+OPERATOR_SUBMIT = "Make my sign-in and open Cloud Admin"
+
+
+def fill_person(page, person: dict, age: str | None, password_label: str = "Password") -> None:
+    """Fill a person's fields; `age` is a customer's answer, `None` for the claim's operator, who
+    is asked none."""
     page.get_by_label("First name").fill(person["first"])
     page.get_by_label("Last name").fill(person["last"])
     page.get_by_label("Username").fill(person["username"])
     page.get_by_label("Email").fill(person["email"])
     page.get_by_label(password_label, exact=True).fill(person["password"])
-    page.get_by_label("Your age").select_option(label=age)
+    if age is not None:
+        page.get_by_label("Your age").select_option(label=age)
 
 
 def sign_out(page, url: str) -> None:
@@ -366,20 +374,17 @@ def main() -> int:
             page.get_by_label("First name").wait_for(timeout=15_000)
             print("PASS step 1: the code from the link and the built-in password, its strength shown")
 
-            # 4. The master account: 18 or older, every field; then in, signed in as it.
-            fill_person(page, MASTER, "I am 16 or 17", password_label="Your password")
-            page.get_by_role("button", name="Make my account").click()
-            until(lambda: "18 or older" in page.inner_text("main") and "Nothing was saved" in page.inner_text("main"),
-                  "someone under 18 refused for the master account")
-            page.get_by_label("Your age").select_option(label="I am 18 or older")
-            page.get_by_role("button", name="Make my account").click()
-            page.wait_for_url(lambda now: "/claim" not in now, timeout=20_000)
+            # 4. The operator's own sign-in: what staff need, no age; then Cloud Admin's setup guide.
+            assert page.get_by_label("Your age").count() == 0, "the claim asks the operator no age"
+            fill_person(page, MASTER, None, password_label="Your password")
+            page.get_by_role("button", name=OPERATOR_SUBMIT).click()
+            page.wait_for_url(lambda now: "/cloud/overview/setup" in now, timeout=20_000)
             session = page.evaluate("fetch('/api/v1/identity/session').then(r => r.json())")
             assert session["signed_in"] and session["staff"] and not session["builtin"], session
             assert not session["needs_profile"], session
             status, body = api(url, "POST", "/api/v1/identity/claim/mail", None)
             assert (status, body["error"]["code"]) == (409, "claimed"), (status, body)
-            print("PASS step 2: the master account made (under 18 refused), signed in, running the hub")
+            print("PASS step 2: the operator's sign-in made, no age asked, landed in Cloud Admin's setup guide as staff")
 
             # 5. Signed out, in with the username; out again, in with the email.
             sign_out(page, url)

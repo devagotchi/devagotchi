@@ -25,7 +25,7 @@ Read this before you change the code below or write a document in `.ai/identity/
 ## Decisions
 
 - [ADR 0006: One Shippin ID for every app, and every app its own sign-in](../../../.ai/identity/decisions/0006-one-shippin-id-every-app-its-own-sign-in.md): proposed. Nomen is the suite's one identity, and every app keeps its own sign-in in three postures, with identities for AIs.
-- [ADR 0020: The built-in account returns, beside the person's own master account](../../../.ai/identity/decisions/0020-the-built-in-account-returns-beside-the-persons-master-account.md): accepted. The built-in account returns beside the person's own master account, with a one-hour single-use claim link and invite codes, and a commercial install starts with sign-ups closed; amended 2026-12-23, the claim page mails a fresh link to the owner address the install names.
+- [ADR 0020: The built-in account returns, beside the person's own master account](../../../.ai/identity/decisions/0020-the-built-in-account-returns-beside-the-persons-master-account.md): accepted. The built-in account returns beside the person's own master account, with a one-hour single-use claim link and invite codes, and a commercial install starts with sign-ups closed; amended 2026-12-23, the claim page mails a fresh link to the owner address the install names; amended 2026-12-25, the claim makes the operator's sign-in, asks no customer field and lands in Cloud Admin.
 
 Recorded in other categories, and governing this one too:
 

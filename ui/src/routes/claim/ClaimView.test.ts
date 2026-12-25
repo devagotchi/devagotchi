@@ -26,7 +26,7 @@ describe("ClaimView", () => {
     expect(screen.getByText(fixtures.wrongCode.message)).toBeTruthy();
   });
 
-  it("asks every field of the master account, and sends them once all are filled", async () => {
+  it("asks the operator what staff need and no age, and sends it once all are filled", async () => {
     const onmaster = vi.fn();
     render(ClaimView, { view: { kind: "master", answer: fixtures.master }, onmaster });
     const send = screen.getByRole("button", { name: content.master.submit }) as HTMLButtonElement;
@@ -34,9 +34,9 @@ describe("ClaimView", () => {
     await userEvent.type(screen.getByLabelText(content.master.last), "Lovelace");
     await userEvent.type(screen.getByLabelText(content.master.username), "ada");
     await userEvent.type(screen.getByLabelText(content.master.email), "ada@example.com");
-    await userEvent.type(screen.getByLabelText(content.master.password), "a quiet lantern by the orchard");
     expect(send.disabled).toBe(true);
-    await userEvent.selectOptions(screen.getByLabelText(content.master.age), "eighteen_or_older");
+    await userEvent.type(screen.getByLabelText(content.master.password), "a quiet lantern by the orchard");
+    expect(screen.queryByLabelText(/age/i), "no age is asked of the operator").toBeNull();
     await userEvent.click(send);
     expect(onmaster).toHaveBeenCalledWith({
       first_name: "Ada",
@@ -44,14 +44,13 @@ describe("ClaimView", () => {
       username: "ada",
       email: "ada@example.com",
       password: "a quiet lantern by the orchard",
-      age: "eighteen_or_older",
     });
   });
 
-  it("refuses someone under the age at the age field, in plain words", () => {
-    render(ClaimView, { view: { kind: "master", answer: fixtures.master }, error: fixtures.tooYoung });
-    expect(screen.getByLabelText(content.master.age).getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getByText(fixtures.tooYoung.message)).toBeTruthy();
+  it("shows a taken username at the username field, in plain words", () => {
+    render(ClaimView, { view: { kind: "master", answer: fixtures.master }, error: fixtures.taken });
+    expect(screen.getByLabelText(content.master.username).getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByText(fixtures.taken.message)).toBeTruthy();
   });
 
   it("sends a claimed hub's visitor to sign in", () => {

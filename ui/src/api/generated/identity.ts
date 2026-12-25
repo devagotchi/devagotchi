@@ -441,6 +441,19 @@ export type OfferState =
 export type OffersMove = "none" | "moves" | "yours_kept";
 
 /**
+ *  The hub's owner, as the claim's second step gives them: what staff need and no customer field
+ *  (the operator, 2026-12-25: the ops side asks no age; ADR 0020, amended that day). A username
+ *  AND an email, both signing in with the password, and a first and a last name.
+ */
+export type OperatorIn = {
+	username: string,
+	email: string,
+	first_name: string,
+	last_name: string,
+	password: string,
+};
+
+/**
  *  `POST /api/v1/identity/password`: the person's new password, with the email it signs in by
  *  and, when the page asks for it, the current one.
  */
@@ -486,8 +499,8 @@ export type Permission = "service:read" | "service:manage" | "customers:read" | 
 "requests:answer";
 
 /**
- *  A person, as the master-account and sign-up forms give them: a username AND an email, both
- *  signing in with the password; a first and a last name; an age attestation.
+ *  A person, as the sign-up form gives them: a username AND an email, both signing in with the
+ *  password; a first and a last name; an age attestation.
  */
 export type PersonIn = {
 	username: string,
@@ -894,11 +907,11 @@ export const identityClaimMail: Endpoint<void, ClaimMailed> = {
   needs: "anyone",
 };
 /** `POST /api/v1/identity/master` */
-export const identityMasterMake: Endpoint<PersonIn, AccountMade> = {
+export const identityMasterMake: Endpoint<OperatorIn, AccountMade> = {
   name: "identity_master_make",
   method: "POST",
   path: "/api/v1/identity/master",
-  refusals: ["invalid_username", "username_reserved", "username_taken", "invalid_email", "email_taken", "invalid_name", "too_young", "password_short", "password_weak", "not_found", "not_from_this_hub", "invalid_request", "sign_in_required", "not_builtin", "owner_exists", "issuer_unavailable"],
+  refusals: ["invalid_username", "username_reserved", "username_taken", "invalid_email", "email_taken", "invalid_name", "password_short", "password_weak", "not_found", "not_from_this_hub", "invalid_request", "sign_in_required", "not_builtin", "owner_exists", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
   needs: "account",
 };

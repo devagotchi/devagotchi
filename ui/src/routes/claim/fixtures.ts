@@ -16,12 +16,6 @@ export const fixtures = {
   notHere: { ...base, state: "not_here" } satisfies ClaimAnswer,
   code: "7K2M-Q9XD-4HTR-8BWN-3CVF-6PJA",
   wrongCode: new ApiError("wrong_code", "that claim code is wrong, expired or replaced by a newer one", "/claim", 403),
-  tooYoung: new ApiError(
-    "too_young",
-    "You need to be 18 or older for this account. Nothing was saved; on a free plan, 16 is enough.",
-    "/claim",
-    400,
-  ),
   taken: new ApiError("username_taken", "that username is taken; choose another", "/claim", 409),
   store: new ApiError("issuer_unavailable", "The hub could not reach its store.", "Try again in a moment.", 503),
   alreadySent: new ApiError(

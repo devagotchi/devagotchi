@@ -34,7 +34,7 @@ Read this before you change the code below or write a document in `.ai/deploymen
 
 Recorded in other categories, and governing this one too:
 
-- [ADR 0020: The built-in account returns, beside the person's own master account](../../../.ai/identity/decisions/0020-the-built-in-account-returns-beside-the-persons-master-account.md): accepted. The built-in account returns beside the person's own master account, with a one-hour single-use claim link and invite codes, and a commercial install starts with sign-ups closed; amended 2026-12-23, the claim page mails a fresh link to the owner address the install names.
+- [ADR 0020: The built-in account returns, beside the person's own master account](../../../.ai/identity/decisions/0020-the-built-in-account-returns-beside-the-persons-master-account.md): accepted. The built-in account returns beside the person's own master account, with a one-hour single-use claim link and invite codes, and a commercial install starts with sign-ups closed; amended 2026-12-23, the claim page mails a fresh link to the owner address the install names; amended 2026-12-25, the claim makes the operator's sign-in, asks no customer field and lands in Cloud Admin.
 
 Recorded for every category:
 

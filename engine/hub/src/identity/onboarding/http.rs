@@ -4,7 +4,8 @@
 //! - [`IDENTITY_CLAIM_GET`], [`IDENTITY_CLAIM`]: the claim page. The code from the link and the
 //!   built-in account's password claim the hub and sign the browser in as the built-in account.
 //! - [`IDENTITY_MASTER_MAKE`]: then, signed in so, the person's own master account, which owns the
-//!   hub; the browser is signed in as it.
+//!   hub: what staff need and no customer field; the browser is signed in as it and lands in Cloud
+//!   Admin's setup guide (`CLAIMED_PATH`).
 //! - [`IDENTITY_BUILTIN_GET`]: the built-in account and its sign-ins, for Cloud Admin.
 //! - Sign-up (`signup/http.rs`), a fresh claim link by email (`claim_mail/http.rs`) and the offer
 //!   to make the same login elsewhere (`propagation/http.rs`), which share this file's checks and
@@ -24,7 +25,8 @@ use axum::{
 use devagotchi_contracts::{Ai, BridgeError, Endpoint, HttpMethod};
 
 use super::model::{
-    AccountMade, BuiltinAnswer, CLAIM_PATH, ClaimAnswer, ClaimIn, ClaimState, PersonIn,
+    AccountMade, BuiltinAnswer, CLAIM_PATH, CLAIMED_PATH, ClaimAnswer, ClaimIn, ClaimState,
+    OperatorIn,
 };
 use super::service;
 use crate::AppState;
@@ -91,7 +93,7 @@ pub const IDENTITY_MASTER_MAKE: Endpoint = Endpoint {
     name: "identity_master_make",
     method: HttpMethod::Post,
     path: "/api/v1/identity/master",
-    input: Some("PersonIn"),
+    input: Some("OperatorIn"),
     output: "AccountMade",
     refusals: &[
         "invalid_username",
@@ -100,7 +102,6 @@ pub const IDENTITY_MASTER_MAKE: Endpoint = Endpoint {
         "invalid_email",
         "email_taken",
         "invalid_name",
-        "too_young",
         "password_short",
         "password_weak",
         "not_found",
@@ -359,7 +360,7 @@ pub async fn identity_claim(
 pub async fn identity_master_make(
     State(state): State<AppState>,
     headers: HeaderMap,
-    input: Result<Json<PersonIn>, JsonRejection>,
+    input: Result<Json<OperatorIn>, JsonRejection>,
 ) -> Response {
     let hub = match own(&state, &headers, true, CLAIM_PATH) {
         Ok(hub) => hub,
@@ -393,7 +394,7 @@ pub async fn identity_master_make(
         Ok(input) => input,
         Err(rejection) => return invalid(rejection, CLAIM_PATH),
     };
-    let person = service::person_of(input);
+    let person = service::operator_of(input);
     let made = match hub.accounts().make_master(&person).await {
         Ok(made) => made,
         Err(error) => return refused(&error, CLAIM_PATH),
@@ -411,7 +412,7 @@ pub async fn identity_master_make(
         AccountMade {
             username: person.username.trim().to_ascii_lowercase(),
             waiting: false,
-            next: crate::web::ROOT.to_string(),
+            next: CLAIMED_PATH.to_string(),
             address: None,
         },
         &cookies,

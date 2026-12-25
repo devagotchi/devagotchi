@@ -121,26 +121,6 @@ pub(crate) async fn configured_accounts(
         if named > 0 {
             tracing::info!(target: "hub", announce = true, "devagotchi hub: gave {named} tenants an address on {domains:?}");
         }
-        // The owner's own space at their username's address, for a master account made before
-        // the hub listed suffixes (`make_master` gives it at once since).
-        if let Some(owner) = accounts.owner().await?
-            && owner.tenant == accounts.home_tenant().await?
-            && let Some(username) = accounts
-                .profile(&owner.id)
-                .await?
-                .and_then(|profile| profile.username)
-            && let Some(host) = crate::tenancy::hosts::store::assign_owner(
-                &accounts.store,
-                &owner.tenant,
-                &username,
-                domains,
-                &config.site().names,
-                crate::machines::now_secs(),
-            )
-            .await?
-        {
-            tracing::info!(target: "hub", announce = true, "devagotchi hub: the owner's own space answers at {host}");
-        }
     }
     Ok(accounts)
 }

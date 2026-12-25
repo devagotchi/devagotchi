@@ -100,7 +100,7 @@ fn person(username: &str, email: &str) -> Person {
         first_name: "Grace".into(),
         last_name: "Hopper".into(),
         password: PASSWORD.into(),
-        age: AgeBand::EighteenOrOlder,
+        age: Some(AgeBand::EighteenOrOlder),
     }
 }
 

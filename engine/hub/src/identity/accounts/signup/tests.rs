@@ -17,7 +17,15 @@ fn person(username: &str, email: &str, age: AgeBand) -> Person {
         first_name: "Ada".into(),
         last_name: "Lovelace".into(),
         password: PASSWORD.into(),
-        age,
+        age: Some(age),
+    }
+}
+
+/// The hub's owner as the claim's second step gives them: staff, asked no age.
+fn operator(username: &str, email: &str) -> Person {
+    Person {
+        age: None,
+        ..person(username, email, AgeBand::EighteenOrOlder)
     }
 }
 
@@ -108,7 +116,7 @@ fn the_age_is_attested_never_born_and_held_to_its_threshold() {
 }
 
 #[tokio::test]
-async fn the_master_account_owns_the_hub_and_signs_in_by_username_or_email() {
+async fn the_master_account_owns_the_hub_is_asked_no_age_and_signs_in_by_username_or_email() {
     for store in testing::stores().await {
         let accounts = Accounts::open(store.store.clone()).await.unwrap();
         let code = accounts.issue_claim_code().await.unwrap().unwrap().code;
@@ -116,22 +124,10 @@ async fn the_master_account_owns_the_hub_and_signs_in_by_username_or_email() {
             .claim_builtin(&code, "correct horse battery staple")
             .await
             .unwrap();
-        // The master account is held to 18.
-        let teen = accounts
-            .make_master(&person(
-                "ada",
-                "ada@example.com",
-                AgeBand::SixteenOrSeventeen,
-            ))
-            .await;
-        assert_eq!(teen.unwrap_err().code, "too_young");
-        assert!(
-            accounts.owner().await.unwrap().is_none(),
-            "nothing was made"
-        );
-
+        // The master account is staff, not a customer: it is asked no age (ADR 0020, amended
+        // 2026-12-25).
         let master = accounts
-            .make_master(&person("Ada", "Ada@Example.com", AgeBand::EighteenOrOlder))
+            .make_master(&operator("Ada", "Ada@Example.com"))
             .await
             .unwrap();
         assert!(master.owner);
@@ -148,17 +144,16 @@ async fn the_master_account_owns_the_hub_and_signs_in_by_username_or_email() {
         let profile = accounts.profile(&master.id).await.unwrap().unwrap();
         assert_eq!(profile.first_name.as_deref(), Some("Ada"));
         assert_eq!(profile.last_name.as_deref(), Some("Lovelace"));
-        assert_eq!(profile.age_attested.as_deref(), Some("18_or_older"));
+        assert_eq!(profile.age_attested, None, "the owner attests no age");
         assert_eq!(profile.email.as_deref(), Some("ada@example.com"));
-        assert!(!accounts.missing(&master.id).await.unwrap().unwrap().any());
+        assert!(
+            !accounts.missing(&master.id).await.unwrap().unwrap().any(),
+            "the profile gate asks the owner for nothing, age included"
+        );
 
         // Once: a second master account is refused.
         let again = accounts
-            .make_master(&person(
-                "grace",
-                "grace@example.com",
-                AgeBand::EighteenOrOlder,
-            ))
+            .make_master(&operator("grace", "grace@example.com"))
             .await;
         assert_eq!(again.unwrap_err().code, "owner_exists");
     }

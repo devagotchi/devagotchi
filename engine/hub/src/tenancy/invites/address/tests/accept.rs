@@ -131,7 +131,7 @@ async fn a_label_taken_meanwhile_leaves_the_space_its_random_address_and_says_so
 }
 
 #[tokio::test]
-async fn the_owners_space_keeps_the_username_address_it_holds() {
+async fn the_owner_invited_as_a_customer_takes_the_invites_friendly_address() {
     for test in testing::stores().await {
         let (accounts, _dir) = hosted(&test).await;
         let code = accounts.issue_claim_code().await.unwrap().unwrap().code;
@@ -139,6 +139,8 @@ async fn the_owners_space_keeps_the_username_address_it_holds() {
             .claim_builtin(&code, "correct horse battery staple")
             .await
             .unwrap();
+        // The owner is staff: the claim gives them no username address (ADR 0020, amended
+        // 2026-12-25). An invite they send themselves gives their space the friendly one.
         let owner = accounts
             .make_master(&person("ada", "ada@example.com"))
             .await
@@ -152,18 +154,17 @@ async fn the_owners_space_keeps_the_username_address_it_holds() {
         .await
         .unwrap();
         let (home, address) = accounts.accept_invite(&owner.id, &made.code).await.unwrap();
-        let address = address.unwrap();
-        assert!(!address.given);
-        assert_eq!(address.answers, Some(url("ada")));
-        assert!(
-            address.message.contains("keeps its address"),
-            "{}",
-            address.message
-        );
+        let address = address.expect("the invite proposed one");
+        assert!(address.given, "{}", address.message);
+        assert_eq!(address.answers, Some(url("ada-works")));
         let held = hosts::hosts_of(accounts.store(), &home).await.unwrap();
         assert!(
-            held.iter().all(|(host, _)| !host.starts_with("ada-works.")),
+            held.iter().any(|(host, _)| host.starts_with("ada-works.")),
             "{held:?}"
+        );
+        assert!(
+            held.iter().all(|(host, _)| !host.starts_with("ada.")),
+            "no address at the owner's username: {held:?}"
         );
     }
 }

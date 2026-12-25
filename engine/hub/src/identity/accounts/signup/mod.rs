@@ -3,7 +3,7 @@
 //! with an invite or by the sign-up rule ([`Accounts::sign_up_person`]), and the profile gate an older
 //! account passes at its next sign-in ([`Accounts::missing`], [`Accounts::complete`]). The rules
 //! are `model.rs`'s: a username and an email, both signing in with the password; a first and a
-//! last name; an age attestation, never a date of birth.
+//! last name; a customer's age attestation, never a date of birth (the owner is asked none).
 
 pub mod model;
 #[cfg(test)]
@@ -22,7 +22,8 @@ struct Checked {
     last_name: String,
     name: String,
     hash: String,
-    attestation: Attestation,
+    /// A customer's age attestation; none for the hub's owner.
+    attestation: Option<Attestation>,
 }
 
 fn taken_email() -> BridgeError {
@@ -54,13 +55,13 @@ impl Accounts {
         }
     }
 
-    /// `person` held to every rule, the age to `threshold`, for account `id`: nothing is written,
-    /// and the first rule it breaks says why.
+    /// `person` held to every rule, the age to `threshold` (`None`: the hub's owner, asked no age),
+    /// for account `id`: nothing is written, and the first rule it breaks says why.
     async fn checked_person(
         &self,
         id: &str,
         person: &Person,
-        threshold: u8,
+        threshold: Option<u8>,
     ) -> BridgeResult<Checked> {
         let username = super::profile::check_username(&person.username)?;
         let email = super::email::normalize_email(&person.email)
@@ -72,7 +73,15 @@ impl Accounts {
             .check_name(id, &name)
             .map_err(|error| BridgeError::new("invalid_name", error.message))?
             .to_string();
-        let attestation = attest(person.age, threshold)?;
+        let attestation = match threshold {
+            Some(threshold) => {
+                let band = person.age.ok_or_else(|| {
+                    BridgeError::new("invalid_request", "say whether you are old enough")
+                })?;
+                Some(attest(band, threshold)?)
+            }
+            None => None,
+        };
         self.strong(&person.password, &[&username, &email])?;
         let hash = super::passwords::hash_of(&person.password).await?;
         Ok(Checked {
@@ -106,9 +115,9 @@ impl Accounts {
         .bind(&checked.email)
         .bind(&checked.first_name)
         .bind(&checked.last_name)
-        .bind(checked.attestation.attested)
-        .bind(i16::from(checked.attestation.threshold))
-        .bind(secs(now))
+        .bind(checked.attestation.as_ref().map(|kept| kept.attested))
+        .bind(checked.attestation.as_ref().map(|kept| i16::from(kept.threshold)))
+        .bind(checked.attestation.as_ref().map(|_| secs(now)))
         .bind(&account.id)
         .execute(&mut *connection)
         .await;
@@ -166,13 +175,15 @@ impl Accounts {
     }
 
     /// The person's own master account, made on the claim page while the browser is signed in as
-    /// the built-in account: the hub's owner, in its home tenant, held to 18. An owner the server
-    /// made with no sign-in yet (`devagotchi hub owner`, its link unused) is filled in;
-    /// `owner_exists` when the hub has its master account already.
+    /// the built-in account: the hub's owner, in its home tenant, staff and not a customer, so it is
+    /// asked no age and given no customer address (ADR 0020, amended 2026-12-25: a space of their
+    /// own as a customer comes from an invite they send themselves). An owner the server made with
+    /// no sign-in yet (`devagotchi hub owner`, its link unused) is filled in; `owner_exists` when
+    /// the hub has its master account already.
     pub async fn make_master(&self, person: &Person) -> BridgeResult<Account> {
         let now = now_secs();
         let id = new_account_id(random::<16>());
-        let checked = self.checked_person(&id, person, ADULT_AGE).await?;
+        let checked = self.checked_person(&id, person, None).await?;
         let made = transaction!(&self.store, |connection| {
             self.free_in(connection, &checked).await?;
             let home = super::tenants::home_in(connection).await?;
@@ -224,21 +235,6 @@ impl Accounts {
                 now,
             )
             .await?;
-            // The owner's own space answers at their username's address too, the moment it is
-            // theirs (ADR 0027 point 3: the owner's `address.kinds` hold `username`).
-            if self.tenancy.multi() {
-                self.store.scope(connection, &home).await?;
-                let site = self.site();
-                crate::tenancy::hosts::store::owner_address_in(
-                    connection,
-                    &home,
-                    &checked.username,
-                    &self.tenancy.domains,
-                    &site.names,
-                    now,
-                )
-                .await?;
-            }
             Ok(Account {
                 name: checked.name.clone(),
                 ..owner
@@ -297,7 +293,7 @@ impl Accounts {
         };
         let id = new_account_id(random::<16>());
         let checked = self
-            .checked_person(&id, person, self.age_for_plan(plan.as_deref()))
+            .checked_person(&id, person, Some(self.age_for_plan(plan.as_deref())))
             .await?;
         let login = Proven {
             provider: "email".into(),
@@ -390,7 +386,8 @@ impl Accounts {
     }
 
     /// What `account` still lacks of what every account says: nothing for the built-in account or
-    /// one nobody has secured yet (an AI's guest); `None` for no such account.
+    /// one nobody has secured yet (an AI's guest), and no age for the hub's owner, who is staff;
+    /// `None` for no such account.
     pub async fn missing(&self, account: &str) -> BridgeResult<Option<Missing>> {
         transaction!(&self.store, |connection| {
             if self
@@ -403,7 +400,7 @@ impl Accounts {
             let Some(row) = sqlx::query(
                 "SELECT builtin, provisional, username IS NULL,
                    email IS NULL AND NOT EXISTS (SELECT 1 FROM auth_passwords WHERE account_id = $1),
-                   first_name IS NULL OR last_name IS NULL, age_attested IS NULL
+                   first_name IS NULL OR last_name IS NULL, age_attested IS NULL AND owner = 0
                  FROM auth_accounts WHERE id = $1",
             )
             .bind(account)

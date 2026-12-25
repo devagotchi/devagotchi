@@ -22,9 +22,9 @@
 //! - A username (C13): one a tenant, a label of the one namespace, held to the site's word list
 //!   (`crate::identity::names`) and never a part's name or a label of a suffix
 //!   (`model::kept_labels`), where the tenant's plan gives one (`Hub::take_username`; the plan
-//!   limit `usernames`). Its page is `/account/address` (`crate::tenancy::address`). The owner's
-//!   own space takes the owner's username as its address the moment the master account is made
-//!   (`store::owner_address_in`; at the next start for one made before, `store::assign_owner`).
+//!   limit `usernames`). Its page is `/account/address` (`crate::tenancy::address`). The hub's
+//!   owner is staff, not a customer, and is given no username address (ADR 0020, amended
+//!   2026-12-25); a space of theirs as a customer takes one from an invite (POA&M 322).
 //! - Whether a host is a live tenant's address (`store::live_address`), for the edge's
 //!   certificate check (`crate::tenancy::address::web::tls::tls_ask`).
 //! - A tenant's own domain (C15) is a host of kind `custom`, made by `crate::tenancy::address`

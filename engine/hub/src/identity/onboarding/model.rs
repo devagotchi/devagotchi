@@ -15,6 +15,9 @@ pub const CLAIM_PATH: &str = "/claim";
 pub const SIGN_UP_PATH: &str = "/signup";
 /// The reset page (`ui/src/routes/reset/`).
 pub const RESET_PATH: &str = "/reset";
+/// Where the claim lands once the owner's account is made: Cloud Admin's setup guide, the
+/// operations panel, never a customer's dashboard (ADR 0020, amended 2026-12-25).
+pub const CLAIMED_PATH: &str = "/cloud/overview/setup";
 
 /// What a person attests about their age, as the forms ask it: never a date of birth.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -123,8 +126,8 @@ pub struct ClaimIn {
     pub password: String,
 }
 
-/// A person, as the master-account and sign-up forms give them: a username AND an email, both
-/// signing in with the password; a first and a last name; an age attestation.
+/// A person, as the sign-up form gives them: a username AND an email, both signing in with the
+/// password; a first and a last name; an age attestation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]
@@ -135,6 +138,20 @@ pub struct PersonIn {
     pub last_name: String,
     pub password: String,
     pub age: AgeAnswer,
+}
+
+/// The hub's owner, as the claim's second step gives them: what staff need and no customer field
+/// (the operator, 2026-12-25: the ops side asks no age; ADR 0020, amended that day). A username
+/// AND an email, both signing in with the password, and a first and a last name.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct OperatorIn {
+    pub username: String,
+    pub email: String,
+    pub first_name: String,
+    pub last_name: String,
+    pub password: String,
 }
 
 /// `POST /api/v1/identity/sign-up`: a person, and an invite code when they have one.

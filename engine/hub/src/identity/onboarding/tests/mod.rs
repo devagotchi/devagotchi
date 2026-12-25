@@ -73,6 +73,17 @@ pub(super) fn code(answer: &Answer) -> &str {
     answer.body["error"]["code"].as_str().unwrap_or_default()
 }
 
+/// The hub's owner as the claim's second step sends them: what staff need, no age.
+pub(super) fn operator(username: &str, email: &str) -> Value {
+    serde_json::json!({
+        "username": username,
+        "email": email,
+        "first_name": "Ada",
+        "last_name": "Lovelace",
+        "password": "a long and unusual passphrase",
+    })
+}
+
 /// A person as the forms send them.
 pub(super) fn person(username: &str, email: &str, age: &str) -> Value {
     serde_json::json!({

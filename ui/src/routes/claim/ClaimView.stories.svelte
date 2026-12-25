@@ -52,11 +52,9 @@
 
 <Story name="Step two" args={{ view: { kind: "master", answer: fixtures.master } }} />
 
-<Story name="Step two too young" args={{ view: { kind: "master", answer: fixtures.master }, error: fixtures.tooYoung }} />
-
 <Story name="Step two username taken" args={{ view: { kind: "master", answer: fixtures.master }, error: fixtures.taken }} />
 
-<Story name="Made" args={{ view: { kind: "made", next: "/" } }} />
+<Story name="Made" args={{ view: { kind: "made", next: "/cloud/overview/setup" } }} />
 
 <Story name="Claimed already" args={{ view: { kind: "done", answer: fixtures.done } }} />
 

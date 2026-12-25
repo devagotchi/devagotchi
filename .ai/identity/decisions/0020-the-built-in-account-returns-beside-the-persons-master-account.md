@@ -1,9 +1,9 @@
 ---
 status: accepted
 categories: [identity, commercial, deployment, ui, product]
-decides: The built-in account returns beside the person's own master account, with a one-hour single-use claim link and invite codes, and a commercial install starts with sign-ups closed; amended 2026-12-23, the claim page mails a fresh link to the owner address the install names.
+decides: The built-in account returns beside the person's own master account, with a one-hour single-use claim link and invite codes, and a commercial install starts with sign-ups closed; amended 2026-12-23, the claim page mails a fresh link to the owner address the install names; amended 2026-12-25, the claim makes the operator's sign-in, asks no customer field and lands in Cloud Admin.
 date: 2026-12-22
-amended: 2026-12-23
+amended: 2026-12-25
 supersedes: migration 0066 (the built-in account's removal, 2026-12-19)
 ---
 
@@ -267,3 +267,48 @@ exists.
   hourly limits bound how many. The mail account's provider sees the link, as it sees a
   password-reset link.
 
+## Amendment, 2026-12-25: the claim makes the operator's sign-in, not a customer's
+
+### The problem
+
+Point 2 made the master account with every field point 5 asks of an account, an age attestation
+included, and the master account took the owner's username as its space's address (ADR 0027's
+`address.kinds`, given at once by `make_master` and again at a start). On 2026-12-25 the operator
+claimed devagotchi.com and was walked through what read as a customer's sign-up, then landed on the
+public site's address. The operator, that day: the ops side asks no customer field such as age, which
+belongs to the customer's side; Cloud Admin is where they run the service, and they provision accounts,
+their own customer space included, the way they choose, by invite or directly. The plan they approved
+that day (phase 1, item 1) set what follows.
+
+### What established products do
+
+The first administrator of Discourse, GitLab and Grafana (each cited, with its pages, in the
+amendment of 2026-12-23 above) gives an address, a username and a password, and no age or customer
+field; each lands in the product's admin area.
+
+### Decision
+
+1. **The claim's second step asks what staff need, and no customer field:** a username and an
+   email, both signing in with the password; a first and a last name; the password.
+   `identity_master_make` takes `OperatorIn`; a request that sends an age is refused
+   (`invalid_request`), and the endpoint declares no `too_young`.
+2. **The owner keeps no age attestation, and the profile gate asks the owner none**
+   (`Accounts::missing`). Point 5 stands for customers: every customer attests their age, 18 or
+   older, or 16 on a free plan. Its words "the master account and staff are held to 18" no longer
+   hold for the master account; staff given a role keep what they attested as customers.
+3. **The owner is given no username address**, at the claim or at any start. A space of theirs as a
+   customer, with its friendly address, comes from an invite they send themselves (POA&M 316, 322),
+   like any customer's.
+4. **The claim lands in Cloud Admin's setup guide** (`CLAIMED_PATH`, `/cloud/overview/setup`), never a
+   customer's dashboard.
+5. **Which fields each kind of account asks becomes the operator's setting** in Cloud Admin (POA&M
+   325, the next part of the same plan), with point 5's rule as the customer's default.
+
+### Confirmation
+
+`identity::onboarding::tests::claim` (no age asked, a sent age refused, the landing),
+`identity::accounts::signup::tests` (the owner made with no attestation, nothing missing),
+`tenancy::hosts::tests::addresses` (no username address at the claim or at a start),
+`tenancy::invites::address::tests::accept` (the owner invited as a customer takes the invite's
+address), the claim page's unit tests and stories, and `tests/claim_browser.py` and
+`tests/m1_journey_browser.py` in a browser.

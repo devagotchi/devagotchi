@@ -1,7 +1,6 @@
-<!-- ClaimView: the claim page in each state (ADR 0020). Step 1: the code from the link and the built-in account's password, with its strength as it is typed; beside it, a fresh link by email to the install's owner address when the hub can send one, else what it needs. Step 2: the person's own master account (username and email, both signing in; first and last name; an age attestation). Then on to the hub. Draws only: the page's +page.svelte calls the engine. -->
+<!-- ClaimView: the claim page in each state (ADR 0020). Step 1: the code from the link and the built-in account's password, with its strength as it is typed; beside it, a fresh link by email to the install's owner address when the hub can send one, else what it needs. Step 2: the operator's own sign-in, what staff need and no customer field (username and email, both signing in; first and last name; ADR 0020, amended 2026-12-25). Then on to Cloud Admin's setup guide. Draws only: the page's +page.svelte calls the engine. -->
 <script lang="ts">
   import type { ApiError } from "../../api/call.ts";
-  import type { AgeAnswer } from "../../api/generated/identity.ts";
   import Visual from "#coldlight/blocks/Visual/Visual.svelte";
   import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
   import Button from "#coldlight/primitives/Button/Button.svelte";
@@ -11,9 +10,8 @@
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import PasswordField from "#coldlight/primitives/PasswordField/PasswordField.svelte";
   import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
-  import Select from "#coldlight/primitives/Select/Select.svelte";
   import { content as t, withMin } from "./content.ts";
-  import { blankPerson, fieldOf, filled, mailNeeds, type ClaimView, type MailAsk, type PersonChoice } from "./state.ts";
+  import { blankOperator, fieldOf, filled, mailNeeds, type ClaimView, type MailAsk, type OperatorChoice } from "./state.ts";
 
   interface Props {
     view: ClaimView;
@@ -23,7 +21,7 @@
     /** Where asking for a fresh claim link by email stands. */
     mail?: MailAsk;
     onclaim?: (code: string, password: string) => void;
-    onmaster?: (person: PersonChoice) => void;
+    onmaster?: (person: OperatorChoice) => void;
     onmail?: () => void;
     onretry?: () => void;
   }
@@ -32,7 +30,7 @@
 
   let code = $state("");
   let builtin = $state("");
-  let person = $state<PersonChoice>(blankPerson());
+  let person = $state<OperatorChoice>(blankOperator());
   let started = $state(false);
 
   // The code from the link fills the field once.
@@ -45,12 +43,6 @@
 
   const at = $derived(error ? fieldOf(error.code) : undefined);
   const said = (field: string) => (error && at === field ? error.message : undefined);
-  const ages: Array<{ value: AgeAnswer | ""; label: string }> = [
-    { value: "", label: t.master.ages.choose },
-    { value: "eighteen_or_older", label: t.master.ages.eighteen_or_older },
-    { value: "sixteen_or_seventeen", label: t.master.ages.sixteen_or_seventeen },
-    { value: "under_sixteen", label: t.master.ages.under_sixteen },
-  ];
 
   function claim(event: SubmitEvent) {
     event.preventDefault();
@@ -185,7 +177,6 @@
             required
             error={said("password")}
           />
-          <Select label={t.master.age} options={ages} bind:value={person.age} hint={t.master.ageHint} required error={said("age")} />
           {#if error && !at}
             <Notice tone="danger" title={t.refusals[error.code] ?? t.refusedTitle} live>{error.message}</Notice>
           {/if}

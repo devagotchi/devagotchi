@@ -2,10 +2,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { ApiError, call } from "../../api/call.ts";
-  import { identityClaim, identityClaimGet, identityClaimMail, identityMasterMake, type AgeAnswer } from "../../api/generated/identity.ts";
+  import { identityClaim, identityClaimGet, identityClaimMail, identityMasterMake } from "../../api/generated/identity.ts";
   import ClaimView from "./ClaimView.svelte";
   import { content } from "./content.ts";
-  import { codeOf, viewOf, type ClaimView as View, type MailAsk, type PersonChoice } from "./state.ts";
+  import { codeOf, viewOf, type ClaimView as View, type MailAsk, type OperatorChoice } from "./state.ts";
 
   let view = $state<View>({ kind: "loading" });
   let mail = $state<MailAsk>({ kind: "idle" });
@@ -54,11 +54,11 @@
     }
   }
 
-  async function master(person: PersonChoice) {
+  async function master(person: OperatorChoice) {
     saving = true;
     error = undefined;
     try {
-      const made = await call(identityMasterMake, { ...person, age: person.age as AgeAnswer });
+      const made = await call(identityMasterMake, person);
       view = { kind: "made", next: made.next };
       window.location.assign(made.next);
     } catch (refused) {

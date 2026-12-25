@@ -5,10 +5,11 @@
 //! - A username AND an email, both required; either signs in with the password.
 //! - A first and a last name, each 1 to 64 printable characters; the account's display name is the
 //!   two together.
-//! - An age attestation: 18 or older, or 16 or older on a free plan (by the plan the person signs
-//!   up to; the master account and the hub's staff are held to 18). Kept as what was attested, the
-//!   threshold that applied and when: never a date of birth. Someone under the threshold is refused
-//!   in plain words, and nothing is made.
+//! - An age attestation, of a customer: 18 or older, or 16 or older on a free plan (by the plan
+//!   the person signs up to). Kept as what was attested, the threshold that applied and when:
+//!   never a date of birth. Someone under the threshold is refused in plain words, and nothing is
+//!   made. The hub's owner is staff, not a customer, and is asked none (the operator, 2026-12-25:
+//!   the ops side asks no customer field such as age; ADR 0020, amended that day).
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 
@@ -81,7 +82,8 @@ pub fn check_part(which: &str, name: &str) -> BridgeResult<String> {
     Ok(name.to_string())
 }
 
-/// A person as a sign-up form gives them.
+/// A person as a sign-up form gives them: a customer with their age attested, or the hub's owner
+/// (the claim's second step), who is asked none (`age: None`).
 #[derive(Debug, Clone)]
 pub struct Person {
     pub username: String,
@@ -89,7 +91,7 @@ pub struct Person {
     pub first_name: String,
     pub last_name: String,
     pub password: String,
-    pub age: AgeBand,
+    pub age: Option<AgeBand>,
 }
 
 /// Never prints the password.
