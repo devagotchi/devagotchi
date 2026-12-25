@@ -18,6 +18,12 @@ context) with an empty store, and the UI build the binary serves. Then:
    own space on the plan, the grant and both offers, read back from the database.
 5. To and fro: the dashboard's avatar menu says it is the dashboard and goes to Cloud Admin;
    Cloud Admin's says it is Cloud Admin and goes back; each lands where it says, as one account.
+6. A friendly address (POA&M 322): the owner saves a plan that includes one (Cloud Admin › Plans),
+   then invites Grace on it; the form proposes `grace-hopper` from her name, checked free, and the
+   preview and the email name it whole (`http://grace-hopper.hub.localhost:<port>`).
+7. Grace accepts in a browser of her own: the accept page names her address, signing up says her
+   space answers at it, her address page lists it, an AI client given only that address connects
+   to her own space there, a name nobody holds answers nothing, and Cloud Admin reads it back.
 
 Needs Python Playwright (tests/requirements-browser.txt) and a Postgres for the hub
 (`DEVAGOTCHI_HUB_STORAGE_URL`, an empty database); locally:
@@ -35,13 +41,21 @@ import sys
 import tempfile
 from pathlib import Path
 
-from claim_browser import StandInSmtp, claim_in_browser, free_port, serve, stop, until, wait_ready
+from claim_browser import StandInSmtp, claim_in_browser, fill_person, free_port, serve, stop, until, wait_ready
+from m1_journey_browser import connect_at, loopback_for_localhost_names
 
 MASTER = {
     "first": "Ada", "last": "Lovelace", "username": "ada", "email": "ada@example.com",
     "password": "a quiet lantern by the orchard",
 }
+GRACE = {
+    "first": "Grace", "last": "Hopper", "username": "grace", "email": "grace@example.com",
+    "password": "a brass compass on the windowsill",
+}
 NOTE_START = "If you choose to accept this early access"
+# The spaces' suffix: every name under `localhost` is this machine, the browser's and the AI
+# client's (`loopback_for_localhost_names`).
+SUFFIX = "hub.localhost"
 
 
 def session_of(page) -> dict:
@@ -83,12 +97,14 @@ def main() -> int:
         "listen": f"127.0.0.1:{port}",
         "public_url": url,
         "auth": {"mode": "hub", "email": {"smtp_url": smtp.url, "from": "Hub <hub@hub.test>"}},
-        "tenancy": {"mode": "multi"},
+        "tenancy": {"mode": "multi", "domains": [SUFFIX]},
         "brokers": [],
         "grants": [],
     }))
     env = {**os.environ, "DEVAGOTCHI_HUB_SIGN_UP_START": "invite_only",
-           "DEVAGOTCHI_HUB_TENANCY": "", "DEVAGOTCHI_HUB_OPERATORS": ""}
+           "DEVAGOTCHI_HUB_TENANCY": "", "DEVAGOTCHI_HUB_OPERATORS": "",
+           "DEVAGOTCHI_HUB_TENANCY_DOMAINS": ""}
+    loopback_for_localhost_names()
     hub = serve(args.devagotchi, state, config, work / "hub.log", env)
     try:
         wait_ready(url, hub, work / "hub.log")
@@ -184,6 +200,62 @@ def main() -> int:
             until(lambda: "Welcome back" in page.inner_text("main"), "back on its own Home")
             assert session_of(page)["staff"], "the same account, staff and a customer"
             print("PASS 5 to and fro: each menu says the dashboard or Cloud Admin, and lands where it says")
+
+            # 6. A plan that includes a friendly address; an invite to Grace that proposes one.
+            plans = get(page, "/api/v1/tenancy/plans")["plans"]
+            pro = {"id": "pro", "name": "Pro", "price": "$12 a month", "default": False,
+                   "limits": {"usernames": 1}, "features": []}
+            saved = page.evaluate(
+                "(plans) => fetch('/api/v1/tenancy/plans', {method: 'POST', "
+                "headers: {'Content-Type': 'application/json'}, body: JSON.stringify({plans})})"
+                ".then(r => r.status)",
+                [plan for plan in plans if plan["id"] != "pro"] + [pro])
+            assert saved == 200, saved
+            address = f"http://grace-hopper.{SUFFIX}:{port}"
+            page.goto(url + "/cloud/signups/invites")
+            page.get_by_label("Who it is for").fill("Grace Hopper")
+            page.get_by_label("Their email").fill(GRACE["email"])
+            page.get_by_label("Plan it gives").select_option(label="Pro")
+            field = page.get_by_label("Their address")
+            until(lambda: field.input_value() == "grace-hopper", "the address proposed from her name")
+            until(lambda: f"{address} is free" in page.inner_text("main"), "the address checked free")
+            page.get_by_role("button", name="Preview the message").click()
+            until(lambda: f"Your own address: {address}" in page.inner_text("main"), "the preview names it whole")
+            sent = len(smtp.received)
+            page.get_by_role("button", name="Send the invite").click()
+            until(lambda: f"Emailed to {GRACE['email']}." in page.inner_text("main"), "her invite emailed")
+            mail = until(lambda: smtp.received[-1] if len(smtp.received) > sent else None, "her invite's email")
+            assert smtp.recipients[-1] == [GRACE["email"]], smtp.recipients
+            assert f"Your own address: {address}" in mail, mail
+            hers = re.search(rf"{re.escape(url)}/signup#invite=[0-9A-Z-]{{19}}", mail).group(0)
+            print(f"PASS 6 a plan that includes a friendly address; the invite proposed grace-hopper from her "
+                  f"name, checked free, and the preview and the email name it whole: {address}")
+
+            # 7. Grace accepts in a browser of her own: her space answers at it.
+            theirs = browser.new_context().new_page()
+            theirs.goto(hers)
+            until(lambda: f"Your own address: {address}" in theirs.inner_text("main"), "the accept page names it")
+            fill_person(theirs, GRACE, "I am 18 or older")
+            theirs.get_by_role("button", name="Make my account").click()
+            until(lambda: f"Your space answers at {address}." in theirs.inner_text("main"), "where her space answers")
+            rows = get(theirs, "/api/v1/tenancy/address")["addresses"]
+            held = {row["kind"]: row["host"] for row in rows}
+            assert held.get("username") == f"grace-hopper.{SUFFIX}" and "random" in held, rows
+            _, there = connect_at(theirs, f"{address}/mcp", "Claude at her address")
+            assert there.get("owner") is False and there.get("access") == "admitted", there
+            nobody = theirs.goto(f"http://nobody-holds-this.{SUFFIX}:{port}/.well-known/oauth-protected-resource/mcp")
+            assert nobody is not None and nobody.status == 404, nobody and nobody.status
+            listed = get(page, "/api/v1/tenancy/invites")["invites"]
+            taken = [row for row in listed if row.get("email") == GRACE["email"]][0]
+            assert taken["address"] == address, taken
+            made = taken["used_by"][0]["made"]
+            assert f"grace-hopper.{SUFFIX}" in made["addresses"] and len(made["addresses"]) == 2, made
+            assert there.get("tenant") == taken["used_by"][0]["tenant"], (there, taken)
+            page.goto(url + "/cloud/signups/invites")
+            until(lambda: f"grace-hopper.{SUFFIX}" in page.inner_text("main"), "Cloud Admin lists where it answers")
+            print(f"PASS 7 Grace accepted: her space answers at {address} (its address page lists it, an AI "
+                  "client given only that address connects to her own space, a name nobody holds answers "
+                  "nothing), and Cloud Admin reads it back")
             browser.close()
     finally:
         stop(hub)

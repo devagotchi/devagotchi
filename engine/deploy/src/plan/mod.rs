@@ -73,12 +73,45 @@ pub struct Input {
     /// Why no link helps with it.
     #[serde(default)]
     pub no_link: Option<String>,
+    /// The start of the line of a step's output that carries it (`login=`), when a step
+    /// `produces` it; else `<id>=`.
+    #[serde(default)]
+    pub line: Option<String>,
 }
 
 impl Input {
     /// Whether the AI may hand this input's value to the run.
     pub fn may_pass_through_the_ai(&self) -> bool {
         !self.secret && matches!(self.class, InputClass::Ask | InputClass::Derived)
+    }
+
+    /// Whether `value` is one this input takes: one of its `choices`, and its `pattern` matched;
+    /// else what it must be, in words.
+    pub fn takes(&self, value: &str) -> Result<(), String> {
+        if !self.choices.is_empty() && !self.choices.iter().any(|c| c == value) {
+            return Err(format!(
+                "{} is one of {}.",
+                self.id,
+                self.choices.join(", ")
+            ));
+        }
+        if let Some(pattern) = &self.pattern {
+            let rule = regex::Regex::new(pattern)
+                .map_err(|error| format!("{}'s pattern does not read: {error}", self.id))?;
+            if !rule.is_match(value) {
+                return Err(format!(
+                    "{} does not take {value:?}: {}",
+                    self.id,
+                    self.prompt.as_deref().unwrap_or("ask the operator again")
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    /// The start of the output line that carries it.
+    pub fn line(&self) -> String {
+        self.line.clone().unwrap_or_else(|| format!("{}=", self.id))
     }
 }
 
@@ -220,6 +253,15 @@ pub struct Step {
     /// The hub's own setup step that marks this one done (read from the hub; not used here yet).
     #[serde(default)]
     pub hub_setup: Option<String>,
+    /// The input naming the user this step signs in as over SSH, in place of `ssh_user`; once the
+    /// step is done, every later step signs in as that user too (the admin the run made, its
+    /// login proven).
+    #[serde(default)]
+    pub signs_in_as: Option<String>,
+    /// What the operator is told to do when the step fails, in place of the engine's general
+    /// words: what was and was not changed, and the way on.
+    #[serde(default)]
+    pub if_it_fails: Option<String>,
     /// `key`: this step signs in with the SSH key alone, never the saved password, so its success
     /// proves the key works (before password logins are turned off).
     #[serde(default)]
@@ -285,9 +327,33 @@ impl Plan {
                 plan.schema
             )));
         }
-        plan.check_secrets()?;
+        for input in &plan.inputs {
+            if let Some(pattern) = &input.pattern {
+                regex::Regex::new(pattern).map_err(|error| {
+                    PlanError(format!(
+                        "input {:?}'s pattern does not read: {error}",
+                        input.id
+                    ))
+                })?;
+            }
+        }
+        crate::secret::check(&plan)?;
         let mut seen = std::collections::BTreeSet::new();
         for step in &plan.steps {
+            for id in step.produces.iter().chain(&step.signs_in_as) {
+                if plan.input(id).is_none() {
+                    return Err(PlanError(format!(
+                        "step {:?} names {id:?}, which is no input of the plan",
+                        step.id
+                    )));
+                }
+            }
+            if step.signs_in_as.is_some() && step.place != Some(Where::Server) {
+                return Err(PlanError(format!(
+                    "step {:?} signs in as another user but runs no command on the server",
+                    step.id
+                )));
+            }
             if let Some(how) = &step.signs_in_with
                 && (how != KEY || step.place != Some(Where::Server))
             {
@@ -360,54 +426,6 @@ impl Plan {
         Ok(plan)
     }
 
-    /// A secret never reaches a command: no command, check or operator's line names a secret
-    /// input or a `vaultix://` reference, and a secret input's `value` is a reference whose inputs
-    /// the plan declares.
-    fn check_secrets(&self) -> Result<(), PlanError> {
-        for input in self.inputs.iter().filter(|input| input.secret) {
-            let Some(value) = &input.value else { continue };
-            if !crate::secret::is_reference(value) {
-                return Err(PlanError(format!(
-                    "input {:?} is secret, so its value is a vaultix://<project>/<environment>/<path>#<NAME> reference, not {value:?}",
-                    input.id
-                )));
-            }
-            if let Some(missing) = crate::secret::names_in(value)
-                .into_iter()
-                .find(|name| self.input(name).is_none())
-            {
-                return Err(PlanError(format!(
-                    "input {:?}'s reference names {missing:?}, which is no input of the plan",
-                    input.id
-                )));
-            }
-        }
-        for step in &self.steps {
-            let mut texts: Vec<&str> = Vec::new();
-            for text in [&step.run, &step.operator_runs].into_iter().flatten() {
-                match text {
-                    Text::One(one) => texts.push(one),
-                    Text::PerEdition(each) => texts.extend(each.values().map(String::as_str)),
-                }
-            }
-            texts.extend(step.check.as_deref());
-            for text in texts {
-                let secret = self
-                    .inputs
-                    .iter()
-                    .filter(|input| input.secret)
-                    .find(|input| text.contains(&format!("{{{}}}", input.id)));
-                if text.contains(devagotchi_vault::reference::SCHEME) || secret.is_some() {
-                    return Err(PlanError(format!(
-                        "step {:?}'s command names a secret: a secret never goes on a command line (ssh signs in with one through its askpass)",
-                        step.id
-                    )));
-                }
-            }
-        }
-        Ok(())
-    }
-
     /// The plan this build carries.
     pub fn built_in() -> Result<Plan, PlanError> {
         Plan::read(BUILT_IN)
@@ -419,6 +437,14 @@ impl Plan {
 
     pub fn step(&self, id: &str) -> Option<&Step> {
         self.steps.iter().find(|step| step.id == id)
+    }
+
+    /// The step whose output gives input `id` (`produces`), when one does: the server's to say,
+    /// never the AI's.
+    pub fn produced_by(&self, id: &str) -> Option<&Step> {
+        self.steps
+            .iter()
+            .find(|step| step.produces.iter().any(|p| p == id))
     }
 }
 

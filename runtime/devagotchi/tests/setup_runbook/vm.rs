@@ -73,7 +73,7 @@ fn the_cloud_init_file_holds_only_what_the_install_needs() {
     );
     assert_eq!(value("disable_root"), "true", "root does not sign in");
     for wanted in [
-        "  - name: deploy",
+        "  - name: admin",
         "    sudo: \"ALL=(ALL) NOPASSWD:ALL\"",
         "    lock_passwd: true",
         "    ssh_authorized_keys:",
@@ -86,8 +86,9 @@ fn the_cloud_init_file_holds_only_what_the_install_needs() {
             "the file has `{wanted}`"
         );
     }
-    // The two lines the operator changes are marked, and the key is a stand-in, never a real one.
-    assert_eq!(text.matches("# CHANGE").count(), 2);
+    // The three lines the operator changes are marked (the admin's name, the key, the host name),
+    // and the key is a stand-in, never a real one.
+    assert_eq!(text.matches("# CHANGE").count(), 3);
     assert!(text.contains("REPLACE-WITH-YOUR-PUBLIC-KEY"));
     // Nothing names a server: no address of any machine.
     for word in text.split(|c: char| !(c.is_ascii_digit() || c == '.')) {
@@ -159,7 +160,7 @@ fn the_runbook_points_at_the_vm_file_and_its_user() {
             .any(|link| link["ref"] == "file:deploy/cloud-init.yaml"),
         "ssh_user says where a VM made for this gets its user"
     );
-    assert!(prose.contains("`deploy`") && prose.contains("cloud-init.yaml"));
+    assert!(prose.contains("`admin`") && prose.contains("cloud-init.yaml"));
     assert!(prose.contains("## A VM made for the AI"));
 }
 
@@ -196,6 +197,7 @@ fn the_preflight_is_in_the_folder_its_step_uploads_and_prints_what_it_expects() 
         "root",
         "arch",
         "os",
+        "os_support",
         "docker",
         "compose",
         "firewall",

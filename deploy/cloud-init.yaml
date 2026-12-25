@@ -1,26 +1,27 @@
 #cloud-config
 # A fresh Ubuntu VM made ready for an AI to install a Devagotchi hub on it: paste this file as the
 # VM's user data when you make it, on your own host or at a cloud. It sets up only what the AI's
-# install line needs and nothing of the product: the SSH user and its key, Docker, a firewall that
-# opens 22, 80 and 443 only, unattended security updates and the host name. Then the AI follows
-# deploy/SETUP.md (its preflight step checks every one of these over SSH).
+# install line needs and nothing of the product: your admin user and its key, Docker, a firewall
+# that opens 22, 80 and 443 only, unattended security updates and the host name. Then the AI follows
+# deploy/SETUP.md (its preflight step checks every one of these over SSH), signing in as your admin.
 #
-# Change two lines before you paste it (marked CHANGE): the host name, and your own SSH public
-# key (the contents of ~/.ssh/id_ed25519.pub on the computer the AI runs on, never a private key).
-# Ubuntu 24.04 LTS (x86_64 for the commercial image); Debian works the same with "ubuntu" in the
-# Docker lines replaced by "debian". Held to deploy/SETUP.md by runtime/devagotchi/tests/setup_runbook.rs.
-
-# CHANGE: the VM's name.
-hostname: hub
-preserve_hostname: false
-
-# The group Docker's package uses, made before the user joins it.
-groups:
-  - docker
+# Your three answers, each on a line marked CHANGE; nothing else is edited:
+#   1. your admin's username (the one input: the AI signs in as it, and it becomes root through
+#      sudo without a password; lowercase letters, digits, - and _, a letter first, never root),
+#   2. your own SSH public key (the contents of ~/.ssh/id_ed25519.pub on the computer the AI runs
+#      on, never the private key),
+#   3. the VM's host name.
+# Make the VM from Ubuntu 26.04 LTS, the release to choose: five years of updates, and Docker
+# Engine's own packages are published for it (docs.docker.com/engine/install/ubuntu, read
+# 2026-12-24, lists Ubuntu 26.10, 26.04 LTS, 24.04 LTS and 22.04 LTS). Not 26.10: it is an
+# interim release, nine months of updates. x86_64 for the commercial image. Debian 13 or 12 works
+# the same with "ubuntu" in the Docker lines replaced by "debian". Held to deploy/SETUP.md by
+# runtime/devagotchi/tests/setup_runbook.
 
 users:
-  - name: deploy
-    gecos: The user the AI installs as, over SSH
+  # CHANGE: your admin's username.
+  - name: admin
+    gecos: The admin the AI signs in as, over SSH
     shell: /bin/bash
     groups: [sudo, docker]
     # sudo without a password: the AI's commands run as root through `sudo -n`.
@@ -29,6 +30,14 @@ users:
     ssh_authorized_keys:
       # CHANGE: your SSH public key, one line.
       - "ssh-ed25519 REPLACE-WITH-YOUR-PUBLIC-KEY you@your-computer"
+
+# CHANGE: the VM's name.
+hostname: hub
+preserve_hostname: false
+
+# The group Docker's package uses, made before the user joins it.
+groups:
+  - docker
 
 # Keys only: no password signs in over SSH, and root does not sign in at all.
 ssh_pwauth: false

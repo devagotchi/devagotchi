@@ -1,5 +1,5 @@
 //! `tenancy_hosts` (migration 0053): a host's tenant, a tenant's hosts, the random name a new
-//! tenant gets, and the username a tenant takes.
+//! tenant gets, the username a tenant takes, and the friendly address an invite gives its space.
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sqlx::{AnyConnection, Row};
@@ -270,17 +270,61 @@ pub async fn owner_address_in(
     if held.is_some() {
         return Ok(None);
     }
-    match take_username_in(c, home, username, suffix, domains, names, now).await {
+    match given_username_in(c, home, username, domains, names, now).await? {
         Ok(host) => Ok(Some(host)),
-        Err(Failed::Refused(refused)) => {
+        Err(refused) => {
             tracing::warn!(target: "hub",
                 "the owner's space keeps its random address: {username:?} is not an address on {suffix} ({})",
                 refused.message
             );
             Ok(None)
         }
+    }
+}
+
+/// [`take_username_in`] on the first of `domains`, a refusal answered rather than failed: what a
+/// space is given without asking for it (the owner's own username, an invite's friendly address,
+/// POA&M 322), which keeps its random address when the label may not be its. The transaction
+/// stays whole: nothing is written before a refusal, and a label taken a moment ago conflicts
+/// without an error (`name_taken`), as one the space holds already does (`username_held`).
+pub async fn given_username_in(
+    c: &mut AnyConnection,
+    tenant: &str,
+    label: &str,
+    domains: &[String],
+    names: &NamesFile,
+    now: u64,
+) -> Result<Result<String, BridgeError>, Failed> {
+    let Some(suffix) = domains.first() else {
+        return Ok(Err(BridgeError::new(
+            "no_addresses",
+            "this hub gives no addresses",
+        )));
+    };
+    match take_username_in(c, tenant, label, suffix, domains, names, now).await {
+        Ok(host) => Ok(Ok(host)),
+        Err(Failed::Refused(refused)) => Ok(Err(refused)),
         Err(failed) => Err(failed),
     }
+}
+
+/// Whether no space holds `label` as an address on any of `domains` now (a label is one namespace
+/// across them), across tenants through `devagotchi.host_tenant`: what an invite's friendly
+/// address is checked against while staff make it (`tenancy::invites::address`). A space that
+/// takes the label first still wins; accepting the invite then keeps its random address.
+pub async fn label_free(store: &Store, label: &str, domains: &[String]) -> BridgeResult<bool> {
+    transaction!(store, |c| {
+        for suffix in domains {
+            let holder: Option<String> = sqlx::query_scalar("SELECT devagotchi.host_tenant($1)")
+                .bind(format!("{label}.{suffix}"))
+                .fetch_one(&mut *c)
+                .await?;
+            if holder.is_some() {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    })
 }
 
 /// Refused with `username_held` when `tenant` (scope set) holds a username already.

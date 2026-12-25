@@ -68,7 +68,15 @@ fn anywhere(dir: &Path, needle: &str) -> bool {
         })
 }
 
+/// The two that use this computer's keychain run one after the other: Credential Manager was
+/// seen to lose a credential written beside many others at once (1 in 480 with eight processes
+/// writing; `engine/vault/src/key/os.rs`), and a test must say what the code does, not that.
 #[test]
+fn a_secret_is_saved_by_reference_used_by_ssh_once_and_forgotten() {
+    a_value_piped_in_is_saved_listed_by_name_and_its_key_goes_with_the_last_one();
+    the_password_reaches_ssh_through_its_askpass_once_and_never_its_output();
+}
+
 fn a_value_piped_in_is_saved_listed_by_name_and_its_key_goes_with_the_last_one() {
     let state = tempfile::tempdir().unwrap();
     let saved = run(
@@ -233,7 +241,6 @@ fn stand_in_ssh(dir: &Path) -> std::path::PathBuf {
     }
 }
 
-#[test]
 fn the_password_reaches_ssh_through_its_askpass_once_and_never_its_output() {
     let state = tempfile::tempdir().unwrap();
     let saved = run(

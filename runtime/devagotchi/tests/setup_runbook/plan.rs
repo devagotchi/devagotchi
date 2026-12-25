@@ -177,21 +177,51 @@ fn every_installer_flag_the_runbook_passes_is_one_the_installer_takes() {
 }
 
 #[test]
-fn the_installer_prints_each_line_the_runbook_reads() {
+fn the_script_of_each_step_prints_each_line_the_runbook_reads_from_it() {
     let (setup, prose, installer) = runbook();
+    let mut read_from = BTreeSet::new();
     for input in inputs(&setup) {
         let Some(line) = input["line"].as_str() else {
             continue;
         };
+        let id = input["id"].as_str().unwrap();
+        let from = input["from"]
+            .as_str()
+            .unwrap_or_else(|| panic!("{id}: names the step whose output carries it"));
+        let step = steps(&setup)
+            .into_iter()
+            .find(|step| step["id"] == from)
+            .unwrap_or_else(|| panic!("{id}: {from} is a step"));
         assert!(
-            installer.contains(&format!("printf '\\n{line}%s")),
-            "install.sh prints no `{line}` line"
+            step["produces"]
+                .as_array()
+                .is_some_and(|p| p.contains(&Value::from(id))),
+            "{from} produces {id}"
+        );
+        let run = match &step["run"] {
+            Value::String(text) => text.clone(),
+            Value::Object(by_edition) => by_edition.values().next().unwrap().to_string(),
+            _ => panic!("{from} runs a script"),
+        };
+        let script = run.trim_matches('"').split_whitespace().nth(1).unwrap();
+        let folder = step["upload"].as_str().expect("the script's folder");
+        let text = read(&format!("{folder}/{script}"));
+        let key = line.trim_end_matches('=');
+        assert!(
+            text.contains(&format!("printf '\\n{line}%s"))
+                || text.contains(&format!("fact {key} ")),
+            "{script} prints no `{line}` line"
         );
         assert!(
-            prose.contains(&format!("`{line}<link>`")),
+            prose.contains(&format!("`{line}")),
             "SETUP.md does not say {line}"
         );
+        read_from.insert(from.to_string());
     }
+    assert!(
+        read_from.contains("install") && installer.contains("printf '\\nclaim_url=%s"),
+        "the claim link is the installer's line"
+    );
 }
 
 #[test]

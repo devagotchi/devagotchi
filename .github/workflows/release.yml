@@ -207,6 +207,25 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
           echo "DEVAGOTCHI_UI_EMBED=$GITHUB_WORKSPACE/ui/build" >> "$GITHUB_ENV"
+      # The dist profile links the whole program at once (fat LTO, one codegen unit), and the
+      # final link of the one binary outgrew a hosted Linux runner's memory: on 2026-12-24 the
+      # ARM64 Linux build was stopped twice in that link (exit 143, the runner shut down), after
+      # the hub's library had compiled. Swap lets the link finish, slower, instead of the runner
+      # being stopped. A hand edit dist keeps (allow-dirty).
+      - name: Swap for the whole-program link (Linux)
+        if: ${{ runner.os == 'Linux' }}
+        shell: bash
+        run: |
+          free -h
+          df -h / | tail -1
+          # Added beside any swap the runner has; a runner without the room builds without it.
+          if sudo fallocate -l 12G /swapfile-link && sudo chmod 600 /swapfile-link \
+            && sudo mkswap /swapfile-link >/dev/null && sudo swapon /swapfile-link; then
+            echo "swap added: 12G"
+          else
+            echo "::warning::no swap added for the link; it builds with the runner's memory alone"
+          fi
+          free -h
       - name: Build artifacts
         run: |
           # Actually do builds and make zips and whatnot

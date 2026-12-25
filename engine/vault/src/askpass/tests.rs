@@ -28,15 +28,12 @@ fn only_a_password_prompt_is_answered() {
 
 #[test]
 fn only_ssh_and_scp_are_given_a_password() {
-    for program in [
-        "ssh",
-        "scp",
-        "/usr/bin/ssh",
-        r"C:\Windows\System32\OpenSSH\ssh.exe",
-        "SCP.EXE",
-    ] {
+    for program in ["ssh", "scp", "/usr/bin/ssh", "SCP.EXE"] {
         assert!(signs_in(program.as_ref()), "{program}");
     }
+    // A Windows path is one only where its separators are.
+    #[cfg(windows)]
+    assert!(signs_in(r"C:\Windows\System32\OpenSSH\ssh.exe".as_ref()));
     for program in ["sh", "sshpass", "bash", "cmd.exe", "ssh-keygen"] {
         assert!(!signs_in(program.as_ref()), "{program}");
     }

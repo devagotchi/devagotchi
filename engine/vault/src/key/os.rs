@@ -78,23 +78,70 @@ impl Keychain for Os {
     }
 
     fn get(&self, account: &str) -> Result<Option<Zeroizing<String>>, KeychainError> {
-        match self.entry(account)?.get_password() {
-            Ok(secret) => Ok(Some(Zeroizing::new(secret))),
-            Err(Error::NoEntry) => Ok(None),
-            Err(error) => Err(refused(&error)),
+        let entry = self.entry(account)?;
+        for attempt in 1..=TRIES {
+            match entry.get_password() {
+                Ok(secret) => return Ok(Some(Zeroizing::new(secret))),
+                // Credential Manager can answer "not found" for a credential another process
+                // is writing beside it: an absence is believed only when it is said again.
+                Err(Error::NoEntry) if attempt < TRIES => again(attempt),
+                Err(Error::NoEntry) => return Ok(None),
+                Err(error) => return Err(refused(&error)),
+            }
         }
+        Ok(None)
     }
 
     fn set(&self, account: &str, secret: &str) -> Result<(), KeychainError> {
-        self.entry(account)?
-            .set_password(secret)
-            .map_err(|error| refused(&error))
+        let entry = self.entry(account)?;
+        for attempt in 1..=TRIES {
+            entry
+                .set_password(secret)
+                .map_err(|error| refused(&error))?;
+            // Kept only when a read gives it back (seen once in eighteen runs of six processes
+            // at once: a write Credential Manager said it made, and did not keep).
+            if self
+                .get(account)?
+                .is_some_and(|kept| kept.as_str() == secret)
+            {
+                return Ok(());
+            }
+            again(attempt);
+        }
+        Err(KeychainError::Refused(format!(
+            "{} did not keep the key after {TRIES} writes",
+            self.label
+        )))
     }
 
     fn delete(&self, account: &str) -> Result<(), KeychainError> {
-        match self.entry(account)?.delete_credential() {
-            Ok(()) | Err(Error::NoEntry) => Ok(()),
-            Err(error) => Err(refused(&error)),
+        let entry = self.entry(account)?;
+        for attempt in 1..=TRIES {
+            match entry.delete_credential() {
+                Ok(()) | Err(Error::NoEntry) => {}
+                Err(error) => return Err(refused(&error)),
+            }
+            // Gone only when reads say so again and again (a delete that answered "not found"
+            // may not have run, and one read may answer "not found" for what is there).
+            if self.get(account)?.is_none() {
+                return Ok(());
+            }
+            again(attempt);
         }
+        Err(KeychainError::Refused(format!(
+            "{} still holds the key after {TRIES} deletes",
+            self.label
+        )))
     }
+}
+
+/// How many times a keychain is asked before its "not found" is believed. Credential Manager was
+/// seen to answer "not found" for a credential another process wrote beside it, and, with eight
+/// processes writing at once, to lose one it had kept (1 of 480, gone for `cmdkey` too, on
+/// Windows 11, 2026-12-24): what is asked again here is the first, not the second.
+const TRIES: u32 = 4;
+
+/// A short wait before asking again, longer each time.
+fn again(attempt: u32) {
+    std::thread::sleep(std::time::Duration::from_millis(50 * u64::from(attempt)));
 }

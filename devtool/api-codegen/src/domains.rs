@@ -259,7 +259,9 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<tenancy::InviteMake>()
                 .register::<tenancy::InviteMade>()
                 .register::<tenancy::InviteRevoke>()
-                .register::<tenancy::InviteMessage>())
+                .register::<tenancy::InviteMessage>()
+                .register::<tenancy::InviteAddressIn>()
+                .register::<tenancy::InviteAddress>())
         }
         "content" => {
             use devagotchi_hub::api::models::{content, content_editor};

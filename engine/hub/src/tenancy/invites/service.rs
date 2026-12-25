@@ -4,9 +4,11 @@
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 
+use super::address::model::SpaceAddress;
 use super::model::{
     DAYS_MAX, InviteMade, InviteMake, InviteOffer, InvitePlan, InviteRow, InviteState, LABEL_MAX,
-    MONTHS_MAX, NOTE_MAX, OFFERS_MAX, OfferDuration, OfferIn, TenantOffers,
+    MONTHS_MAX, NOTE_MAX, OFFERS_MAX, OfferDuration, OfferIn, TenantOffers, for_another, invalid,
+    invite_invalid, name_of_plan,
 };
 use super::store::{self, Stored};
 use crate::identity::accounts::Accounts;
@@ -25,10 +27,6 @@ pub const SIGN_UP_PATH: &str = "/signup";
 /// A code as it is kept: the SHA-256 of its normal form; `None` when it cannot be a code.
 pub fn kept(code: &str) -> Option<String> {
     crockford_normalized(code, CODE_CHARS).map(|code| crate::identity::accounts::hash(&code))
-}
-
-fn invalid(why: impl Into<String>) -> BridgeError {
-    BridgeError::new("invalid_invite", why)
 }
 
 /// `make` held to what an invite may be, against `site`'s plans: its stored form, before an id
@@ -125,6 +123,8 @@ pub(super) fn checked(site: &Site, make: &InviteMake, by: &str, now: u64) -> Bri
         sent_via: None,
         sent_at: None,
         opened_at: None,
+        // Held to the hub's names and the plan by `Accounts::invite_address_checked`, async.
+        address: None,
     })
 }
 
@@ -197,6 +197,7 @@ pub async fn make(
     let now = now_secs();
     let site = accounts.site();
     let mut invite = checked(&site, make, by, now)?;
+    invite.address = accounts.invite_address_checked(make).await?;
     let code = crockford(&crate::machines::random::<CODE_BYTES>());
     let plain = crockford_normalized(&code, CODE_CHARS)
         .ok_or_else(|| BridgeError::new("invite_code", "the new code did not read back"))?;
@@ -209,10 +210,12 @@ pub async fn make(
     )
     .await?;
     let link = format!("{}{SIGN_UP_PATH}#invite={code}", base.trim_end_matches('/'));
-    let message = (invite.email.is_some() || !invite.note.is_empty() || !invite.offers.is_empty())
-        .then(|| message(&site, &invite, &link, make.days));
+    let address = (invite.address.as_deref()).and_then(|label| accounts.invite_address_url(label));
+    let says = invite.email.is_some() || !invite.note.is_empty() || !invite.offers.is_empty();
+    let message = (says || address.is_some())
+        .then(|| message(&site, &invite, &link, make.days, address.as_deref()));
     Ok(InviteMade {
-        invite: row(&site, &invite, Vec::new(), &invite.created_by, now),
+        invite: row(&site, &invite, Vec::new(), &invite.created_by, now, address),
         code,
         link,
         message,
@@ -220,24 +223,29 @@ pub async fn make(
     })
 }
 
-/// What invite `make` would say, by `by`, before it is made: its link stands in as words.
-pub fn preview(
+/// What invite `make` would say, by `by`, before it is made: its link stands in as words, its
+/// friendly address held to the same rules as when it is made.
+pub async fn preview(
     accounts: &Accounts,
     make: &InviteMake,
     by: &str,
 ) -> BridgeResult<super::model::InviteMessage> {
     let site = accounts.site();
     let invite = checked(&site, make, by, now_secs())?;
-    Ok(message(&site, &invite, "(the invite's link)", make.days))
+    let label = accounts.invite_address_checked(make).await?;
+    let address = label.and_then(|label| accounts.invite_address_url(&label));
+    let link = "(the invite's link)";
+    Ok(message(&site, &invite, link, make.days, address.as_deref()))
 }
 
-/// `invite` as Cloud Admin lists it, made by `by_name`.
+/// `invite` as Cloud Admin lists it, made by `by_name`, its friendly address whole (`address`).
 pub fn row(
     site: &Site,
     invite: &Stored,
     used_by: Vec<super::model::InviteUse>,
     by_name: &str,
     now: u64,
+    address: Option<String>,
 ) -> InviteRow {
     let plan_name = invite.plan.as_ref().and_then(|id| {
         site.info
@@ -277,6 +285,7 @@ pub fn row(
         sent_via: invite.sent_via.clone(),
         sent_at: invite.sent_at,
         opened_at: invite.opened_at,
+        address,
     }
 }
 
@@ -289,6 +298,7 @@ pub fn plans(site: &Site) -> Vec<InvitePlan> {
             id: plan.id.clone(),
             name: crate::site::Ctx::new(site).plain(&plan.name),
             default: plan.default,
+            address: super::address::service::plan_includes(site, Some(&plan.id)),
         })
         .collect()
 }
@@ -306,14 +316,6 @@ pub async fn live(accounts: &Accounts, code: &str) -> BridgeResult<Option<Stored
         .filter(|invite| invite.state(now) == InviteState::Live))
 }
 
-/// The name of plan `id` in `site` (`None`, or a plan it no longer lists: its default plan's).
-pub fn name_of_plan(site: &Site, id: Option<&str>) -> String {
-    let (plan, _) = site.plan_for(id);
-    plan.map_or_else(String::new, |plan| {
-        crate::site::Ctx::new(site).plain(&plan.name)
-    })
-}
-
 /// `text` with each `{name}` of `fill` in place, the product's name for `{product}`.
 fn filled(site: &Site, text: &str, fill: &[(&str, String)]) -> String {
     let mut out = text.replace("{product}", site.name());
@@ -324,9 +326,16 @@ fn filled(site: &Site, text: &str, fill: &[(&str, String)]) -> String {
 }
 
 /// What `invite` says to its person, in `site`'s words (`site.json` `early_access.invite`): what
-/// they receive (its plan, the plan's features and its grant), the team's note, its offers, and
-/// `link` to accept it within `days`. The whole message is `body`, as it is emailed or copied.
-pub fn message(site: &Site, invite: &Stored, link: &str, days: u32) -> super::model::InviteMessage {
+/// they receive (its plan, the plan's features, its grant and the friendly `address` their space
+/// gets, whole), the team's note, its offers, and `link` to accept it within `days`. The whole
+/// message is `body`, as it is emailed or copied.
+pub fn message(
+    site: &Site,
+    invite: &Stored,
+    link: &str,
+    days: u32,
+    address: Option<&str>,
+) -> super::model::InviteMessage {
     let copy = &site.info.early_access.invite;
     let (plan, _) = site.plan_for(invite.plan.as_deref());
     let ctx = crate::site::Ctx::new(site);
@@ -348,6 +357,9 @@ pub fn message(site: &Site, invite: &Stored, link: &str, days: u32) -> super::mo
             }
             None => filled(site, &copy.grant, &[cohort]),
         });
+    }
+    if let Some(address) = address {
+        receives.push(filled(site, &copy.address, &[("address", address.into())]));
     }
     let offers: Vec<String> = invite
         .offers
@@ -379,22 +391,6 @@ pub fn message(site: &Site, invite: &Stored, link: &str, days: u32) -> super::mo
     }
 }
 
-fn invite_invalid() -> BridgeError {
-    BridgeError::new(
-        "invite_invalid",
-        "that invite is not one this service made, or it was used up, expired or revoked",
-    )
-}
-
-/// Refused when an invite names an address the account taking it does not sign in with.
-pub(crate) fn for_another() -> BridgeError {
-    BridgeError::new(
-        "invite_for_another",
-        "This invite was sent to another address: sign in with the account it was sent to, or ask \
-for one to yours.",
-    )
-}
-
 impl Accounts {
     /// The offers `tenant` took with an invite, and that invite's id: `None` when it took none.
     pub async fn offers_of(&self, tenant: &str) -> BridgeResult<Option<TenantOffers>> {
@@ -407,10 +403,16 @@ impl Accounts {
     /// Take invite `code` into `account`, an account this hub has (POA&M 316: the owner inviting
     /// their own address, or a customer invited by the address they sign in with), in one
     /// transaction: its one use spent, its plan, grant and offers on the account's own space (the
-    /// owner's is the home tenant), its use noted on the invite and on both chains. Its space.
-    /// `invite_invalid` for a code that is not live, `invite_for_another` when it names an address
-    /// this account does not sign in with or the account is the built-in one.
-    pub async fn accept_invite(&self, account: &str, code: &str) -> BridgeResult<String> {
+    /// owner's is the home tenant), the friendly address it proposes given where the space may
+    /// hold it (POA&M 322), its use noted on the invite and on both chains. Its space, and what
+    /// became of that address. `invite_invalid` for a code that is not live, `invite_for_another`
+    /// when it names an address this account does not sign in with or the account is the built-in
+    /// one.
+    pub async fn accept_invite(
+        &self,
+        account: &str,
+        code: &str,
+    ) -> BridgeResult<(String, Option<SpaceAddress>)> {
         let hash = kept(code).ok_or_else(invite_invalid)?;
         let now = now_secs();
         let invite = store::find(&self.store, &hash)
@@ -438,7 +440,7 @@ impl Accounts {
         let site = self.site();
         let default_plan = site.default_plan().map(|plan| plan.id.clone());
         let tenant = holder.tenant.clone();
-        transaction!(&self.store, |connection| {
+        let address = transaction!(&self.store, |connection| {
             let invited = store::redeem_in(connection, &hash, now).await?;
             self.store.scope(connection, &tenant).await?;
             let access = crate::tenancy::access::store::take_in(
@@ -455,6 +457,9 @@ impl Accounts {
                 );
             }
             crate::tenancy::access::store::keep_offers_in(connection, &tenant, &invited).await?;
+            let address = self
+                .invited_address_in(connection, &tenant, &invited, now)
+                .await?;
             crate::identity::accounts::tenants::record_in(
                 connection,
                 &tenant,
@@ -481,8 +486,9 @@ impl Accounts {
                 &username,
                 now,
             )
-            .await
+            .await?;
+            Ok(address)
         })?;
-        Ok(tenant)
+        Ok((tenant, address))
     }
 }

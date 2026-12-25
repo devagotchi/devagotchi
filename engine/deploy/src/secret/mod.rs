@@ -10,7 +10,8 @@
 //! The one the run signs in with is [`LOGIN`]'s: once it is known, every command on the server
 //! signs in with that password through OpenSSH's own askpass (`plan::command`), and the operator
 //! types it on the run's page ([`SecretAsk`], `view::page`). The AI asks for any other one by name
-//! (`deploy_secret_ask`): the run's page shows a field for it.
+//! (`deploy_secret_ask`): the run's page shows a field for it. A plan whose command names a secret
+//! is refused ([`check`]): a secret never goes on a command line.
 
 #[cfg(test)]
 mod tests;
@@ -22,7 +23,7 @@ use devagotchi_vault::reference::{Reference, SCHEME};
 use schemars::JsonSchema;
 use serde::Serialize;
 
-use crate::plan::PlanError;
+use crate::plan::{Plan, PlanError, Text};
 
 /// The input the run signs in with over SSH, when it is known: a reference to the SSH user's
 /// password (as `ssh_user` and `server` name the user and the host).
@@ -91,6 +92,54 @@ pub fn resolve(template: &str, inputs: &BTreeMap<String, String>) -> Result<Refe
     let name = filled(name, inputs, name_word)?;
     Reference::parse(&format!("{SCHEME}{}#{name}", words.join("/")))
         .map_err(|error| PlanError(error.message))
+}
+
+/// A secret never reaches a command: no command, check or operator's line names a secret
+/// input or a `vaultix://` reference, and a secret input's `value` is a reference whose inputs
+/// the plan declares.
+pub fn check(plan: &Plan) -> Result<(), PlanError> {
+    for input in plan.inputs.iter().filter(|input| input.secret) {
+        let Some(value) = &input.value else { continue };
+        if !is_reference(value) {
+            return Err(PlanError(format!(
+                "input {:?} is secret, so its value is a vaultix://<project>/<environment>/<path>#<NAME> reference, not {value:?}",
+                input.id
+            )));
+        }
+        if let Some(missing) = names_in(value)
+            .into_iter()
+            .find(|name| plan.input(name).is_none())
+        {
+            return Err(PlanError(format!(
+                "input {:?}'s reference names {missing:?}, which is no input of the plan",
+                input.id
+            )));
+        }
+    }
+    for step in &plan.steps {
+        let mut texts: Vec<&str> = Vec::new();
+        for text in [&step.run, &step.operator_runs].into_iter().flatten() {
+            match text {
+                Text::One(one) => texts.push(one),
+                Text::PerEdition(each) => texts.extend(each.values().map(String::as_str)),
+            }
+        }
+        texts.extend(step.check.as_deref());
+        for text in texts {
+            let secret = plan
+                .inputs
+                .iter()
+                .filter(|input| input.secret)
+                .find(|input| text.contains(&format!("{{{}}}", input.id)));
+            if text.contains(SCHEME) || secret.is_some() {
+                return Err(PlanError(format!(
+                    "step {:?}'s command names a secret: a secret never goes on a command line (ssh signs in with one through its askpass)",
+                    step.id
+                )));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// A secret the operator is asked to type on the run's page, by its name in the vault: never its

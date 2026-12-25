@@ -1,4 +1,4 @@
-<!-- SignUpView: the sign-up page in each state (ADR 0020): the rule now, an invite code (from the link or typed, checked before the form is sent) with what it gives (POA&M 316: what they receive, the team's note, its offers), and every field every account says: a username and an email, both signing in (an invite sent to one address fills it); a first and a last name; the password with its strength; an age attestation held to the plan the person gets. An invite to an address that has an account here is taken into it instead: accepted by that account signed in, or signed in to first. Draws only: +page.svelte calls the engine. -->
+<!-- SignUpView: the sign-up page in each state (ADR 0020): the rule now, an invite code (from the link or typed, checked before the form is sent) with what it gives (POA&M 316: what they receive, the team's note, its offers), and every field every account says: a username and an email, both signing in (an invite sent to one address fills it); a first and a last name; the password with its strength; an age attestation held to the plan the person gets. An invite to an address that has an account here is taken into it instead: accepted by that account signed in, or signed in to first. Once made, where the space answers when the invite proposed a friendly address (POA&M 322): at it, or why not. Draws only: +page.svelte calls the engine. -->
 <script lang="ts">
   import type { ApiError } from "../../api/call.ts";
   import type { AgeAnswer } from "../../api/generated/identity.ts";
@@ -81,7 +81,15 @@
     </Notice>
   {:else if view.kind === "made"}
     <Notice tone="success" title={t.made.title} live>
-      {view.waiting ? t.made.waiting : t.made.in}
+      {#if view.address}
+        <p class="said">
+          <strong>{view.address.given ? t.made.given : t.made.kept}</strong>
+          {view.address.message}
+        </p>
+        {#if view.waiting}{t.made.waiting}{/if}
+      {:else}
+        {view.waiting ? t.made.waiting : t.made.in}
+      {/if}
       {#snippet next()}
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the hub's root, which sends each person to their own place -->
         <a class="link" href={view.next} data-sveltekit-reload>{t.made.open}</a>
@@ -224,6 +232,13 @@
   .muted {
     margin: 0;
     color: var(--cl-color-fg-muted);
+  }
+
+  .said {
+    display: grid;
+    gap: var(--cl-space-3xs);
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .link {

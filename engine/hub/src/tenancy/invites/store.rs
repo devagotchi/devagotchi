@@ -1,5 +1,5 @@
-//! Invites as Postgres keeps them (`tenancy_invites`, `tenancy_invite_uses`, migrations 0071 and
-//! 0076): the hub's own rows, not a tenant's, so no row security; only each code's SHA-256. Every
+//! Invites as Postgres keeps them (`tenancy_invites`, `tenancy_invite_uses`, migrations 0071, 0077
+//! and 0079): the hub's own rows, not a tenant's, so no row security; only each code's SHA-256. Every
 //! change is an event on the home tenant's chain (`invite.made`, `invite.sent`, `invite.revoked`,
 //! `invite.used`). An accepted invite's plan, grant and offers are the tenant's own access
 //! (`tenancy::access::store`). The statements added for POA&M 316 are SeaQuery's (ADR 0023 point 3).
@@ -55,6 +55,8 @@ pub struct Stored {
     pub sent_via: Option<String>,
     pub sent_at: Option<u64>,
     pub opened_at: Option<u64>,
+    /// The friendly address it proposes for its space, a label (POA&M 322, migration 0079).
+    pub address: Option<String>,
 }
 
 impl Stored {
@@ -81,13 +83,14 @@ impl Stored {
             ends_at: self.grant_ends_at,
             email: self.email.clone(),
             offers: self.offers.clone(),
+            address: self.address.clone(),
         }
     }
 }
 
 const COLUMNS: &str = "id, hint, label, uses_max, uses, expires_at, plan, basis, cohort, \
 grant_ends_at, created_by, created_at, revoked_at, email, note, offers, sent_via, sent_at, \
-opened_at";
+opened_at, address";
 
 /// Offers as kept: a JSON array of [`InviteOffer`]; anything else is a damaged row, said so.
 pub(crate) fn offers_of(kept: &str) -> Result<Vec<InviteOffer>, sqlx::Error> {
@@ -121,6 +124,7 @@ fn stored_row(row: &AnyRow) -> Result<Stored, sqlx::Error> {
         sent_via: row.try_get(16)?,
         sent_at: row.try_get::<Option<i64>, _>(17)?.map(unsecs),
         opened_at: row.try_get::<Option<i64>, _>(18)?.map(unsecs),
+        address: row.try_get(19)?,
     })
 }
 
@@ -143,8 +147,8 @@ pub async fn insert(store: &Store, invite: &Stored, hash: &str) -> BridgeResult<
     transaction!(store, |connection| {
         sqlx::query(
             "INSERT INTO tenancy_invites (id, hash, hint, label, uses_max, uses, expires_at, plan,
-               basis, cohort, grant_ends_at, created_by, created_at, email, note, offers)
-             VALUES ($1, $2, $3, $4, $5, 0, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
+               basis, cohort, grant_ends_at, created_by, created_at, email, note, offers, address)
+             VALUES ($1, $2, $3, $4, $5, 0, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)",
         )
         .bind(&invite.id)
         .bind(hash)
@@ -165,6 +169,7 @@ pub async fn insert(store: &Store, invite: &Stored, hash: &str) -> BridgeResult<
         .bind(&invite.email)
         .bind(&invite.note)
         .bind(kept_offers(&invite.offers))
+        .bind(&invite.address)
         .execute(&mut *connection)
         .await?;
         chain_in(
@@ -340,6 +345,11 @@ async fn accepted_in(
         .await?
         .map(|taken| taken.offers)
         .unwrap_or_default();
+    let addresses = crate::tenancy::hosts::store::hosts_in(connection, tenant)
+        .await?
+        .into_iter()
+        .map(|(host, _)| host)
+        .collect();
     Ok(Some(super::model::InviteAccepted {
         account: account.to_string(),
         space_made_at: space.created_at,
@@ -351,6 +361,7 @@ async fn accepted_in(
         cohort: access.cohort,
         ends_at: access.ends_at,
         offers,
+        addresses,
     }))
 }
 

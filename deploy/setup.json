@@ -16,32 +16,75 @@
       "id": "domain",
       "class": "ask",
       "prompt": "Which domain will the product launch on?",
-      "pattern": "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+      "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
       "no_link": "Theirs to say: the domain they registered for the product. Never read from DNS, the repository or an example."
     },
     {
       "id": "server",
       "class": "ask",
-      "prompt": "What is the server's IP address or host name? (Ubuntu or Debian, x86_64, ports 22, 80 and 443 open)",
+      "prompt": "What is the server's IP address or host name? (Ubuntu 26.04 LTS is the one to choose; 24.04 LTS, 22.04 LTS, Debian 13 or 12 work too; x86_64; ports 22, 80 and 443 open)",
       "links": [
         {
           "purpose": "read",
           "label": "Making a fresh VM? Paste this file as its user data",
           "ref": "file:deploy/cloud-init.yaml"
+        },
+        {
+          "purpose": "read",
+          "label": "The Ubuntu releases Docker Engine's own packages are published for",
+          "ref": "setup:docker-ubuntu"
         }
       ]
     },
     {
       "id": "ssh_user",
       "class": "ask",
-      "prompt": "Which user do I sign in to it as over SSH?",
+      "prompt": "Which user do I sign in to it as over SSH? root is fine: then I make you an admin user of your own and close root's SSH login.",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]{0,31}$",
       "links": [
         {
           "purpose": "read",
-          "label": "A VM made from the cloud-init file has the user it names (deploy unless changed)",
+          "label": "A VM made from the cloud-init file has the admin it names (admin unless changed)",
           "ref": "file:deploy/cloud-init.yaml"
         }
       ]
+    },
+    {
+      "id": "login",
+      "class": "derived",
+      "from": "server_login",
+      "line": "login=",
+      "choices": [
+        "root",
+        "sudo",
+        "sudo_password",
+        "no_sudo"
+      ],
+      "how": "Read from the server by step server_login (admin.sh who), never said by the AI: root (I sign in as root: I make the operator's admin, prove its login, then close root's), sudo (sudo asks no password: straight on to the checks), sudo_password (sudo asks a password, which nothing here types: the operator runs one line in their own terminal), no_sudo (the user cannot become root: the operator gives it sudo, or starts again as root)."
+    },
+    {
+      "id": "server_os",
+      "class": "derived",
+      "from": "server_login",
+      "line": "os=",
+      "how": "The server's system and version, from its /etc/os-release, read by step server_login. The preflight refuses one Docker Engine's own packages are not published for, and warns on an interim Ubuntu release."
+    },
+    {
+      "id": "admin_user",
+      "class": "ask",
+      "when": "login == root",
+      "prompt": "I sign in to your server as root. What username should your own admin have? I make it, it becomes root through sudo with no password, your SSH key signs in as it, and then I close root's SSH login. Lowercase letters, digits, - and _, a letter first; not root.",
+      "pattern": "^[a-z][a-z0-9_-]{0,31}$",
+      "why": "Signing in as root every day means one lost key is the whole server; an admin of the operator's own, root only through sudo, is how a server is run (the cloud-init file makes the same admin on a fresh VM). The name's rule is useradd's; the server refuses root and a name it already has (step admin_ask's check).",
+      "no_link": "Theirs to choose: the name they sign in to their server with from now on."
+    },
+    {
+      "id": "admin_ssh",
+      "class": "ask",
+      "when": "login == root",
+      "prompt": "Which SSH key may sign in as your admin? Say same for the key I sign in to root with now (the usual answer), or paste one public key line (it starts ssh-ed25519 or ssh-rsa); never the private key.",
+      "pattern": "^(same|(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384|521)|sk-ssh-ed25519@openssh\\.com|sk-ecdsa-sha2-nistp256@openssh\\.com) [A-Za-z0-9+/]+={0,3}( [^\\x00-\\x1f]*)?)$",
+      "no_link": "Theirs: same, or the one public key line of their own computer (its .pub file). A public key is no secret; the private one never leaves their computer."
     },
     {
       "id": "owner_email",
@@ -236,15 +279,39 @@
       "label": "The list's pull requests: find yours and its number",
       "docs": "https://github.com/publicsuffix/list",
       "read": "2026-12-23"
+    },
+    "docker-ubuntu": {
+      "url": "https://docs.docker.com/engine/install/ubuntu/",
+      "label": "Docker's own list: Ubuntu 26.10, 26.04 LTS, 24.04 LTS and 22.04 LTS",
+      "docs": "https://docs.docker.com/engine/install/ubuntu/",
+      "read": "2026-12-24"
+    },
+    "ubuntu-releases": {
+      "url": "https://ubuntu.com/about/release-cycle",
+      "label": "Ubuntu's release cycle: an LTS has five years of updates, an interim release nine months",
+      "docs": "https://ubuntu.com/about/release-cycle",
+      "read": "2026-12-24"
+    },
+    "sudoers": {
+      "url": "https://www.sudo.ws/docs/man/sudoers.man/",
+      "label": "sudo's own manual: NOPASSWD, and the files of /etc/sudoers.d",
+      "docs": "https://www.sudo.ws/docs/man/sudoers.man/",
+      "read": "2026-12-24"
+    },
+    "visudo": {
+      "url": "https://www.sudo.ws/docs/man/visudo.man/",
+      "label": "visudo, which checks the line before sudo reads it",
+      "docs": "https://www.sudo.ws/docs/man/visudo.man/",
+      "read": "2026-12-24"
     }
   },
   "steps": [
     {
       "id": "prepare_vm",
       "kind": "operator",
-      "title": "Make a fresh Ubuntu VM with the cloud-init file (optional)",
+      "title": "Make a fresh Ubuntu 26.04 LTS VM with the cloud-init file (optional)",
       "optional": true,
-      "do": "Only when the operator is making a new VM for this: they paste deploy/cloud-init.yaml as its user data, with their own SSH public key and the host name in it, on their own host or cloud (deploy/SETUP.md, A VM made for the AI). It leaves Ubuntu with the SSH user and key, Docker, a firewall that opens 22, 80 and 443 only, and unattended security updates; nothing of the product. Then the preflight step finds everything it needs.",
+      "do": "Only when you are making a new VM for this. Make it from Ubuntu 26.04 LTS: five years of updates, and Docker's own packages are published for it (not 26.10, an interim release with nine months of updates). Paste deploy/cloud-init.yaml as its user data, with your three answers in it: your admin's username, your SSH public key and the host name (deploy/SETUP.md, A VM made for the AI). It leaves Ubuntu with your admin and its key, Docker, a firewall that opens 22, 80 and 443 only, and security updates applied by themselves; nothing of the product. Then I sign in as your admin, and the checks find everything they need. A server you already have works too, even one you only reach as root: I make the admin there.",
       "links": [
         {
           "purpose": "read",
@@ -255,6 +322,16 @@
           "purpose": "read",
           "label": "How to use it on your own host",
           "ref": "file:deploy/SETUP.md"
+        },
+        {
+          "purpose": "read",
+          "label": "Which Ubuntu: Docker's own list of the releases its packages are for",
+          "ref": "setup:docker-ubuntu"
+        },
+        {
+          "purpose": "read",
+          "label": "Why an LTS: Ubuntu's release cycle",
+          "ref": "setup:ubuntu-releases"
         }
       ]
     },
@@ -307,12 +384,29 @@
       "do": "On this computer, not the server: your own SSH key (~/.ssh/id_ed25519), made when you have none, so that from now on the server knows you by your key and not by a password. It prints only the key's public line; the private key never leaves this computer. You do nothing."
     },
     {
+      "id": "server_login",
+      "kind": "ai",
+      "title": "Find out who I sign in as, and which system your server runs",
+      "depends_on": [
+        "ask"
+      ],
+      "where": "server",
+      "upload": "deploy/compose",
+      "run": "bash admin.sh who",
+      "produces": [
+        "login",
+        "server_os"
+      ],
+      "do": "I sign in to your server as {ssh_user} and change nothing: I read whether that login is root, a user whose sudo asks no password, one whose sudo asks a password, or one without sudo, and which system the server runs. Why: the install needs root, and how I get it decides what comes next. You do nothing; the steps after this are only the ones your server needs, and the rest are skipped."
+    },
+    {
       "id": "ssh_key_install",
       "kind": "ai",
       "title": "Put your SSH key on the server, signed in with your saved password",
       "when": "ssh_auth == password",
       "depends_on": [
-        "ssh_key"
+        "ssh_key",
+        "server_login"
       ],
       "needs": [
         "ssh_public_key"
@@ -323,7 +417,7 @@
       "upload": "deploy/compose",
       "run": "bash ssh_login.sh key --key {ssh_public_key}",
       "expect": "ssh_key=installed",
-      "do": "I sign in to {server} as {ssh_user} with your saved password and add your key's public line to {ssh_user}'s ~/.ssh/authorized_keys, nothing else. Why: a key cannot be guessed, a password can; once your key works I can turn password logins off. What you do: read the command, then press Run it. Skip it (and the two steps after it) to keep signing in with your password."
+      "do": "I sign in to {server} as {ssh_user} with your saved password and add your key's public line to {ssh_user}'s ~/.ssh/authorized_keys, nothing else. Why: a key cannot be guessed, a password can; once your key works I can turn password logins off. What you do: read the command, then press Run it. Skip it (and ssh_key_login and ssh_passwords_off after it) to keep signing in with your password."
     },
     {
       "id": "ssh_key_login",
@@ -341,12 +435,140 @@
       "do": "I sign in again with your key alone, the password not offered. Why: password logins are turned off next, so your key must work first; if this fails, nothing changes. You do nothing."
     },
     {
+      "id": "sudo_password",
+      "kind": "operator",
+      "title": "Let your user use sudo without its password: one line, in your own terminal",
+      "when": "login == sudo_password",
+      "depends_on": [
+        "server_login"
+      ],
+      "links": [
+        {
+          "purpose": "read",
+          "label": "What the line does: sudo's own manual on NOPASSWD and /etc/sudoers.d",
+          "ref": "setup:sudoers"
+        },
+        {
+          "purpose": "read",
+          "label": "How visudo checks the line before sudo reads it",
+          "ref": "setup:visudo"
+        }
+      ],
+      "operator_runs": "ssh -t {ssh_user}@{server} 'echo {ssh_user} ALL=\\(ALL\\) NOPASSWD:ALL | sudo tee /etc/sudoers.d/90-devagotchi-login.new >/dev/null && sudo chmod 0440 /etc/sudoers.d/90-devagotchi-login.new && sudo visudo -c -f /etc/sudoers.d/90-devagotchi-login.new && sudo mv /etc/sudoers.d/90-devagotchi-login.new /etc/sudoers.d/90-devagotchi-login'",
+      "check": "sudo -n true && echo sudo=ok",
+      "check_where": "server",
+      "expect": "sudo=ok",
+      "if_it_fails": "sudo still asks {ssh_user} for a password. Run the line again in your own terminal and read what it says (visudo says when the line is wrong), then press Try again.",
+      "do": "{ssh_user} can become root, but its sudo asks for a password, and I never type or see your passwords. What you do: copy the line below into a terminal on your own computer and run it. It asks for {ssh_user}'s password there, on your screen only, then lets {ssh_user} use sudo without one: a single line in /etc/sudoers.d, checked by visudo before sudo reads it. Then press I've done it, and I check that it worked."
+    },
+    {
+      "id": "no_sudo",
+      "kind": "operator",
+      "title": "Give your user sudo, or start again signed in as root",
+      "when": "login == no_sudo",
+      "depends_on": [
+        "server_login"
+      ],
+      "links": [
+        {
+          "purpose": "read",
+          "label": "What the line does: sudo's own manual on NOPASSWD and /etc/sudoers.d",
+          "ref": "setup:sudoers"
+        }
+      ],
+      "operator_runs": "command -v visudo >/dev/null || apt-get install -y sudo\necho {ssh_user} ALL=\\(ALL\\) NOPASSWD:ALL > /etc/sudoers.d/90-devagotchi-login.new\nchmod 0440 /etc/sudoers.d/90-devagotchi-login.new\nvisudo -c -f /etc/sudoers.d/90-devagotchi-login.new && mv /etc/sudoers.d/90-devagotchi-login.new /etc/sudoers.d/90-devagotchi-login",
+      "check": "sudo -n true && echo sudo=ok",
+      "check_where": "server",
+      "expect": "sudo=ok",
+      "if_it_fails": "{ssh_user} still cannot use sudo without a password. Paste the lines again in root's shell and read what they say, or stop the run and start again signed in as root; then press Try again.",
+      "do": "{ssh_user} cannot become root, and the install needs root. The easiest way on: press Stop the run, then ask me to start again signing in as root (your provider's control panel shows how to reach root); I then make an admin of your own and close root's login. Or, if you know root's password: open a shell as root on your server (your provider's web console, or ssh -t {ssh_user}@{server} su - and root's password, typed on your screen only) and paste the lines below there. They give {ssh_user} sudo without a password: one line in /etc/sudoers.d, checked by visudo before sudo reads it. Then press I've done it, and I check that it worked."
+    },
+    {
+      "id": "admin_ask",
+      "kind": "operator",
+      "title": "Choose your admin's username: I make it in place of root",
+      "when": "login == root",
+      "depends_on": [
+        "server_login"
+      ],
+      "needs": [
+        "admin_user",
+        "admin_ssh"
+      ],
+      "no_link": "Answered in the chat: a name of their own choosing, and same or one public key line.",
+      "check": "if [ {admin_user} = root ]; then echo 'admin_name=root: root is the login this setup takes you off, so the admin needs another name'; elif id -u {admin_user} >/dev/null 2>&1 && [ ! -f /etc/sudoers.d/90-devagotchi-{admin_user} ]; then echo 'admin_name=taken: a user of that name is already on this server, and this setup did not make it'; else echo admin_name=ok; fi",
+      "check_where": "server",
+      "expect": "admin_name=ok",
+      "if_it_fails": "Nothing was changed on your server. Press Try again, then Change something, and give me another name.",
+      "do": "I sign in as root, which works but is risky: one lost key is the whole server. So I make you an admin of your own, and close root's login once yours is proven. I ask you in the chat for its username and which SSH key signs in as it (same: the key I use now); you check my read-back here and press These are right. Then I check the name is free on the server."
+    },
+    {
+      "id": "admin_make",
+      "kind": "ai",
+      "title": "Make your admin, with sudo and your SSH key",
+      "when": "login == root",
+      "depends_on": [
+        "admin_ask"
+      ],
+      "needs": [
+        "admin_user",
+        "admin_ssh"
+      ],
+      "show_first": true,
+      "where": "server",
+      "upload": "deploy/compose",
+      "as": "root",
+      "run": "bash admin.sh make --user {admin_user} --key {admin_ssh}",
+      "expect": "admin=ready",
+      "if_it_fails": "Nothing about root was changed: root signs in as before. Read the last line it printed, tell me, and press Try again; making the admin again keeps what it made.",
+      "do": "I make the user {admin_user} on your server, let it become root through sudo without a password (one line in /etc/sudoers.d, checked by visudo before sudo reads it), and let the SSH key you chose sign in as it. Root's own login is not touched yet. What you do: read the command, then press Run it."
+    },
+    {
+      "id": "admin_login",
+      "kind": "ai",
+      "title": "Prove your admin signs in and becomes root, before root's login changes",
+      "when": "login == root",
+      "depends_on": [
+        "admin_make"
+      ],
+      "needs": [
+        "admin_user"
+      ],
+      "where": "server",
+      "signs_in_as": "admin_user",
+      "run": "sudo -n true && echo admin_login=$(id -un)",
+      "expect": "admin_login={admin_user}",
+      "if_it_fails": "Nothing about root was changed: root signs in as before, and the run waits here. Most often the key you chose is not the one on this computer: load it (ssh-add) and press Try again, or stop the run and start again with same as the key.",
+      "do": "I sign in to your server as {admin_user}, a new SSH login with your key, and ask sudo for root without a password. Why: root's login closes next, so yours must work first; if this fails, nothing about root changes. From here on every step signs in as {admin_user}. You do nothing."
+    },
+    {
+      "id": "root_close",
+      "kind": "ai",
+      "title": "Close root's SSH login and password logins",
+      "when": "login == root",
+      "depends_on": [
+        "admin_login"
+      ],
+      "needs": [
+        "admin_user"
+      ],
+      "show_first": true,
+      "where": "server",
+      "upload": "deploy/compose",
+      "as": "root",
+      "run": "bash admin.sh close-root --user {admin_user}",
+      "expect": "root_login=closed",
+      "if_it_fails": "Read the last line it printed: when sshd refused the change it was taken back, and root signs in as before. Tell me, then press Try again.",
+      "do": "From {admin_user}'s own login, proven a step before: root no longer signs in over SSH, and nobody signs in with a password, only with a key (a file in /etc/ssh/sshd_config.d, checked by sshd -t before the SSH daemon reloads; sessions already open stay open). Why: root logins and passwords are what break-ins try first. From now on you sign in as {admin_user} (ssh {admin_user}@{server}) and use sudo. What you do: read the command, then press Run it."
+    },
+    {
       "id": "ssh_passwords_off",
       "kind": "ai",
       "title": "Turn password logins off: from now on only your key signs in",
       "when": "ssh_auth == password",
       "depends_on": [
-        "ssh_key_login"
+        "ssh_key_login",
+        "root_close"
       ],
       "optional": true,
       "show_first": true,
@@ -363,7 +585,11 @@
       "kind": "ai",
       "title": "Check the server is ready for the install",
       "depends_on": [
-        "ask"
+        "server_login",
+        "sudo_password",
+        "no_sudo",
+        "root_close",
+        "ssh_passwords_off"
       ],
       "needs": [
         "edition",

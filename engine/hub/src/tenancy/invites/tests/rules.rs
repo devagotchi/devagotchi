@@ -18,6 +18,7 @@ fn make() -> InviteMake {
         email: None,
         note: None,
         offers: Default::default(),
+        address: None,
     }
 }
 

@@ -5,19 +5,22 @@
 //!
 //! # Owns
 //!
-//! `tenancy_invites` and `tenancy_invite_uses` (migration 0071): each code's hash, its limits and
-//! what it gives; who used it.
+//! `tenancy_invites` and `tenancy_invite_uses` (migrations 0071, 0077, 0079): each code's hash, its
+//! limits and what it gives (its plan, grant, note, offers and the friendly address it proposes);
+//! who used it.
 //!
 //! # Serves
 //!
-//! `tenancy_invites_list`, `tenancy_invite_make`, `tenancy_invite_revoke` (`http.rs`), for Cloud
-//! Admin; `store::redeem_in` for the sign-up (`identity::accounts::signup`).
+//! `tenancy_invites_list`, `tenancy_invite_make`, `tenancy_invite_preview`,
+//! `tenancy_invite_revoke` (`http.rs`), for Cloud Admin, and `tenancy_invite_address`
+//! (`address`, POA&M 322); `store::redeem_in` for the sign-up (`identity::accounts::signup`).
 //!
 //! # Depends on
 //!
 //! `crate::identity::accounts` (the home tenant's chain, the code's alphabet), `crate::authz`,
 //! `crate::site` (the plans), `crate::tenancy::access` (how a plan is held).
 
+pub mod address;
 pub mod http;
 pub mod model;
 pub mod service;

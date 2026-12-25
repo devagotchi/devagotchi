@@ -38,7 +38,7 @@ elif command -v sudo >/dev/null && sudo -n true 2>/dev/null; then
 else
   as_root() { return 1; }
   fact root no
-  lack "this user is not root and sudo asks it for a password: give it passwordless sudo (the cloud-init file's sudo line), or sign in as root"
+  lack "this user is not root and sudo asks it for a password: give it sudo that asks none (the setup's step sudo_password gives the one line), or sign in as root and the setup makes you an admin"
 fi
 
 # The processor and the system.
@@ -51,22 +51,53 @@ case "$arch" in
     ;;
   *) lack "this server is $arch: the hub's images are built for x86_64 (and the self-hosted one for arm64)" ;;
 esac
-os_id=unknown os_version=unknown
+os_id=unknown os_version=unknown os_words=""
 if [[ -r /etc/os-release ]]; then
   # shellcheck source=/dev/null
   os_id=$(. /etc/os-release && printf '%s' "${ID:-unknown}")
   # shellcheck source=/dev/null
   os_version=$(. /etc/os-release && printf '%s' "${VERSION_ID:-unknown}")
+  # shellcheck source=/dev/null
+  os_words=$(. /etc/os-release && printf '%s' "${VERSION:-}")
 fi
 fact os "$os_id $os_version"
+# The systems Docker Engine's own packages are published for, which the install takes Docker
+# from: Docker's install pages list them (docs.docker.com/engine/install/ubuntu and /debian, read
+# 2026-12-24: Ubuntu 26.10, 26.04 LTS, 24.04 LTS, 22.04 LTS; Debian 13 and 12). Ubuntu's interim
+# releases (26.10) get nine months of updates, its LTS five years (ubuntu.com/about/release-cycle).
+supported_ubuntu="26.04 24.04 22.04 26.10"
+supported_debian="13 12"
+supported_words="Ubuntu 26.04 LTS (recommended), 24.04 LTS, 22.04 LTS or 26.10, or Debian 13 or 12"
+listed() { [[ " $1 " == *" $2 "* ]]; }
+case "$os_id" in
+  ubuntu)
+    if ! listed "$supported_ubuntu" "$os_version"; then
+      fact os_support no
+      lack "this is Ubuntu $os_version, which Docker Engine's own packages are not published for: make the server with $supported_words"
+    elif [[ "$os_words" == *LTS* ]]; then
+      fact os_support lts
+    else
+      fact os_support interim
+      warn "this is Ubuntu $os_version, an interim release: its updates end nine months after it came out, where Ubuntu 26.04 LTS has five years. It works; for a server you keep, make it with Ubuntu 26.04 LTS"
+    fi
+    ;;
+  debian)
+    if listed "$supported_debian" "$os_version"; then
+      fact os_support stable
+    else
+      fact os_support no
+      lack "this is Debian ${os_version}, which Docker Engine's own packages are not published for: make the server with $supported_words"
+    fi
+    ;;
+  *)
+    fact os_support no
+    lack "this is ${os_id}, which the setup does not support: make the server with $supported_words"
+    ;;
+esac
 docker_ok=false
 if docker compose version >/dev/null 2>&1 || as_root docker compose version >/dev/null 2>&1; then
   docker_ok=true
 fi
-case "$os_id" in
-  ubuntu|debian) ;;
-  *) $docker_ok || lack "this is $os_id: the installer installs Docker on Ubuntu and Debian only, so install Docker Engine with Compose 2.23 or later first" ;;
-esac
 
 # Docker: the installer installs it where it is missing, but the commercial edition's registry
 # login comes first, and needs it.

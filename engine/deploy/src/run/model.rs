@@ -29,8 +29,8 @@ pub const MAX_OUTPUT_BYTES: usize = 32 * 1024;
 pub const MAX_EVENTS: usize = 120;
 /// Longest note an AI writes on a step.
 pub const MAX_NOTE_CHARS: usize = 2_000;
-/// Longest value an AI gives for an input.
-pub const MAX_INPUT_CHARS: usize = 512;
+/// Longest value an AI gives for an input: one SSH public key line (an RSA 4096 key is about 740).
+pub const MAX_INPUT_CHARS: usize = 1_024;
 
 pub fn default_wait_s() -> u64 {
     DEFAULT_WAIT_S

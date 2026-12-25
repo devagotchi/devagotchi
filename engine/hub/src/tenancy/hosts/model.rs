@@ -32,6 +32,13 @@ impl HostKind {
     }
 }
 
+/// Whether a plan whose `usernames` limit is `cap` lets its space hold a username address: ADR
+/// 0027's `address.kinds` holding `username`, read from that limit until `entitlements` answers
+/// it. A plan that leaves the limit out gives one, as a hub with no plans does.
+pub fn username_included(cap: crate::site::Cap) -> bool {
+    !matches!(cap, crate::site::Cap::AtMost(0))
+}
+
 /// The labels no space may take as its username on this hub, whatever its site's word list says:
 /// every part's name (`site`, `app`, `auth`, `mcp`, `api`, `ops`), so a space's address never
 /// reads as a part of the service, and every label of every suffix (`hub`, `example` and `com`

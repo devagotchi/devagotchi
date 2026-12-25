@@ -10,14 +10,20 @@ page (the operator), against an Ubuntu container whose SSH daemon takes password
   Vaultix-shaped reference (vaultix://local/setup/servers/<server>#<NAME>), its key in the OS
   keychain (Windows Credential Manager here). The AI's tools list the reference only, and refuse
   the value as an answer.
-- A wrong password first: the step that signs in with it fails in words that name the saved
-  secret; the operator types the right one in the same field and presses Try again.
+- A wrong password first: the first step on the server (server_login, POA&M 320) fails in words
+  that name the saved secret; the operator types the right one in the same field and presses Try
+  again.
 - Every command on the server signs in with it through ssh's askpass (this binary): the operator's
   own key is made on this computer, put on the server, proven alone, and password logins are
   turned off, each shown first and run on the operator's press.
 - Seen from outside: a password login is refused now, the key signs in, sshd -T says
-  passwordauthentication no, and the password is in no file of the state folder (the run's
-  record, the broker's journal, the logs), no answer of any tool, no page and no output.
+  passwordauthentication no.
+- Then a server handed over as root with its password (POA&M 320's admin flow): signed in with
+  root's password, the operator's key put on root, the admin made with that key (`same`), proven,
+  root's login and passwords closed, and from then on every step signs in as the admin with keys
+  alone (ssh_auth becomes key; ssh_passwords_off is skipped).
+- No password is in any file of the state folder (the run's record, the broker's journal, the
+  logs), any answer of any tool, any page or any output.
 
 The plan is the one this build carries. Nothing of the product is installed: the run stops at the
 preflight. The container and the image it builds are removed at the end unless --keep, and the
@@ -52,6 +58,7 @@ HOST = "password-target"
 # Made here, for this run only: never a real one.
 PASSWORD = "Dvg-" + os.urandom(9).hex()
 WRONG = "Wrong-" + os.urandom(6).hex()
+ROOT_PASSWORD = "Root-" + os.urandom(9).hex()
 NAME = "PASSWORD_TARGET_SSH_PASSWORD"
 FOLDER = "servers/password-target"
 REFERENCE = f"vaultix://local/setup/{FOLDER}#{NAME}"
@@ -126,17 +133,27 @@ if OPENSSH:
 # ---- the server: a password, and no key ------------------------------------------------------------
 built = docker("build", "-q", "--build-arg", f"UBUNTU={args.ubuntu}", "-t", IMAGE, str(ROOT / "tests" / "fixtures" / "password_target"))
 say(built.returncode == 0, f"the server image: Ubuntu {args.ubuntu}, sshd taking passwords", built.stderr.strip()[-300:])
-docker("rm", "-f", CONTAINER)
-started = docker("run", "-d", "--name", CONTAINER, "-p", f"127.0.0.1:{args.port}:22", "-e", f"PASSWORD={PASSWORD}", IMAGE)
-say(started.returncode == 0, "a fresh server", started.stderr.strip())
-deadline = time.time() + 30
-while time.time() < deadline:
-    probe = subprocess.run([*SSH, "-o", "BatchMode=yes", f"keeper@{HOST}", "true"], capture_output=True, text=True)
-    if "Permission denied" in probe.stderr:
-        break
-    time.sleep(1)
-say("Permission denied" in probe.stderr and "password" in probe.stderr,
-    "the server takes SSH, and this computer has no key it knows", probe.stderr.strip()[-120:])
+
+
+def fresh_server(root_password=None):
+    """A new container: keeper's password, root's too when given, no key anywhere."""
+    docker("rm", "-f", CONTAINER)
+    known.unlink(missing_ok=True)
+    more = ["-e", f"ROOT_PASSWORD={root_password}"] if root_password else []
+    started = docker("run", "-d", "--name", CONTAINER, "-p", f"127.0.0.1:{args.port}:22", "-e", f"PASSWORD={PASSWORD}", *more, IMAGE)
+    say(started.returncode == 0, "a fresh server" + (", root with a password" if root_password else ""), started.stderr.strip())
+    user = "root" if root_password else "keeper"
+    deadline = time.time() + 30
+    while time.time() < deadline:
+        probe = subprocess.run([*SSH, "-o", "BatchMode=yes", f"{user}@{HOST}", "true"], capture_output=True, text=True)
+        if "Permission denied" in probe.stderr:
+            break
+        time.sleep(1)
+    say("Permission denied" in probe.stderr and "password" in probe.stderr,
+        f"it takes SSH, and no key this computer holds signs in as {user}", probe.stderr.strip()[-120:])
+
+
+fresh_server()
 
 
 # ---- the AI: a plain MCP client on `devagotchi mcp --deploy` --------------------------------------
@@ -267,8 +284,9 @@ say(asked["saved"] and "view_url" not in asked, "asked for again, it is saved al
 operator.act("approve_plan")
 
 
-def drive(until, press=()):
-    """The AI runs its steps, the operator presses Run it on each shown first, until `until` or a hold."""
+def drive(until, press=(), admin=None):
+    """The AI runs its steps, the operator presses Run it on each shown first and confirms the
+    answers the AI repeats back (`admin`), until `until` or a hold."""
     deadline = time.time() + 600
     while time.time() < deadline:
         view = ai.call("deploy_run_get", {"run": run})
@@ -276,9 +294,13 @@ def drive(until, press=()):
         if view["state"] == "failed" or current is None or current["id"] == until:
             return view
         sid, state = current["id"], current["state"]
-        if state == "next" and current["kind"] != "operator":
+        if state == "next" and current["kind"] != "operator" or state == "checking":
             print(f"     ai: deploy_step_run {sid}", flush=True)
             ai.call("deploy_step_run", {"run": run, "step": sid, "wait_seconds": 30})
+        elif state == "awaiting_operator" and current["asks"] and not current["answered"] and admin:
+            ai.call("deploy_step_report", {"run": run, "step": sid, "outcome": "done", "note": "Said in the chat.", "inputs": admin})
+        elif state == "awaiting_operator" and current["asks"] and current["answered"]:
+            operator.act("confirm", sid)
         elif state == "awaiting_approval" and sid in press:
             operator.act("run", sid)
         elif state == "running":
@@ -292,8 +314,9 @@ view = drive("ssh_key_login", press=("ssh_key_install",))
 make = find(view, "ssh_key")
 say(make["state"] == "done" and "ssh_public_key=ssh-ed25519 " in output(make), "the operator's key, made on this computer", output(make).strip().splitlines()[0])
 say(key.exists() and key.with_suffix(".pub").exists(), "it is ~/.ssh/id_ed25519, where ssh looks by itself")
-install = find(view, "ssh_key_install")
-say(view["state"] == "failed" and install["state"] == "failed", "with the wrong password the key's step fails", install.get("reason", "")[:160])
+# The first step on the server, the one that finds who it signs in as, meets the wrong password.
+install = find(view, "server_login")
+say(view["state"] == "failed" and install["state"] == "failed", "with the wrong password the first step on the server fails", install.get("reason", "")[:160])
 say(REFERENCE in install.get("reason", "") and REFERENCE in install.get("next", ""), "in words that name the saved password", install.get("next", "")[:160])
 say(any(REFERENCE in c["shown"] for c in install["commands"]) and all(PASSWORD not in c["shown"] and WRONG not in c["shown"] for c in install["commands"]),
     "the command shown names the secret, never a value", install["commands"][0]["shown"][:140])
@@ -301,9 +324,9 @@ say(any(REFERENCE in c["shown"] for c in install["commands"]) and all(PASSWORD n
 # The right one, in the same field, then Try again.
 view = operator.type_secret(REFERENCE, PASSWORD)
 say(view["state"] == "failed" and any("Saved " + REFERENCE in e["words"] for e in view["events"]), "typed again in its field while the run holds")
-operator.act("retry", "ssh_key_install")
+operator.act("retry", "server_login")
 view = drive("preflight", press=("ssh_key_install", "ssh_passwords_off"))
-for sid, line in [("ssh_key_install", "ssh_key=installed"), ("ssh_key_login", "key_login=keeper"), ("ssh_passwords_off", "password_login=closed")]:
+for sid, line in [("server_login", "login=sudo"), ("ssh_key_install", "ssh_key=installed"), ("ssh_key_login", "key_login=keeper"), ("ssh_passwords_off", "password_login=closed")]:
     step = find(view, sid)
     say(step["state"] == "done" and line in output(step), f"{sid}: {line}",
         (step.get("reason") or "") + " | " + " / ".join(output(step).strip().splitlines()[-4:]))
@@ -326,10 +349,43 @@ say("passwordauthentication no" in sshd and "kbdinteractiveauthentication no" in
 keys = docker("exec", CONTAINER, "cat", "/home/keeper/.ssh/authorized_keys").stdout
 say(key.with_suffix(".pub").read_text().strip() in keys, "the operator's key is in keeper's authorized_keys")
 
+# ---- root with its password, as a provider hands a server over: row 320's admin, then keys alone ----
+fresh_server(ROOT_PASSWORD)
+started = ai.call("deploy_run_start", {"model": "a scripted test client"})
+run = started["run"]["run"]
+operator = Operator(started["view_url"])
+operator.act("skip", "prepare_vm")
+ai.call("deploy_step_report", {"run": run, "step": "ask", "outcome": "done", "note": "Said in the chat.",
+                               "inputs": {**answers, "ssh_user": "root"}})
+operator.act("confirm", "ask")
+view = operator.type_secret(REFERENCE, ROOT_PASSWORD)
+say(find(view, "ssh_password")["state"] == "done", "root's password, typed in the same field")
+operator.act("approve_plan")
+view = drive("preflight", press=("ssh_key_install", "admin_make", "root_close"), admin={"admin_user": "keeper2", "admin_ssh": "same"})
+say(view["state"] == "running" and "login=root" in output(find(view, "server_login")), "signed in as root with its password, the server says login=root",
+    " ".join(f"{s['id']}={s['state']}" for s in view["steps"] if s["state"] == "failed") + " " + str(find(view, "server_login").get("reason")))
+for sid in ("ssh_key_install", "ssh_key_login", "admin_ask", "admin_make", "admin_login", "root_close"):
+    say(find(view, sid)["state"] == "done", f"{sid} done", (find(view, sid).get("reason") or "")[:160])
+values = {i["id"]: i.get("value") for i in view["inputs"]}
+say(values.get("ssh_user") == "keeper2" and values.get("ssh_auth") == "key", "from the admin's login on, every step signs in as keeper2 with keys alone",
+    f"ssh_user={values.get('ssh_user')} ssh_auth={values.get('ssh_auth')}")
+say(find(view, "ssh_passwords_off")["state"] == "skipped", "root_close closed passwords already: ssh_passwords_off is skipped")
+say(not any("askpass" in c["shown"] for sid in ("admin_login", "root_close") for c in find(view, sid)["commands"]),
+    "the admin's own login and root's closing used no password")
+refused = subprocess.run([*SSH, "-o", "BatchMode=yes", f"root@{HOST}", "true"], capture_output=True, text=True)
+say(refused.returncode == 255 and "Permission denied" in refused.stderr, "root's SSH login is refused now", refused.stderr.strip()[-100:])
+admin = subprocess.run([*SSH, "-o", "BatchMode=yes", f"keeper2@{HOST}", "sudo -n id -un"], capture_output=True, text=True)
+say(admin.returncode == 0 and admin.stdout.strip() == "root", "the admin signs in with the operator's key and becomes root", admin.stderr.strip()[-100:])
+by_root_password = subprocess.run([DEVAGOTCHI, "secret", "ssh", REFERENCE, "--", SSH[0], *SSH[1:], "-o", "PubkeyAuthentication=no",
+                                   "-o", "PreferredAuthentications=password,keyboard-interactive", f"root@{HOST}", "true"],
+                                  capture_output=True, text=True, env=env)
+said.append(by_root_password.stdout + by_root_password.stderr)
+say(by_root_password.returncode == 255, "root's password signs in no more", by_root_password.stderr.strip()[-100:])
+
 # ---- the password is nowhere ------------------------------------------------------------------------
 said.append(operator.record())
 said.append(subprocess.run([DEVAGOTCHI, "secret", "list", "--json"], capture_output=True, text=True, env=env).stdout)
-answers_hold = [text[:80] for text in said if PASSWORD in text or WRONG in text]
+answers_hold = [text[:80] for text in said if PASSWORD in text or WRONG in text or ROOT_PASSWORD in text]
 say(not answers_hold, f"no answer of any tool, page, record or output holds a password ({len(said)} read)", str(answers_hold[:2]))
 # The broker holds its lock and journal open while it runs: stopped first, then every file read.
 ai.close()
@@ -339,7 +395,7 @@ holders = []
 for path in home.rglob("*"):
     if path.is_file():
         data = path.read_bytes()
-        if PASSWORD.encode() in data or WRONG.encode() in data:
+        if any(p.encode() in data for p in (PASSWORD, WRONG, ROOT_PASSWORD)):
             holders.append(str(path.relative_to(home)))
 say(not holders, f"no file of the state folder, the logs, the record or the broker's journal holds it ({sum(1 for p in home.rglob('*') if p.is_file())} files)", str(holders))
 sealed = home / "state" / ".userdata" / "secrets" / "local" / "setup" / "servers" / "password-target" / f"{NAME}.sealed"
@@ -348,4 +404,4 @@ say(sealed.is_file() and json.loads(sealed.read_text())["reference"] == REFERENC
 cleanup()
 gone = subprocess.run([DEVAGOTCHI, "secret", "list", "--json"], capture_output=True, text=True, env=env)
 say(json.loads(gone.stdout)["secrets"] == [], "removed at the end: nothing is kept, its key forgotten")
-print("PASS a server reached by password, set up without the password passing through the AI: key installed, passwords off")
+print("PASS a server reached by password, as a user and as root, set up without the password passing through the AI: key installed, passwords off")

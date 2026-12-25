@@ -28,6 +28,8 @@ export const content = {
   inviteFor: (email: string) => `For ${email}.`,
   receives: "What you receive",
   offers: "Your offers",
+  /** The friendly address an invite proposed was taken, or its plan no longer includes one. */
+  addressGone: (address: string) => `The address this invite proposed, ${address}, cannot be yours now: your space gets an address of its own when you accept.`,
   /** An invite to an address that has an account here: taken into that account. */
   yours: {
     title: "This invite is for your account",
@@ -63,6 +65,9 @@ export const content = {
     in: "Taking you in…",
     waiting: "You are on the waiting list. We let you know when you are in.",
     open: "Open my home",
+    /** Over what became of the friendly address: given, or kept as it was. */
+    given: "Your own address",
+    kept: "Your address",
   },
   password_: { show: "Show", hide: "Hide", strength: "Strength", levels: ["Too weak", "Weak", "Fair", "Good", "Strong"] as const },
   /** What each refusal the sign-up's endpoints declare is called. */

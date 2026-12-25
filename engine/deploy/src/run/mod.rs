@@ -13,6 +13,7 @@
 mod acts;
 mod asks;
 pub mod desk;
+mod failure;
 pub mod inputs;
 pub mod model;
 mod steps;

@@ -458,7 +458,10 @@ def main() -> int:
             assert "Sign-up is by invite for now" in lead and promise not in lead, lead
             stranger = new_page(browser)
             stranger.goto(url + "/auth/login")
-            stranger.get_by_role("link", name="Have an invite?").click()
+            # The page's own link opens the sign-up page; the site's bar above it says the same words
+            # and goes to the sign-in page's sign-up tab (POA&M 317), so the page's link is the one
+            # that leads to /signup.
+            stranger.locator('a[href*="/signup"]', has_text="Have an invite?").click()
             stranger.wait_for_url(f"{url}/signup", timeout=15_000)
             code_field = stranger.get_by_label("Invite code")
             until(lambda: code_field.is_visible(), "the sign-up page's code field")

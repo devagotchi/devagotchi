@@ -44,6 +44,10 @@ pub const FOLDERS: &[(&str, &[File])] = &[(
             include_bytes!("../../../../deploy/compose/preflight.sh"),
         ),
         (
+            "admin.sh",
+            include_bytes!("../../../../deploy/compose/admin.sh"),
+        ),
+        (
             "check.sh",
             include_bytes!("../../../../deploy/compose/check.sh"),
         ),

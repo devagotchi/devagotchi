@@ -208,6 +208,8 @@ pub const TABLE: &[Row] = &[
     row("tenancy_invite_revoke", Staff(InvitesManage)),
     // What an invite to a person would say (POA&M 316): drafted by whoever makes invites.
     row("tenancy_invite_preview", Staff(InvitesManage)),
+    // The friendly address an invite proposes, checked as it is typed (POA&M 322): the same.
+    row("tenancy_invite_address", Staff(InvitesManage)),
     row("tenancy_plans_get", Staff(BillingRead)),
     row("tenancy_plans_set", Staff(PlansManage)),
     row("tenancy_service_get", Staff(ServiceRead)),

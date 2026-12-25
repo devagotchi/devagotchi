@@ -1,4 +1,4 @@
-<!-- InviteDetails: what a live invite gives its person (POA&M 316), as the engine wrote it from its plan, grant and the site's words: who it is for, what they receive, the team's note and the offers it carries. Draws only. -->
+<!-- InviteDetails: what a live invite gives its person (POA&M 316), as the engine wrote it from its plan, grant and the site's words: who it is for, what they receive (the friendly address their space gets among it, POA&M 322), the team's note and the offers it carries; and when that address can no longer be theirs, that it cannot. Draws only. -->
 <script lang="ts">
   import type { InviteCheck } from "../../api/generated/identity.ts";
   import List from "#coldlight/primitives/List/List.svelte";
@@ -33,6 +33,9 @@
       {#snippet item(line)}{line}{/snippet}
     </List>
   {/if}
+  {#if check.address && check.address_free === false}
+    <p class="gone">{t.addressGone(check.address)}</p>
+  {/if}
 </Notice>
 
 <style>
@@ -43,6 +46,11 @@
   .label {
     margin: var(--cl-space-xs) 0 0;
     font: var(--cl-type-label);
+  }
+
+  .gone {
+    margin: var(--cl-space-xs) 0 0;
+    overflow-wrap: anywhere;
   }
 
   .quote {

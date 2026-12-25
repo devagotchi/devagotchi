@@ -2,6 +2,7 @@
 //! step, the machine engine reports a command's output and its end. Each refusal says what to do
 //! instead. The AI's reports, the operator's acts and the finish are in [`super::acts`].
 
+use super::failure::{failure, way_on};
 use super::{CommandRun, Run, model};
 use crate::plan::{self, StepKind, When, command};
 use model::{Actor, Refusal, RunState, StepState};
@@ -246,7 +247,10 @@ impl Run {
             return;
         }
         if !ok {
-            let (reason, next) = failure(&label, password.as_deref(), &ended, &output);
+            let (reason, mut next) = failure(&label, password.as_deref(), &ended, &output);
+            if ended != Ended::Cancelled {
+                next = way_on(&step, &self.inputs, next);
+            }
             return self.fail(index, now, reason, next);
         }
         match command::expected(&step, &self.inputs) {
@@ -259,39 +263,21 @@ impl Run {
                 );
             }
             Ok(Some(want)) if !output.contains(&want) => {
+                let next = way_on(&step, &self.inputs, "Read its output below and tell the operator, in its own words, what it says is missing. When that is fixed, press Try again.".to_string());
                 return self.fail(
                     index,
                     now,
                     format!("Its output does not say \"{want}\", which the plan expects of it."),
-                    "Read its output below and tell the operator, in its own words, what it says is missing. When that is fixed, press Try again.".to_string(),
+                    next,
                 );
             }
             Ok(_) => {}
         }
-        if step.produces.iter().any(|p| p == "claim_url") {
-            let outputs: Vec<String> = self.steps[index]
-                .commands
-                .iter()
-                .map(|c| c.scrubbed_output(&[]))
-                .collect();
-            let Some(link) = outputs.iter().rev().find_map(|o| claim_line(o)) else {
-                return self.fail(
-                    index,
-                    now,
-                    "It ended without printing its claim link (a line claim_url=…).".to_string(),
-                    "Read its output below. Running it again is safe: the installer keeps what it set. Press Try again, or stop the run.".to_string(),
-                );
-            };
-            self.claim_url = Some(link.clone());
-            self.inputs.insert("claim_url".to_string(), link);
-            self.event(
-                now,
-                Actor::Engine,
-                Some(id),
-                "The install printed your claim link".to_string(),
-            );
-        }
-        if let Err((reason, next)) = self.take_lines(index, now) {
+        // Only a step's own command gives the run anything; an operator's step runs a check alone.
+        if step.run.is_some()
+            && let Err((reason, next)) = self.take_produced(index, now)
+        {
+            let next = way_on(&step, &self.inputs, next);
             return self.fail(index, now, reason, next);
         }
         let entry = &mut self.steps[index];
@@ -303,20 +289,68 @@ impl Run {
             Some(id),
             format!("\"{}\" is done", step.title),
         );
+        // The user this step signed in as is the run's from now on: the admin it proved.
+        if let Some(user) = step
+            .signs_in_as
+            .as_deref()
+            .and_then(|input| self.inputs.get(input))
+            .cloned()
+        {
+            self.inputs.insert("ssh_user".to_string(), user.clone());
+            // A password kept for the user it replaces is not this one's: from now on the run
+            // signs in with keys alone (POA&M 324).
+            if self
+                .inputs
+                .get("ssh_auth")
+                .is_some_and(|how| how == "password")
+            {
+                self.inputs
+                    .insert("ssh_auth".to_string(), "key".to_string());
+            }
+            self.event(
+                now,
+                Actor::Engine,
+                Some(id),
+                format!(
+                    "From now on every step signs in as {user}, with sudo -n where it needs root"
+                ),
+            );
+        }
         self.settle(now);
     }
 
-    /// Each input step `index`'s output gives besides the claim link (`produces`), from a line of
-    /// its own (`ssh_public_key=…`, the last one printed); else why not, and what to do.
-    fn take_lines(&mut self, index: usize, now: u64) -> Result<(), (String, String)> {
+    /// What step `index`'s output gives the run (`produces`): each input on its own line
+    /// (`login=root`), checked against what the input takes; the claim link also as the run's.
+    /// Else why not, and what to do.
+    fn take_produced(&mut self, index: usize, now: u64) -> Result<(), (String, String)> {
         let step = self.plan.steps[index].clone();
         let outputs: Vec<String> = self.steps[index]
             .commands
             .iter()
             .map(|c| c.scrubbed_output(&[]))
             .collect();
-        for id in step.produces.iter().filter(|id| *id != "claim_url") {
-            let start = format!("{id}=");
+        for id in &step.produces {
+            if id == "claim_url" {
+                let Some(link) = outputs.iter().rev().find_map(|o| claim_line(o)) else {
+                    return Err((
+                        "It ended without printing its claim link (a line claim_url=…).".to_string(),
+                        "Read its output below. Running it again is safe: the installer keeps what it set. Press Try again, or stop the run.".to_string(),
+                    ));
+                };
+                self.claim_url = Some(link.clone());
+                self.inputs.insert("claim_url".to_string(), link);
+                self.event(
+                    now,
+                    Actor::Engine,
+                    Some(&step.id),
+                    "The install printed your claim link".to_string(),
+                );
+                continue;
+            }
+            let Some(input) = self.plan.input(id).cloned() else {
+                continue;
+            };
+            let start = input.line();
             let found = outputs.iter().rev().find_map(|o| {
                 o.lines()
                     .rev()
@@ -329,11 +363,19 @@ impl Run {
                     "Read its output below and tell the operator what it says. Press Try again, or stop the run.".to_string(),
                 ));
             };
+            if let Err(words) = input.takes(&value) {
+                return Err((
+                    format!(
+                        "The server said {start}{value}, which the plan cannot follow: {words}"
+                    ),
+                    "Tell the operator what it says; the run waits for them.".to_string(),
+                ));
+            }
             self.event(
                 now,
                 Actor::Engine,
                 Some(&step.id),
-                format!("It says {id}: {value}"),
+                format!("The server says {id}: {value}"),
             );
             self.inputs.insert(id.clone(), value);
         }
@@ -401,57 +443,4 @@ pub fn claim_line(output: &str) -> Option<String> {
         let link = line.trim().strip_prefix("claim_url=")?.trim();
         (link.starts_with("https://") || link.starts_with("http://")).then(|| link.to_string())
     })
-}
-
-/// Why a command failed and what to do, in plain words; `password` names the saved password it
-/// signed in with, when it signed in with one.
-fn failure(label: &str, password: Option<&str>, ended: &Ended, output: &str) -> (String, String) {
-    let again = "Read its output below. Running a step again is safe: each one keeps what it set. Press Try again, or stop the run.";
-    let tail = output
-        .lines()
-        .rev()
-        .find(|line| !line.trim().is_empty())
-        .map(str::trim);
-    let said = |sep: &str| tail.map(|t| format!("{sep}{t}")).unwrap_or_default();
-    match ended {
-        Ended::Exited(_) if label == command::SUDO_CHECK => (
-            "sudo on the server asks for a password, and nothing here can type one.".to_string(),
-            "Sign in as root instead, or give the SSH user sudo without a password on the server, then press Try again.".to_string(),
-        ),
-        Ended::Exited(255) if password.is_some() => {
-            let name = password.unwrap_or_default();
-            (
-                format!(
-                    "{label}: the server did not take the password saved as {name}, or could not be reached over SSH{}.",
-                    said(": ")
-                ),
-                format!(
-                    "Check the server's address and user. If its password changed, type it again in the field of the step that asks for it (or run devagotchi secret set {name} in a terminal here). Then press Try again."
-                ),
-            )
-        }
-        Ended::Exited(255) => (
-            format!(
-                "{label}: the server could not be reached over SSH{}.",
-                said(": ")
-            ),
-            "Check the server's address and user, that your SSH key is loaded (ssh-add -l), and that the server takes SSH from this computer. Then press Try again.".to_string(),
-        ),
-        Ended::Exited(code) => (
-            format!("{label} ended with exit code {code}{}.", said(": ")),
-            again.to_string(),
-        ),
-        Ended::TimedOut => (
-            format!("{label} ran past its time limit and was stopped."),
-            again.to_string(),
-        ),
-        Ended::Cancelled => (
-            format!("{label} was stopped by the operator."),
-            "The run is stopped.".to_string(),
-        ),
-        Ended::NotRun(why) => (
-            format!("{label} could not be run on this computer: {why}"),
-            "Check that ssh and scp are installed here (OpenSSH), then press Try again.".to_string(),
-        ),
-    }
 }

@@ -271,7 +271,7 @@ if first["id"] == "prepare_vm":
     # The server is made already: the optional step that makes one is the operator's to leave out.
     say("skip" in first["acts"], "making a VM is the operator's to leave out")
     act("skip", "prepare_vm")
-answers = {"edition": "self-hosted", "domain": "hub.example.test", "server": "deploy-target", "ssh_user": "deploy",
+answers = {"edition": "self-hosted", "domain": "hub.example.test", "server": "deploy-target", "ssh_user": "deploy", "ssh_auth": "key",
            "owner_email": "owner@example.test", "mail_provider": "smtp", "public_ip": "192.0.2.10"}
 refusal = ai.call("deploy_step_report", {"run": run_id, "step": "ask", "outcome": "done", "note": "x",
                                          "inputs": {**answers, "dns_token": "not-a-real-token-1234"}}, refused="deploy_input_secret")

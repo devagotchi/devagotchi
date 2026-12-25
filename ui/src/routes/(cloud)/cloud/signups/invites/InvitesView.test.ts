@@ -1,11 +1,17 @@
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { tenancyInviteMake, tenancyInvitePreview, tenancyInviteRevoke, tenancyInvitesList } from "../../../../../api/generated/tenancy.ts";
+import {
+  tenancyInviteAddress,
+  tenancyInviteMake,
+  tenancyInvitePreview,
+  tenancyInviteRevoke,
+  tenancyInvitesList,
+} from "../../../../../api/generated/tenancy.ts";
 import InvitesView from "./InvitesView.svelte";
 import { content } from "./content.ts";
 import { fixtures, readOnly } from "./fixtures.ts";
-import { blankInvite, makeOf } from "./state.ts";
+import { addressOffer, askOf, blankInvite, makeOf } from "./state.ts";
 
 describe("InvitesView", () => {
   it("makes an invite from the form, as the engine takes it", async () => {
@@ -24,6 +30,7 @@ describe("InvitesView", () => {
       email: null,
       note: fixtures.note,
       offers: [],
+      address: null,
     });
   });
 
@@ -109,6 +116,7 @@ describe("InvitesView", () => {
       email: null,
       note: "",
       offers: [],
+      address: null,
     });
   });
 
@@ -137,8 +145,72 @@ describe("InvitesView", () => {
     expect(screen.queryAllByRole("button", { name: /^Revoke the invite/ })).toHaveLength(0);
   });
 
+  it("asks the engine for a friendly address from who it is for, fills its proposal and sends it", async () => {
+    const onaddress = vi.fn();
+    const onmake = vi.fn();
+    const view = { kind: "shown" as const, invites: fixtures.empty };
+    const { rerender } = render(InvitesView, { view, start: { plan: "pro" }, onaddress, onmake });
+    expect(screen.getByText(content.form.addressLegend)).toBeTruthy();
+    await userEvent.type(screen.getByLabelText(content.form.label), "Grace Hopper");
+    await userEvent.type(screen.getByLabelText(content.form.email), "grace@example.com");
+    expect(onaddress).toHaveBeenLastCalledWith({ label: "", name: "Grace Hopper", email: "grace@example.com", plan: "pro" });
+    await rerender({ view, start: { plan: "pro" }, onaddress, onmake, address: fixtures.address.proposed });
+    const field = screen.getByLabelText(content.form.address) as HTMLInputElement;
+    expect(field.value).toBe("grace-hopper");
+    expect(screen.getByText(fixtures.address.proposed.message)).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: content.form.send }));
+    expect(makeOf(onmake.mock.calls[0]?.[0]).address).toBe("grace-hopper");
+  });
+
+  it("lets staff change the address and says at the field when it is taken, kept or not one", async () => {
+    const onaddress = vi.fn();
+    const view = { kind: "shown" as const, invites: fixtures.empty };
+    const start = { label: "Grace Hopper", email: "grace@example.com", plan: "pro" };
+    const { rerender } = render(InvitesView, { view, start, onaddress, address: fixtures.address.proposed });
+    const field = screen.getByLabelText(content.form.address) as HTMLInputElement;
+    await userEvent.clear(field);
+    await userEvent.type(field, "Hopper-Labs");
+    expect(onaddress).toHaveBeenLastCalledWith({ label: "Hopper-Labs", name: "Grace Hopper", email: "grace@example.com", plan: "pro" });
+    expect(screen.getByText(content.form.addressChecking)).toBeTruthy();
+    for (const said of [fixtures.address.taken, fixtures.address.reserved, fixtures.address.invalid]) {
+      await userEvent.clear(field);
+      await userEvent.type(field, said.label);
+      await rerender({ view, start, onaddress, address: said });
+      expect(field.getAttribute("aria-invalid")).toBe("true");
+      expect(screen.getByText(said.message)).toBeTruthy();
+    }
+    await userEvent.clear(field);
+    expect(screen.getByText(content.form.addressEmpty)).toBeTruthy();
+  });
+
+  it("offers no friendly address on a plan with a random address only, for many, or on a hub with none", async () => {
+    const onmake = vi.fn();
+    const onaddress = vi.fn();
+    const start = { label: "Grace Hopper", email: "grace@example.com", plan: "free", address: "grace-hopper" };
+    const { unmount } = render(InvitesView, { view: { kind: "shown", invites: fixtures.empty }, start, onmake, onaddress });
+    expect(screen.getByText(content.form.addressNotInPlan("Free"))).toBeTruthy();
+    expect(screen.queryByLabelText(content.form.address)).toBeNull();
+    expect(onaddress).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: content.form.send }));
+    expect(makeOf(onmake.mock.calls[0]?.[0]).address).toBeNull();
+    unmount();
+    expect(addressOffer(fixtures.empty, { ...blankInvite(), plan: "pro", uses: "many" })).toBe("many");
+    expect(addressOffer(fixtures.empty, { ...blankInvite(), plan: "pro" })).toBe("offered");
+    expect(addressOffer(fixtures.empty, blankInvite())).toBe("not_in_plan");
+    expect(addressOffer(fixtures.noAddresses, { ...blankInvite(), plan: "pro" })).toBe("none");
+    expect(askOf({ ...blankInvite(), label: " Grace ", address: "kept", addressTyped: false }).label).toBe("");
+    render(InvitesView, { view: { kind: "shown", invites: fixtures.noAddresses }, start: { plan: "pro" } });
+    expect(screen.queryByText(content.form.addressLegend)).toBeNull();
+  });
+
+  it("lists the address an invite gives, and where the space it made answers", () => {
+    render(InvitesView, { view: { kind: "shown", invites: fixtures.some } });
+    expect(screen.getAllByText(/at https:\/\/grace-hopper\.hub\.example\.test/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/answers at brave-heron-42\.hub\.example\.test, katherine-johnson\.hub\.example\.test/)).toBeTruthy();
+  });
+
   it("has words for every refusal the invites' endpoints declare", () => {
-    for (const endpoint of [tenancyInvitesList, tenancyInviteMake, tenancyInvitePreview, tenancyInviteRevoke]) {
+    for (const endpoint of [tenancyInvitesList, tenancyInviteMake, tenancyInvitePreview, tenancyInviteRevoke, tenancyInviteAddress]) {
       for (const code of endpoint.refusals) expect(content.refusals[code], code).toBeTruthy();
     }
   });

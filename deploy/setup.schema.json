@@ -70,7 +70,7 @@
       "pattern": "^/[a-z0-9/_-]*(#[a-z0-9._-]+)?$"
     },
     "condition": {
-      "description": "When it applies, in the runbook's words: `edition == commercial`, or a sentence a person reads.",
+      "description": "When it applies, in the runbook's words: an input against a value (`edition == commercial`, `login == root`, decided by the engine once the input is known), or a sentence a person reads.",
       "type": "string",
       "minLength": 1
     },
@@ -213,6 +213,7 @@
           "minItems": 1
         },
         "pattern": {
+          "description": "What the value must match (a regular expression without look-around, as the engine reads it): an answer that does not is refused.",
           "type": "string"
         },
         "from": {
@@ -233,7 +234,7 @@
           "type": "string"
         },
         "line": {
-          "description": "The line of a step's output that carries it (claim_url=).",
+          "description": "The start of the line of a step's output that carries it (claim_url=, login=), for an input a step `produces`: the server's to say, never the AI's.",
           "type": "string"
         },
         "records": {
@@ -444,6 +445,14 @@
           "description": "The hub route where the operator types the step's secret.",
           "$ref": "#/$defs/route"
         },
+        "signs_in_as": {
+          "description": "The input naming the user this step signs in as over SSH, in place of ssh_user; once the step is done, every later step signs in as that user too (the admin the run made, its login proven before root's is closed).",
+          "$ref": "#/$defs/id"
+        },
+        "if_it_fails": {
+          "description": "What the operator is told to do when the step fails, in place of the engine's general words: what was and was not changed, and the way on. {placeholders} are inputs, filled where known.",
+          "$ref": "#/$defs/text"
+        },
         "signs_in_with": {
           "description": "key: the step signs in with the SSH key alone, never the password the run signs in with (`ssh_password`), so it proves the key works before password logins are turned off.",
           "const": "key"
@@ -642,6 +651,24 @@
             "required": [
               "check"
             ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "signs_in_as"
+            ]
+          },
+          "then": {
+            "required": [
+              "run",
+              "where"
+            ],
+            "properties": {
+              "where": {
+                "const": "server"
+              }
+            }
           }
         }
       ]
