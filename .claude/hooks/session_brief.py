@@ -31,8 +31,8 @@ Rules every session and every subagent follows:
    of every folder you touch (.ai/<category>/README.md; .ai/taxonomy.toml says which category a
    folder's code is), and that category's patterns/. Accepted ADRs are binding; never contradict
    one silently.
-3. An item closes only with its evidence: its tests passing, the commands and their output, CI's run,
-   and the result on the preview server (.ai/poam.md, "The preview server") where a person uses it.
+3. An item closes only with its evidence: its tests passing, the commands and their output, and the
+   result on the preview server (.ai/poam.md, "The preview server") where a person uses it.
    A commit is not a closure. Report
    implementation, validation and main separately; end with DELIVERY INCOMPLETE unless verified and
    pushed to main. Never claim what you did not run.
@@ -41,6 +41,9 @@ Rules every session and every subagent follows:
    one CARGO_TARGET_DIR per worktree, one heavy test run at a time on Windows (rerun a timing failure
    alone before believing it), never chain commit and push after tests in one command.
 5. Never touch paths another in-flight branch owns (listed below) unless the item says so.
+6. The operator, 2026-12-25 (AGENTS.md, "Where the work stands"): organize before compiling; no CI
+   until there is a real product; nothing is legacy; never write, change or delete an assistant's
+   memory without his explicit yes.
 """
 
 

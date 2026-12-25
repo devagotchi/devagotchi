@@ -10,8 +10,10 @@ While it says `alpha`, every agent on every task works like this:
   retreat, no stopping to report it. Find the cause and fix forward until it works.
 - **No production thinking.** No rollback plans, staged rollouts, release gates, compatibility
   layers, migration paths or "not safe to deploy" verdicts. They arrive with promotion.
-- **Do not stop to ask whether to continue.** Keep going until the work is done.
-- **Do not burn CI** on work you know is incomplete. Test the smallest relevant slice.
+- **Do not stop to ask whether to continue** what was agreed. Keep going until it is done. What was
+  not discussed is asked first ([operator rules](operator-rules.md), 1).
+- **There is no CI** until there is a real product (the operator, 2026-12-25). Test the smallest
+  relevant slice on this computer.
 
 Alpha never excuses: broken authorization, tenant boundaries or secret handling, lost user data,
 hidden failures, or claiming something works when it was not run.
@@ -57,7 +59,9 @@ One taxonomy, written down once as data in [taxonomy.toml](taxonomy.toml) and he
   - `research/`: dated, `YYYY-MM-DD-<subject>.md`.
   - `patterns/`: how this kind of code or work is done today.
   - `contracts/`: data that code or a check reads (schemas, evaluation sets, the domain template).
-  - `archive/`: done, superseded or stale; read one only when a live document points there.
+  - `archive/`: being emptied. [ADR 0035](process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md)
+    ended it: each document in it is read whole and returned to its category with its state. Move
+    nothing into it, and read what is there as part of the category, not as history.
 
   A document's `type:` says what it is within its kind (plan, work-order, decision, research,
   history, process, reference).

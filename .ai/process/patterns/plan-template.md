@@ -31,4 +31,4 @@ its category's `decisions/` in the same commit.
 ## Outcome
 
 Filled when it is done: what is true now, what was left, and where that went (a POA&M item or
-another plan). Then `status: done`, and the file moves to its category's `archive/` (`.ai/<category>/archive/`).
+another plan). The file stays here and its `status` says it is finished (ADR 0035).

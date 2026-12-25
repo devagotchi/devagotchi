@@ -11,12 +11,14 @@ milestones with their evidence, non-goals and its decisions; it links the archit
 documents rather than restating them. A lasting decision becomes a numbered record in
 its category's `decisions/`, numbered from the file on main when it is committed.
 
-**Parallel agents.** Each agent takes one item and works in its own worktree, writing only in
+**Parallel agents.** Only when the operator asks for them: work is otherwise done on `main`, one
+slice at a time. Each agent then takes one item and works in its own worktree, writing only in
 that item's code and its category: the plan's progress and decision log, and a new decision record
 when one is made. Two agents never edit one plan. The integrating agent folds each worktree's
 commits onto `main` after the gates below pass on the combination, then the plan's status, the
 cards (`bebop map`) and the work-order line change in the same commit as the code. A finished plan
-moves to its category's `archive/`.
+stays where it is and says so in its front matter
+([ADR 0035](../decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md)).
 
 ## Operator policy
 
@@ -34,13 +36,16 @@ receipts or authenticate the person holding the terminal. The agent must establi
 the evidence and actual approval; flags cannot manufacture either.
 Agents must run this gate before any push or merge, supplying attestations only after
 the corresponding checks/approval actually exist.
-Use protected branches/required review/checks on GitHub for server-side enforcement.
 Local policy is a cooperative workflow gate, not a security sandbox.
 Even advanced mode never overrides platform permissions or silently promotes production.
 
 ## Validation
 
-Iterate with the smallest meaningful existing tests, then run applicable pre-push gates:
+Nothing runs in CI (the operator, 2026-12-25), so what is not run here is not run at all. While the
+code is being organized nothing is compiled either: check moves by accounting for every file and
+resolving every path and link, and report the gates below as not run.
+
+Otherwise iterate with the smallest meaningful existing tests, then run applicable pre-push gates:
 
 ```text
 cargo build --locked --bins
@@ -70,7 +75,7 @@ Changing hooks/capture requires the actual-binary and provider-fixture tests.
 
 Run `devagotchi ai delivery status` for local Git facts; it does not fetch from GitHub.
 Report three states separately: implementation, validation (each gate, run or not run), and
-`main` (pushed, with CI's result once it reports). A commit is not a push, and a push is not a
+`main` (pushed or not). A commit is not a push, and a push is not a
 deployment.
 
 **DELIVERY INCOMPLETE** must be prominent until the change is verified and pushed to `main`.

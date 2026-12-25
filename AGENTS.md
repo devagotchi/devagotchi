@@ -17,6 +17,58 @@ actual supported end-to-end workflows are accepted. Merge is not certification.
 Do not claim production readiness, stability, universal client support, or completion
 from an unrelated passing test.
 
+## Which file wins
+
+1. The operator's newest words in the conversation.
+2. [The operator rules](.ai/operator-rules.md). Only he changes that file.
+3. This file, then the `AGENTS.md` of the folder you are in (`apps/hub/`, `apps/web/`).
+4. Accepted decisions, then patterns, then plans.
+
+Two of them disagree: say so, follow the higher one, and correct the lower one in the same change.
+A decision's words are never rewritten; a change of decision is a new record or a dated amendment.
+
+## Where the work stands (the operator, 2026-12-25)
+
+These hold until he says otherwise. When he does, change this section in the same commit.
+
+- **Organize first.** The code, the screens and the notes reach their right folders before anything
+  is compiled. A build is not a step toward organizing, and not evidence of it.
+- **No CI until there is a real product.** Nothing runs on a push or a pull request; the
+  release workflows left start only from a version tag. Add none. Run checks locally and name the ones
+  not run. Older documents that wait for CI or a nightly run describe how it was.
+- **Nothing is legacy.** Every document and every piece of code is part of the one product: read it
+  whole, then move it to its place or fold it in. Never delete or file it away as unused
+  ([ADR 0035](.ai/process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md)).
+- **Commercial grade screens.** Plain words, help where it is needed (tooltips, dialogs), and a
+  phone layout as considered as the computer's.
+- **An assistant's memory is his.** Never write, change or delete one without his explicit yes. A
+  rule for this project belongs in this repository, where every agent reads it.
+
+## Where the code is
+
+| Looking for | Folder |
+|---|---|
+| Operator's screens (Cloud Admin) | `apps/web/src/routes/(ops)/` |
+| Customer's screens (their hub) | `apps/web/src/routes/(space)/` |
+| Sign-in, sign-up, claim, join | `apps/web/src/routes/(access)/` |
+| Components and tokens (ColdLight) | `apps/web/src/coldlight/` |
+| Public site: its engine; its words and settings | `apps/hub/src/site/`; `apps/site/` |
+| A second public website (React), still to be folded into the site | `apps/website/` |
+| The setup video's source | `apps/turnkey-video/` |
+| The hub's logic, one folder per category | `apps/hub/src/<category>/` |
+| The one binary; the desktop inspector | `apps/devagotchi/`; `apps/desktop/` |
+| Machines, clients, AgenticFF, deployment, vault | `services/<category>/` |
+| Shared contracts, store, diagnostics, kernel | `platform/` |
+| Tools that check and generate | `devtool/` |
+| Installing a server | `deploy/` |
+| Third-party sources, pinned | [docs/reference/third-party](docs/reference/third-party/README.md) |
+| Plans, decisions, patterns, the work order | `.ai/<category>/` |
+
+Phone and computer are decided to be one shell with one set of screens, not separate folders, and
+are not there yet: part of the phone app is still drawn by the hub (`apps/hub/src/ui/web/`)
+([ADR 0019](.ai/ui/decisions/0019-one-phone-shell-the-portal-with-the-assistant-as-one-surface.md)).
+The commercial edition is its own private repository, `devagotchi/devagotchi-cloud`, laid over this one.
+
 ## Asked to set up a server?
 
 Follow [deploy/SETUP.md](deploy/SETUP.md) (the steps as data: `deploy/setup.json`): ask the operator
@@ -34,14 +86,28 @@ running it. The commercial edition (`devagotchi/devagotchi-cloud`) uses the same
 - Work on main (operator, 2026-12-16; trunk-based development): run the focused checks, commit,
   and push to `main` the same day. No branch, PR or worktree unless the operator asks for one;
   work is never left on a branch, unpushed or uncommitted. Plans, decisions and process live
-  in `.ai/` by category ([where everything lives](.ai/README.md)): read the category card for the
-  code you change, keep its plan current in the same commit, and never start a second plan on a
-  topic that has one.
+  in `.ai/` by category ([where everything lives](.ai/README.md)): keep the category's plan current
+  in the same commit, and never start a second plan on a topic that has one.
+- He names a problem: fix it and show it working. Do not hand back an audit in its place.
 - Explain consequential corrections with the reason, tradeoff and recommendation; agree
   on material scope, behavior, privacy or authority changes before implementing them.
+- A business value (a price, a discount's length, a limit) is an input in Cloud Admin with a
+  sensible default, not a question in chat.
 - Read the effective operator policy with `devagotchi ai policy show`. Validated pushes to
   `main` are permitted (above). Advanced capabilities require operator acknowledgment, not a
   model's assessment of competence.
+
+## Reviewing the codebase
+
+Review by reading, one category at a time, in this order:
+
+1. The category's card, its accepted decisions, its live plans and its rows in the work order.
+2. Every folder the taxonomy gives that category: the front door (`mod.rs`, `lib.rs`), then each file.
+3. For each file: does it belong here, does it have one owner, does it match the decision, does
+   anything use it. For each screen: who it is for, its phone layout, its help, its empty and error states.
+4. Fix what is wrong where you find it. What you cannot fix now becomes a row in the work order.
+5. Say what was read whole, what was only searched, and what was not opened. A search or a count
+   is a lead, never a finding.
 
 ## Implementation
 
@@ -69,8 +135,10 @@ running it. The commercial edition (`devagotchi/devagotchi-cloud`) uses the same
 
 ## Verification and delivery
 
-- Follow [the validation contract](.ai/process/patterns/workflow.md#validation). Run focused tests during
-  iteration and the applicable pre-push suite before publishing. Report unrun gates honestly.
+- Follow [the validation contract](.ai/process/patterns/workflow.md#validation), within "Where the
+  work stands" above. The checks for a change in the hub are listed in
+  [apps/hub/AGENTS.md](apps/hub/AGENTS.md), in the web app in [apps/web/AGENTS.md](apps/web/AGENTS.md).
+  Run the tests, read the result, and only then commit and push, as separate commands.
 - End each delivery report with **DELIVERY INCOMPLETE** unless the change is verified and
   pushed to `main`. State `implementation`, `validation` and `main` separately. Local code, a
   commit and a push are different states. Do not push unrelated dirty work.

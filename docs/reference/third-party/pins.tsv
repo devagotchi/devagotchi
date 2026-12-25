@@ -1,0 +1,16 @@
+folder	repository	commit	what it is
+cargo-dist	axodotdev/cargo-dist	a1c829ffacb7ce98fb617b7acd7ffdd2282b45c2	cargo-dist 0.33.0, release tool
+DesktopCommanderMCP	wonderwhy-er/DesktopCommanderMCP	71c34b2b79521643f6fbc40f9ee6bf831f03f796	v0.3.9, reference only
+hayro	LaurenzV/hayro	3edadef18b22fa36c9e836306beac99282fa1ff7	hayro 0.10.0
+keyring-core	open-source-cooperative/keyring-core	7cc9023d4241217b5de010a15abfa08321d60b12	keyring-core 1.1.0
+keyring-linux	open-source-cooperative/zbus-secret-service-keyring-store	a399227b5b681f81f9099bd2d6a088fbade276d8	zbus-secret-service-keyring-store 2.0.0
+keyring-windows	open-source-cooperative/windows-native-keyring-store	65bf68219cab395e7b508f57df1aa0899d20face	windows-native-keyring-store 1.1.0
+lopdf	J-F-Liu/lopdf	554d6f2c0a68f39feae3b8fdc19d43bfbdbd07b1	lopdf 0.48.0
+rust-sdk	modelcontextprotocol/rust-sdk	f68d901718a0df0d05ac8d205bc883d93f09aa3e	rmcp 3.12.1
+sea-query	SeaQL/sea-query	53cb792a51157ce098f6cb7ee9ac1396022a608d	sea-query 1.0.2
+specta	specta-rs/specta	82278bb5fef379b755af41b831ae3d3533e55b39	specta 2.0.0-rc.28
+sqlx	launchbadge/sqlx	30f4eae0793ecaafbf6808623c84ff57e8001222	sqlx 0.9.1
+svelte	sveltejs/svelte	fbd5b0f4631814691134052c214c91d0d4315a9d	svelte 5.59.2
+sveltekit	sveltejs/kit	db56567747038a090496808d2428181d9eb85f39	@sveltejs/kit 3.4.1
+typst	typst/typst	9dfd3a08500b7896045f907433cf7b4b02434fad	typst 0.15.1
+xyflow	xyflow/xyflow	fc211d90dcdf7cf41d5380d568c09343cd34a4d4	@xyflow/svelte 2.1.0

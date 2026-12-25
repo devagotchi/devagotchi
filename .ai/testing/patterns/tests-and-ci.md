@@ -1,7 +1,12 @@
 # Pattern: tests and CI
 
 > ALPHA = PRE-RELEASE. Read [../README.md](../../README.md) and [README.md](../../engine/patterns/shared-rules.md) first.
-> This pattern describes how tests are written and what CI runs now. It is not a release gate.
+> This pattern describes how tests are written. It is not a release gate.
+>
+> **CI is off** (the operator, 2026-12-25: none until there is a real product). `ci.yml`, `ui.yml`,
+> `security.yml` and `live.yml` were removed; `release.yml` runs only for a tag. What follows about
+> CI is how it ran until then, kept for the day he brings it back. The layers and how to write a
+> test still hold; run them on this computer.
 
 A test proves one claim or fails. It never passes without running. This file says how
 Devagotchi is tested, what each CI workflow runs, and on what cadence. Follow it for every new
