@@ -17,7 +17,7 @@ and token, with what each is for, is [ui/CATALOG.md](../../../ui/CATALOG.md).
 |---|---|---|
 | The hub's server-rendered pages | `engine/*/web/`, HTML built in Rust strings | Svelte routes per domain in `ui/`. A Rust page is deleted once its Svelte route and its JSON (`http.rs`) ship |
 | The original AgenticFF UI | `agent-hub/web/src`: React 19, 20 routed screens, 3,770 lines, 414 lines of CSS | Its screens and the API calls each makes are the spec. No code is carried over |
-| The public site | the hub's site (`engine/hub/src/site`, `engine/hub/site`) | served by the hub; ColdLight tokens when the site's tokens are generated from them |
+| The website | `apps/website`: React, React Aria, Style Dictionary | SvelteKit, prerendered for search engines |
 | The desktop inspector | `apps/desktop`: Tauri and React | Svelte in the same Tauri shell |
 
 The original AgenticFF screens, by the domain each goes to:

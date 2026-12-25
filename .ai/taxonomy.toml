@@ -114,6 +114,7 @@ code = [
   "engine/hub/src/content",
   "engine/hub/src/offers",
   "engine/hub/site",
+  "apps/website",
   "apps/turnkey-video",
 ]
 

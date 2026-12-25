@@ -380,7 +380,8 @@ Each: what disagrees, where, and which one stands and why.
 | `README.md` | reference | product | live, with stale lines: it opens on the solo developer (2026-11-22) where `docs/product.md` makes the hosted service the priority (2026-12-19) | stays |
 | `SECURITY.md` | rule | security | live: how to report a defect | stays |
 | `apps/desktop/README.md` | reference | machines | live (not checked against the app) | stays |
-| `apps/website/` | reference | site | removed 2026-12-25: unserved Next.js tree; the hub serves the public site (POA&M 114) | gone; history in git |
+| `apps/website/README.md` | reference | site | stale: the Worker site of 2026-07-28; POA&M 114 archives `apps/website` | stays |
+| `apps/website/public/reference/task-graph-and-mesh-contract.md` | plan | site | duplicate of `docs/task-graph-and-mesh-contract.md` (2026-10-17), published by the old website | stays |
 | `audit/README.md` | reference | testing | live: the upstream Desktop Commander evidence at f508e52 | stays |
 | `deploy/SETUP.md` | rule | deployment | live: the AI's install runbook (2026-12-22), one-hour claim link | stays |
 | `deploy/compose/README.md` | reference | deployment | live: the compose stack (2026-12-21) | stays |

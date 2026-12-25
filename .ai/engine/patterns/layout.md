@@ -18,7 +18,7 @@ it one step at a time; until a step lands, the code it covers stays where it is.
    | `interfaces/` | how the world reaches the engine: MCP, HTTP, CLI | `mcp` |
    | `runtime/` | the wrapper binary and the sub-processes it starts | `devagotchi`, `link`, `root-helper` |
    | `agenticff/` | AgenticFF, its own repository, pulled in as a submodule | `agenticff` |
-   | `apps/` | the desktop inspector | `apps/desktop` |
+   | `apps/` | the desktop inspector, the website | `apps/desktop`, `apps/website` |
    | `devtool/` | the tools that build and check the workspace, never in the official build | `bebop` |
 
    The hub still holds both its engine and its interfaces per domain; they move into
