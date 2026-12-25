@@ -169,7 +169,8 @@ pub async fn route(State(state): State<AppState>, mut request: Request, next: Ne
     let Some(sign_in) = state.passkeys.as_ref() else {
         return next.run(request).await;
     };
-    match store::tenant_of(&sign_in.accounts().store, &host).await {
+    // A suspended space's host answers as a host nobody holds.
+    match store::live_tenant_of(&sign_in.accounts().store, &host).await {
         Ok(Some(tenant)) => {
             let suffixes = &state.hub.config.tenancy.domains;
             let custom = !suffixes

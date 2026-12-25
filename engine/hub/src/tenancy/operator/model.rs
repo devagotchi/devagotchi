@@ -111,10 +111,19 @@ pub struct UsageAnswer {
 pub use crate::tenancy::address::model::{
     AddressAnswer, AddressChanged, DomainAdd, DomainNamed, DomainSet, UsernameTake,
 };
+pub use crate::tenancy::console::customer::model::{
+    CustomerAddress, CustomerAnswer, CustomerApp, CustomerEvent, CustomerMachine, CustomerQuery,
+    CustomerResume, CustomerSuspend, LimitUse,
+};
+pub use crate::tenancy::console::customer::notes::model::{
+    NoteAdd, NoteDelete, NotesAnswer, StaffNote,
+};
 pub use crate::tenancy::console::model::{
     AdmitIn, ConsoleAnswer, CustomerRow, PlanChoice, PlanSet, RoleLinkIn, RoleLinkMade, SignUpSet,
 };
-pub use crate::tenancy::console::provision::model::{CustomerForm, CustomerMade, CustomerMake};
+pub use crate::tenancy::console::provision::model::{
+    CustomerForm, CustomerMade, CustomerMake, WelcomeSend, WelcomeSent,
+};
 pub use crate::tenancy::invites::address::model::{
     AddressState, InviteAddress, InviteAddressIn, SpaceAddress,
 };

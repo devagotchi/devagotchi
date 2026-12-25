@@ -37,6 +37,9 @@ pub struct TenantView {
     /// sign in with (none for an account made on first connect). For staff who may read
     /// customers (`customers:read`) only: the console leaves it out for anyone else.
     pub person: Person,
+    /// When its space was made, and since when it is suspended (Cloud Admin's suspend), if it is.
+    pub joined_at: u64,
+    pub suspended_at: Option<u64>,
 }
 
 /// A space's person, by what their account holds.
@@ -129,6 +132,13 @@ async fn view_in(
         .fetch_one(&mut *connection)
         .await?;
     }
+    // `tenancy_tenants` is the hub's list of tenants, outside row-level security.
+    let space = sqlx::query("SELECT created_at, disabled_at FROM tenancy_tenants WHERE id = $1")
+        .bind(tenant)
+        .fetch_one(&mut *connection)
+        .await?;
+    let joined_at = unsecs(space.try_get(0)?);
+    let suspended_at = space.try_get::<Option<i64>, _>(1)?.map(unsecs);
     Ok(TenantView {
         tenant: tenant.to_string(),
         access,
@@ -140,6 +150,8 @@ async fn view_in(
         clients: usize::try_from(clients).unwrap_or(0),
         hosts,
         person,
+        joined_at,
+        suspended_at,
     })
 }
 
@@ -163,6 +175,22 @@ impl Accounts {
                 }
             }
             Ok(views)
+        })
+    }
+
+    /// One tenant's view, as [`Self::tenant_views`] gives it: `None` for the home tenant (the
+    /// operator's own, no customer), a tenant with no access row, and an id no tenant has.
+    pub async fn tenant_view(&self, tenant: &str) -> BridgeResult<Option<TenantView>> {
+        let now = now_secs();
+        transaction!(&self.store, |connection| {
+            if tenants::home_in(connection).await? == tenant {
+                return Ok(None);
+            }
+            self.store.scope(connection, tenant).await?;
+            match access::read_in(connection, tenant).await? {
+                Some((kept, _)) => Ok(Some(view_in(connection, tenant, kept, now).await?)),
+                None => Ok(None),
+            }
         })
     }
 }

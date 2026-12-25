@@ -2,7 +2,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import CustomersView from "./CustomersView.svelte";
-  import { asStaff, console, empty, notPermitted, notFound, waiting } from "../../fixtures.ts";
+  import { asStaff, comped, console, empty, notPermitted, notFound, waiting } from "../../fixtures.ts";
 
   const { Story } = defineMeta({
     title: "Pages/Operator/Customers",
@@ -29,6 +29,10 @@
 
 <Story name="Full" asChild>
   <CustomersView view={{ kind: "shown", console }} onadmit={() => {}} onplan={() => {}} {nav} />
+</Story>
+
+<Story name="A suspended customer" asChild>
+  <CustomersView view={{ kind: "shown", console: { ...console, customers: [waiting, { ...comped, suspended_at: 1797000000 }] } }} {nav} />
 </Story>
 
 <Story name="Letting in" asChild>

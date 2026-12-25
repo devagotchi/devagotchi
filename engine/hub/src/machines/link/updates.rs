@@ -19,6 +19,14 @@ impl Links {
             .and_then(|session| session.build.clone())
     }
 
+    /// The `<os>-<arch>` a connected machine's hello said it runs on.
+    pub fn platform(&self, device: &str) -> Option<String> {
+        let sessions = self.sessions.lock().expect("links");
+        sessions
+            .get(device)
+            .and_then(|session| session.platform.clone())
+    }
+
     /// Why the build offered cannot update a machine on `platform`: it has no download for it.
     fn lacks(&self, platform: Option<&str>) -> Option<&str> {
         platform

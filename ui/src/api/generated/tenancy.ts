@@ -75,6 +75,80 @@ export type ConsoleAnswer = {
 	plans: PlanChoice[],
 };
 
+/**  One address of a space: the host, and `random`, `username` or `custom` (its own domain). */
+export type CustomerAddress = {
+	host: string,
+	kind: string,
+};
+
+/**  One customer, as their page shows them to the hub's staff. */
+export type CustomerAnswer = {
+	/**  Whether the viewer changes things here (`customers:manage`) or only sees them. */
+	can_change: boolean,
+	/**
+	 *  The customer as Customers › Accounts lists them: who they are, their plan and how it is
+	 *  held, how they sign in, when they were last active, their addresses, and whether their
+	 *  space is suspended (`suspended_at`).
+	 */
+	customer: CustomerRow,
+	/**  Their account; `None` for a space with no account in it. */
+	account: string | null,
+	/**  When their space was made (seconds). */
+	joined_at: number,
+	/**  Whether they chose a password, and how many passkeys they hold. */
+	password: boolean,
+	passkeys: number,
+	/**  Staff added them directly (a welcome link was made for them, POA&M 325). */
+	added_directly: boolean,
+	/**  When their unused welcome link stops working; `None` once it is used, or none is live. */
+	welcome_until: number | null,
+	/**  Their space's addresses, oldest first, each with its kind. */
+	addresses: CustomerAddress[],
+	/**  The site's plans, to put them on. */
+	plans: PlanChoice[],
+	/**  How their plan came to be: each wait, admission and change, the newest first. */
+	history: CustomerEvent[],
+	/**  What they hold against each of their plan's limits (`site::LIMIT_KEYS`). */
+	limits: LimitUse[],
+	machines: CustomerMachine[],
+	/**  The AI apps connected to their account now, the latest used first. */
+	apps: CustomerApp[],
+	/**  The invite they came in by, as Sign-ups › Invites lists it (its note and offers). */
+	invite: InviteRow | null,
+	/**  The staff's notes about them, the newest first: only staff see these. */
+	notes: StaffNote[],
+	/**  What happened in their space, the newest first: its last [`EVENTS_SHOWN`] events. */
+	events: CustomerEvent[],
+	/**  Whether this hub sends mail, so a welcome sent again is emailed rather than handed over. */
+	mail: boolean,
+	/**  The days a welcome link may live, and the one offered first. */
+	welcome_days: number[],
+	welcome_days_default: number,
+};
+
+/**
+ *  One AI app connected to their account: its name, when it last refreshed its tokens, and when
+ *  the session its person chose ends (`None`: only when it goes unused).
+ */
+export type CustomerApp = {
+	name: string,
+	active_at: number,
+	ends_at: number | null,
+};
+
+/**
+ *  One step on a space's chain: when, who (an account, or `hub` for the service itself) and,
+ *  for an account, its name; what happened and its detail, as the chain keeps them.
+ */
+export type CustomerEvent = {
+	seq: number,
+	at: number,
+	actor: string,
+	by: string | null,
+	event: string,
+	detail: string,
+};
+
 /**
  *  `GET /api/v1/tenancy/customers`: what Customers › Add a customer offers: the plans a customer
  *  may be put on, the team's note to start with (the site's), whether the hub sends mail (so the
@@ -88,6 +162,20 @@ export type CustomerForm = {
 	address_suffix: string | null,
 	days: number[],
 	days_default: number,
+};
+
+/**
+ *  One of their machines: the name they gave it, the system its link said (while it is
+ *  connected), whether it is online, when its link last went away since the hub started, when it
+ *  joined, and the build it runs.
+ */
+export type CustomerMachine = {
+	name: string,
+	system: string | null,
+	online: boolean,
+	last_seen: number | null,
+	joined_at: number,
+	build: string | null,
 };
 
 /**
@@ -129,6 +217,16 @@ export type CustomerMake = {
 	days: number,
 };
 
+/**  `GET /api/v1/tenancy/customers/{tenant}`: the customer whose space this is. */
+export type CustomerQuery = {
+	tenant: string,
+};
+
+/**  `POST /api/v1/tenancy/resume`: let this suspended space run again. */
+export type CustomerResume = {
+	tenant: string,
+};
+
 /**  One customer (a tenant) as the console lists it. */
 export type CustomerRow = {
 	tenant: string,
@@ -162,6 +260,20 @@ export type CustomerRow = {
 	name: string | null,
 	username: string | null,
 	email: string | null,
+	/**
+	 *  Since when its space is suspended (seconds): nobody signs in, its addresses answer
+	 *  nothing, nothing runs. Absent while it runs.
+	 */
+	suspended_at?: number | null,
+};
+
+/**
+ *  `POST /api/v1/tenancy/suspend`: suspend this space, and why (kept on the chain, at most
+ *  [`REASON_MAX`] characters).
+ */
+export type CustomerSuspend = {
+	tenant: string,
+	reason?: string,
 };
 
 /**  A connection of the space's that can set a domain's records. */
@@ -472,6 +584,35 @@ export type InvitesAnswer = {
 };
 
 /**
+ *  One limit of their plan: how many they hold, and at most how many (`most`); `unlimited` when
+ *  the plan sets none, and neither when the plan leaves it to the hub's defaults.
+ */
+export type LimitUse = {
+	key: string,
+	used: number,
+	most: number | null,
+	unlimited: boolean,
+};
+
+/**  `POST /api/v1/tenancy/notes`: a note about this customer, at most [`NOTE_MAX`] characters. */
+export type NoteAdd = {
+	tenant: string,
+	text: string,
+};
+
+/**  `POST /api/v1/tenancy/notes/delete`: delete one of the viewer's own notes about this customer. */
+export type NoteDelete = {
+	tenant: string,
+	note: string,
+};
+
+/**  The notes about a customer as they now stand, the newest first. */
+export type NotesAnswer = {
+	tenant: string,
+	notes: StaffNote[],
+};
+
+/**
  *  How long an offer applies, as a payment provider's coupon says it (Stripe's `duration`): the
  *  first payment only, a number of months, or for as long as the account pays.
  */
@@ -711,6 +852,19 @@ export type SpaceAddress = {
 	message: string,
 };
 
+/**
+ *  One note about a customer: when it was written, by whom (their account, and its name) and
+ *  what it says; `own` when the viewer wrote it, so they may delete it.
+ */
+export type StaffNote = {
+	id: string,
+	at: number,
+	author: string,
+	author_name: string | null,
+	text: string,
+	own: boolean,
+};
+
 /**  One tenant, its plan and how it holds it, and what it used. */
 export type TenantUsage = {
 	tenant: string,
@@ -802,6 +956,30 @@ export type UsernameTake = {
 	label: string,
 	/**  One of the offer's suffixes. */
 	suffix: string,
+};
+
+/**
+ *  `POST /api/v1/tenancy/welcome`: a fresh welcome link for a customer staff added who has not
+ *  chosen a password yet, by their space, live this many days ([`WELCOME_DAYS`]).
+ */
+export type WelcomeSend = {
+	tenant: string,
+	days: number,
+};
+
+/**
+ *  A welcome sent again: their fresh link (shown this once; the old one no longer works) and when
+ *  it ends, whether it was emailed to them (else staff hand it over, with the message) and, when
+ *  the mail server refused, why; and what the welcome says.
+ */
+export type WelcomeSent = {
+	tenant: string,
+	email: string,
+	link: string,
+	expires_at: number,
+	mailed: boolean,
+	email_error?: string | null,
+	message: InviteMessage,
 };
 
 /** `GET /api/v1/tenancy/usage` */
@@ -1004,5 +1182,59 @@ export const tenancyCustomerMake: Endpoint<CustomerMake, CustomerMade> = {
   path: "/api/v1/tenancy/customers",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_email", "invalid_name", "email_taken", "invalid_invite", "invalid_address", "unknown_plan", "sign_up_closed"],
   ai: { kind: "person_only", why: "the hub's staff: who becomes a customer, and on what, is a person's to decide, in Cloud Admin" },
+  needs: "customers:manage",
+};
+/** `POST /api/v1/tenancy/welcome` */
+export const tenancyWelcomeSend: Endpoint<WelcomeSend, WelcomeSent> = {
+  name: "tenancy_welcome_send",
+  method: "POST",
+  path: "/api/v1/tenancy/welcome",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "unknown_tenant", "not_added_directly", "welcome_not_needed", "account_disabled"],
+  ai: { kind: "person_only", why: "the hub's staff: who becomes a customer, and on what, is a person's to decide, in Cloud Admin" },
+  needs: "customers:manage",
+};
+/** `GET /api/v1/tenancy/customers/{tenant}` */
+export const tenancyCustomerGet: Endpoint<CustomerQuery, CustomerAnswer> = {
+  name: "tenancy_customer_get",
+  method: "GET",
+  path: "/api/v1/tenancy/customers/{tenant}",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_reason", "unknown_tenant", "not_suspendable", "own_space"],
+  ai: { kind: "person_only", why: "the hub's staff: a customer's record, and switching their space off, are a person's, in Cloud Admin" },
+  needs: "customers:read",
+};
+/** `POST /api/v1/tenancy/suspend` */
+export const tenancySuspend: Endpoint<CustomerSuspend, CustomerAnswer> = {
+  name: "tenancy_suspend",
+  method: "POST",
+  path: "/api/v1/tenancy/suspend",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_reason", "unknown_tenant", "not_suspendable", "own_space"],
+  ai: { kind: "person_only", why: "the hub's staff: a customer's record, and switching their space off, are a person's, in Cloud Admin" },
+  needs: "customers:manage",
+};
+/** `POST /api/v1/tenancy/resume` */
+export const tenancyResume: Endpoint<CustomerResume, CustomerAnswer> = {
+  name: "tenancy_resume",
+  method: "POST",
+  path: "/api/v1/tenancy/resume",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_reason", "unknown_tenant", "not_suspendable", "own_space"],
+  ai: { kind: "person_only", why: "the hub's staff: a customer's record, and switching their space off, are a person's, in Cloud Admin" },
+  needs: "customers:manage",
+};
+/** `POST /api/v1/tenancy/notes` */
+export const tenancyNoteAdd: Endpoint<NoteAdd, NotesAnswer> = {
+  name: "tenancy_note_add",
+  method: "POST",
+  path: "/api/v1/tenancy/notes",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_note", "unknown_tenant", "unknown_note", "not_your_note"],
+  ai: { kind: "person_only", why: "the hub's staff: what staff keep about a customer is a person's to write, on the customer's page" },
+  needs: "customers:manage",
+};
+/** `POST /api/v1/tenancy/notes/delete` */
+export const tenancyNoteDelete: Endpoint<NoteDelete, NotesAnswer> = {
+  name: "tenancy_note_delete",
+  method: "POST",
+  path: "/api/v1/tenancy/notes/delete",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_note", "unknown_tenant", "unknown_note", "not_your_note"],
+  ai: { kind: "person_only", why: "the hub's staff: what staff keep about a customer is a person's to write, on the customer's page" },
   needs: "customers:manage",
 };

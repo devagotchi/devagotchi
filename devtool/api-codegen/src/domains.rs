@@ -269,7 +269,16 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<tenancy::InviteAddress>()
                 .register::<tenancy::CustomerForm>()
                 .register::<tenancy::CustomerMake>()
-                .register::<tenancy::CustomerMade>())
+                .register::<tenancy::CustomerMade>()
+                .register::<tenancy::WelcomeSend>()
+                .register::<tenancy::WelcomeSent>()
+                .register::<tenancy::CustomerQuery>()
+                .register::<tenancy::CustomerAnswer>()
+                .register::<tenancy::CustomerSuspend>()
+                .register::<tenancy::CustomerResume>()
+                .register::<tenancy::NoteAdd>()
+                .register::<tenancy::NoteDelete>()
+                .register::<tenancy::NotesAnswer>())
         }
         "content" => {
             use devagotchi_hub::api::models::{content, content_editor};

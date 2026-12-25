@@ -35,6 +35,8 @@ enum AuthLinks {
     Table,
     Hash,
     UsedAt,
+    Account,
+    Purpose,
 }
 
 /// A statement SeaQuery wrote: its text from the builder alone, every value a bound parameter.
@@ -95,6 +97,24 @@ pub(super) async fn has_password_in(
         .column(AuthPasswords::AccountId)
         .from(AuthPasswords::Table)
         .and_where(Expr::col(AuthPasswords::AccountId).eq(account))
+        .build_sqlx(PostgresQueryBuilder);
+    Ok(sqlx::query_with(built(sql), values)
+        .fetch_optional(&mut *connection)
+        .await?
+        .is_some())
+}
+
+/// Whether a welcome link was ever made for `account`: staff added it directly (POA&M 325).
+pub(super) async fn welcomed_in(
+    connection: &mut AnyConnection,
+    account: &str,
+) -> Result<bool, sqlx::Error> {
+    let (sql, values) = Query::select()
+        .column(AuthLinks::Hash)
+        .from(AuthLinks::Table)
+        .and_where(Expr::col(AuthLinks::Account).eq(account))
+        .and_where(Expr::col(AuthLinks::Purpose).eq(super::super::LinkPurpose::Welcome.as_str()))
+        .limit(1)
         .build_sqlx(PostgresQueryBuilder);
     Ok(sqlx::query_with(built(sql), values)
         .fetch_optional(&mut *connection)

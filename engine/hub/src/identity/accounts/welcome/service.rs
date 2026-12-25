@@ -41,6 +41,15 @@ pub struct Welcome {
     pub invite: Option<Stored>,
 }
 
+/// A welcome sent again (Cloud Admin › a customer's page): the fresh link's token (shown once) and
+/// when it ends, and the invite the account was made by, whose welcome it says again.
+#[derive(Debug, Clone)]
+pub struct Rewelcomed {
+    pub token: String,
+    pub expires_at: u64,
+    pub invite: Stored,
+}
+
 fn invalid_link() -> BridgeError {
     BridgeError::new("invalid_link", "this link is used, expired or unknown")
 }
@@ -157,6 +166,74 @@ impl Accounts {
             invite,
             token,
             address,
+        })
+    }
+
+    /// A fresh welcome link for `account`, a customer staff added who has not chosen a password
+    /// yet, live `days` days, by staff member `by`: it supersedes the unused one, so only the newest
+    /// works. On the space's chain and the hub's (`tenant.welcome_sent`). Refused, nothing made:
+    /// `not_added_directly` for an account staff did not add (no welcome link was ever made for
+    /// it, or no invite made it), `welcome_not_needed` once it signs in with a password,
+    /// `account_disabled` while it (or its space) is switched off, `unknown_account` for none.
+    pub async fn welcome_again(
+        &self,
+        account: &str,
+        days: u16,
+        by: &str,
+    ) -> BridgeResult<Rewelcomed> {
+        let not_added = || {
+            BridgeError::new(
+                "not_added_directly",
+                "only a customer staff added directly is sent a welcome link; anyone else signs in as they signed up",
+            )
+        };
+        let invite = invites::taken_by(&self.store, account)
+            .await?
+            .ok_or_else(not_added)?;
+        let token = link_token(random::<32>());
+        let now = now_secs();
+        let expires_at = now + u64::from(days) * 86_400;
+        transaction!(&self.store, |connection| {
+            self.enter(connection, Lookup::Account(account)).await?;
+            let holder = account_in(connection, account).await?.ok_or_else(|| {
+                BridgeError::new("unknown_account", format!("no account {account} here"))
+            })?;
+            if holder.disabled_at.is_some() {
+                return Err(super::super::account_disabled(account).into());
+            }
+            if !store::welcomed_in(connection, account).await?
+                || store::person_in(connection, account).await?.is_none()
+            {
+                return Err(not_added().into());
+            }
+            if store::has_password_in(connection, account).await? {
+                return Err(BridgeError::new(
+                    "welcome_not_needed",
+                    "they chose their password already: they sign in with it, or reset it from the sign-in page",
+                )
+                .into());
+            }
+            issue_in(
+                connection,
+                LinkPurpose::Welcome,
+                account,
+                &token,
+                now,
+                expires_at,
+                false,
+            )
+            .await?;
+            let tenant = holder.tenant.clone();
+            tenants::record_in(connection, &tenant, by, "tenant.welcome_sent", "", now).await?;
+            let home = tenants::home_in(connection).await?;
+            self.store.scope(connection, &home).await?;
+            let detail = format!("{tenant}: {account}");
+            tenants::record_in(connection, &home, by, "tenant.welcome_sent", &detail, now).await
+        })?;
+        Ok(Rewelcomed {
+            token,
+            expires_at,
+            invite,
         })
     }
 

@@ -21,7 +21,7 @@ export const areas: AreaView[] = [
     label: "Customers",
     permissions: [
       { id: "customers:read", label: "See the customers and their accounts.", offered: true },
-      { id: "customers:manage", label: "Add a customer, let one in, move one to a plan, comp one for a while.", offered: true },
+      { id: "customers:manage", label: "Add a customer, let one in, move one to a plan, comp one for a while, suspend and resume one, send a welcome again, write notes.", offered: true },
     ],
   },
   {

@@ -56,6 +56,11 @@ pub struct CustomerRow {
     pub name: Option<String>,
     pub username: Option<String>,
     pub email: Option<String>,
+    /// Since when its space is suspended (seconds): nobody signs in, its addresses answer
+    /// nothing, nothing runs. Absent while it runs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "typescript", specta(type = Option<specta_typescript::Number>))]
+    pub suspended_at: Option<u64>,
 }
 
 /// A plan a customer can be put on.

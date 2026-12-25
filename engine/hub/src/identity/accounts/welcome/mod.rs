@@ -25,7 +25,8 @@
 //!
 //! # Serves
 //!
-//! `Accounts::provision` for Cloud Admin (`tenancy::console`), and `Accounts::welcome` and
+//! `Accounts::provision` and `Accounts::welcome_again` (a fresh link superseding the unused one,
+//! from a customer's page) for Cloud Admin (`tenancy::console`), and `Accounts::welcome` and
 //! `Accounts::welcome_set` for the welcome page (`identity::onboarding::welcome`).
 //!
 //! # Settings

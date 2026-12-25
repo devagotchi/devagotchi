@@ -19,6 +19,26 @@ pub async fn tenant_of(store: &Store, host: &str) -> BridgeResult<Option<String>
     })
 }
 
+/// The tenant that holds `host` while its space runs: `None` for a host nobody holds and for a
+/// suspended space's (`tenancy_tenants.disabled_at`, Cloud Admin's suspend), which answers no
+/// address. What a request on a tenant's host is routed by (`http::route`).
+pub async fn live_tenant_of(store: &Store, host: &str) -> BridgeResult<Option<String>> {
+    transaction!(store, |c| {
+        let Some(tenant) = store.tenant_of(c, Lookup::Host(host)).await? else {
+            return Ok(None);
+        };
+        // `tenancy_tenants` is the hub's list of tenants, outside row-level security.
+        let live = sqlx::query_scalar::<_, i32>(
+            "SELECT 1 FROM tenancy_tenants WHERE id = $1 AND disabled_at IS NULL",
+        )
+        .bind(&tenant)
+        .fetch_optional(&mut *c)
+        .await?
+        .is_some();
+        Ok(live.then_some(tenant))
+    })
+}
+
 /// Whether `host` is a live tenant's address: a space holds it and is not disabled. What the
 /// edge's certificate check asks for a name under one of the suffixes, where wildcard DNS sends
 /// every name (`crate::tenancy::address::web::tls::tls_ask`). Across tenants, through

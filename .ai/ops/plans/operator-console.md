@@ -196,7 +196,7 @@ Endpoints read from the console's `http.rs` files: `tenancy_console_get`, `tenan
 | Resource | List | Read | Create | Edit | Switch off | Delete | POA&M |
 |---|---|---|---|---|---|---|---|
 | Sign-ups | yes | no detail | invite: no | admit: yes | decline: no | no | 77 |
-| Customers | yes | no detail page | sign-up; Add a customer (`tenancy_customer_make`: their account and space at once, a welcome link) | plan: yes | suspend: no | no | 51, 77, 325 |
+| Customers | yes | Customers › A customer (`tenancy_customer_get`, 2026-12-25, not committed): profile, plan and its history, use against limits, machines, AI apps, the invite, staff notes (`tenancy_note_add`, `tenancy_note_delete`), the space's events | sign-up; Add a customer (`tenancy_customer_make`: their account and space at once, a welcome link; sent again, `tenancy_welcome_send`) | plan: yes | suspend and resume (`tenancy_suspend`, `tenancy_resume`) | no (needs a grace period and a purge job) | 51, 77, 325 |
 | Staff | yes (`authz_staff_get`) | each role, who gave it, since, until | role link (Read-only, Admin); a role given for good or until a day (`authz_grant`) | the end of a grant (give it again) | a grant runs out by itself | role taken away (`authz_revoke`) | 76 |
 | Roles and permissions | yes (`authz_roles_get`) | each role's permissions in plain words, by area | a role of the service's own (`authz_role_make`) | name, words, permissions (`authz_role_edit`) | (a role nobody holds allows nothing) | once nobody holds it (`authz_role_delete`) | 76 |
 | Plans | yes | yes | in the catalog | yes | archive: no | no | 41 |

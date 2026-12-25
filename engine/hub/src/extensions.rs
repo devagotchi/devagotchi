@@ -346,7 +346,8 @@ impl Extensions {
         self.notify(tenant, TenantChange::Created, how);
     }
 
-    /// An edition suspended a tenant. This core never suspends one itself.
+    /// An edition suspended a tenant. Staff suspending a space in core's Cloud Admin
+    /// (`tenancy::console::customer`) do not call this: there is no change for its resuming yet.
     pub fn tenant_suspended(&self, tenant: &str, how: &str) {
         self.notify(tenant, TenantChange::Suspended, how);
     }

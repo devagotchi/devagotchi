@@ -219,6 +219,7 @@ export const content = {
     help: [
       "Waiting customers come first. Secured means the account has a password, a passkey or a sign-in provider; an account nobody secured was made by an AI app connecting without signing in.",
       "Change plan puts a customer on any plan: standard, paid, or comped for a cohort until a day you choose.",
+      "A customer's name opens their page: their plan's history, what they use, their machines and AI apps, the staff's notes, and suspending their space.",
     ],
     caption: "Every customer, those waiting first",
     count: (n: number) => (n === 1 ? "1 customer" : `${n} customers`),
@@ -232,6 +233,7 @@ export const content = {
     },
     waiting: "Waiting",
     in: "In",
+    suspended: "Suspended",
     secured: "Secured",
     notSecured: "Not secured",
     noSignIns: "Password only",
@@ -297,6 +299,7 @@ export const content = {
   },
   paths: {
     customers: "/cloud/customers/accounts",
+    customer: "/cloud/customers/customer",
     staff: "/cloud/customers/staff",
     dns: "/cloud/settings/dns",
     domains: "/cloud/settings/domains",

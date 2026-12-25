@@ -30,6 +30,7 @@ describe("CloudNav", () => {
     expect(sections.find((section) => section.folder === "signups")?.pages.map((page) => page.href)).toEqual(["/cloud/signups/waiting", "/cloud/signups/invites"]);
     expect(sections.find((section) => section.folder === "customers")?.pages.map((page) => page.href)).toEqual([
       "/cloud/customers/accounts",
+      "/cloud/customers/customer",
       "/cloud/customers/add",
       "/cloud/customers/staff",
       "/cloud/customers/roles",
@@ -81,7 +82,7 @@ describe("CloudNav", () => {
     // read, revenue and measurements; no staff list, no providers, no hub settings.
     const billing = sectionsFor(sections, staff(["service:read", "customers:read", "plans:manage", "billing:read", "billing:manage", "insights:read"]));
     expect(billing.map((section) => section.folder)).toEqual(["overview", "signups", "customers", "revenue", "insights", "installation", "service", "settings"]);
-    expect(billing.find((section) => section.folder === "customers")?.pages.map((page) => page.folder)).toEqual(["accounts"]);
+    expect(billing.find((section) => section.folder === "customers")?.pages.map((page) => page.folder)).toEqual(["accounts", "customer"]);
     const settings = billing.find((section) => section.folder === "settings");
     expect(settings?.pages.map((page) => page.folder)).toEqual(["service", "dns", "domains", "updates", "flags", "database", "email"]);
     expect(settings?.href).toBe("/cloud/settings/service");
@@ -138,7 +139,7 @@ describe("a page's tabs (navAt)", () => {
 
   it("leave out a page the person may not open", () => {
     const support = sectionsFor(sections, staff(["service:read", "customers:read"]));
-    expect(navAt(support, "/cloud/customers/accounts")?.tabs.map((tab) => tab.id)).toEqual(["accounts"]);
+    expect(navAt(support, "/cloud/customers/accounts")?.tabs.map((tab) => tab.id)).toEqual(["accounts", "customer"]);
     expect(navAt(support, "/cloud/settings/service")?.tabs.map((tab) => tab.id)).toEqual(["service", "dns", "domains", "updates", "flags", "database", "email"]);
     // A section they may not open at all gives no tabs.
     expect(navAt(support, "/cloud/revenue/plans")).toBeUndefined();

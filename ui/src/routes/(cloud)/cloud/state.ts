@@ -20,6 +20,10 @@ export type ConsoleState =
       error?: ApiError;
     };
 
+/** Where Cloud Admin shows one customer: Customers › A customer, their space named in the address.
+ * Every list of customers links a row here through this, core's and an edition's alike. */
+export const customerHref = (tenant: string) => `/cloud/customers/customer?tenant=${encodeURIComponent(tenant)}`;
+
 /** A `next` that is one of the hub's pages, rather than words to read. */
 export const isPage = (next: string | undefined): next is string => next !== undefined && next.startsWith("/");
 

@@ -55,6 +55,33 @@ pub struct CustomerMake {
     pub days: u16,
 }
 
+/// `POST /api/v1/tenancy/welcome`: a fresh welcome link for a customer staff added who has not
+/// chosen a password yet, by their space, live this many days ([`WELCOME_DAYS`]).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct WelcomeSend {
+    pub tenant: String,
+    pub days: u16,
+}
+
+/// A welcome sent again: their fresh link (shown this once; the old one no longer works) and when
+/// it ends, whether it was emailed to them (else staff hand it over, with the message) and, when
+/// the mail server refused, why; and what the welcome says.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct WelcomeSent {
+    pub tenant: String,
+    pub email: String,
+    pub link: String,
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
+    pub expires_at: u64,
+    pub mailed: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub email_error: Option<String>,
+    pub message: InviteMessage,
+}
+
 /// A customer just added: their account and space, the invite made and taken for them (as
 /// Sign-ups › Invites lists it), their welcome link (shown this once) and when it ends, whether it
 /// was emailed to them (else staff hand it over, with the message) and, when the mail server

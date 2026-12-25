@@ -217,6 +217,14 @@ pub const TABLE: &[Row] = &[
     // taken on their behalf; whoever lets customers in and moves their plans.
     row("tenancy_customer_form", Staff(CustomersManage)),
     row("tenancy_customer_make", Staff(CustomersManage)),
+    // A customer's page (POA&M 51 and 77): read with the customers; their space suspended and
+    // resumed, their welcome sent again and the staff's notes written by whoever manages them.
+    row("tenancy_customer_get", Staff(CustomersRead)),
+    row("tenancy_suspend", Staff(CustomersManage)),
+    row("tenancy_resume", Staff(CustomersManage)),
+    row("tenancy_welcome_send", Staff(CustomersManage)),
+    row("tenancy_note_add", Staff(CustomersManage)),
+    row("tenancy_note_delete", Staff(CustomersManage)),
     row("tenancy_plans_get", Staff(BillingRead)),
     row("tenancy_plans_set", Staff(PlansManage)),
     row("tenancy_service_get", Staff(ServiceRead)),

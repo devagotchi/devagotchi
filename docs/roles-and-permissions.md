@@ -12,7 +12,7 @@ The owner holds every permission without a role. A staff member holds roles besi
 | The service | `service:manage` | Change how the service runs: who may sign up, its addresses, its updates. | yes | no | no | yes | no |
 | The service | `settings:manage` | Change the hub's own settings: sign-in, email, measurements. | yes | no | no | yes | no |
 | Customers | `customers:read` | See the customers and their accounts. | yes | yes | yes | yes | yes |
-| Customers | `customers:manage` | Add a customer, let one in, move one to a plan, comp one for a while. | yes | no | no | no | no |
+| Customers | `customers:manage` | Add a customer, let one in, move one to a plan, comp one for a while, suspend and resume one, send a welcome again, write notes. | yes | no | no | no | no |
 | Customers | `invites:manage` | Make and revoke invite codes, and see who signed up with each. | yes | no | no | no | no |
 | Plans and billing | `plans:manage` | Change the plans and prices customers choose from. | yes | yes | no | no | no |
 | Plans and billing | `billing:read` | See plans, payments, subscriptions and invoices. | yes | yes | no | no | yes |
@@ -45,7 +45,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 
 ## Who may call each endpoint
 
-139 endpoints: 15 answer anyone, 53 any signed-in account on its own things, 70 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 8 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
+145 endpoints: 15 answer anyone, 53 any signed-in account on its own things, 76 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 8 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
 
 | Endpoint | Method and path | Needs | Flag | Entitlement | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -167,6 +167,12 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 | `tenancy_invite_address` | `POST /api/v1/tenancy/invites/address` | `invites:manage` | — | — | no | no | yes | no | no | no | no | yes |
 | `tenancy_customer_form` | `GET /api/v1/tenancy/customers` | `customers:manage` | — | — | no | no | yes | no | no | no | no | yes |
 | `tenancy_customer_make` | `POST /api/v1/tenancy/customers` | `customers:manage` | — | — | no | no | yes | no | no | no | no | yes |
+| `tenancy_customer_get` | `GET /api/v1/tenancy/customers/{tenant}` | `customers:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
+| `tenancy_suspend` | `POST /api/v1/tenancy/suspend` | `customers:manage` | — | — | no | no | yes | no | no | no | no | yes |
+| `tenancy_resume` | `POST /api/v1/tenancy/resume` | `customers:manage` | — | — | no | no | yes | no | no | no | no | yes |
+| `tenancy_welcome_send` | `POST /api/v1/tenancy/welcome` | `customers:manage` | — | — | no | no | yes | no | no | no | no | yes |
+| `tenancy_note_add` | `POST /api/v1/tenancy/notes` | `customers:manage` | — | — | no | no | yes | no | no | no | no | yes |
+| `tenancy_note_delete` | `POST /api/v1/tenancy/notes/delete` | `customers:manage` | — | — | no | no | yes | no | no | no | no | yes |
 | `tenancy_plans_get` | `GET /api/v1/tenancy/plans` | `billing:read` | — | — | no | no | yes | yes | no | no | yes | yes |
 | `tenancy_plans_set` | `POST /api/v1/tenancy/plans` | `plans:manage` | — | — | no | no | yes | yes | no | no | no | yes |
 | `tenancy_service_get` | `GET /api/v1/tenancy/service` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |

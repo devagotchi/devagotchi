@@ -38,5 +38,6 @@ pub(crate) fn customer_row(view: &TenantView, can_change: bool, can_read: bool) 
         name: person(&view.person.name),
         username: person(&view.person.username),
         email: person(&view.person.email),
+        suspended_at: view.suspended_at,
     }
 }

@@ -14,7 +14,8 @@
 //! # Serves
 //!
 //! `tenancy_customer_form` and `tenancy_customer_make` (`http.rs`, listed with the operator's in
-//! one `tenancy` client), each for staff holding `customers:manage`, from the hub's own pages.
+//! one `tenancy` client), and `tenancy_welcome_send` (their welcome again, a fresh link, from a
+//! customer's page), each for staff holding `customers:manage`, from the hub's own pages.
 //!
 //! # Settings
 //!

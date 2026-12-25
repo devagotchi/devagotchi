@@ -2,7 +2,8 @@
 //! operator's (`tenancy::operator::http::ENDPOINTS`), one `tenancy` client: Cloud Admin ›
 //! Customers › Add a customer. Each passes the one gate (`crate::authz::http::allowed`), from the
 //! hub's own pages, for staff holding `customers:manage`: [`TENANCY_CUSTOMER_FORM`] what the form
-//! offers, [`TENANCY_CUSTOMER_MAKE`] the customer made. The welcome is emailed to them when the hub
+//! offers, [`TENANCY_CUSTOMER_MAKE`] the customer made, and from a customer's page
+//! [`TENANCY_WELCOME_SEND`] their welcome again, a fresh link. The welcome is emailed to them when the hub
 //! sends mail; otherwise, or when the mail server refuses, its link and whole message are answered
 //! for staff to hand over. The link is answered this once and never logged.
 
@@ -11,12 +12,13 @@ use axum::{
     extract::{State, rejection::JsonRejection},
     http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
-    routing::get,
+    routing::{get, post},
 };
 use devagotchi_contracts::{Ai, BridgeError, Endpoint, HttpMethod};
 
 use super::model::{
     ADD_PATH, CustomerForm, CustomerMade, CustomerMake, WELCOME_DAYS, WELCOME_DAYS_DEFAULT,
+    WelcomeSend, WelcomeSent,
 };
 use super::service;
 use crate::AppState;
@@ -38,6 +40,19 @@ const REFUSALS: &[&str] = &[
     "invalid_address",
     "unknown_plan",
     "sign_up_closed",
+];
+
+/// What sending a welcome again answers with, each with its `next` (a customer's page).
+const WELCOME_REFUSALS: &[&str] = &[
+    "not_found",
+    "not_from_this_hub",
+    "not_permitted",
+    "invalid_request",
+    "invalid_invite",
+    "unknown_tenant",
+    "not_added_directly",
+    "welcome_not_needed",
+    "account_disabled",
 ];
 
 const STAFF_ONLY: Ai = Ai::PersonOnly(
@@ -65,6 +80,19 @@ pub const TENANCY_CUSTOMER_MAKE: Endpoint = Endpoint {
     input: Some("CustomerMake"),
     output: "CustomerMade",
     refusals: REFUSALS,
+    ai: STAFF_ONLY,
+    gate: None,
+};
+
+/// `tenancy_welcome_send`: a customer staff added who has not chosen a password yet gets their
+/// welcome again, a fresh link that supersedes the old one. `customers:manage`.
+pub const TENANCY_WELCOME_SEND: Endpoint = Endpoint {
+    name: "tenancy_welcome_send",
+    method: HttpMethod::Post,
+    path: "/api/v1/tenancy/welcome",
+    input: Some("WelcomeSend"),
+    output: "WelcomeSent",
+    refusals: WELCOME_REFUSALS,
     ai: STAFF_ONLY,
     gate: None,
 };
@@ -180,7 +208,7 @@ pub async fn tenancy_customer_make(
 /// and keep how it went on invite `invite` (`email` or `link`), by `by`: whether it was emailed,
 /// and why not when the mail server refused. The customer is made by now and the link is their
 /// way in, so a failure to keep how it went is logged and the link is still answered.
-async fn deliver(
+pub(in crate::tenancy::console) async fn deliver(
     hub: &HubSignIn,
     invite: &str,
     message: &InviteMessage,
@@ -212,9 +240,92 @@ async fn deliver(
     (mailed, refused)
 }
 
+/// [`TENANCY_WELCOME_SEND`].
+pub async fn tenancy_welcome_send(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    input: Result<Json<WelcomeSend>, JsonRejection>,
+) -> Response {
+    use crate::tenancy::console::customer::model::CUSTOMER_PATH;
+    let me = match allowed(&state, &headers, Permission::CustomersManage).await {
+        Ok(me) => me,
+        Err(refusal) => return refusal,
+    };
+    let refused = |status: StatusCode, error: &BridgeError| {
+        refuse(status, &error.code, &error.message, CUSTOMER_PATH)
+    };
+    let Json(input) = match input {
+        Ok(input) => input,
+        Err(rejection) => {
+            let error = BridgeError::new("invalid_request", rejection.body_text());
+            return refused(StatusCode::BAD_REQUEST, &error);
+        }
+    };
+    if !WELCOME_DAYS.contains(&input.days) {
+        let why = format!("a welcome link works for {WELCOME_DAYS:?} days");
+        return refused(
+            StatusCode::BAD_REQUEST,
+            &BridgeError::new("invalid_invite", why),
+        );
+    }
+    let Some(hub) = &state.passkeys else {
+        return crate::web::routes::unavailable();
+    };
+    let accounts = hub.accounts();
+    let view = match accounts.tenant_view(&input.tenant).await {
+        Ok(Some(view)) => view,
+        Ok(None) => {
+            let error = BridgeError::new("unknown_tenant", "no customer has that space here");
+            return refused(StatusCode::NOT_FOUND, &error);
+        }
+        Err(_) => return crate::web::routes::unavailable(),
+    };
+    let Some(account) = view.accounts.first() else {
+        let error = BridgeError::new("not_added_directly", "this space has no account to welcome");
+        return refused(StatusCode::CONFLICT, &error);
+    };
+    let again = match accounts.welcome_again(account, input.days, &me.id).await {
+        Ok(again) => again,
+        Err(error) => {
+            let status = match error.code.as_str() {
+                "not_added_directly" | "welcome_not_needed" | "account_disabled" => {
+                    StatusCode::CONFLICT
+                }
+                "unknown_account" => StatusCode::NOT_FOUND,
+                _ => {
+                    tracing::error!(target: "hub", "a welcome again: {}", error.message);
+                    return crate::web::routes::unavailable();
+                }
+            };
+            return refused(status, &error);
+        }
+    };
+    // The page on the name the app answers on (ADR 0011); the token after `#` reaches no log.
+    let base = state.hub.config.app_url();
+    let link = format!("{}{JOIN_PATH}#{}", base.trim_end_matches('/'), again.token);
+    let public = &state.hub.config.public_url;
+    let address = (view.hosts.iter())
+        .find(|(_, kind)| *kind == crate::tenancy::hosts::HostKind::Username)
+        .map(|(host, _)| crate::tenancy::hosts::http::base_url(host, public));
+    let site = accounts.site();
+    let message = service::welcome(&site, &again.invite, &link, input.days, address.as_deref());
+    let (mailed, email_error) = deliver(hub, &again.invite.id, &message, &me.id).await;
+    answer(WelcomeSent {
+        tenant: view.tenant,
+        email: message.to.clone().unwrap_or_default(),
+        link,
+        expires_at: again.expires_at,
+        mailed,
+        email_error,
+        message,
+    })
+}
+
 pub(crate) fn routes() -> Router<AppState> {
-    Router::new().route(
-        TENANCY_CUSTOMER_FORM.path,
-        get(tenancy_customer_form).post(tenancy_customer_make),
-    )
+    Router::new()
+        .route(
+            TENANCY_CUSTOMER_FORM.path,
+            get(tenancy_customer_form).post(tenancy_customer_make),
+        )
+        .route(TENANCY_WELCOME_SEND.path, post(tenancy_welcome_send))
 }

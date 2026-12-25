@@ -12,7 +12,8 @@
 //! `access`), the organisations' `tenancy_*` tables (`orgs`), and each tenant's chain
 //! `tenancy_events` (written by `crate::accounts::tenants`), and each tenant's addresses,
 //! `tenancy_hosts` (migration 0053, `hosts`), and each tenant's own domains, `tenancy_domains`
-//! and `tenancy_handoffs` (migration 0067, `address`).
+//! and `tenancy_handoffs` (migration 0067, `address`), and the staff's notes about each customer,
+//! `tenancy_notes` (migration 0080, `console::customer::notes`).
 //!
 //! # Serves
 //!

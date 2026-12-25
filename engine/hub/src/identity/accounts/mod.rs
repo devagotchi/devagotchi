@@ -108,7 +108,8 @@ pub enum LinkPurpose {
 }
 
 impl LinkPurpose {
-    fn as_str(self) -> &'static str {
+    /// Its word in `auth_links.purpose`.
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             LinkPurpose::Owner => "owner",
             LinkPurpose::PasswordReset => "password_reset",

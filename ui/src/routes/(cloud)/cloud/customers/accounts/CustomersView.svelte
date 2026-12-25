@@ -1,4 +1,4 @@
-<!-- CustomersView: Customers' Accounts, every customer of the hosted hub, those waiting first, with their plan and how it is held; an operator lets them in and changes a plan (comped for a cohort until a day), staff only see. Who gets in is set on Sign-ups. -->
+<!-- CustomersView: Customers' Accounts, every customer of the hosted hub, those waiting first, with their plan and how it is held and whether their space is suspended; each one's name opens their page (customerHref); an operator lets them in and changes a plan (comped for a cohort until a day), staff only see. Who gets in is set on Sign-ups. -->
 <script lang="ts">
   import type { ApiError } from "../../../../../api/call.ts";
   import type { CustomerRow, PlanSet } from "../../../../../api/generated/tenancy.ts";
@@ -12,7 +12,7 @@
   import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
   import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import { content } from "../../content.ts";
-  import { isPage, type ConsoleState } from "../../state.ts";
+  import { customerHref, isPage, type ConsoleState } from "../../state.ts";
 
   interface Props {
     view: ConsoleState;
@@ -88,10 +88,12 @@
 
 {#snippet cell(row: CustomerRow, key: string)}
   {#if key === "who"}
-    <span class="who">{#if row.name}<span class="name">{row.name}</span>{/if}{#if row.username || row.email}<span class="note">{[row.username ? content.person.username(row.username) : "", row.email ?? ""].filter(Boolean).join(" · ")}</span>{/if}<code class="id">{row.tenant}</code>{#if row.hosts[0]}<span class="note">{row.hosts[0]}</span>{/if}{#if row.made_by}<span class="note">{t.madeBy(row.made_by)}</span>{/if}</span>
+    <span class="who"><!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Cloud Admin's own page of this customer -->
+      <a class="name" href={customerHref(row.tenant)}>{row.name ?? row.username ?? row.email ?? row.tenant}</a>{#if row.username || row.email}<span class="note">{[row.username ? content.person.username(row.username) : "", row.email ?? ""].filter(Boolean).join(" · ")}</span>{/if}<code class="id">{row.tenant}</code>{#if row.hosts[0]}<span class="note">{row.hosts[0]}</span>{/if}{#if row.made_by}<span class="note">{t.madeBy(row.made_by)}</span>{/if}</span>
   {:else if key === "status"}
     <span class="badges">
       {#if row.waiting}<Badge tone="pending">{t.waiting}</Badge>{:else}<Badge tone="success">{t.in}</Badge>{/if}
+      {#if row.suspended_at}<Badge tone="danger">{t.suspended}</Badge>{/if}
       {#if row.secured}<Badge>{t.secured}</Badge>{:else}<Badge tone="warning">{t.notSecured}</Badge>{/if}
     </span>
   {:else if key === "plan"}
@@ -175,7 +177,9 @@
   }
 
   .name {
+    color: var(--cl-color-accent-fg);
     font: var(--cl-type-label);
+    overflow-wrap: anywhere;
   }
 
   .who {

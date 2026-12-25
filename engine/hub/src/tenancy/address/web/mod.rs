@@ -157,7 +157,7 @@ pub async fn mint(
     let custom = !suffixes
         .iter()
         .any(|suffix| super::model::within(&host, suffix));
-    let tenant = match crate::tenancy::hosts::store::tenant_of(&store, &host).await {
+    let tenant = match crate::tenancy::hosts::store::live_tenant_of(&store, &host).await {
         Ok(Some(tenant)) if custom => tenant,
         Ok(_) => {
             return refused_page(

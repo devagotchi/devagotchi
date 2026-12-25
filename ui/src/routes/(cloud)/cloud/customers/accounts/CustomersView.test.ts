@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { tenancyAdmit, tenancyConsoleGet, tenancyPlanSet } from "../../../../../api/generated/tenancy.ts";
 import { content } from "../../content.ts";
 import { asStaff, comped, console, empty, notPermitted, notFound, waiting } from "../../fixtures.ts";
+import { customerHref } from "../../state.ts";
 import { sections } from "../../../sections.ts";
 import CustomersView from "./CustomersView.svelte";
 
@@ -49,6 +50,17 @@ describe("CustomersView", () => {
     expect(within(header).getByText(content.signups.waiting(1))).toBeTruthy();
     // Who gets in is Sign-ups' to set.
     expect(screen.queryByRole("group", { name: content.signUpChoice.label })).toBeNull();
+  });
+
+  it("opens each customer's page from their name, and says whose space is suspended", () => {
+    const suspended = { ...comped, suspended_at: 1797000000 };
+    render(CustomersView, { view: { kind: "shown", console: { ...console, customers: [waiting, suspended] } } });
+    expect(screen.getByRole("link", { name: "Grace Hopper" }).getAttribute("href")).toBe(customerHref(waiting.tenant));
+    expect(customerHref(waiting.tenant)).toBe(`/cloud/customers/customer?tenant=${waiting.tenant}`);
+    const table = screen.getByRole("table", { name: t.caption });
+    const [, first, second] = within(table).getAllByRole("row").map((row) => row.textContent ?? "");
+    expect(first).not.toContain(t.suspended);
+    expect(second).toContain(t.suspended);
   });
 
   it("admits a waiting customer without overriding their assigned plan", async () => {
@@ -119,6 +131,6 @@ describe("CustomersView", () => {
     for (const endpoint of [tenancyConsoleGet, tenancyAdmit, tenancyPlanSet]) {
       for (const code of endpoint.refusals) expect(content.refusals[code], code).toBeTruthy();
     }
-    expect(sections.find((section) => section.folder === "customers")?.pages.map((page) => page.folder)).toEqual(["accounts", "add", "staff", "roles"]);
+    expect(sections.find((section) => section.folder === "customers")?.pages.map((page) => page.folder)).toEqual(["accounts", "customer", "add", "staff", "roles"]);
   });
 });
