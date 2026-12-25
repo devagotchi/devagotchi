@@ -41,10 +41,8 @@ permissions:
 on:
   # No pull_request: dist-workspace.toml pr-run-mode = "skip".
   push:
-    # Every commit on main is built, attested and kept as workflow artifacts, so what
-    # runs on our servers is GitHub's build of a known commit, never a hand-built copy.
-    # Only a version tag publishes a release (the operator's act).
-    branches: [main]
+    # Not on pushes to main (operator, 2026-12-25: no CI until there is a real product).
+    # Only a version tag builds and publishes a release (the operator's act).
     tags:
       - '**[0-9]+.[0-9]+.[0-9]+*'
 
@@ -178,8 +176,8 @@ jobs:
       - name: Install dependencies
         run: |
           ${{ matrix.packages_install }}
-      # The build's name, compiled in (runtime/devagotchi/build.rs): the same string the hub's
-      # downloads VERSION holds (image.yml `Version`, scripts/lay-down-dist.sh).
+      # The build's name, compiled in (apps/devagotchi/build.rs): the same string the hub's
+      # downloads VERSION holds (image.yml `Version`, deploy/scripts/lay-down-dist.sh).
       - name: Build name
         shell: bash
         env:
@@ -194,7 +192,7 @@ jobs:
           esac
           [ -n "$build" ] || { echo "no version in dist's plan" >&2; exit 1; }
           echo "DEVAGOTCHI_BUILD=$build" >> "$GITHUB_ENV"
-      # The UI's build, embedded in every released binary (engine/hub/build.rs,
+      # The UI's build, embedded in every released binary (apps/hub/build.rs,
       # DEVAGOTCHI_UI_EMBED): each install serves the approval screen with nothing beside it.
       # A hand edit dist keeps (allow-dirty). No dependency runs an install script (ui.yml).
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -202,11 +200,11 @@ jobs:
           node-version: 22
       - name: The UI's build, embedded in the binary
         shell: bash
-        working-directory: ui
+        working-directory: apps/web
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
-          echo "DEVAGOTCHI_UI_EMBED=$GITHUB_WORKSPACE/ui/build" >> "$GITHUB_ENV"
+          echo "DEVAGOTCHI_UI_EMBED=$GITHUB_WORKSPACE/apps/web/build" >> "$GITHUB_ENV"
       # The dist profile links the whole program at once (fat LTO, one codegen unit), and the
       # final link of the one binary outgrew a hosted Linux runner's memory: on 2026-12-24 the
       # ARM64 Linux build was stopped twice in that link (exit 143, the runner shut down), after
@@ -239,9 +237,9 @@ jobs:
       # download is not quarantined (.ai/machines/archive/macos.md, MAC7).
       - name: Sign the macOS binaries ad hoc and verify them
         if: ${{ runner.os == 'macOS' }}
-        run: sh scripts/macos-sign-archives.sh target/distrib dist-manifest.json
+        run: sh deploy/scripts/macos-sign-archives.sh target/distrib dist-manifest.json
       - name: Attest
-        # Main and tags, never a pull request (which gets no id-token): scripts/fetch-main-build.sh
+        # Main and tags, never a pull request (which gets no id-token): deploy/scripts/fetch-main-build.sh
         # refuses a main build without its attestation.
         if: ${{ needs.plan.outputs.building == 'true' }}
         uses: actions/attest@v4
@@ -377,7 +375,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          scripts/stage-downloads.sh --release "$RUNNER_TEMP/dist" "$VERSION" "$RUNNER_TEMP/release"
+          deploy/scripts/stage-downloads.sh --release "$RUNNER_TEMP/dist" "$VERSION" "$RUNNER_TEMP/release"
           mkdir -p "$RUNNER_TEMP/installers"
           cp "$RUNNER_TEMP/release/install-devagotchi.sh" "$RUNNER_TEMP/release/install-devagotchi-macos.sh" \
              "$RUNNER_TEMP/release/install-devagotchi.ps1" "$RUNNER_TEMP/release/SHA256SUMS" "$RUNNER_TEMP/installers/"
@@ -410,7 +408,7 @@ jobs:
     # On main it needs only the Linux and Windows builds (2026-12-23): GitHub's macOS runners
     # sometimes never pick a job up, and then no image was published and the hosted edition
     # stayed behind for hours. It still waits for the macOS half to end, and carries its
-    # archives when it succeeded; when it did not, scripts/stage-downloads.sh records them in
+    # archives when it succeeded; when it did not, deploy/scripts/stage-downloads.sh records them in
     # MISSING and a Mac that joins is told this build has no Mac download and where to get one.
     # A tag's image, like the release itself (`host`), still needs every build.
     needs:

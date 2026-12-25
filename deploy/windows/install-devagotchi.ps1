@@ -41,7 +41,7 @@
     irm https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.ps1 | iex
   installs that release for the current user, starts the broker now and at logon (-Autostart),
   and runs `devagotchi setup` for every AI client it finds. The release's copy knows its own
-  version ($Release below, set by scripts/stage-downloads.sh --release), fetches the archive for
+  version ($Release below, set by deploy/scripts/stage-downloads.sh --release), fetches the archive for
   this machine from the same release and checks it against the release's SHA256SUMS.
   DEVAGOTCHI_DOWNLOAD_URL replaces the release's download address (tests).
 
@@ -315,7 +315,7 @@ if ($BinDir) {
     $download = Join-Path $Root "downloads\$Version"
     New-Item -ItemType Directory -Force -Path $dest, $download | Out-Null
     # The release: its archives and SHA256SUMS, which lists every archive and both installers
-    # (scripts/stage-downloads.sh --release). -ArtifactDir: an archive and its .sha256, as the
+    # (deploy/scripts/stage-downloads.sh --release). -ArtifactDir: an archive and its .sha256, as the
     # hub's join script and the link's update hand them over.
     $base = if ($env:DEVAGOTCHI_DOWNLOAD_URL) { $env:DEVAGOTCHI_DOWNLOAD_URL.TrimEnd('/') } else { "https://github.com/$Repo/releases/download/v$Version" }
     foreach ($app in @('devagotchi')) {

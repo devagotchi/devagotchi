@@ -1,14 +1,16 @@
 id = "naming.layer-folders"
 category = "naming"
 statement = """
-Layer folders are singular: `platform/`, `engine/`, `interface/`, `runtime/`, `devtool/`. \
-`platform/` keeps the industry's name for what everything stands on."""
+The top level is the code's four groups, `apps/`, `services/`, `platform/` and `devtool/`, and the \
+agreed folders that hold no code of their own: `deploy/`, `docs/`, `tests/` and the dot folders."""
 why = """
-The top level is the map of the workspace: a layer per kind of code, each named once and in the \
-singular, beside a short list of folders that hold no layer's code (N4, the program §5, agreed \
-2026-11-25; layout rule 0). A layered architecture names its layers so each piece of code has \
-one obvious place. The non-code folders below are the ones at the root on 2026-11-26; a new one \
-is added with the operator's approval. `interfaces/` becomes `interface/` in step 5."""
+The top level is the map of the workspace (N4, the program §5, agreed 2026-11-25; layout rule 0). \
+On 2026-12-25 the operator moved the code from layers to services ("I want it moved; I am in \
+pre-release", ADR 0021's amendment): `apps/` holds what is built and run (the hub, the binary, \
+the web app, the desktop inspector, the website), `services/` a folder per category of ADR 0034 \
+(machines, clients, AgenticFF, deployment, ops, security), `platform/` what every part stands on, \
+`devtool/` the tools that hold the workspace to its shape. A new top-level folder is added with \
+the operator's approval."""
 sources = ["https://martinfowler.com/bliki/PresentationDomainDataLayering.html"]
 severity = "error"
 status = "enforced"
@@ -20,29 +22,15 @@ include = ["*"]
 [check]
 engine = "layer_folders"
 allowed = [
-  # The layers (N4).
-  "platform",
-  "engine",
-  "interface",
-  "runtime",
-  "devtool",
-  # AgenticFF, its own repository (the submodule), and the apps (desktop inspector, website).
-  "agenticff",
+  # The code's groups (layout rule 0, ADR 0021 amended 2026-12-25).
   "apps",
-  # The UI and ColdLight, a Svelte app beside the Rust layers (ui.md U1, the program §8, both
-  # approved by the operator; added 2026-11-28 with the UI foundation).
-  "ui",
-  # Folders that hold no layer's code.
-  "audit",
-  "config",
+  "services",
+  "platform",
+  "devtool",
+  # Folders that hold no code of their own.
   "deploy",
   "docs",
-  "plugins",
-  "reference",
-  "schemas",
-  "scripts",
   "tests",
-  "verification",
   ".agents",
   ".ai",
   ".claude",

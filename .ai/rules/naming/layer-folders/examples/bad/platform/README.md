@@ -1,1 +1,1 @@
-An agreed layer.
+An agreed group.

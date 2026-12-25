@@ -50,14 +50,14 @@ running it. The commercial edition (`devagotchi/devagotchi-cloud`) uses the same
   Local journals/offline queues may use SQLite; never fall back locally for a bound board.
 - One wrapper binary that starts and supervises the product's sub-processes (hub, broker, link,
   AgenticFF), bundled for clean deployment in Docker, containers and VMs
-  ([operator rules](.ai/operator-rules.md), "What is being built" 4). Code lives in layers:
-  `platform/`, `engine/`, `interfaces/`, `runtime/`, `agenticff/`, `apps/`
-  ([layout](.ai/engine/patterns/layout.md)). No network in `mcp`; the machine engine makes no
+  ([operator rules](.ai/operator-rules.md), "What is being built" 4). Code is grouped by service:
+  `apps/` (the hub, the binary, the web app), `services/<category>/`, `platform/`, `devtool/`,
+  and inside the hub `apps/hub/src/<category>/` ([layout](.ai/engine/patterns/layout.md)). No network in `mcp`; the machine engine makes no
   request on its own, and fetches a URL only for `read_url`, which only a broker running as its
   account allows (deny.toml says which crates may link an HTTP client, and why).
   Public OSS code must not contain the commercial edition's private deployment code or secrets.
-- Platform execution/IPC backends and unsafe code remain confined to `engine/machine-engine/src/execution/platform/*`
-  and `platform/ipc/src/{unix,windows}*`, with real-OS tests. No unsafe shortcut elsewhere.
+- Platform execution/IPC backends and unsafe code remain confined to `services/machines/machine-engine/src/execution/platform/*`
+  and `services/machines/ipc/src/{unix,windows}*`, with real-OS tests. No unsafe shortcut elsewhere.
 - Contracts belong in a family module of `platform/contracts/src/`, re-exported from `lib.rs`;
   a new machine capability follows `.ai/machines/patterns/machine-capability.md`, a link change
   `.ai/machines/patterns/link.md`. Regenerate artifacts, never edit generated schemas/desktop types.

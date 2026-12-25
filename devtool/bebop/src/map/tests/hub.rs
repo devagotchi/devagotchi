@@ -10,28 +10,28 @@ use crate::map::{PAGE, build, pages, rebased};
 fn the_map_reads_each_domain_from_its_files() {
     let dir = tree(&[
         (
-            "engine/hub/src/widgets/mod.rs",
+            "apps/hub/src/widgets/mod.rs",
             "//! Widgets: what a widget is. A second sentence\n//! wraps here.\n//!\n//! # Owns\n\nmod http;\n",
         ),
         (
-            "engine/hub/src/widgets/http.rs",
+            "apps/hub/src/widgets/http.rs",
             "pub const WIDGETS_LIST: Endpoint = Endpoint {\n    name: \"widgets_list\",\n};\nconst Q: &str = \"SELECT id FROM widget_items WHERE x\";\n",
         ),
         (
-            "engine/hub/src/widgets/mcp/mod.rs",
+            "apps/hub/src/widgets/mcp/mod.rs",
             "#[tool(name = \"widget_move\", description = \"\")]\nfn a() {}\n// widget_itemsx is not the table\n",
         ),
         (
-            "engine/hub/src/serve/mod.rs",
-            "//! The start: it wires the domains.\n",
+            "apps/hub/src/tests/mod.rs",
+            "//! The crate's tests: they wire the domains.\n",
         ),
-        ("engine/hub/src/loose.rs", "//! not a domain\n"),
+        ("apps/hub/src/loose.rs", "//! not a domain\n"),
         (
-            "engine/hub/migrations/0001_widgets.sql",
+            "apps/hub/migrations/0001_widgets.sql",
             "CREATE TABLE devagotchi.widget_old (id TEXT);\nCREATE TABLE devagotchi.widget_gone (id TEXT);\n",
         ),
         (
-            "engine/hub/migrations/0002_rename.sql",
+            "apps/hub/migrations/0002_rename.sql",
             "ALTER TABLE devagotchi.widget_old RENAME TO widget_items;\nDROP TABLE IF EXISTS devagotchi.widget_gone;\n",
         ),
     ]);
@@ -39,7 +39,7 @@ fn the_map_reads_each_domain_from_its_files() {
     let page = build(&workspace).unwrap();
     assert!(
         page.contains(
-            "| [`widgets`](../engine/hub/src/widgets/mod.rs) | Widgets: what a widget is. | 1 | 1 | 1 | 0 |"
+            "| [`widgets`](../apps/hub/src/widgets/mod.rs) | Widgets: what a widget is. | 1 | 1 | 1 | 0 |"
         ),
         "{page}"
     );
@@ -54,9 +54,9 @@ fn the_map_reads_each_domain_from_its_files() {
         !page.contains("widget_gone") && !page.contains("widget_old"),
         "{page}"
     );
-    assert!(page.contains("## serve (wiring)"), "{page}");
+    assert!(page.contains("## tests (wiring)"), "{page}");
     assert!(
-        page.find("## widgets").unwrap() < page.find("## serve").unwrap(),
+        page.find("## widgets").unwrap() < page.find("## tests").unwrap(),
         "the wiring comes after the domains"
     );
     assert!(

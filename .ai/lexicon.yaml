@@ -7,12 +7,12 @@
 #   where  files that show it (each path must exist; a test checks)
 #   also   everyday phrases that point to this term (how the operator may say it)
 #
-# The product has a lexicon too (engine/kernel/src/lexicon): a person's own phrases and their
+# The product has a lexicon too (platform/kernel/src/lexicon): a person's own phrases and their
 # meanings. This file is the same idea pointed at the repository.
 #
 # Format, kept to a strict subset of YAML so a test can read it without a YAML library:
 # one key per line, `where` and `also` as one-line flow lists, values with a colon in quotes.
-# Checked by runtime/devagotchi/tests/ai_lexicon.rs.
+# Checked by apps/devagotchi/tests/ai_lexicon.rs.
 
 version: 1
 terms:
@@ -27,14 +27,14 @@ terms:
 
   - term: domain
     plain: "one subject the product deals with, like machines, identity or documents"
-    means: "a folder per subject, src/<domain>/, with the same name in every layer (contracts, engine, interfaces, ui)"
+    means: "a folder per subject, src/<domain>/ (in the hub src/<group>/<domain>/), named for its category in every group (services, the hub, the web app)"
     where: [.ai/engine/patterns/layout.md]
     also: [colocated, "keep it together", "mind map", feature folder]
 
   - term: knowledge entry
     plain: "a short piece of help the screens show: a word explained, why a step is done, a sourced fact"
     means: "an entry of content/knowledge.json keyed <domain>.<topic>.<slug>, of kind term, drop or did_you_know, checked when the site is read and served by knowledge_list"
-    where: [.ai/ui/patterns/knowledge.md, engine/hub/src/knowledge/mod.rs, engine/hub/site/default/content/knowledge.json]
+    where: [.ai/ui/patterns/knowledge.md, apps/hub/src/ui/knowledge/mod.rs, apps/hub/site/default/content/knowledge.json]
     also: [knowledge drop, KnowledgeDrop, did you know, DidYouKnow, factoid, tooltip help, term]
 
   - term: front door
@@ -51,7 +51,7 @@ terms:
 
   - term: layer
     plain: "a top-level folder for one kind of code"
-    means: "platform/, engine/, interfaces/, runtime/, agenticff/, apps/, devtool/, ui/; the same domain names repeat in each"
+    means: "the top level is grouped by service: apps/, services/ (a folder per category), platform/, devtool/; the same category names repeat in each"
     where: [.ai/engine/patterns/layout.md]
     also: [tier, "where does this go"]
 
@@ -109,26 +109,26 @@ terms:
 
   - term: generated client
     plain: "the UI's code for calling the engine, written by a tool from the Rust types"
-    means: "devtool/api-codegen (specta) writes ui/src/api/generated/<domain>.ts; a drift test fails if it is stale; never edited by hand"
-    where: [devtool/api-codegen, ui/src/api/call.ts]
+    means: "devtool/api-codegen (specta) writes apps/web/src/api/generated/<domain>.ts; a drift test fails if it is stale; never edited by hand"
+    where: [devtool/api-codegen, apps/web/src/api/call.ts]
     also: [specta types, codegen, "types flow from Rust"]
 
   - term: endpoint
     plain: "one thing the UI can ask the engine for"
     means: "an Endpoint constant (name, method, path, input, output, refusals) in <domain>/http.rs, listed in ENDPOINTS and mounted by routes()"
-    where: [platform/contracts/src/api, engine/hub/src/api/mod.rs, engine/hub/src/client_catalog]
+    where: [platform/contracts/src/api, apps/hub/src/engine/api/mod.rs, apps/hub/src/clients/catalog]
     also: [route, API call]
 
   - term: ColdLight
     plain: "our own set of screen parts: buttons, tooltips, popups"
-    means: "the design system in ui/src/coldlight: primitives and patterns, each a folder with component, variants as data, story and test; tokens only"
-    where: [ui/src/coldlight]
+    means: "the design system in apps/web/src/coldlight: primitives and patterns, each a folder with component, variants as data, story and test; tokens only"
+    where: [apps/web/src/coldlight]
     also: [design system, component library]
 
   - term: token
     plain: "a named color, size or spacing, used instead of a raw value"
     means: "Style Dictionary tokens; stylelint refuses raw values in components"
-    where: [ui/src/coldlight/tokens]
+    where: [apps/web/src/coldlight/tokens]
     also: [design token, theme value]
 
   - term: story
@@ -141,20 +141,20 @@ terms:
 
   - term: broker
     plain: "the part on a machine that actually runs things and touches files"
-    means: "engine/machine-engine: the one owner of execution on a machine; every tool that changes a machine goes through it"
-    where: [engine/machine-engine/src/broker.rs]
+    means: "services/machines/machine-engine: the one owner of execution on a machine; every tool that changes a machine goes through it"
+    where: [services/machines/machine-engine/src/broker.rs]
     also: [agent on the machine, runner]
 
   - term: hub
     plain: "the server that people and AIs sign in to, which reaches the machines"
-    means: "engine/hub: coordination, identity, accounts, the MCP endpoint; it never runs a job itself"
-    where: [engine/hub/src/mcp/hub.rs]
+    means: "apps/hub: coordination, identity, accounts, the MCP endpoint; it never runs a job itself"
+    where: [apps/hub/src/clients/mcp/hub.rs]
     also: [server, control plane, "the app"]
 
   - term: link
     plain: "the always-on line from a machine to its hub"
-    means: "runtime/link: one outbound WebSocket per machine, frames in platform/contracts, bounded loops"
-    where: [runtime/link, .ai/machines/patterns/link.md]
+    means: "services/machines/link: one outbound WebSocket per machine, frames in platform/contracts, bounded loops"
+    where: [services/machines/link, .ai/machines/patterns/link.md]
     also: [tunnel, "Tailscale-like", connection]
 
   - term: machine capability
@@ -166,43 +166,43 @@ terms:
   - term: search session
     plain: "a search the machine keeps running in the background while the AI reads its results page by page"
     means: "a bounded registry in the broker (held, running and match caps, idle expiry), owned by the caller's account; search_files stays the stateless one-page way"
-    where: [engine/machine-engine/src/broker/searches/mod.rs, platform/contracts/src/searches.rs]
+    where: [services/machines/machine-engine/src/broker/searches/mod.rs, platform/contracts/src/searches.rs]
     also: [start_search, background search, "keep searching"]
 
   - term: awaiting input
     plain: "a program on the machine is sitting at a prompt, waiting for the AI to type something"
     means: "a prompt table (REPLs, shells, yes/no, password) matched on the output's tail after a quiet period, worked out when read and never stored"
-    where: [engine/machine-engine/src/broker/prompt.rs]
+    where: [services/machines/machine-engine/src/broker/prompt.rs]
     also: [REPL, "waiting at a prompt", interactive process, blocked on input]
 
   - term: grant
     plain: "what a machine's owner allows an AI to do on it"
     means: "the machine's exec policy, workspace and allowed paths, owned by the operator; a tool never widens it"
-    where: [engine/machine-engine/src/files/given.rs]
+    where: [services/machines/machine-engine/src/files/given.rs]
     also: [permission, allowed directories, sandbox]
 
   - term: document format
     plain: "PDF, Excel or Word, read and written by the AI on a machine"
-    means: "engine/documents per the documents pattern: three verbs per format, bytes in and out, run in the render child; the same tools on devagotchi mcp and through a hub"
-    where: [.ai/machines/patterns/documents.md, engine/hub/src/machines/documents/mod.rs]
+    means: "services/machines/documents per the documents pattern: three verbs per format, bytes in and out, run in the render child; the same tools on devagotchi mcp and through a hub"
+    where: [.ai/machines/patterns/documents.md, apps/hub/src/machines/documents/mod.rs]
     also: [write_pdf, read_xlsx, read_docx, spreadsheet, workbook, docx, Word, rendering]
 
   - term: render child
     plain: "a short-lived copy of the program that opens one document, so a bad file can crash it but never the broker"
     means: "devagotchi render, started per job with a memory cap, CPU limit and deadline (RLIMIT_AS / Job Object); job in on stdin, answer out on stdout"
-    where: [.ai/machines/patterns/documents.md, engine/machine-engine/src/execution/platform/linux.rs]
+    where: [.ai/machines/patterns/documents.md, services/machines/machine-engine/src/execution/platform/linux.rs]
     also: [sandbox, worker process, isolation, "run it separately"]
 
   - term: account access
     plain: "how a hub with its own accounts lets an AI touch files on a machine: every path declared, checked and receipted"
     means: "the closed FileOperation enum (paths, action, guard) admitted per request through the link, with receipts in the broker's journal; a tool not admitted refuses not_granted"
-    where: [engine/hub/src/mcp/callers/files.rs, platform/contracts/src/grants/files/mod.rs]
+    where: [apps/hub/src/clients/mcp/callers/files.rs, platform/contracts/src/grants/files/mod.rs]
     also: [account hub, admission, "works on my hub"]
 
   - term: font pack
     plain: "the fonts shipped with the app, used by PDFs and screens alike"
-    means: "engine/documents/fonts, installed as share/devagotchi/fonts beside the binary; fonts.json (file, family, style, role) as the one list; each font with its license file in LICENSES/"
-    where: [engine/documents/fonts/README.md, engine/documents/src/fonts/mod.rs]
+    means: "services/machines/documents/fonts, installed as share/devagotchi/fonts beside the binary; fonts.json (file, family, style, role) as the one list; each font with its license file in LICENSES/"
+    where: [services/machines/documents/fonts/README.md, services/machines/documents/src/fonts/mod.rs]
     also: [fonts, typography, "fonts in the package"]
 
   - term: request id
@@ -214,19 +214,19 @@ terms:
   - term: hop
     plain: "one leg of a call's trip, like hub to machine or broker to render child, and how long it took"
     means: "a Hop {name, micros}: hub, link, machine, adapter, ipc, broker, render; each process times its own and sends the inner ones back with the answer"
-    where: [platform/contracts/src/trace.rs, engine/hub/src/ops/audit/details/mod.rs]
+    where: [platform/contracts/src/trace.rs, apps/hub/src/ops/audit/details/mod.rs]
     also: [latency, span, waterfall, "where the time went"]
 
   - term: dev stats
     plain: "a switch in the app that logs your calls in detail everywhere and shows each one's hops, and turns itself off after a day"
     means: "a per-account toggle on the hub (24 hours, in memory); its calls carry debug=true, which opens each process's debug window; the drawer and /ops/calls show the hops"
-    where: [engine/hub/src/ops/diagnostics/mod.rs, "ui/src/routes/(app)/ops/calls/CallsView.svelte"]
+    where: [apps/hub/src/ops/diagnostics/mod.rs, "apps/web/src/routes/(app)/ops/calls/CallsView.svelte"]
     also: [debug mode, dev mode, diagnostics, "toggle dev stats"]
 
   - term: diagnostics bundle
     plain: "one zip of logs and calls, secrets taken out, that a person or an AI can read without help"
     means: "README.md, manifest.json (build, window, redaction counts) and the JSON-lines parts; made by devagotchi diag export or the Export diagnostics button, read by diagnostics_get"
-    where: [platform/diagnostics/src/bundle/mod.rs, runtime/devagotchi/src/diag.rs]
+    where: [platform/diagnostics/src/bundle/mod.rs, apps/devagotchi/src/diag.rs]
     also: [diag export, support bundle, "export everything", logs]
 
   # How the engine stays honest
@@ -240,7 +240,7 @@ terms:
   - term: refusal
     plain: "a clear no that says why and what to do next"
     means: "{code, message, next}: a stable snake_case code, words a person reads, and the next step (G4)"
-    where: [.ai/engine/patterns/shared-rules.md, ui/src/api/call.ts]
+    where: [.ai/engine/patterns/shared-rules.md, apps/web/src/api/call.ts]
     also: [error, "failures that help"]
 
   - term: bounded
@@ -252,7 +252,7 @@ terms:
   - term: audit line
     plain: "one record of every tool call: who, what, where, and how it ended"
     means: "exactly one line per hub tool call through Hub::call (G7)"
-    where: [engine/hub/src/mcp/hub.rs, engine/hub/src/ops/audit/mod.rs]
+    where: [apps/hub/src/clients/mcp/hub.rs, apps/hub/src/ops/audit/mod.rs]
     also: [log, history, recent tool calls]
 
   - term: tenant
@@ -264,49 +264,49 @@ terms:
   - term: scope
     plain: "a switch for one kind of thing a connected AI may do"
     means: "coarse checkable OAuth scopes chosen on the approval screen and carried by the token"
-    where: [engine/hub/src/identity/model.rs, engine/hub/src/identity/consent/model.rs, ui/src/routes/oauth/authorize/ApproveView.svelte]
+    where: [apps/hub/src/identity/model.rs, apps/hub/src/identity/consent/model.rs, apps/web/src/routes/oauth/authorize/ApproveView.svelte]
     also: [permission switch, "what the AI can do", consent page, approval page]
 
   - term: connected app
     plain: "an AI app you let into your account, which you can rein in or cut off later"
     means: "one OAuth token family; its claim is changed on every token at once, or the family deleted, from the person's own session"
-    where: [engine/hub/src/identity/apps/http.rs, engine/hub/src/identity/apps/store.rs]
+    where: [apps/hub/src/identity/apps/http.rs, apps/hub/src/identity/apps/store.rs]
     also: [connected apps, my apps, disconnect an app, "turn it on later"]
 
   - term: connection
     plain: "an outside service, like Resend or Stripe, you connect once so your agents and apps can call it through the hub without ever seeing its key"
     means: "a tenant's row in connector_keys, its key sealed or a Vaultix reference; every call goes to that service's own origin only, the hub adds the key and takes it out of the answer, one audit line"
-    where: [engine/hub/src/connections/mod.rs, .ai/connections/plans/connections-gateway.md]
+    where: [apps/hub/src/connections/mod.rs, .ai/connections/plans/connections-gateway.md]
     also: [connector, integration, gateway, "connect a service"]
 
   - term: app key
     plain: "the API key an app's server code calls your connections with, naming only the ones it may call"
     means: "an API key whose KeyLimits.connections names connections; POST /api/v1/connections/call takes it and nothing else, and naming none means none"
-    where: [engine/hub/src/connections/apps/http.rs, engine/hub/src/identity/accounts/api_keys/model.rs]
+    where: [apps/hub/src/connections/apps/http.rs, apps/hub/src/identity/accounts/api_keys/model.rs]
     also: [Lovable key, DEVAGOTCHI_API_KEY, "call from my app"]
 
   - term: Vaultix reference
     plain: "where a connection's key lives in your Vaultix, which the hub keeps instead of the key"
     means: "vaultix://<project id>/<environment>/<path>#<secret name>; the hub signs in with its machine identity, set on /admin, and reads the value at each call, keeping it nowhere"
-    where: [engine/hub/src/connections/vaultix/model.rs]
+    where: [apps/hub/src/connections/vaultix/model.rs]
     also: [secret reference, "keep the key in Vaultix", "vaultix://"]
 
   - term: online
     plain: "a machine your AI can use right now: its broker answered a moment ago"
     means: "the broker answered the capability probe within 2 seconds; a connected link with a silent broker is link_up_broker_silent, never online"
-    where: [engine/hub/src/machines/readiness/mod.rs]
+    where: [apps/hub/src/machines/readiness/mod.rs]
     also: [ready, readiness, link_up_broker_silent, "is my machine up"]
 
   - term: AI session
     plain: "how long an AI may keep working after you approve it: 1, 8 or 24 hours"
     means: "an end time on the OAuth grant; past it, the AI must ask the person again"
-    where: [engine/hub/src/identity/web/ai_session.rs]
+    where: [apps/hub/src/identity/web/ai_session.rs]
     also: [ride the session, "for the next x hours"]
 
   - term: ROTI
     plain: "return on token investment: what the user gets for every token a tool call costs"
     means: "measure tokens per call and per tool list (a shrink-only budget per surface), send each answer once as one JSON text block, keep the list lean, answer concisely by default and size images to their tokens"
-    where: [.ai/clients/archive/token-economy.md, interfaces/mcp/src/cost.rs, interfaces/mcp/src/outputs.rs, interfaces/mcp/src/inputs.rs, interfaces/mcp/src/concise/mod.rs, interfaces/mcp/src/image/scale.rs, engine/hub/src/ops/http.rs]
+    where: [.ai/clients/archive/token-economy.md, services/clients/mcp/src/cost.rs, services/clients/mcp/src/outputs.rs, services/clients/mcp/src/inputs.rs, services/clients/mcp/src/concise/mod.rs, services/clients/mcp/src/image/scale.rs, apps/hub/src/ops/http.rs]
     also: [token cost, token budget, "filter fluff", "concise answers", context cost, token devtools, token page]
 
   - term: test proves one claim
@@ -331,8 +331,8 @@ terms:
 
   - term: plugin
     plain: "what a person installs in Claude Code or Codex to reach their Devagotchi"
-    means: "plugins/devagotchi: skills that guide the AI through connect, machines and boards"
-    where: [plugins/devagotchi]
+    means: "services/clients/plugins/devagotchi: skills that guide the AI through connect, machines and boards"
+    where: [services/clients/plugins/devagotchi]
     also: [Claude plugin, Codex plugin, skill]
 
   # Who a person is (.ai/product/research/2026-12-19-commercial-bar.md, section 3)
@@ -340,25 +340,25 @@ terms:
   - term: account and identity
     plain: "an account is the person here; an identity is one way they get in (their email, Google, GitHub, a passkey), and one account can have several"
     means: "auth_accounts holds the person; auth_identities holds each (provider, subject) that signs in to it; linking adds an identity, never a second account"
-    where: [engine/hub/src/identity/accounts/identities.rs]
+    where: [apps/hub/src/identity/accounts/identities.rs]
     also: [login method, "sign-in method", "linked accounts", "connected accounts", "sign in with"]
 
   - term: assurance level
     plain: "how sure the service is that it is really you: an email link is a start, a passkey is stronger, a hardware key the strongest"
     means: "NIST SP 800-63B-4's authenticator assurance levels: AAL1 one factor (email link or password), AAL2 two factors or a phishing-resistant passkey, AAL3 hardware-bound; a person starts at AAL1 and steps up"
-    where: [.ai/product/research/2026-12-19-commercial-bar.md, engine/hub/src/identity/accounts/passkey/mod.rs]
+    where: [.ai/product/research/2026-12-19-commercial-bar.md, apps/hub/src/identity/accounts/passkey/mod.rs]
     also: [AAL, "email first", "step up security", "stronger sign-in", "progressive security"]
 
   - term: magic link
     plain: "a sign-in link sent to your email that signs you in when you open it, with no password"
     means: "a one-time token mailed to a verified address; proves control of the mailbox (AAL1)"
-    where: [engine/hub/src/identity/accounts/email.rs]
+    where: [apps/hub/src/identity/accounts/email.rs]
     also: [email link, "sign-in link", "passwordless email", "email login"]
 
   - term: passkey
     plain: "a sign-in your phone or computer keeps for you and unlocks with your face, finger or PIN; nothing to type and nothing to steal by phishing"
     means: "a WebAuthn credential bound to the site's relying party id; phishing-resistant, AAL2; synced by the person's passkey manager"
-    where: [engine/hub/src/identity/accounts/passkey/mod.rs]
+    where: [apps/hub/src/identity/accounts/passkey/mod.rs]
     also: [WebAuthn, FIDO2, "face id login", "fingerprint login", passwordless]
 
   - term: MFA
@@ -370,19 +370,19 @@ terms:
   - term: step-up
     plain: "being asked to prove it is you again before something sensitive, even when already signed in"
     means: "a fresh authentication (recent sign-in or a passkey touch) required before a privileged action; here a 10-minute fresh window before a password change"
-    where: [engine/hub/src/identity/accounts/sessions/mod.rs]
+    where: [apps/hub/src/identity/accounts/sessions/mod.rs]
     also: [re-authentication, "confirm it's you", "sudo mode", reauth]
 
   - term: claim
     plain: "the first visit to a new server, where the person who installed it makes it theirs"
     means: "a one-time setup code from the install (only its hash kept) that lets the person with the server make their own owner account; no built-in or default account, as Portainer's setup token and Jenkins' initial password; exposed to the installing AI by design"
-    where: [engine/hub/src/identity/accounts/claim/mod.rs, .ai/deployment/plans/ai-operated-deployment.md]
+    where: [apps/hub/src/identity/accounts/claim/mod.rs, .ai/deployment/plans/ai-operated-deployment.md]
     also: [bootstrap, "first run", "initial setup", "setup code", "setup token", onboarding, "initial admin", "built-in account", "default password"]
 
   - term: SSO
     plain: "signing in with an account you already have somewhere else, like your company's Google or Microsoft account"
     means: "single sign-on through an identity provider (IdP) over OpenID Connect or SAML; an organisation may bring its own IdP"
-    where: [engine/hub/src/identity/web/providers.rs, engine/providers/catalog/sign-in/oidc.json]
+    where: [apps/hub/src/identity/web/providers.rs, services/ops/providers/catalog/sign-in/oidc.json]
     also: [OIDC, OpenID Connect, SAML, IdP, "identity provider", "sign in with Google"]
 
   - term: SCIM
@@ -396,25 +396,25 @@ terms:
   - term: organisation
     plain: "a shared space for a team, with its own members, roles and projects, apart from each person's own space"
     means: "a tenant of kind organisation, with org roles (owner, admin, member, agent, viewer), teams, project roles and invites"
-    where: [engine/hub/src/tenancy/orgs/mod.rs]
+    where: [apps/hub/src/commercial/tenancy/orgs/mod.rs]
     also: [org, workspace, team, company account, "solo or team"]
 
   - term: RBAC
     plain: "access by role: give someone a role like Billing or Support and they can do exactly what that role allows"
     means: "role-based access control; permissions are domain:action, a role is a named set of them, a grant gives one account one role, until a time or for good"
-    where: [engine/hub/src/authz/model.rs, engine/hub/migrations/0064_authz.sql]
+    where: [apps/hub/src/identity/authz/model.rs, apps/hub/migrations/0064_authz.sql]
     also: [roles, permissions, "who can do what", "access control", "staff roles"]
 
   - term: row-level security
     plain: "the database itself refusing to show one customer's rows to another, even if the code forgets to check"
     means: "Postgres RLS policies on every tenant table (tenant_only) and, for staff tables, by permission (devagotchi.authz_can)"
-    where: [engine/hub/migrations/0007_tenant_rls.sql, engine/hub/migrations/0064_authz.sql]
+    where: [apps/hub/migrations/0007_tenant_rls.sql, apps/hub/migrations/0064_authz.sql]
     also: [RLS, "tenant isolation", "data isolation", multi-tenancy]
 
   - term: least privilege
     plain: "giving each person, AI or key only what it needs and nothing more"
     means: "the smallest scope or role that does the job: scoped OAuth tokens and API keys, read-only roles, grants that end"
-    where: [engine/hub/src/authz/model.rs]
+    where: [apps/hub/src/identity/authz/model.rs]
     also: [scopes, "minimum access", "need to know"]
 
   - term: control plane
@@ -434,13 +434,13 @@ terms:
   - term: elicitation
     plain: "the AI asking you for something it cannot know: a plain answer in the chat, or a secret on a page of its own so the AI never sees it"
     means: "MCP elicitation: form mode for ordinary fields, URL mode (MCP 2025-11-25) for secrets, which never pass through the client"
-    where: [.ai/deployment/plans/ai-operated-deployment.md, engine/hub/src/input/mod.rs]
+    where: [.ai/deployment/plans/ai-operated-deployment.md, apps/hub/src/agenticff/input/mod.rs]
     also: [operator input, needs input, "ask the user", "secure input"]
 
   - term: provider
     plain: "an outside service this one runs on: DNS, email, text messages, sign-in, payments, telemetry"
-    means: "an entry of the provider catalog (engine/providers), one file per provider; an operator connects an account at it on Cloud Admin's Providers screen"
-    where: [engine/providers/README.md, engine/hub/src/providers/mod.rs]
+    means: "an entry of the provider catalog (services/ops/providers), one file per provider; an operator connects an account at it on Cloud Admin's Providers screen"
+    where: [services/ops/providers/README.md, apps/hub/src/ops/providers/mod.rs]
     also: [integration, "third party", vendor, "service provider"]
 
   - term: OpenTelemetry

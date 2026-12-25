@@ -1,22 +1,22 @@
 # layout.module-home: modules that were both <x>.rs and a folder <x>/ of Rust when layout
-# rule 2 got its check (B3, 2026-11-19), moved here from runtime/devagotchi/tests/layout/beside.txt
+# rule 2 got its check (B3, 2026-11-19), moved here from apps/devagotchi/tests/layout/beside.txt
 # by bebop B0. <path>, sorted. Each becomes <x>/mod.rs in the batch that owns it; the list only
 # gets shorter (`bebop baseline tighten`). Never add a line: see .ai/engine/patterns/layout.md, rule 2.
-engine/hub/src/web/pages.rs
-engine/machine-engine/src/broker.rs
-engine/machine-engine/src/broker/system.rs
-engine/machine-engine/src/broker/system/web.rs
-engine/machine-engine/src/execution.rs
-engine/machine-engine/src/execution/platform.rs
-engine/machine-engine/src/execution/platform/linux.rs
-engine/machine-engine/src/execution/platform/windows.rs
-engine/machine-engine/src/files.rs
-engine/machine-engine/src/files/lines.rs
-engine/machine-engine/src/journal.rs
-interfaces/mcp/src/adapter.rs
-interfaces/mcp/src/capabilities.rs
-interfaces/mcp/src/image.rs
-interfaces/mcp/src/run.rs
+apps/hub/src/ui/web/pages.rs
 platform/contracts/src/interactive.rs
 platform/contracts/src/system.rs
-platform/ipc/src/windows.rs
+services/clients/mcp/src/adapter.rs
+services/clients/mcp/src/capabilities.rs
+services/clients/mcp/src/image.rs
+services/clients/mcp/src/run.rs
+services/machines/machine-engine/src/broker.rs
+services/machines/machine-engine/src/broker/system.rs
+services/machines/machine-engine/src/broker/system/web.rs
+services/machines/machine-engine/src/execution.rs
+services/machines/machine-engine/src/execution/platform.rs
+services/machines/machine-engine/src/execution/platform/linux.rs
+services/machines/machine-engine/src/execution/platform/windows.rs
+services/machines/machine-engine/src/files.rs
+services/machines/machine-engine/src/files/lines.rs
+services/machines/machine-engine/src/journal.rs
+services/machines/ipc/src/windows.rs

@@ -2,7 +2,7 @@ id = "shape.tests-per-subject"
 category = "shape"
 statement = """
 A domain's tests are a `tests/` folder with a file per subject, listed by `tests/mod.rs`: \
-`engine/hub/src/<domain>/tests/`, never a single `engine/hub/src/<domain>/tests.rs`."""
+`apps/hub/src/<group>/<domain>/tests/`, never a single `tests.rs`."""
 why = """
 A single `tests.rs` gathers every subject a domain has, grows with each one, and is split only \
 once it is past the size cap (layout rule 6), by then one long file a reader cannot hold. A \
@@ -16,7 +16,15 @@ status = "proposed"
 version = 1
 
 [scope]
-include = ["engine/hub/src/*/tests.rs"]
+include = [
+  "apps/hub/src/*/tests.rs",
+  "apps/hub/src/{clients,commercial,deployment,engine,ui}/*/tests.rs",
+  "apps/hub/src/machines/{catalog,workflows}/tests.rs",
+  "apps/hub/src/identity/{authz,login}/tests.rs",
+  "apps/hub/src/site/{content,offers}/tests.rs",
+  "apps/hub/src/ops/{feedback,flags,providers,settings}/tests.rs",
+  "apps/hub/src/agenticff/input/tests.rs",
+]
 
 [check]
 engine = "forbidden_file_name"
@@ -30,4 +38,4 @@ fix = """
 Make `tests/` beside `{file}`: move its tests into `tests/<subject>.rs` by what each tests, \
 list each file in `tests/mod.rs` (`mod <subject>;`), and delete `{name}`. The domain's \
 `#[cfg(test)] mod tests;` stays as it is."""
-example = "engine/hub/src/tenancy/tests/mod.rs"
+example = "apps/hub/src/commercial/tenancy/tests/mod.rs"

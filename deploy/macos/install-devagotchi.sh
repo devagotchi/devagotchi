@@ -27,7 +27,7 @@
 # release (install-devagotchi-macos.sh), checks it against the release's SHA256SUMS and runs it
 # with no arguments: it installs that release, starts the broker now and at every login, and
 # runs `devagotchi setup` for every AI client it finds. The release's copy knows its own version
-# (RELEASE below, set by scripts/stage-downloads.sh --release). DEVAGOTCHI_DOWNLOAD_URL replaces
+# (RELEASE below, set by deploy/scripts/stage-downloads.sh --release). DEVAGOTCHI_DOWNLOAD_URL replaces
 # the release's download address (tests).
 #
 # --connect joins with no code: the Mac shows a code and the hub's /device page, its person
@@ -393,7 +393,7 @@ elif [ -n "$VERSION" ]; then
     work=$(mktemp -d) || exit 1
     trap 'rm -rf "$work"' EXIT
     # The release: its archive and SHA256SUMS, which lists every archive and the installers
-    # (scripts/stage-downloads.sh --release). --artifact-dir: an archive and its .sha256, as
+    # (deploy/scripts/stage-downloads.sh --release). --artifact-dir: an archive and its .sha256, as
     # the hub's join script and the link's update hand them over.
     archive=devagotchi-$TARGET.tar.xz
     base=${DEVAGOTCHI_DOWNLOAD_URL:-https://github.com/$REPO/releases/download/v$VERSION}

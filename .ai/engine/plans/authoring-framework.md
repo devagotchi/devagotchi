@@ -20,7 +20,7 @@ updated: 2026-12-21
   shape, so extending the code is a path, not a guess) and **mapped** (a generated map of every
   domain, its files, endpoints, tools, tables and pages, that a person or an AI reads first).
 - Non-goals: moving code to the shape here (each domain's own pull request does that, program
-  step 7, with its baselines going to zero); rules for the UI (`ui/`, bebop B4, later).
+  step 7, with its baselines going to zero); rules for the UI (`apps/web/`, bebop B4, later).
 
 ## Where it stands (main, `31c20e21`)
 
@@ -67,7 +67,7 @@ written. So the shape drifts and is fixed after the fact.
    bebop needs one new engine for these, `required_text` (a file in scope holds these texts, in
    this order), beside `forbidden_text` (#365).
 3. **Scaffolded: the path for extending.** `bebop new domain <name> --prefix <table_prefix>`
-   writes the template into `engine/hub/src/<name>/`, adds its `mod` line, its table prefix to
+   writes the template into `apps/hub/src/<name>/`, adds its `mod` line, its table prefix to
    layout rule 8, and its line in the map; `bebop new endpoint <domain> <verb_noun>` adds the
    `Endpoint` constant, its handler, its route and its wire types in the right files, and its
    line in api-codegen's registry. What a new piece of code is, and where it goes, is then

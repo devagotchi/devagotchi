@@ -19,8 +19,8 @@ version = 1
 
 [scope]
 include = [
-  "engine/hub/migrations/*.sql",
-  "agenticff/migrations/*.sql",
+  "apps/hub/migrations/*.sql",
+  "services/agenticff/migrations/*.sql",
   "platform/store/migrations/*.sql",
 ]
 
@@ -59,4 +59,4 @@ fix = """
 Name `{table}` after the domain that owns it, in a new migration (`ALTER TABLE … RENAME TO \
 <prefix><name>`; never edit an applied one). A new domain's prefix is added with \
 `bebop new domain <name> --prefix <prefix>`, which writes it here and in layout rule 8."""
-example = "engine/hub/migrations"
+example = "apps/hub/migrations"

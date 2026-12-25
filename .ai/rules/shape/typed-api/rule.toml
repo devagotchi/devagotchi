@@ -15,14 +15,22 @@ status = "proposed"
 version = 1
 
 [scope]
-include = ["engine/hub/src/*/http.rs"]
+include = [
+  "apps/hub/src/*/http.rs",
+  "apps/hub/src/{clients,commercial,deployment,engine,ui}/*/http.rs",
+  "apps/hub/src/machines/{catalog,workflows}/http.rs",
+  "apps/hub/src/identity/{authz,login}/http.rs",
+  "apps/hub/src/site/{content,offers}/http.rs",
+  "apps/hub/src/ops/{feedback,flags,providers,settings}/http.rs",
+  "apps/hub/src/agenticff/input/http.rs",
+]
 exclude = [
-  "engine/hub/src/api/http.rs",
-  "engine/hub/src/cli/http.rs",
-  "engine/hub/src/serve/http.rs",
-  "engine/hub/src/store/http.rs",
-  "engine/hub/src/tests/http.rs",
-  "engine/hub/src/web/http.rs",
+  "apps/hub/src/engine/api/http.rs",
+  "apps/hub/src/engine/cli/http.rs",
+  "apps/hub/src/deployment/serve/http.rs",
+  "apps/hub/src/engine/store/http.rs",
+  "apps/hub/src/tests/http.rs",
+  "apps/hub/src/ui/web/http.rs",
 ]
 
 [check]
@@ -36,4 +44,4 @@ fix = """
 Declare each endpoint `{file}` serves as a `pub const <VERB_NOUN>: Endpoint` and list them in \
 `pub const ENDPOINTS: &[Endpoint]`, mounting each from its declaration in `routes()` \
 (`.ai/engine/patterns/api.md`); `bebop new endpoint` writes one in this shape."""
-example = "engine/hub/src/knowledge/http.rs"
+example = "apps/hub/src/ui/knowledge/http.rs"

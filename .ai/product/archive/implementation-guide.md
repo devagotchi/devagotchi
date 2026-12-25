@@ -10,7 +10,7 @@ superseded-by: .ai/poam.md
 
 Planning revision: **2026-10-17 UTC**. Immediate public packet: **P0 — rebuild and publish the existing reference Site**. Core packet: **G0 — reconcile the source and establish a reproducible baseline**.
 
-This guide is a standalone handoff for a new implementer. The rebuilt website/reference service is published on the existing Site as version 3. The [publication receipt](../../../verification/website-publication.json) records HTTP/download checks, the enabled OAuth-protected MCP and installed plugin, and remaining DNS, visual-QA, and authenticated-client limits. Core G0 and graph/mesh packets describe future implementation. This documentation revision changes no product code or historical test evidence and does not report those steps as completed.
+This guide is a standalone handoff for a new implementer. The rebuilt website/reference service is published on the existing Site as version 3. The [publication receipt](../../../tests/verification/website-publication.json) records HTTP/download checks, the enabled OAuth-protected MCP and installed plugin, and remaining DNS, visual-QA, and authenticated-client limits. Core G0 and graph/mesh packets describe future implementation. This documentation revision changes no product code or historical test evidence and does not report those steps as completed.
 
 ## 1. Mission and product context
 
@@ -24,7 +24,7 @@ The user's governing requirement is to extend existing responsibilities before i
 - [Performance and experience specification](../../engine/plans/performance-and-experience.md): W01–W15 workloads and proposed B01–B14 budgets.
 - [Task-graph and mesh contract](../../agenticff/archive/task-graph-and-mesh-contract.md): candidate records, lifecycle, retries, cancellation, delegation, partitions, public/runtime separation, and scoped successor packets.
 - [Desktop Commander user evidence](../../machines/research/2026-10-17-desktop-commander-user-evidence.md): primary reports and follow-ups, including fixed and host-specific cases; workload hypotheses rather than prevalence or superiority claims.
-- [Verification evidence](../../../verification/README.md): historical Linux checks, command details, hashes, and limits.
+- [Verification evidence](../../../tests/verification/README.md): historical Linux checks, command details, hashes, and limits.
 - [Project README](../../../README.md): current development entry points.
 - The package's parent audit and pinned reference snapshot: upstream findings F01–F10 and their reproductions.
 

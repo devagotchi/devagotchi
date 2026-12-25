@@ -1,0 +1,1007 @@
+//! Passkey sign-in on the hub's own pages (`auth.mode hub`, D25 §14): the owner's one-time
+//! link can make a passkey, and `/auth/login` offers it as a fallback. Nothing here talks
+//! to another service.
+//!
+//! - Challenges are the hub's own, signed and stateless until used (`identity/accounts/`): asking
+//!   for one stores nothing, so a flood of unanswered sign-ins blocks nobody.
+//! - Each challenge also rides in a short-lived `__Host-` cookie that only this site can
+//!   set, and the answer is checked against the cookie, so another site cannot sign a
+//!   browser in to an account of its choosing (login CSRF).
+//! - The JSON endpoints answer only this hub's own pages: the `Origin` must be the hub's,
+//!   and `Sec-Fetch-Site`, when sent, same-origin. Both are checked before the body is
+//!   parsed, and the body must be `application/json`.
+//! - The pages run one script from the hub itself (`/assets/passkey.js`), under a strict
+//!   Content-Security-Policy.
+//! - The owner's link is `/owner#<token>`: the token never reaches a request line or a log.
+
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
+
+use axum::{
+    Json,
+    extract::{Query, State},
+    http::{HeaderMap, HeaderValue, StatusCode, header},
+    response::{IntoResponse, Response},
+};
+use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+use serde::Deserialize;
+use serde_json::json;
+
+use crate::ui::web::{cookie_value, pages, safe_return_to, ui_build::welcome as to};
+use crate::{
+    AppState,
+    engine::config::HubConfig,
+    identity::Subject,
+    identity::accounts::{
+        Accounts, Ceremony, LinkPurpose,
+        passkey::{self, Assertion, Registration, Relying},
+        sessions::SESSION_MAX_SECS,
+    },
+};
+
+/// The hub's own sign-in: its accounts, and who its passkeys belong to.
+pub struct HubSignIn {
+    accounts: Arc<Accounts>,
+    config: Arc<HubConfig>,
+    rp_id: String,
+    secure: bool,
+    /// Seen claimed: the owner has a durable sign-in (`claimed`).
+    claimed: AtomicBool,
+    /// Sign in with Google, GitHub and OpenID Connect providers.
+    pub(crate) providers: super::providers::Providers,
+    /// The hub's one sender (`crate::clients::notify::mail`): sign-in links, resets, the claim mail.
+    mail: Arc<crate::clients::notify::mail::service::Mail>,
+    /// Where the hub keeps its live claim code (`<state>/claim.code`), so a code the claim page
+    /// mails is the one `claim-link` and a restart print.
+    claim_file: Option<std::path::PathBuf>,
+}
+
+/// `scheme://host[:port]` of the hub's public URL, as a browser writes an origin.
+pub(crate) fn origin_of(public_url: &str) -> Option<String> {
+    let uri = public_url.parse::<axum::http::Uri>().ok()?;
+    let scheme = uri.scheme_str()?;
+    let host = uri.host()?.to_ascii_lowercase();
+    let port = match (scheme, uri.port_u16()) {
+        ("https", Some(443)) | ("http", Some(80)) | (_, None) => String::new(),
+        (_, Some(port)) => format!(":{port}"),
+    };
+    Some(format!("{scheme}://{host}{port}"))
+}
+
+impl HubSignIn {
+    /// Whether the store holds the hub's queries to one tenant's rows (`/healthz`).
+    pub fn tenant_rls(&self) -> bool {
+        self.accounts.store().enforced()
+    }
+
+    /// `/healthz` `mail`: whether this hub can send email, and how the last send went.
+    pub fn mail_status(&self) -> serde_json::Value {
+        self.mail.status()
+    }
+
+    /// The hub's one sender.
+    pub fn mail(&self) -> &Arc<crate::clients::notify::mail::service::Mail> {
+        &self.mail
+    }
+
+    /// This sign-in sending its mail through `mail`.
+    pub fn with_mail(mut self, mail: Arc<crate::clients::notify::mail::service::Mail>) -> Self {
+        self.mail = mail;
+        self
+    }
+
+    /// Passkey sign-in for a hub in `auth.mode hub`; `None` in any other mode.
+    pub fn new(config: Arc<HubConfig>, accounts: Arc<Accounts>) -> Option<Self> {
+        let rp_id = config.rp_id()?;
+        origin_of(&config.public_url)?;
+        Some(Self {
+            secure: config.public_url.starts_with("https://"),
+            accounts,
+            config,
+            rp_id,
+            claimed: AtomicBool::new(false),
+            providers: super::providers::Providers::none(),
+            mail: Arc::new(crate::clients::notify::mail::service::Mail::off()),
+            claim_file: None,
+        })
+    }
+
+    /// This sign-in keeping its claim code in the state directory `dir`, as `serve` runs it.
+    pub fn keeping_claim_in(mut self, dir: &std::path::Path) -> Self {
+        self.claim_file = Some(dir.join(crate::identity::accounts::claim::KEPT_FILE));
+        self
+    }
+
+    /// Where the live claim code is kept; `None` for a sign-in that keeps none.
+    pub(crate) fn claim_file(&self) -> Option<&std::path::Path> {
+        self.claim_file.as_deref()
+    }
+
+    /// Apply what the owner saved on the settings page.
+    pub async fn reload_providers(&self) -> devagotchi_contracts::BridgeResult<()> {
+        let stored = self.accounts.sign_in_settings().await?;
+        self.providers.apply(&stored);
+        Ok(())
+    }
+
+    /// This sign-in with the config's sign-in providers (`Providers::from_config`).
+    /// What seals the secrets set on the settings page (`crate::sealed`).
+    pub fn sealer(&self) -> &crate::identity::Sealer {
+        self.providers.sealer()
+    }
+
+    pub fn with_providers(mut self, providers: super::providers::Providers) -> Self {
+        self.providers = providers;
+        self
+    }
+
+    /// The other ways to secure the signed-in account this hub offers, as links and a form
+    /// that add them to it: each provider, and the email link.
+    pub(crate) fn linking_ways(&self) -> String {
+        let buttons = self.providers.buttons(&self.site(), "/account", true);
+        let mut ways = String::new();
+        if !buttons.is_empty() {
+            ways.push_str(&format!(
+                "<p class=\"ways\">Or add a sign-in you already have: {buttons}</p>"
+            ));
+        }
+        if self.mail.available() {
+            ways.push_str(&super::email::form("/account", true));
+        }
+        ways
+    }
+
+    /// The sign-in providers this hub offers, in the site's order: each one's name (as
+    /// `/auth/provider/<name>` takes it) and its button's words. What a workflow's page
+    /// offers to keep an account with (`workflow.rs`).
+    pub(crate) fn provider_names(&self) -> Vec<(String, String)> {
+        let site = self.site();
+        let current = self.providers.current();
+        let mut ordered: Vec<&Arc<super::providers::Provider>> = current.iter().collect();
+        ordered.sort_by_key(|provider| site.sign_in_rank(provider.config.name()));
+        ordered
+            .into_iter()
+            .map(|provider| {
+                let name = provider.config.name();
+                (
+                    name.to_string(),
+                    format!(
+                        "Continue with {}",
+                        site.label(name, &provider.config.label())
+                    ),
+                )
+            })
+            .collect()
+    }
+
+    /// The site this hub's pages and messages read.
+    /// The hub's config, as it was when sign-in started.
+    pub(crate) fn config(&self) -> &HubConfig {
+        &self.config
+    }
+
+    pub(crate) fn site(&self) -> Arc<crate::site::Site> {
+        self.config.site()
+    }
+
+    /// Whether the hub is on https (its cookies `__Host-` and `Secure`).
+    pub(crate) fn secure(&self) -> bool {
+        self.secure
+    }
+
+    /// The hub's public URL, without a trailing slash.
+    pub(crate) fn public_url(&self) -> &str {
+        self.config.public_url.trim_end_matches('/')
+    }
+
+    /// The owner signed in another way than a passkey: every holder of the config knows them.
+    pub(crate) fn learn_owner_of(&self, account: &str) {
+        self.learn_owner(account);
+    }
+
+    /// The accounts behind this sign-in, for the hub's own authorization server.
+    pub(crate) fn accounts(&self) -> &Arc<Accounts> {
+        &self.accounts
+    }
+
+    /// Whether this hub can be claimed from the browser (`identity/accounts/claim/mod.rs`): a one-owner
+    /// hub whose config names no owner and no operators, and no owner can sign in yet. A
+    /// config that names its owner has decided who that is: their passkey or password is
+    /// set with the one-time link from
+    /// `devagotchi hub owner`, whatever the log says. `Err` when the store failed.
+    pub(crate) async fn claimable(&self) -> Result<bool, ()> {
+        // A hub whose owner was set at deploy is never claimed (`HubConfig::claim_allowed`);
+        // any other is, hosted or not, until someone claims it.
+        if !self.config.claim_allowed() {
+            return Ok(false);
+        }
+        self.claimed().await.map(|claimed| !claimed)
+    }
+
+    /// Whether the hub's owner has a durable sign-in yet. Once they do, that does not
+    /// change, so the store is asked only until then. `Err` when it failed.
+    pub(crate) async fn claimed(&self) -> Result<bool, ()> {
+        if self.claimed.load(Ordering::Relaxed) {
+            return Ok(true);
+        }
+        let accounts = self.accounts.clone();
+        match tokio::spawn(async move { accounts.claimed().await }).await {
+            Ok(Ok(claimed)) => {
+                if claimed {
+                    self.claimed.store(true, Ordering::Relaxed);
+                }
+                Ok(claimed)
+            }
+            Ok(Err(error)) => {
+                tracing::error!(target: "hub", "account store: {}", error.message);
+                Err(())
+            }
+            Err(_) => Err(()),
+        }
+    }
+
+    /// The origins of the hub's own pages for the request being served
+    /// (`crate::ui::web::page_origins`): the name it came on, among them. Read before a ceremony's
+    /// task, which no longer knows the request.
+    pub(crate) fn origins(&self) -> Vec<String> {
+        crate::ui::web::page_origins(&self.config)
+    }
+
+    /// Who the passkeys belong to, and the origins a ceremony may run on ([`Self::origins`]).
+    /// A browser makes a passkey only on the relying party's domain or a name under it, so on an
+    /// IP address or another name sign-in is by password.
+    pub(crate) fn relying<'a>(&'a self, origins: &'a [String]) -> Relying<'a> {
+        Relying {
+            rp_id: &self.rp_id,
+            origins,
+        }
+    }
+
+    /// The passkeys' relying party: the domain they work on and under.
+    pub(crate) fn rp_id(&self) -> &str {
+        &self.rp_id
+    }
+
+    /// The session cookie's name: `__Host-`, the name's own (ADR 0011: a session is never sent to
+    /// another name), plain over loopback http.
+    pub fn session_cookie(&self) -> &'static str {
+        if self.secure {
+            "__Host-dg_session"
+        } else {
+            "dg_session"
+        }
+    }
+
+    fn challenge_cookie(&self) -> &'static str {
+        if self.secure {
+            "__Host-dg_challenge"
+        } else {
+            "dg_challenge"
+        }
+    }
+
+    /// A `Set-Cookie` value; `max_age` 0 deletes the cookie. Every cookie is the name's own (no
+    /// `Domain`); the panel's is `SameSite=Strict`, so no other site's page or link carries it.
+    pub fn cookie(&self, name: &str, value: &str, max_age: u64) -> String {
+        let secure = if self.secure { "; Secure" } else { "" };
+        let same_site = if name == self.staff_cookie() {
+            "Strict"
+        } else {
+            "Lax"
+        };
+        format!("{name}={value}; Path=/; HttpOnly; SameSite={same_site}; Max-Age={max_age}{secure}")
+    }
+
+    /// The account behind this request's session cookie. `Err` when the store failed.
+    pub async fn who(&self, headers: &HeaderMap) -> Result<Option<Subject>, ()> {
+        self.session_in(headers, self.session_cookie(), false).await
+    }
+
+    /// Whether this request's cookie names a live session (for the top bar).
+    pub async fn signed_in(&self, headers: &HeaderMap) -> bool {
+        matches!(self.who(headers).await, Ok(Some(_)))
+    }
+
+    /// Sign out: the session ends on the hub, and the panel's with it, whatever the browser does
+    /// with its cookies.
+    pub async fn end_session(&self, headers: &HeaderMap) {
+        let tokens: Vec<String> = [self.session_cookie(), self.staff_cookie()]
+            .into_iter()
+            .filter_map(|name| cookie_value(headers, name))
+            .collect();
+        for token in tokens {
+            let accounts = self.accounts.clone();
+            if let Ok(Err(error)) =
+                tokio::spawn(async move { accounts.end_session(&token).await }).await
+            {
+                tracing::error!(target: "hub", "account store: {}", error.message);
+            }
+        }
+    }
+
+    /// An owner link names the owner the config already knows, if it knows one: a store
+    /// whose owner was made without the config's id is refused before its link is spent.
+    pub(crate) fn owner_mismatch(&self, account: &str) -> Option<Response> {
+        let known = self.config.owner_id()?;
+        (known != account).then(|| {
+            tracing::warn!(
+                target: "hub", "an owner link names {account}, but the config's owner is {known}; run devagotchi hub owner with the config the hub runs with"
+            );
+            refuse(
+                StatusCode::CONFLICT,
+                "owner_mismatch",
+                "This link is for another owner than this hub's. Make a new one on the hub's host with the config the hub runs with.",
+            )
+        })
+    }
+
+    /// The JSON endpoints answer only the hub's own pages: on the name the request came on.
+    pub(crate) fn from_own_page(&self, headers: &HeaderMap) -> bool {
+        let header = |name: &str| headers.get(name).and_then(|v| v.to_str().ok());
+        if header("sec-fetch-site").is_some_and(|site| site != "same-origin") {
+            return false;
+        }
+        let origins = self.origins();
+        header("origin").is_some_and(|origin| origins.iter().any(|own| own == origin))
+    }
+
+    fn challenge_from(&self, headers: &HeaderMap) -> Option<Vec<u8>> {
+        cookie_value(headers, self.challenge_cookie())
+            .and_then(|value| URL_SAFE_NO_PAD.decode(value).ok())
+    }
+
+    /// The options answer: the JSON body, with the challenge also set as a cookie.
+    fn with_challenge(&self, challenge: &[u8], body: serde_json::Value) -> Response {
+        let mut response = Json(body).into_response();
+        let cookie = self.cookie(
+            self.challenge_cookie(),
+            &URL_SAFE_NO_PAD.encode(challenge),
+            crate::identity::accounts::CHALLENGE_TTL_SECS,
+        );
+        let headers = response.headers_mut();
+        if let Ok(value) = HeaderValue::from_str(&cookie) {
+            headers.append(header::SET_COOKIE, value);
+        }
+        headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+        response
+    }
+
+    /// Signed in: the session cookie set (and the panel's, `staff`, for a hosted hub's staff), the
+    /// challenge cookie cleared, and where to go.
+    fn signed_in_to(&self, token: &str, next: &str, staff: Option<String>) -> Response {
+        let mut response = Json(json!({ "next": next })).into_response();
+        let headers = response.headers_mut();
+        let cookies = [
+            self.cookie(self.session_cookie(), token, SESSION_MAX_SECS),
+            self.cookie(self.challenge_cookie(), "", 0),
+        ];
+        for cookie in cookies.into_iter().chain(staff) {
+            if let Ok(value) = HeaderValue::from_str(&cookie) {
+                headers.append(header::SET_COOKIE, value);
+            }
+        }
+        headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+        response
+    }
+
+    /// The owner made a passkey or signed in with one: every holder of the config now
+    /// knows them, and the hub is claimed.
+    fn learn_owner(&self, account: &str) {
+        self.claimed.store(true, Ordering::Relaxed);
+        if let Err(why) = self.config.learn_owner(account) {
+            tracing::error!(target: "hub", "{why}");
+        }
+    }
+}
+
+pub(crate) fn refuse(status: StatusCode, code: &str, message: &str) -> Response {
+    let mut response = (status, Json(json!({ "error": code, "message": message }))).into_response();
+    response
+        .headers_mut()
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    response
+}
+
+pub(crate) fn not_own_page() -> Response {
+    refuse(
+        StatusCode::FORBIDDEN,
+        "not_same_origin",
+        "Use this hub's own sign-in page.",
+    )
+}
+
+fn expired() -> Response {
+    refuse(
+        StatusCode::BAD_REQUEST,
+        "expired",
+        "This sign-in timed out or was already used. Start again.",
+    )
+}
+
+pub(crate) fn store_failed(message: &str) -> Response {
+    tracing::error!(target: "hub", "account store: {message}");
+    refuse(
+        StatusCode::SERVICE_UNAVAILABLE,
+        "unavailable",
+        "The hub could not finish that just now. Try again in a minute.",
+    )
+}
+
+/// The ceremonies take JSON only, as the hub's script sends it.
+fn json_only(headers: &HeaderMap) -> Result<(), Response> {
+    let json = headers
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.split(';').next())
+        .is_some_and(|v| v.trim().eq_ignore_ascii_case("application/json"));
+    if json {
+        Ok(())
+    } else {
+        Err(refuse(
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            "not_json",
+            "Use this hub's own sign-in page.",
+        ))
+    }
+}
+
+/// The request body as `T`, parsed only after the origin check has passed.
+pub(crate) fn body<T: serde::de::DeserializeOwned>(
+    headers: &HeaderMap,
+    raw: &[u8],
+) -> Result<T, Response> {
+    json_only(headers)?;
+    serde_json::from_slice(raw).map_err(|_| {
+        refuse(
+            StatusCode::BAD_REQUEST,
+            "malformed",
+            "The passkey's answer was garbled.",
+        )
+    })
+}
+
+fn bytes(field: &str) -> Option<Vec<u8>> {
+    URL_SAFE_NO_PAD.decode(field.trim_end_matches('=')).ok()
+}
+
+/// The page for a script: the hub's one passkey script, nothing else.
+pub(crate) fn scripted(title: &str, body: &str) -> Response {
+    pages::scripted(StatusCode::OK, title, body, "/assets/passkey.js")
+}
+
+/// `/auth/login` in hub mode: configured providers and password/email sign-in first, with
+/// passkey sign-in as a fallback.
+pub fn login_page(hub: &HubSignIn, return_to: &str) -> Response {
+    let return_to = safe_return_to(return_to);
+    let others = hub.providers.buttons(&hub.site(), return_to, false);
+    let others = if others.is_empty() {
+        String::new()
+    } else {
+        format!("<p class=\"ways\">{others}</p><p class=\"meta\">or</p>")
+    };
+    let email = if hub.mail().available() {
+        format!(
+            "<p class=\"meta\">or sign in with an email link</p>{}",
+            super::email::form(return_to, false)
+        )
+    } else {
+        String::new()
+    };
+    let password = super::sign_in::password_form(hub, return_to);
+    let passkey = super::sign_in::passkey_way(hub, return_to);
+    let mut response = pages::passkey_sign_in(
+        "Sign in",
+        &format!("<h1>Sign in</h1>{others}{password}{email}{passkey}"),
+    );
+    // Its password form signs in and goes on to an AI app's authorize request, which answers
+    // with the app's redirect address: the browser follows a form's redirects only to what
+    // `form-action` names (tests/clients_oauth.py's sign-in on a one-owner hub).
+    super::session::form_may_return(&mut response, return_to);
+    // Its email form posts here: the browser sends that POST's true Origin only under
+    // `same-origin`.
+    response.headers_mut().insert(
+        header::REFERRER_POLICY,
+        HeaderValue::from_static("same-origin"),
+    );
+    response
+}
+
+/// `/owner#<link>`: the owner's one-time link carries its token after `#`, which a browser
+/// never sends, so it stays out of every proxy's and server's request log. The script reads
+/// it, takes it out of the address bar, and checks it with the hub when the button is used.
+pub async fn owner_page(State(state): State<AppState>) -> Response {
+    if state.passkeys.is_none() {
+        return crate::ui::web::routes::not_set_up();
+    }
+    scripted(
+        "Make your passkey",
+        "<h1>Make your passkey</h1>\
+<p>This makes the passkey that signs the hub's owner in to this hub. Use the phone or computer \
+you want to sign in with; your passkey manager can share it with your other devices.</p>\
+<p><button class=\"button primary\" id=\"passkey-register\" disabled>Make a passkey</button></p>\
+<p class=\"meta\" id=\"passkey-status\" role=\"status\"></p>\
+<p><a id=\"owner-password-link\" href=\"/owner/password\">Use a local email and password instead</a></p>\
+<p class=\"meta\">Any other session of this account ends when you do. The link works once, for 15 minutes; \
+on the hub's host, <code>devagotchi hub owner</code> prints a new one.</p>\
+<noscript><p>Making a passkey needs JavaScript for this page.</p></noscript>",
+    )
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LinkIn {
+    /// An owner link; absent to secure the account this browser is signed in to.
+    #[serde(default)]
+    link: Option<String>,
+}
+
+pub async fn register_options(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    raw: axum::body::Bytes,
+) -> Response {
+    let Some(hub) = state.passkeys.clone() else {
+        return crate::ui::web::routes::not_set_up();
+    };
+    if !hub.from_own_page(&headers) {
+        return not_own_page();
+    }
+    let input: LinkIn = match body(&headers, &raw) {
+        Ok(input) => input,
+        Err(refused) => return refused,
+    };
+    match input.link.filter(|link| !link.is_empty()) {
+        Some(link) => registration(hub, link).await,
+        None => securing(hub, &headers).await,
+    }
+}
+
+/// The options to make a passkey for the account this browser is signed in to: its first, or
+/// another once the session stepped up (`own_passkeys::adding_session`), never one it holds.
+async fn securing(hub: Arc<HubSignIn>, headers: &HeaderMap) -> Response {
+    let (subject, _) = match super::own_passkeys::adding_session(&hub, headers).await {
+        Ok(found) => found,
+        Err(page) => return page,
+    };
+    let existing = match hub.accounts.passkeys_of(&subject.id).await {
+        Ok(existing) => existing,
+        Err(error) => return store_failed(&error.message),
+    };
+    let challenge = hub
+        .accounts
+        .challenge(Ceremony::Register, Some(&subject.id));
+    let options = super::own_passkeys::creation_options(&hub, &challenge, &subject, &existing);
+    hub.with_challenge(&challenge, options)
+}
+
+/// The options to make a passkey with the owner link `link`: who it is for, the passkeys it
+/// must not make again, and a register challenge (also set as the challenge cookie).
+pub(crate) async fn registration(hub: Arc<HubSignIn>, link: String) -> Response {
+    let accounts = hub.accounts.clone();
+    let checked = link.clone();
+    let found = tokio::spawn(async move {
+        let (account, replaces) = accounts
+            .check_link_replacing(LinkPurpose::Owner, &checked)
+            .await?;
+        let holder = accounts.get(&account).await?;
+        // A replacing link removes the account's passkeys, so none is excluded: the device
+        // that holds the old one may make the new one in its place.
+        let existing = if replaces {
+            Vec::new()
+        } else {
+            accounts.passkeys_of(&account).await?
+        };
+        let challenge = accounts.challenge(Ceremony::Register, Some(&account));
+        Ok::<_, devagotchi_contracts::BridgeError>((holder, existing, challenge))
+    })
+    .await;
+    let (account, existing, challenge) = match found {
+        Ok(Ok((Some(account), existing, challenge))) => (account, existing, challenge),
+        Ok(Err(error)) if error.code != "invalid_link" => return store_failed(&error.message),
+        _ => return expired(),
+    };
+    if let Some(refused) = hub.owner_mismatch(&account.id) {
+        return refused;
+    }
+    let exclude: Vec<_> = existing
+        .iter()
+        .map(|p| json!({ "type": "public-key", "id": URL_SAFE_NO_PAD.encode(&p.id) }))
+        .collect();
+    let options = json!({
+        "challenge": URL_SAFE_NO_PAD.encode(&challenge),
+        "rp": { "id": hub.rp_id, "name": hub.config.site().name() },
+        "user": {
+            "id": URL_SAFE_NO_PAD.encode(account.id.as_bytes()),
+            "name": account.name,
+            "displayName": account.name,
+        },
+        // Ed25519 first, then P-256 (nearly every passkey), then RSA (older Windows Hello).
+        "pubKeyCredParams": [
+            { "type": "public-key", "alg": -8 },
+            { "type": "public-key", "alg": -7 },
+            { "type": "public-key", "alg": -257 },
+        ],
+        "timeout": crate::identity::accounts::CHALLENGE_TTL_SECS * 1000,
+        "attestation": "none",
+        "authenticatorSelection": {
+            "residentKey": "required",
+            "requireResidentKey": true,
+            "userVerification": "required",
+        },
+        "excludeCredentials": exclude,
+    });
+    hub.with_challenge(&challenge, options)
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RegisterIn {
+    #[serde(default)]
+    link: Option<String>,
+    id: String,
+    #[serde(rename = "clientDataJSON")]
+    client_data_json: String,
+    authenticator_data: String,
+    public_key: String,
+    public_key_algorithm: i64,
+    /// Where the page goes once the passkey secures the signed-in account: a path on this hub
+    /// (a workflow's page), `/account` otherwise.
+    #[serde(default)]
+    return_to: Option<String>,
+}
+
+pub async fn register(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    raw: axum::body::Bytes,
+) -> Response {
+    let Some(hub) = state.passkeys.clone() else {
+        return crate::ui::web::routes::not_set_up();
+    };
+    if !hub.from_own_page(&headers) {
+        return not_own_page();
+    }
+    let input: RegisterIn = match body(&headers, &raw) {
+        Ok(input) => input,
+        Err(refused) => return refused,
+    };
+    let Some(challenge) = hub.challenge_from(&headers) else {
+        return expired();
+    };
+    let (Some(id), Some(client_data_json), Some(authenticator_data), Some(public_key)) = (
+        bytes(&input.id),
+        bytes(&input.client_data_json),
+        bytes(&input.authenticator_data),
+        bytes(&input.public_key),
+    ) else {
+        return refuse(
+            StatusCode::BAD_REQUEST,
+            "malformed",
+            "The passkey's answer was garbled.",
+        );
+    };
+    let Some(link) = input.link.clone().filter(|link| !link.is_empty()) else {
+        return secure_with(hub, &headers, &challenge, &input).await;
+    };
+    let worker = hub.clone();
+    let origins = hub.origins();
+    let done = tokio::spawn(crate::identity::accounts::sessions::carried(async move {
+        let accounts = &worker.accounts;
+        let account = accounts.check_link(LinkPurpose::Owner, &link).await?;
+        if worker
+            .config
+            .owner_id()
+            .is_some_and(|known| known != account)
+        {
+            return Err(devagotchi_contracts::BridgeError::new(
+                "owner_mismatch",
+                account,
+            ));
+        }
+        let credential = passkey::verify_registration(
+            worker.relying(&origins),
+            &challenge,
+            Registration {
+                credential_id: &id,
+                client_data_json: &client_data_json,
+                authenticator_data: &authenticator_data,
+                public_key: &public_key,
+                alg: input.public_key_algorithm,
+            },
+        )
+        .map_err(|refusal| {
+            tracing::warn!(target: "hub", "refused a passkey registration: {refusal}");
+            devagotchi_contracts::BridgeError::new("refused", refusal.0)
+        })?;
+        let label = format!("Passkey made {}", pages::utc(crate::machines::now_secs()));
+        // The passkey, the link spent and the session it signs in to: all or nothing.
+        let token = accounts
+            .register_with_link(&account, &credential, &label, LinkPurpose::Owner, &link)
+            .await?;
+        Ok::<_, devagotchi_contracts::BridgeError>((account, token))
+    }))
+    .await;
+    match done {
+        Ok(Ok((account, token))) => {
+            // An owner link only ever names the owner.
+            hub.learn_owner(&account);
+            let staff = hub.staff_cookie_for(&account).await;
+            hub.signed_in_to(&token, to(&state), staff)
+        }
+        Ok(Err(error)) => match error.code.as_str() {
+            "invalid_link" | "invalid_ceremony" => expired(),
+            "owner_mismatch" => hub
+                .owner_mismatch(&error.message)
+                .unwrap_or_else(|| store_failed("the owner changed during a registration")),
+            "refused" => refuse(
+                StatusCode::BAD_REQUEST,
+                "refused",
+                "That passkey was not accepted here. Try again, or another device.",
+            ),
+            "passkey_exists" => refuse(
+                StatusCode::CONFLICT,
+                "passkey_exists",
+                "That passkey is already registered on this hub.",
+            ),
+            "account_disabled" => refuse(
+                StatusCode::FORBIDDEN,
+                "account_disabled",
+                "This account is disabled.",
+            ),
+            _ => store_failed(&error.message),
+        },
+        Err(_) => store_failed("a passkey registration did not complete"),
+    }
+}
+
+/// A passkey of the account this browser is signed in to (its first, or another from a session
+/// that stepped up): stored on the session's authority, checked again in the same transaction.
+/// An unsecured account is secured from then on; the session goes on.
+async fn secure_with(
+    hub: Arc<HubSignIn>,
+    headers: &HeaderMap,
+    challenge: &[u8],
+    input: &RegisterIn,
+) -> Response {
+    let (subject, session) = match super::own_passkeys::adding_session(&hub, headers).await {
+        Ok(found) => found,
+        Err(page) => return page,
+    };
+    let (Some(id), Some(client_data_json), Some(authenticator_data), Some(public_key)) = (
+        bytes(&input.id),
+        bytes(&input.client_data_json),
+        bytes(&input.authenticator_data),
+        bytes(&input.public_key),
+    ) else {
+        return refuse(
+            StatusCode::BAD_REQUEST,
+            "malformed",
+            "The passkey's answer was garbled.",
+        );
+    };
+    let credential = match passkey::verify_registration(
+        hub.relying(&hub.origins()),
+        challenge,
+        Registration {
+            credential_id: &id,
+            client_data_json: &client_data_json,
+            authenticator_data: &authenticator_data,
+            public_key: &public_key,
+            alg: input.public_key_algorithm,
+        },
+    ) {
+        Ok(credential) => credential,
+        Err(refusal) => {
+            tracing::warn!(target: "hub", "refused a passkey registration: {refusal}");
+            return refuse(
+                StatusCode::BAD_REQUEST,
+                "refused",
+                "That passkey was not accepted here. Try again, or another device.",
+            );
+        }
+    };
+    let accounts = hub.accounts.clone();
+    let account = subject.id.clone();
+    let kept = session.clone();
+    let done = tokio::spawn(async move {
+        let label = format!("Passkey made {}", pages::utc(crate::machines::now_secs()));
+        accounts
+            .add_passkey_signed_in(&account, &credential, &label, &kept)
+            .await
+    })
+    .await;
+    match done {
+        Ok(Ok(())) => hub.signed_in_to(
+            &session,
+            safe_return_to(input.return_to.as_deref().unwrap_or("/account")),
+            None,
+        ),
+        Ok(Err(error)) => match error.code.as_str() {
+            "invalid_link" | "invalid_ceremony" => expired(),
+            "passkey_exists" => refuse(
+                StatusCode::CONFLICT,
+                "passkey_exists",
+                "That passkey is already registered on this hub.",
+            ),
+            "account_disabled" => refuse(
+                StatusCode::FORBIDDEN,
+                "account_disabled",
+                "This account is disabled.",
+            ),
+            "step_up_required" => refuse(StatusCode::FORBIDDEN, &error.code, &error.message),
+            _ => store_failed(&error.message),
+        },
+        Err(_) => store_failed("a passkey registration did not complete"),
+    }
+}
+
+pub async fn sign_in_options(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    let Some(hub) = state.passkeys.clone() else {
+        return crate::ui::web::routes::not_set_up();
+    };
+    if !hub.from_own_page(&headers) {
+        return not_own_page();
+    }
+    if let Err(refused) = json_only(&headers) {
+        return refused;
+    }
+    let challenge = hub.accounts.challenge(Ceremony::SignIn, None);
+    hub.with_challenge(
+        &challenge,
+        json!({
+            "challenge": URL_SAFE_NO_PAD.encode(&challenge),
+            "rpId": hub.rp_id,
+            "timeout": crate::identity::accounts::CHALLENGE_TTL_SECS * 1000,
+            "userVerification": "required",
+            "allowCredentials": [],
+        }),
+    )
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SignInIn {
+    id: String,
+    #[serde(rename = "clientDataJSON")]
+    client_data_json: String,
+    authenticator_data: String,
+    signature: String,
+    #[serde(default)]
+    user_handle: Option<String>,
+    #[serde(default)]
+    return_to: Option<String>,
+}
+
+pub async fn sign_in(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    raw: axum::body::Bytes,
+) -> Response {
+    let Some(hub) = state.passkeys.clone() else {
+        return crate::ui::web::routes::not_set_up();
+    };
+    if !hub.from_own_page(&headers) {
+        return not_own_page();
+    }
+    let input: SignInIn = match body(&headers, &raw) {
+        Ok(input) => input,
+        Err(refused) => return refused,
+    };
+    let Some(challenge) = hub.challenge_from(&headers) else {
+        return expired();
+    };
+    let user_handle = match input.user_handle.as_deref().map(bytes) {
+        None => None,
+        Some(Some(handle)) => Some(handle),
+        Some(None) => {
+            return refuse(
+                StatusCode::BAD_REQUEST,
+                "malformed",
+                "The passkey's answer was garbled.",
+            );
+        }
+    };
+    let (Some(id), Some(client_data_json), Some(authenticator_data), Some(signature)) = (
+        bytes(&input.id),
+        bytes(&input.client_data_json),
+        bytes(&input.authenticator_data),
+        bytes(&input.signature),
+    ) else {
+        return refuse(
+            StatusCode::BAD_REQUEST,
+            "malformed",
+            "The passkey's answer was garbled.",
+        );
+    };
+    let worker = hub.clone();
+    let origins = hub.origins();
+    let done = tokio::spawn(crate::identity::accounts::sessions::carried(async move {
+        let accounts = &worker.accounts;
+        let Some(stored) = accounts.passkey(&id).await? else {
+            return Err(devagotchi_contracts::BridgeError::new(
+                "invalid_passkey",
+                "unknown passkey",
+            ));
+        };
+        let asserted = passkey::check_sign_in(
+            worker.relying(&origins),
+            &challenge,
+            &stored,
+            Assertion {
+                credential_id: &id,
+                client_data_json: &client_data_json,
+                authenticator_data: &authenticator_data,
+                signature: &signature,
+            },
+            user_handle.as_deref(),
+        )
+        .map_err(|refusal| {
+            tracing::warn!(target: "hub", "refused a passkey sign-in: {refusal}");
+            devagotchi_contracts::BridgeError::new("refused", refusal.0)
+        })?;
+        let account = accounts.sign_in(&asserted).await?;
+        let token = accounts
+            .open_session(&account.id, Some(asserted.id()))
+            .await?;
+        Ok((account, token))
+    }))
+    .await;
+    match done {
+        Ok(Ok((account, token))) => {
+            if account.owner {
+                hub.learn_owner(&account.id);
+            }
+            let next = safe_return_to(input.return_to.as_deref().unwrap_or(crate::ui::web::ROOT));
+            let staff = hub.staff_cookie_for(&account.id).await;
+            hub.signed_in_to(&token, next, staff)
+        }
+        Ok(Err(error)) => match error.code.as_str() {
+            "invalid_ceremony" => expired(),
+            "invalid_passkey" | "refused" | "signature_counter" | "user_handle" => refuse(
+                StatusCode::BAD_REQUEST,
+                "refused",
+                "That passkey did not sign you in here. Use the passkey you made for this hub.",
+            ),
+            "account_disabled" => refuse(
+                StatusCode::FORBIDDEN,
+                "account_disabled",
+                "This account is disabled.",
+            ),
+            _ => store_failed(&error.message),
+        },
+        Err(_) => store_failed("a sign-in did not complete"),
+    }
+}
+
+pub async fn script() -> Response {
+    let mut response = include_str!("../../ui/web/assets/passkey.js").into_response();
+    let headers = response.headers_mut();
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("text/javascript; charset=utf-8"),
+    );
+    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+    headers.insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        HeaderValue::from_static("nosniff"),
+    );
+    response
+}
+
+/// `GET /auth/login` when the hub signs people in itself.
+pub async fn login(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Query(query): Query<crate::ui::web::routes::LoginQuery>,
+) -> Response {
+    let return_to = query.return_to.as_deref().unwrap_or(crate::ui::web::ROOT);
+    match &state.passkeys {
+        Some(hub) if hub.signed_in_fully(&headers).await => {
+            crate::ui::web::routes::see_other(safe_return_to(return_to), &[])
+        }
+        Some(hub) => login_page(hub, return_to),
+        None => crate::ui::web::routes::not_set_up(),
+    }
+}

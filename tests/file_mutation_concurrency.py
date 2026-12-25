@@ -10,7 +10,7 @@ tried again once, as a client would, and held to the same checks; each scenario 
 settled by the gate alone at least once. --expect-race is a diagnostic for a
 binary without the broker's mutation gate: it must observe two same-SHA writes both succeed,
 and is never a passing product gate. No OS-wide CAS, external-writer exclusion, durability, or
-retry-idempotency claim is made (engine/machine-engine/src/broker/files.rs).
+retry-idempotency claim is made (services/machines/machine-engine/src/broker/files.rs).
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -195,7 +195,7 @@ class Harness:
             self.receipt['status'] = 'failed'
             self.receipt['failure'] = 'Candidate binary changed during the run'
         # The broker logs each refused file request and each commit step it tried again
-        # because another program held the file (engine/machine-engine/src/files/busy.rs).
+        # because another program held the file (services/machines/machine-engine/src/files/busy.rs).
         log = self.work / 'broker.log'
         lines = log.read_text(encoding='utf-8', errors='replace').splitlines() if log.exists() else []
         self.receipt['broker_retried'] = [line for line in lines if ' retried ' in line]
@@ -273,7 +273,7 @@ def other_cases(h, iteration):
                   'old_text': side + '-OLD', 'new_text': side + '-NEW'}) for side in ['left', 'right']])
     # Both must land. The broker tries a commit step again while another program (a scanner,
     # the indexer) holds the file for a moment; it never holds the file itself while it
-    # replaces it (engine/machine-engine/src/files/busy.rs).
+    # replaces it (services/machines/machine-engine/src/files/busy.rs).
     require(all(r['ok'] for r in result), f'Disjoint edits failed: {result}')
     expected = seed.replace(b'-OLD', b'-NEW')
     require(path.read_bytes() == expected, 'A successful edit was lost')

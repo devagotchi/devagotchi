@@ -16,7 +16,7 @@
 # 2026-12-24, lists Ubuntu 26.10, 26.04 LTS, 24.04 LTS and 22.04 LTS). Not 26.10: it is an
 # interim release, nine months of updates. x86_64 for the commercial image. Debian 13 or 12 works
 # the same with "ubuntu" in the Docker lines replaced by "debian". Held to deploy/SETUP.md by
-# runtime/devagotchi/tests/setup_runbook.
+# apps/devagotchi/tests/setup_runbook.
 
 users:
   # CHANGE: your admin's username.

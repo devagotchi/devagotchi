@@ -1,26 +1,25 @@
-# The hub image builds from the Rust workspace and the UI, ui/ (deploy/compose/Dockerfile).
+# The hub image builds from the Rust workspace and the UI, apps/web/ (deploy/compose/Dockerfile).
 *
 !Cargo.toml
 !Cargo.lock
 !rust-toolchain.toml
 !platform/
-!engine/
-!interfaces/
-!runtime/
-!devtool/
-!agenticff/
+!services/
+!apps/hub/
+!apps/devagotchi/
 !apps/desktop/src-tauri/
-!ui/
+!apps/web/
+!devtool/
 # The deploy run's plan and the folder its install step uploads, built into the binary
-# (engine/deploy: plan::BUILT_IN, upload::FOLDERS).
+# (services/deployment/deploy: plan::BUILT_IN, upload::FOLDERS).
 !deploy/setup.json
 !deploy/compose/
 apps/desktop/src-tauri/gen/
 apps/desktop/src-tauri/icons/
 **/target/
 # The UI's own build output and dependencies: the image's ui stage makes them.
-ui/node_modules/
-ui/build/
-ui/.svelte-kit/
-ui/storybook-static/
-ui/src/coldlight/tokens/build/
+apps/web/node_modules/
+apps/web/build/
+apps/web/.svelte-kit/
+apps/web/storybook-static/
+apps/web/src/coldlight/tokens/build/

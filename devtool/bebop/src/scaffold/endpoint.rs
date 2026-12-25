@@ -11,11 +11,11 @@ use super::{DOMAINS, Writes, read, valid_name};
 use crate::checks::Broken;
 
 /// The hub's list of domains with a typed API, and their models.
-const API: &str = "engine/hub/src/api/mod.rs";
+const API: &str = "apps/hub/src/engine/api/mod.rs";
 /// api-codegen's registry of each domain's wire types.
 const CODEGEN: &str = "devtool/api-codegen/src/domains.rs";
 /// Where the typed routes of each domain without pages are merged into the hub's router.
-const MOUNT: &str = "engine/hub/src/web/http.rs";
+const MOUNT: &str = "apps/hub/src/ui/web/http.rs";
 /// A domain's routes are merged last in this function.
 const MOUNT_ANCHOR: &str = "pub(crate) fn routes() -> Router<AppState> {";
 
@@ -331,7 +331,7 @@ fn codegen_with(codegen: &str, domain: &str, types: &[(String, bool)]) -> Result
                 .find("        other => Err(")
                 .ok_or_else(|| refuse(format!("{CODEGEN} has no `other => Err(` arm")))?;
             Ok(format!(
-                "{}{arm}\n            use devagotchi_hub::api::models::{domain};\n            Ok(Registry::default(){registered})\n        }}\n{}",
+                "{}{arm}\n            use devagotchi_hub::engine::api::models::{domain};\n            Ok(Registry::default(){registered})\n        }}\n{}",
                 &codegen[..other],
                 &codegen[other..]
             ))
@@ -339,9 +339,11 @@ fn codegen_with(codegen: &str, domain: &str, types: &[(String, bool)]) -> Result
         Some(start) => {
             let body = &codegen[start..];
             let end = body.find("\n        }").unwrap_or(body.len());
-            if !body[..end].contains(&format!("use devagotchi_hub::api::models::{domain};")) {
+            if !body[..end].contains(&format!(
+                "use devagotchi_hub::engine::api::models::{domain};"
+            )) {
                 return Err(refuse(format!(
-                    "{CODEGEN}: the `{domain}` arm does not use `devagotchi_hub::api::models::{domain}`"
+                    "{CODEGEN}: the `{domain}` arm does not use `devagotchi_hub::engine::api::models::{domain}`"
                 )));
             }
             let at = start
@@ -480,7 +482,7 @@ pub fn new_endpoint(root: &Path, wanted: &Wanted) -> Result<Vec<String>, Broken>
     let types: Vec<&str> = types.iter().map(|(ty, _)| ty.as_str()).collect();
     said.push(format!(
         "next: give {} {} fields and {name} its work in {folder}/service.rs; run `cargo run -p \
-devagotchi-api-codegen` and commit ui/src/api/generated/{}.ts; add its HTTP test in \
+devagotchi-api-codegen` and commit apps/web/src/api/generated/{}.ts; add its HTTP test in \
 {folder}/tests/; list each refusal it answers with in `refusals`",
         types.join(" and "),
         if types.len() == 1 { "its" } else { "their" },

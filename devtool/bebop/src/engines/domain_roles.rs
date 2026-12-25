@@ -1,4 +1,4 @@
-//! `domain_role_files`: inside each root (`engine/hub/src`), every folder is a domain, and a
+//! `domain_role_files`: inside each root (`apps/hub/src`), every folder is a domain, and a
 //! domain holds only its role files (N5: `mod.rs`, `model.rs`, `store.rs`, …), its role
 //! folders (`web/`, `tests/`, which are not looked inside) and sub-domain folders, which follow
 //! the same rule and have their own `mod.rs` front door.

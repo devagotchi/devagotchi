@@ -38,14 +38,14 @@ The way back from this box, never by email:
 
 - `docker compose exec hub devagotchi hub owner --state-dir /var/lib/devagotchi --config
   /etc/devagotchi/hub.json` prints a one-time link that gives the master account (the hub's
-  owner) a new sign-in: a passkey or a local email and password (`engine/hub/README.md`).
+  owner) a new sign-in: a passkey or a local email and password (`apps/hub/README.md`).
 - `docker compose exec -T hub devagotchi hub builtin-password --password-stdin --state-dir
   /var/lib/devagotchi --config /etc/devagotchi/hub.json` sets a new password on the built-in
   account, read from standard input; every session of it ends.
 
 AI clients connect to `https://<DEVAGOTCHI_DOMAIN>/mcp`: they register themselves, you approve
 each one once while signed in, and the hub issues and checks their tokens itself
-(`engine/hub/README.md`, "AI clients sign in with the hub itself"). From a terminal,
+(`apps/hub/README.md`, "AI clients sign in with the hub itself"). From a terminal,
 `devagotchi login --hub https://<DEVAGOTCHI_DOMAIN>` shows a link and a code; approve it on
 the hub's `/device` page, signed in to your account, and the CLI (and `devagotchi mcp --hub`)
 works as your account.
@@ -152,7 +152,7 @@ GitHub expects a response within ten seconds. This ingress bounds the projection
 transaction to eight seconds and acknowledges only after commit; a timeout or storage
 failure returns a retryable 503. Check GitHub's delivery log and explicitly redeliver
 failed deliveries using the original delivery identity. GitHub does not promise automatic
-retry. See the [API and consistency contract](../../engine/hub/README.md#issue-context).
+retry. See the [API and consistency contract](../../apps/hub/README.md#issue-context).
 
 ## On a server, kept current by itself
 
@@ -313,7 +313,7 @@ the one the hub already follows.
 ### The hub's site
 
 What the hub's pages say and look like (its name, copy, colours, pictures, the sign-in email
-and the name AI clients see) is its site, a directory (`engine/hub/README.md`, "The site"):
+and the name AI clients see) is its site, a directory (`apps/hub/README.md`, "The site"):
 
 ```bash
 sudo ./install.sh --domain hub.example.com --site /srv/hub-site    # install with it
@@ -338,7 +338,7 @@ the site it had and says why in `docker compose logs hub`.
 ### Rolling back across the tenant migration (0007)
 
 Migration 0007 (increment 60) moves the hub's tables into the `devagotchi` schema, renames
-them and puts each tenant's rows behind row-level security (`engine/hub/README.md`, "The
+them and puts each tenant's rows behind row-level security (`apps/hub/README.md`, "The
 store"). It is the one migration that does not only add: a hub image from before it cannot
 read the store after it. If the first image with 0007 is not healthy, `update.sh` puts the
 image before it back, which then cannot start either. The journal says "nothing healthy to
@@ -376,7 +376,7 @@ sudo ./install.sh --domain app.example.com --rp-id example.com --tenancy multi \
 ```
 
 - `--tenancy multi` makes it a hosted hub: everyone who connects gets an account and a tenant
-  of their own, and it is never claimed (`engine/hub/README.md`, "A hosted hub").
+  of their own, and it is never claimed (`apps/hub/README.md`, "A hosted hub").
 - `--operators` lists who operates it: `email:<verified address>`, or `<provider>:<subject>`
   (`google:`, `github:`, `nomen:`). Their sign-in is the hub's owner, with no claim. A
   one-owner hub with operators set is not claimed either.
@@ -503,10 +503,10 @@ Everything is in `.env`; each has a default (`.env.example` lists them).
 |---|---|---|
 | `DEVAGOTCHI_DOMAIN` | (required) | The name the hub is reached at; Caddy gets its certificate for it. `localhost` works for a try-out, with Caddy's own certificate. |
 | `DEVAGOTCHI_PUBLIC_URL` | `https://<DEVAGOTCHI_DOMAIN>` | The URL clients use, when it differs (another port, another proxy in front). Passkeys and AI clients are bound to it. |
-| `DEVAGOTCHI_HUB_HOSTS` | `null` | The hub's names for its parts (`engine/hub/src/config/hosts/mod.rs`): `{"site":…,"auth":…,"mcp":…,"api":…,"ops":…}`, any names, the app at `DEVAGOTCHI_DOMAIN`; where the hub's list of names starts (ADR 0011). `install.sh --hosts SITE` writes it (`DEVAGOTCHI_HOSTS_SITE`), with `DEVAGOTCHI_RP_ID` the site's domain. |
-| `DEVAGOTCHI_HUB_PUBLIC_IPV4` | (no line) | The server's public IPv4 address: every host's A record points there, and the hub keeps them at its DNS provider (`engine/hub/src/dns`). `install.sh --ip ADDRESS` sets it; `--ip none` clears it (an empty line). No line means never set: `install.sh` (a first install without `--ip`) and each `update.sh` run find it only when certain (the site's name, else `DEVAGOTCHI_DOMAIN`, resolves to exactly one public address of this server's own interfaces), write it and make the hub again, kept once it answers healthy; otherwise it stays unset and the reason is logged (behind NAT or a proxy, give it with `--ip`). An address or an empty line is never changed. |
+| `DEVAGOTCHI_HUB_HOSTS` | `null` | The hub's names for its parts (`apps/hub/src/engine/config/hosts/mod.rs`): `{"site":…,"auth":…,"mcp":…,"api":…,"ops":…}`, any names, the app at `DEVAGOTCHI_DOMAIN`; where the hub's list of names starts (ADR 0011). `install.sh --hosts SITE` writes it (`DEVAGOTCHI_HOSTS_SITE`), with `DEVAGOTCHI_RP_ID` the site's domain. |
+| `DEVAGOTCHI_HUB_PUBLIC_IPV4` | (no line) | The server's public IPv4 address: every host's A record points there, and the hub keeps them at its DNS provider (`apps/hub/src/deployment/dns`). `install.sh --ip ADDRESS` sets it; `--ip none` clears it (an empty line). No line means never set: `install.sh` (a first install without `--ip`) and each `update.sh` run find it only when certain (the site's name, else `DEVAGOTCHI_DOMAIN`, resolves to exactly one public address of this server's own interfaces), write it and make the hub again, kept once it answers healthy; otherwise it stays unset and the reason is logged (behind NAT or a proxy, give it with `--ip`). An address or an empty line is never changed. |
 | `DEVAGOTCHI_HUB_PUBLIC_IPV6` | (empty) | Its public IPv6 address, for an AAAA record beside each A record: `install.sh --ipv6` only, never found. |
-| `DEVAGOTCHI_HUB_EDGE` | `caddy:443` | The edge the hub checks its own names through (`engine/hub/src/hosts/proof`): this stack's Caddy. |
+| `DEVAGOTCHI_HUB_EDGE` | `caddy:443` | The edge the hub checks its own names through (`apps/hub/src/deployment/hosts/proof`): this stack's Caddy. |
 | `DEVAGOTCHI_HUB_RESOLVERS` | (the container's) | The DNS resolvers a space's domain is checked with, comma separated (`1.1.1.1,9.9.9.9:53`). |
 | `DEVAGOTCHI_IMAGE` | `ghcr.io/devagotchi/devagotchi:latest` | The hub image. `install.sh` writes a digest pin. `docker compose up --build` builds it from this checkout instead. |
 | `DEVAGOTCHI_HTTP_PORT`, `DEVAGOTCHI_HTTPS_PORT` | `80`, `443` | Where Caddy listens on the host. |
@@ -532,7 +532,7 @@ Everything is in `.env`; each has a default (`.env.example` lists them).
 Every part answers under its path on every name the hub answers to, the server's IP address
 included: the site at `/`, the app at `/app` (and `/home`, `/machines`, ...), sign-in at `/auth`,
 the AI address at `/mcp`, the API at `/api`, Cloud Admin at `/ops`. The names are one list the
-hub keeps (Cloud Admin › Settings › Domains, `engine/hub/src/hosts`): `DEVAGOTCHI_DOMAIN`,
+hub keeps (Cloud Admin › Settings › Domains, `apps/hub/src/deployment/hosts`): `DEVAGOTCHI_DOMAIN`,
 `DEVAGOTCHI_HUB_HOSTS` and the public address start it at every start (a name missing from it is
 written again, so an install keeps its names), and the operator adds any other name there, any
 ending, with the part it serves at its root. A part's requests are sent to its own name only once
@@ -589,7 +589,7 @@ then keep every space's cookies and storage its own, apart from its neighbours' 
 ### A space's own domain (hosted hubs)
 
 A space on a hosted hub can bring its own domain (`/account/address`;
-`engine/hub/src/tenancy/address`). The hub gives it two records to set, a TXT record at
+`apps/hub/src/commercial/tenancy/address`). The hub gives it two records to set, a TXT record at
 `_hub-verify.<domain>` with a token of the space's own and an A record (an AAAA too when
 `DEVAGOTCHI_HUB_PUBLIC_IPV6` is set) to `DEVAGOTCHI_HUB_PUBLIC_IPV4`, checks both in DNS, and makes
 the domain the space's only when both check out. Without `DEVAGOTCHI_HUB_PUBLIC_IPV4` no space can
@@ -607,7 +607,7 @@ hub answers healthy. Otherwise `.env` goes back as it was and the run fails, wit
 `status.json`; the same change is tried again 6 hours later. No `install.sh` run by hand.
 
 The defaults suit a 2 GB box. The hub's own settings (token lifetimes, the claim code's, limits) go in its config,
-`configs.hub` in `compose.yaml` (`engine/hub/README.md`).
+`configs.hub` in `compose.yaml` (`apps/hub/README.md`).
 
 The hub's site is the directory `DEVAGOTCHI_SITE_DIR` names, mounted read-only; with it
 unset, the empty `site/` beside `compose.yaml` stands in and the hub serves the site built

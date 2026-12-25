@@ -8,27 +8,42 @@ into it.
 The [structure cleanup plan](../archive/structure-cleanup.md) brings the existing code to
 it one step at a time; until a step lands, the code it covers stays where it is.
 
-0. **A layer per kind of code, the same domain names in every layer.** The workspace's top
-   level is its layers, nothing else (operator, 2026-11-25; [the program](../../product/archive/program.md)):
+0. **Grouped by service: a folder per category, the same names everywhere.** The workspace's
+   top level is four groups, nothing else beside the agreed folders (`deploy/`, `docs/`,
+   `tests/`, the dot folders). The operator moved the code there from layers on 2026-12-25 ("I
+   want it moved; I am in pre-release"; [ADR 0021](../decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md),
+   its amendment), and the services and the hub's groups are named for the categories of
+   [ADR 0034](../../process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md) (`.ai/taxonomy.toml`):
 
-   | Layer | Holds | Crates today |
+   | Group | Holds | Crates and folders today |
    |---|---|---|
-   | `platform/` | what every part stands on: wire contracts, the Postgres store, local IPC, logs and diagnostics | `contracts`, `store`, `ipc`, `diagnostics` |
-   | `engine/` | what the product does, a folder per domain | `machine-engine`, `hub`, `kernel`, `connectors` |
-   | `interfaces/` | how the world reaches the engine: MCP, HTTP, CLI | `mcp` |
-   | `runtime/` | the wrapper binary and the sub-processes it starts | `devagotchi`, `link`, `root-helper` |
-   | `agenticff/` | AgenticFF, its own repository, pulled in as a submodule | `agenticff` |
-   | `apps/` | the desktop inspector, the website | `apps/desktop`, `apps/website` |
-   | `devtool/` | the tools that build and check the workspace, never in the official build | `bebop` |
+   | `apps/` | what is built and run: the hub, the one binary, the web app, the desktop inspector, the website | `apps/hub`, `apps/devagotchi`, `apps/web` (the UI), `apps/desktop`, `apps/website`, `apps/turnkey-video` |
+   | `services/` | a folder per category, holding that category's crates and data | `services/machines/{engine,documents,ipc,link,root-helper,config}`, `services/clients/{mcp,connectors,plugins}`, `services/agenticff` (its own repository, a submodule), `services/deployment/deploy`, `services/ops/providers`, `services/security/vault` |
+   | `platform/` | what every part stands on: wire contracts and their schemas, the Postgres store, logs and diagnostics, the kernel's lexicon | `contracts` (`contracts/schemas`), `store`, `diagnostics`, `kernel` |
+   | `devtool/` | the tools that build and check the workspace, never in the official build | `bebop`, `api-codegen` |
 
-   The hub still holds both its engine and its interfaces per domain; they move into
-   `interfaces/` domain by domain as the program ports each domain (program, step 8).
+   Beside them, `deploy/` is the operator's deploy kit (its scripts in `deploy/scripts`),
+   `docs/` the documentation (third-party references in `docs/reference`) and `tests/` the
+   end-to-end scripts with their audits and recorded results (`tests/audit`,
+   `tests/verification`).
+
+   Inside the hub (`apps/hub/src/`) the domains are grouped the same way: a folder per
+   category, whose `mod.rs` is the group's front door (its card and its `mod` lines), and each
+   domain under it, `apps/hub/src/<group>/<domain>/`: `machines` (with `catalog`, `workflows`),
+   `identity` (`authz`, `login`), `site` (`content`, `offers`), `ops` (`flags`, `settings`,
+   `feedback`, `providers`), `agenticff` (`input`), `clients` (`mcp`, `catalog`, `notify`),
+   `deployment` (`dns`, `hosts`, `serve`, `updates`), `commercial` (`tenancy`, `extensions`),
+   `ui` (`web`, `knowledge`), `engine` (`api`, `cli`, `config`, `database`, `events`, `kernel`,
+   `store`) and `connections`. Where a group is also a domain (`machines`, `identity`, `site`,
+   `ops`, `agenticff`), the group's front door is that domain's, and its other domains are its
+   sub-domains. A path says where the code lives: `crate::identity::authz`,
+   `crate::engine::store`, `devagotchi_hub::engine::api`.
 1. **A crate per boundary.** A boundary is something that can be built, tested and depended
    on without the rest: the broker, the link, the hub, AgenticFF. A boundary never reaches
    into another crate's modules; it depends on that crate's public surface or on
    `platform/contracts`.
-2. **A folder per domain.** Inside a crate, each domain is `src/<domain>/`, and
-   `src/<domain>/mod.rs` is its front door: the module docs, the `mod` lines and the names
+2. **A folder per domain.** Inside a crate, each domain is `src/<domain>/` (in the hub,
+   `src/<group>/<domain>/`, rule 0), and its `mod.rs` is its front door: the module docs, the `mod` lines and the names
    the rest of the crate may use. A domain has exactly one home. No `<domain>.rs` beside a
    `<domain>/` folder, and no two homes whose names differ by a letter. Checked by bebop's
    `layout.module-home` rule (`.ai/rules/layout/module-home/`): the modules that were both when
@@ -63,7 +78,7 @@ The prefixes are listed once, in `naming.table-prefix`'s `[check.prefixes]`
 (`.ai/rules/naming/table-prefix/rule.toml`), and `bebop new domain` adds a new domain's there.
 Two checks read that list. bebop holds the migrations of the hub, AgenticFF and the store to it
 before a database is made (`naming.table-prefix`, proposed). And
-`every_table_in_the_hub_schema_carries_its_domain_prefix` (`engine/hub/src/store/tests.rs`)
+`every_table_in_the_hub_schema_carries_its_domain_prefix` (`apps/hub/src/engine/store/tests.rs`)
 migrates a new database on the test Postgres and holds the schema's tables to it, in CI's
 `hub-postgres` job. Every table carries a prefix (the five made before the rule were renamed
 by migration 0029: `auth_passwords`, `auth_preferences`, `auth_api_keys`,
@@ -79,7 +94,7 @@ its `rule.toml`, its shrink-only `baseline.txt` and its good and bad examples:
 | `layout.file-size-cap` | rule 6, the size ratchet below |
 | `layout.module-home` | rule 2: no `<x>.rs` beside `<x>/` |
 | `layout.tests-with-their-domain` | rule 3: no `*_tests.rs` |
-| `naming.layer-folders` | rule 0 and N4: the top level is the singular layers and the agreed folders |
+| `naming.layer-folders` | rule 0 and N4: the top level is the four groups and the agreed folders |
 | `naming.forbidden-folder-names`, `naming.folder-case` | N1 |
 | `naming.crate-name-matches-folder` | N2 |
 | `naming.domain-role-files` | N5, in the hub's domains |
@@ -93,8 +108,8 @@ its `rule.toml`, its shrink-only `baseline.txt` and its good and bad examples:
 
 ## The size ratchet
 
-Rule 6 is enforced by bebop's `layout.file-size-cap`. It walks every `.rs` file in the layers,
-`agenticff/` and `apps/` (skipping what `.gitignore` ignores and dot folders) and compares it
+Rule 6 is enforced by bebop's `layout.file-size-cap`. It walks every `.rs` file in `apps/`,
+`services/`, `platform/` and `devtool/` (skipping what `.gitignore` ignores and dot folders) and compares it
 with `.ai/rules/layout/file-size-cap/baseline.txt`, the list of files that were already over
 the cap when the rule arrived, each with its line count. Lines are counted as `wc -l` does.
 

@@ -2,16 +2,16 @@
 """Each DNS adapter proven against its vendor's real service, with the operator's own credentials.
 
 For each `--provider` named, this runs `devagotchi hub dns prove PROVIDER --domain DOMAIN --stdin
---json` (engine/hub/src/dns/zone/proof): in DOMAIN's zone at that provider it creates one TXT
+--json` (apps/hub/src/deployment/dns/zone/proof): in DOMAIN's zone at that provider it creates one TXT
 record under a test label (`_dns-proof` unless `--label` says), reads it back, changes it, reads
 that back, deletes it and finds nothing left, and says each step. Then it prints one line per
 provider and step, and with `--record` writes each run into the adapter's record
-(`engine/hub/src/dns/zone/<provider>/proof.json`), which is what releases the adapter on every
+(`apps/hub/src/deployment/dns/zone/<provider>/proof.json`), which is what releases the adapter on every
 build: a provider with a passing run there no longer waits behind the `dns.untried_adapters`
 release flag. Commit the records it changed.
 
 The operator runs it, on their own terminal, never an AI and never CI. The credentials are read
-for each provider in its catalog entry's order (`engine/providers/catalog/dns/<provider>.json`
+for each provider in its catalog entry's order (`services/ops/providers/catalog/dns/<provider>.json`
 `credentials`): from the environment variable `DNS_LIVE_<PROVIDER>_<CREDENTIAL>` when it is set
 (`DNS_LIVE_PORKBUN_API_KEY`; `-` in an id is `_`), else asked here, a secret one without echo. They
 go to the command on its stdin, never on a command line, and are kept nowhere. The record keeps
@@ -35,8 +35,8 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CATALOG = ROOT / "engine" / "providers" / "catalog" / "dns"
-ZONES = ROOT / "engine" / "hub" / "src" / "dns" / "zone"
+CATALOG = ROOT / "services" / "ops" / "providers" / "catalog" / "dns"
+ZONES = ROOT / "apps" / "hub" / "src" / "deployment" / "dns" / "zone"
 STEPS = ["zone", "create", "read", "change", "delete"]
 
 

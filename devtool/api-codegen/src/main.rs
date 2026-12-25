@@ -1,4 +1,4 @@
-//! `api-codegen`: write the UI's typed API client from the hub's Rust (`ui/src/api/generated/`).
+//! `api-codegen`: write the UI's typed API client from the hub's Rust (`apps/web/src/api/generated/`).
 //! `api-codegen --check` writes nothing and fails, naming the stale files, when any differs.
 
 use std::process::ExitCode;

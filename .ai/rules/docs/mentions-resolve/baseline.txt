@@ -3,7 +3,7 @@
 # `bebop baseline tighten`. Never add a line or raise a number to make a check pass.
 #
 # Why each is here (2026-12-23); every other live file's mentions were fixed:
-# - engine/hub/migrations/*: a migration is never edited (its checksum is recorded).
+# - apps/hub/migrations/*: a migration is never edited (its checksum is recorded).
 # - audit/*, verification/*: manifests recorded on their date.
 # - chat-space.md, connections-gateway.md, docs/agent-board.md, the two Namecheap files: they name
 #   another repository's path (the Go hub's docs/devagotchi/ and docs/spec.md, Chatmaton's
@@ -14,47 +14,47 @@
 # - the rest: files another branch in flight also changes; each is fixed after that branch merges.
 .ai/connections/plans/connections-gateway.md
 .ai/product/plans/chat-space.md
-audit/devagotchi-source-manifest-before-growth-plan.json
-audit/planning-revision.json
+apps/devagotchi/tests/board.rs
+apps/hub/migrations/0026_machines.sql
+apps/hub/migrations/0027_audit.sql
+apps/hub/migrations/0028_nomen_sign_in.sql
+apps/hub/migrations/0029_domain_prefixes.sql
+apps/hub/migrations/0030_analytics_prefix.sql
+apps/hub/migrations/0051_telemetry.sql
+apps/hub/migrations/0052_machine_root_steps.sql
+apps/hub/migrations/0053_tenancy_hosts.sql
+apps/hub/migrations/0054_names.sql
+apps/hub/migrations/0055_plan_basis_and_usage.sql
+apps/hub/migrations/0066_no_builtin_account.sql
+apps/hub/migrations/0067_custom_domains.sql
+apps/hub/migrations/0070_telemetry_installs.sql
+apps/hub/migrations/0072_flags.sql
+apps/hub/src/agenticff/tests/sourced.rs
+apps/hub/src/commercial/tenancy/access/model.rs
+apps/hub/src/commercial/tenancy/address/http.rs
+apps/hub/src/commercial/tenancy/console/http.rs
+apps/hub/src/commercial/tenancy/console/model.rs
+apps/hub/src/commercial/tenancy/operator/http.rs
+apps/hub/src/deployment/dns/tests/stand_in/namecheap.rs
+apps/hub/src/deployment/dns/zone/namecheap/mod.rs
+apps/hub/src/identity/http.rs
+apps/hub/src/identity/onboarding/http.rs
+apps/hub/src/identity/onboarding/model.rs
+apps/hub/src/ops/analytics/http.rs
+apps/hub/src/ops/analytics/model.rs
+apps/hub/src/ops/diagnostics/http.rs
+apps/hub/src/ops/diagnostics/mod.rs
+apps/hub/src/ops/flags/http.rs
+apps/hub/src/ops/flags/mod.rs
+apps/hub/src/ops/flags/model.rs
+apps/hub/src/ops/mod.rs
+apps/hub/src/ops/model.rs
 deploy/compose/update.sh
 docs/agent-board.md
 docs/map.md
 docs/parity/desktop-commander.md
-engine/hub/migrations/0026_machines.sql
-engine/hub/migrations/0027_audit.sql
-engine/hub/migrations/0028_nomen_sign_in.sql
-engine/hub/migrations/0029_domain_prefixes.sql
-engine/hub/migrations/0030_analytics_prefix.sql
-engine/hub/migrations/0051_telemetry.sql
-engine/hub/migrations/0052_machine_root_steps.sql
-engine/hub/migrations/0053_tenancy_hosts.sql
-engine/hub/migrations/0054_names.sql
-engine/hub/migrations/0055_plan_basis_and_usage.sql
-engine/hub/migrations/0066_no_builtin_account.sql
-engine/hub/migrations/0067_custom_domains.sql
-engine/hub/migrations/0070_telemetry_installs.sql
-engine/hub/migrations/0072_flags.sql
-engine/hub/src/agenticff/tests/sourced.rs
-engine/hub/src/dns/tests/stand_in/namecheap.rs
-engine/hub/src/dns/zone/namecheap/mod.rs
-engine/hub/src/flags/http.rs
-engine/hub/src/flags/mod.rs
-engine/hub/src/flags/model.rs
-engine/hub/src/identity/http.rs
-engine/hub/src/identity/onboarding/http.rs
-engine/hub/src/identity/onboarding/model.rs
-engine/hub/src/ops/analytics/http.rs
-engine/hub/src/ops/analytics/model.rs
-engine/hub/src/ops/diagnostics/http.rs
-engine/hub/src/ops/diagnostics/mod.rs
-engine/hub/src/ops/mod.rs
-engine/hub/src/ops/model.rs
-engine/hub/src/tenancy/access/model.rs
-engine/hub/src/tenancy/address/http.rs
-engine/hub/src/tenancy/console/http.rs
-engine/hub/src/tenancy/console/model.rs
-engine/hub/src/tenancy/operator/http.rs
 platform/store/src/lib.rs
-runtime/devagotchi/tests/board.rs
+tests/audit/devagotchi-source-manifest-before-growth-plan.json
+tests/audit/planning-revision.json
 tests/deploy_scripts.sh
-verification/source-manifest.json
+tests/verification/source-manifest.json

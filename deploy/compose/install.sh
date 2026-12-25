@@ -30,7 +30,7 @@ install.sh --domain NAME [options]
   --public-url URL     when clients use another URL than https://NAME
   --rp-id NAME         the passkeys' relying party: NAME or a parent domain (default NAME;
                        SITE with --hosts)
-  --hosts SITE|none    the product's names for its parts (engine/hub/src/config/hosts, ADR 0011):
+  --hosts SITE|none    the product's names for its parts (apps/hub/src/engine/config/hosts, ADR 0011):
                        SITE the public site (and www.SITE), NAME the app, auth.SITE sign-in,
                        mcp.SITE where AI apps connect, api.SITE the public API, ops.SITE Cloud
                        Admin. NAME is under SITE. Every part also answers under its path on
@@ -65,13 +65,13 @@ install.sh --domain NAME [options]
                        main), so compose.yaml always matches the image
   --print-ref          print that ref and exit, installing nothing
   --no-timer           do not install the update and backup timers
-The hub's site: its name, copy, colours and pictures (engine/hub/README.md, "The site"):
+The hub's site: its name, copy, colours and pictures (apps/hub/README.md, "The site"):
   --site DIR           check the site directory DIR with the hub image and put it in place
                        (DIR/../site under --dir); the running hub serves it within seconds.
                        A re-run without --site keeps the site in place
   --site-only          with --site: only that, on a hub this script installed (no --domain)
   --no-site            back to the hub's built-in site
-A hosted hub, who runs it, and how people sign in (see engine/hub/README.md):
+A hosted hub, who runs it, and how people sign in (see apps/hub/README.md):
   --tenancy single|multi
                        single on a first install: one owner's hub, claimed in the browser
                        (the link this script prints at the end) when no operator is set;
@@ -480,7 +480,7 @@ owner_email=$(keep_env DEVAGOTCHI_HUB_OWNER_EMAIL "$owner_email" "$owner_email_s
 analytics_days=$(keep_env DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS "$analytics_days" "$analytics_days_set" "$dir/.env")
 [[ -z "$analytics_days" || "$analytics_days" =~ ^[0-9]+$ ]] || die "--analytics-retention-days is a number of days"
 # The server's public address (--ip, --ipv6): where the hub keeps its hosts' DNS records pointing.
-# The hub checks each again when it starts (engine/hub/src/dns), and refuses to start on one that is not.
+# The hub checks each again when it starts (apps/hub/src/deployment/dns), and refuses to start on one that is not.
 # In .env, no DEVAGOTCHI_HUB_PUBLIC_IPV4 line means never set (update.sh's runs then find it once
 # it is certain), an empty one cleared (--ip none). Without --ip a re-run keeps what .env has; a
 # first install, or a stack from before the setting, gets the address update.sh's definition

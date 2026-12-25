@@ -140,7 +140,7 @@ impl Store {
             if held && !finds {
                 return Err(BridgeError::new(
                     "account_store",
-                    "the store's tables belong to a role held to row-level security, so the hub cannot find a tenant; migrate it as a role with BYPASSRLS (or superuser) and run the hub as another (engine/hub/README.md, \"The store\")",
+                    "the store's tables belong to a role held to row-level security, so the hub cannot find a tenant; migrate it as a role with BYPASSRLS (or superuser) and run the hub as another (apps/hub/README.md, \"The store\")",
                 ));
             }
             held

@@ -49,7 +49,7 @@ Two ways to run it, one flag apart:
   resolves them to loopback, as browsers do). Needs a Postgres (`DEVAGOTCHI_HUB_STORAGE_URL`, an
   empty database):
 
-      DEVAGOTCHI_HUB_STORAGE_URL=postgres://… DEVAGOTCHI_HUB_UI="$PWD/ui/build" \\
+      DEVAGOTCHI_HUB_STORAGE_URL=postgres://… DEVAGOTCHI_HUB_UI="$PWD/apps/web/build" \\
           python tests/m1_journey_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi"
 
 - A compose stack with its own Caddy (`--stack DIR`, the folder of a fresh, unclaimed stack's

@@ -12,7 +12,7 @@ and what Devagotchi does instead. This is a gap list. It does not add the missin
 
 The Desktop Commander side is the snapshot under `reference/DesktopCommanderMCP`
 (`src/server.ts` advertises the tools below). That tree is a partial snapshot
-([audit/README.md](../../../audit/README.md)); a tool that is not in it is not claimed to be absent
+([audit/README.md](../../../tests/audit/README.md)); a tool that is not in it is not claimed to be absent
 from upstream. Devagotchi's side is the tools `devagotchi mcp` registers
 (`interfaces/mcp/src/adapter/`) and the same calls through a hub
 (`engine/hub/src/machines/`, `engine/hub/src/mcp/`). The earlier working notes are

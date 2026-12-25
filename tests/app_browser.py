@@ -110,7 +110,7 @@ WORKER_SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 
 def frame_cache(url: str) -> str:
     """The cache the app's service worker keeps the hub's own frame in: its name in the worker's
-    source (`ui/src/service-worker/index.ts`), carried by the build's `/sw.js` the hub serves."""
+    source (`apps/web/src/service-worker/index.ts`), carried by the build's `/sw.js` the hub serves."""
     with open(WORKER_SOURCE, encoding="utf-8") as source:
         found = re.search(r'^const FRAME = "([^"]+)";', source.read(), re.M)
     assert found, f"{WORKER_SOURCE} names no FRAME cache"

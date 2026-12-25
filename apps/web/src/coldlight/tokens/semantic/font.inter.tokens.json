@@ -1,0 +1,50 @@
+{
+  "$extensions": {
+    "coldlight.typeset": {
+      "label": "Inter",
+      "about": "Inter 4.1 for everything you read, the same on every computer, with JetBrains Mono for code. Inter comes from the repository's font pack, shared with generated documents.",
+      "faces": [
+        {
+          "file": "services/machines/documents/fonts/web/InterVariable.woff2",
+          "family": "Inter Variable",
+          "style": "normal",
+          "weight": "100 900",
+          "licence": "services/machines/documents/fonts/LICENSES/Inter-LICENSE.txt"
+        },
+        {
+          "file": "services/machines/documents/fonts/web/InterVariable-Italic.woff2",
+          "family": "Inter Variable",
+          "style": "italic",
+          "weight": "100 900",
+          "licence": "services/machines/documents/fonts/LICENSES/Inter-LICENSE.txt"
+        },
+        {
+          "package": "@fontsource-variable/jetbrains-mono",
+          "css": [
+            "wght.css",
+            "wght-italic.css"
+          ]
+        }
+      ]
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "ui": {
+      "$value": "{family.inter}",
+      "$description": "Interface text: controls, labels, hints."
+    },
+    "text": {
+      "$value": "{family.inter}",
+      "$description": "Running text: what a person reads."
+    },
+    "display": {
+      "$value": "{family.inter}",
+      "$description": "Headings and large numbers."
+    },
+    "mono": {
+      "$value": "{family.jetbrains-mono}",
+      "$description": "Code, paths, commands and IDs."
+    }
+  }
+}

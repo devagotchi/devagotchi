@@ -6,7 +6,7 @@ A folder names what it holds. It is kebab-case `<qualifier>-<subject>` (`postgre
 why = """
 One case for every crate folder makes a path predictable before it is read, and it is the case \
 Cargo package names take (N1, the program §5, agreed 2026-11-25; the Rust API guidelines on \
-naming). B0 holds it for the crate folders directly under the layers; whether a name is \
+naming). B0 holds it for the folders directly under the top-level groups and the services; whether a name is \
 `<qualifier>-<subject>` needs judgment and is held by review."""
 sources = [
   "https://rust-lang.github.io/api-guidelines/naming.html",
@@ -19,10 +19,9 @@ version = 1
 [scope]
 include = [
   "platform/*",
-  "engine/*",
-  "interface/*",
-  "interfaces/*",
-  "runtime/*",
+  "services/*",
+  "services/*/*",
+  "apps/*",
   "devtool/*",
 ]
 
@@ -35,7 +34,7 @@ expected = "The crate folder `{file}/` is kebab-case: `{suggestion}`."
 fix = """
 Rename `{file}/` to `{suggestion}/`, and update the workspace members, the path dependencies and \
 every document that names it."""
-example = "engine/machine-engine"
+example = "services/machines/root-helper"
 
 [approval]
 by = "operator"

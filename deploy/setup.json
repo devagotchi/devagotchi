@@ -933,7 +933,7 @@
           "route": "/cloud/settings/providers"
         }
       ],
-      "do": "Each provider's own page, where its keys are made, is its catalog entry's create link (engine/providers/catalog/<kind>/<id>.json, links.create); each key is typed on the Providers page by the operator. From then on the records are read and set again from Cloud Admin (/api/v1/dns) or with dns status and dns fix."
+      "do": "Each provider's own page, where its keys are made, is its catalog entry's create link (services/ops/providers/catalog/<kind>/<id>.json, links.create); each key is typed on the Providers page by the operator. From then on the records are read and set again from Cloud Admin (/api/v1/dns) or with dns status and dns fix."
     },
     {
       "id": "public_suffix_list",

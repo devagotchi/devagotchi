@@ -44,8 +44,8 @@ include = [
 exclude = [
   "**/node_modules",
   "**/target",
-  "agenticff",
-  "reference",
+  "services/agenticff",
+  "docs/reference",
   "CHANGELOG.md",
   ".ai/inventory.md",
   ".ai/*/decisions",

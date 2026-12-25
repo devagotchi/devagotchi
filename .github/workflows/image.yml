@@ -4,7 +4,7 @@ name: image
 # building, and so every hub from it hands out builds with nothing configured. release.yml
 # calls this once dist's builds have ended (`custom-hub-image`), so the image carries those very
 # archives: the Linux, macOS and Windows builds of the same commit, x86_64 and ARM64, with the
-# installers, laid down by scripts/stage-downloads.sh and passed between jobs as an artifact.
+# installers, laid down by deploy/scripts/stage-downloads.sh and passed between jobs as an artifact.
 # The Linux and Windows builds are required. On main the macOS ones are taken when that half
 # succeeded (2026-12-23: GitHub's macOS runners sometimes never start, and the hosted edition
 # must not wait on them); each one missing is written to the downloads' MISSING with this
@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
           submodules: true
       # What joining machines install into versions/<VERSION>: a release's own version, else
-      # main-<short> (as scripts/lay-down-dist.sh names a main build), else ci-<short>.
+      # main-<short> (as deploy/scripts/lay-down-dist.sh names a main build), else ci-<short>.
       - name: Version
         id: version
         env:
@@ -64,7 +64,7 @@ jobs:
       # succeeded. A macOS archive missing goes into MISSING with the release page,
       # $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest (both set in every job).
       - name: Lay down the builds
-        run: scripts/stage-downloads.sh "$RUNNER_TEMP/dist" "$VERSION" "$RUNNER_TEMP/downloads"
+        run: deploy/scripts/stage-downloads.sh "$RUNNER_TEMP/dist" "$VERSION" "$RUNNER_TEMP/downloads"
         env:
           VERSION: ${{ steps.version.outputs.version }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

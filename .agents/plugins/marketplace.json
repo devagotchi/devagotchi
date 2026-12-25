@@ -8,7 +8,7 @@
       "name": "devagotchi",
       "source": {
         "source": "local",
-        "path": "./plugins/devagotchi"
+        "path": "./services/clients/plugins/devagotchi"
       },
       "policy": {
         "installation": "AVAILABLE"
@@ -19,7 +19,7 @@
       "name": "devagotchi-deploy",
       "source": {
         "source": "local",
-        "path": "./plugins/devagotchi-deploy"
+        "path": "./services/clients/plugins/devagotchi-deploy"
       },
       "policy": {
         "installation": "AVAILABLE"

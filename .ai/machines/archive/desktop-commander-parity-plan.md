@@ -247,7 +247,7 @@ mode failed on that build at its first pair (two winners); on this code it print
 pairs on Windows and on Linux. The Linux run (rust:1.99.1-bookworm, a copy of the tree) first
 failed twice with "State directory has an untrusted or symbolic-link ancestor" and passed after
 `chmod -R go-w` on the copy (`platform/ipc/src/unix.rs` refuses group- or world-writable
-ancestors of the broker's state). Receipts: [verification](../../../verification/README.md#file-mutation-ordering-increment-203)
+ancestors of the broker's state). Receipts: [verification](../../../tests/verification/README.md#file-mutation-ordering-increment-203)
 (Windows; the Linux receipt is kept outside Git). CI has not run the new step yet; it uses
 `--work-root target` inside the checkout.
 

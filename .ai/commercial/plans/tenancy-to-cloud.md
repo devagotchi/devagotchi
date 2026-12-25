@@ -16,7 +16,7 @@ updated: 2026-12-21
   2026-12-10; decided 2026-12-12). Until then, new hosted work goes into
   `devagotchi/devagotchi-cloud` behind `devagotchi_hub::extensions`, not into core's
   `tenancy/`; the code already in `tenancy/` stays where it is.
-- Objective: `engine/hub/src/tenancy/` and the tenant parts of `offers/` leave core. Core keeps
+- Objective: `apps/hub/src/commercial/tenancy/` and the tenant parts of `offers/` leave core. Core keeps
   the home tenant, its row-level security scope, local users and their grants
   (`crate::accounts::tenants`, `crate::identity`). The cloud binary adds tenancy back through
   `devagotchi_hub::extensions`.

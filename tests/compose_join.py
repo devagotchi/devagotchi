@@ -69,7 +69,7 @@ ARCHIVES = {
     "devagotchi-aarch64-pc-windows-msvc.zip": "devagotchi.exe",
 }
 # What an image may lack: the macOS archives, when that run's macOS builds never ran
-# (release.yml `custom-hub-image`, scripts/stage-downloads.sh MISSING).
+# (release.yml `custom-hub-image`, deploy/scripts/stage-downloads.sh MISSING).
 MACOS = {"devagotchi-aarch64-apple-darwin.tar.xz", "devagotchi-x86_64-apple-darwin.tar.xz"}
 INSTALLERS = {"install-devagotchi.sh", "install-devagotchi-macos.sh", "install-devagotchi.ps1"}
 

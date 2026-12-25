@@ -53,12 +53,12 @@ warnings exits 0. CI runs the same checks through `cargo test`: `tests/workspace
 
 ```xml
 <bebop-report rules="8" violations="1" warnings="0">
-  <violation rule="layout.file-size-cap" category="layout" severity="error" file="engine/hub/src/x.rs" line="501">
+  <violation rule="layout.file-size-cap" category="layout" severity="error" file="apps/hub/src/x.rs" line="501">
     <statement>A new file holds at most 500 lines. …</statement>
     <why>…</why>
-    <expected>`engine/hub/src/x.rs` holds at most 500 lines (the cap is 500); it holds 612.</expected>
-    <fix>Split `engine/hub/src/x.rs` by what the code is about, …</fix>
-    <example path="engine/hub/src/settings"/>
+    <expected>`apps/hub/src/x.rs` holds at most 500 lines (the cap is 500); it holds 612.</expected>
+    <fix>Split `apps/hub/src/x.rs` by what the code is about, …</fix>
+    <example path="apps/hub/src/ops/settings"/>
   </violation>
 </bebop-report>
 ```

@@ -1,5 +1,5 @@
 //! `crate_name_matches_folder`: every crate's package name is the prefix and its folder's
-//! name (`engine/hub` is `devagotchi-hub`). The scope picks the `Cargo.toml` files; a
+//! name (`apps/hub` is `devagotchi-hub`). The scope picks the `Cargo.toml` files; a
 //! manifest with no `[package]` (a workspace root) has no name to check.
 
 use super::Finding;

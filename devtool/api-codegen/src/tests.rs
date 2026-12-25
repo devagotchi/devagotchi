@@ -34,7 +34,7 @@ fn the_gates_codes_are_the_contracts_and_a_gated_endpoint_says_its_flag() {
             refusal.code()
         );
     }
-    for endpoint in devagotchi_hub::api::endpoints() {
+    for endpoint in devagotchi_hub::engine::api::endpoints() {
         let Some(flag) = endpoint.flag() else {
             continue;
         };
@@ -59,7 +59,7 @@ fn every_domain_has_one_file_with_every_endpoint_typed() {
                 && !file.path.ends_with("deploy.ts")
         })
         .collect();
-    let domains = devagotchi_hub::api::domains();
+    let domains = devagotchi_hub::engine::api::domains();
     assert_eq!(files.len(), domains.len());
     for ((domain, endpoints), file) in domains.iter().zip(&files) {
         assert!(file.text.starts_with(HEADER), "{domain}");
@@ -138,7 +138,7 @@ fn fixture_schemas() -> Schemas {
 #[test]
 fn every_tool_endpoint_classes_every_field_of_its_input() {
     let mut tools = 0;
-    for (domain, endpoints) in devagotchi_hub::api::domains() {
+    for (domain, endpoints) in devagotchi_hub::engine::api::domains() {
         let registry = domains::registry(domain).unwrap();
         for each in endpoints {
             match ai::fields(each, &camel(each.name), &registry.schemas) {
@@ -237,10 +237,10 @@ fn an_endpoint_that_is_not_a_tool_says_why_and_classes_nothing() {
 /// no tool the hub serves takes a `secret` field.
 #[test]
 fn every_tool_takes_its_endpoints_input_minus_known_and_secret() {
-    let served = devagotchi_hub::api::tool_inputs();
+    let served = devagotchi_hub::engine::api::tool_inputs();
     let mut problems = tools::secrets(&served);
     let mut checked = Vec::new();
-    for (domain, endpoints) in devagotchi_hub::api::domains() {
+    for (domain, endpoints) in devagotchi_hub::engine::api::domains() {
         let registry = domains::registry(domain).unwrap();
         for each in endpoints.iter().filter(|each| each.ai.tool().is_some()) {
             problems.extend(tools::problems(each, &registry.schemas, &served));
@@ -378,8 +378,8 @@ fn a_secret_field_is_never_in_a_tools_input() {
 #[test]
 fn every_endpoint_carries_its_decision_and_the_one_answers_keys_are_the_engines() {
     let files = generate().unwrap();
-    for endpoint in devagotchi_hub::api::endpoints() {
-        let needs = devagotchi_hub::api::needs(endpoint.name).unwrap();
+    for endpoint in devagotchi_hub::engine::api::endpoints() {
+        let needs = devagotchi_hub::engine::api::needs(endpoint.name).unwrap();
         let constant = format!("export const {}: Endpoint<", camel(endpoint.name));
         let file = files
             .iter()
@@ -398,13 +398,13 @@ fn every_endpoint_carries_its_decision_and_the_one_answers_keys_are_the_engines(
         .iter()
         .find(|file| file.path.ends_with("access.ts"))
         .unwrap();
-    for permission in devagotchi_hub::api::permissions() {
+    for permission in devagotchi_hub::engine::api::permissions() {
         assert!(
             access.text.contains(&format!("\"{permission}\"")),
             "{permission}"
         );
     }
-    for (key, kind) in devagotchi_hub::api::ui_flags() {
+    for (key, kind) in devagotchi_hub::engine::api::ui_flags() {
         assert!(
             access.text.contains(&format!("  \"{key}\": \"{kind}\",\n")),
             "{key}"

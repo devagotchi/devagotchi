@@ -22,7 +22,7 @@ plan describes: the same broker that runs on a laptop runs here headless, as a
 ├── state/          XDG_STATE_HOME: devagotchi/ journal and logs
 ├── config/         XDG_CONFIG_HOME: devagotchi/broker.json
 ├── toolchains/     rustup cargo go gopath uv python python-bin uv-cache fnm npm
-├── receipts/       verification and benchmark run directories (committed back under verification/ when they matter)
+├── receipts/       verification and benchmark run directories (committed back under tests/verification/ when they matter)
 ├── bin/            devspace-check; the devagotchi symlink to the current build
 └── env.sh          exports for shells (/etc/profile.d) and systemd user services (environment.d)
 ```

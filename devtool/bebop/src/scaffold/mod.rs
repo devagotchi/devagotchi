@@ -5,7 +5,7 @@
 //!
 //! # Owns
 //!
-//! Nothing stored. It writes `engine/hub/src/<name>/` from the template and registers the
+//! Nothing stored. It writes `apps/hub/src/<name>/` from the template and registers the
 //! domain where the repository lists domains: its `mod` line in the hub's `lib.rs`, its table
 //! prefix in layout rule 8 (the page the rule names as its `page`) and in the rule that holds it
 //! (`naming.table-prefix`'s `[check.prefixes]`, which its Postgres test reads too). Every edit
@@ -41,7 +41,7 @@ type Writes = Vec<(String, String)>;
 /// (ADR 0034); this code names neither.
 pub const TAXONOMY: &str = ".ai/taxonomy.toml";
 /// The hub's domains and its crate root.
-const DOMAINS: &str = "engine/hub/src";
+const DOMAINS: &str = "apps/hub/src";
 /// The rule that holds layout rule 8, with the one list of prefixes.
 const PREFIX_RULE: &str = ".ai/rules/naming/table-prefix/rule.toml";
 /// Rule 8's list of prefixes ends where this text starts.

@@ -8,29 +8,29 @@ ARG RUST_IMAGE=rust:1.99.1-slim-bookworm@sha256:24707e70a4f1e23d9a7b25202ec43126
 ARG NODE_IMAGE=node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
 ARG RUNTIME_IMAGE=gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f
 
-# The UI (ui/, SvelteKit): its static build, which the hub serves for every path its own routes
-# do not answer (engine/hub/src/web/ui_build). No dependency runs an install script.
+# The UI (apps/web/, SvelteKit): its static build, which the hub serves for every path its own routes
+# do not answer (apps/hub/src/ui/web/ui_build). No dependency runs an install script.
 FROM ${NODE_IMAGE} AS ui
-WORKDIR /ui
-COPY ui/package.json ui/package-lock.json ./
+WORKDIR /src/apps/web
+COPY apps/web/package.json apps/web/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --no-audit --no-fund
 # The type sets that use the repository's own Inter (font.inter and font.serif): the token build
-# finds a face's file and its licence from the repository's root, which is / here, and refuses a
-# set without them.
-COPY engine/documents/fonts/web/ /engine/documents/fonts/web/
-COPY engine/documents/fonts/LICENSES/ /engine/documents/fonts/LICENSES/
-COPY ui/ ./
+# finds a face's file and its licence from the repository's root, which is /src here, and refuses
+# a set without them.
+COPY services/machines/documents/fonts/web/ /src/services/machines/documents/fonts/web/
+COPY services/machines/documents/fonts/LICENSES/ /src/services/machines/documents/fonts/LICENSES/
+COPY apps/web/ ./
 RUN npm run build
 
 FROM ${RUST_IMAGE} AS build
-# The build's name `devagotchi --version` prints (runtime/devagotchi/build.rs): GitHub's build
+# The build's name `devagotchi --version` prints (apps/devagotchi/build.rs): GitHub's build
 # passes the downloads VERSION (image.yml); a local build is `dev`.
 ARG DEVAGOTCHI_BUILD=dev
 WORKDIR /src
 COPY . .
-# The UI's build, embedded in the binary (engine/hub/build.rs), as every release embeds it.
-COPY --from=ui /ui/build/ /src/ui/build/
-ENV DEVAGOTCHI_UI_EMBED=/src/ui/build
+# The UI's build, embedded in the binary (apps/hub/build.rs), as every release embeds it.
+COPY --from=ui /src/apps/web/build/ /src/apps/web/build/
+ENV DEVAGOTCHI_UI_EMBED=/src/apps/web/build
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \
     cargo build --release --locked -p devagotchi --bin devagotchi \
@@ -38,7 +38,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
  && cp target/release/devagotchi /out/devagotchi
 
 # The builds the hub hands out: empty here, so a build from a checkout serves none. GitHub's
-# build replaces this stage with the directory scripts/stage-downloads.sh laid down from the
+# build replaces this stage with the directory deploy/scripts/stage-downloads.sh laid down from the
 # same commit's release artifacts (`--build-context downloads=DIR`, image.yml).
 FROM scratch AS downloads
 

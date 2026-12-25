@@ -70,7 +70,7 @@ if storage:
 git = os.path.realpath(git)
 
 # Resolved: on macOS the temp folder is under /var, a symbolic link to /private/var, and the
-# broker refuses a state directory with a symbolic-link ancestor (platform/ipc/src/unix.rs).
+# broker refuses a state directory with a symbolic-link ancestor (services/machines/ipc/src/unix.rs).
 work = Path(tempfile.mkdtemp(prefix="dvg-e2e-")).resolve()
 workspace = work / "workspace"
 workspace.mkdir()

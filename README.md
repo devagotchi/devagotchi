@@ -142,13 +142,13 @@ The desktop broker provides the file, search, edit and process tools in the tabl
 
 | Component | Source | Responsibility |
 |---|---|---|
-| Broker | `engine/machine-engine/src/broker.rs`, `engine/machine-engine/src/journal.rs`, `engine/machine-engine/src/service/` | Admission, operation lifecycle, output retention, cancellation, recovery |
-| Execution | `engine/machine-engine/src/execution.rs`, `engine/machine-engine/src/execution/platform/linux.rs`, `engine/machine-engine/src/execution/platform/windows.rs` | Process orchestration; spawning, observing, and terminating one root's owned process group or Job Object |
-| Local IPC | `platform/ipc/src/lib.rs`, `platform/ipc/src/unix.rs`, `platform/ipc/src/windows.rs`, `platform/ipc/src/windows/security.rs` | Private state directory, Unix socket or named pipe, peer UID or SID, instance lock, bounded framed requests |
-| MCP adapter | `interfaces/mcp` | Official `rmcp` 3.9.0 stdio transport and the tools in the table below |
+| Broker | `services/machines/machine-engine/src/broker.rs`, `services/machines/machine-engine/src/journal.rs`, `services/machines/machine-engine/src/service/` | Admission, operation lifecycle, output retention, cancellation, recovery |
+| Execution | `services/machines/machine-engine/src/execution.rs`, `services/machines/machine-engine/src/execution/platform/linux.rs`, `services/machines/machine-engine/src/execution/platform/windows.rs` | Process orchestration; spawning, observing, and terminating one root's owned process group or Job Object |
+| Local IPC | `services/machines/ipc/src/lib.rs`, `services/machines/ipc/src/unix.rs`, `services/machines/ipc/src/windows.rs`, `services/machines/ipc/src/windows/security.rs` | Private state directory, Unix socket or named pipe, peer UID or SID, instance lock, bounded framed requests |
+| MCP adapter | `services/clients/mcp` | Official `rmcp` 3.9.0 stdio transport and the tools in the table below |
 | Desktop app | `apps/desktop` | Tauri 2 native host and React/TypeScript inspector |
 | Website and public reference service | [`apps/website`](apps/website/README.md) | Product documentation, source download, and read-only HTTP/MCP reference routes |
-| AgenticFF | [`agenticff`](agenticff/src/lib.rs) | The agents' board: tickets claimed under a lease, worked, noted and handed off, approvals, notes that reach agents; in Postgres (a hub's, or the one `DEVAGOTCHI_BOARD_STORAGE_URL` names for a project's own board), events exported to ClickHouse when there is one. The hub serves it (MCP tools, `board` command line, pages) from `engine/hub/src/agenticff/` |
+| AgenticFF | [`agenticff`](services/agenticff/src/lib.rs) | The agents' board: tickets claimed under a lease, worked, noted and handed off, approvals, notes that reach agents; in Postgres (a hub's, or the one `DEVAGOTCHI_BOARD_STORAGE_URL` names for a project's own board), events exported to ClickHouse when there is one. The hub serves it (MCP tools, `board` command line, pages) from `apps/hub/src/agenticff/` |
 | Store | [`platform/store`](platform/store/src/lib.rs) | The database the hub and AgenticFF share: Postgres in its own schema with tenant row-level security; retrying transactions; the migrations |
 | Contract authority | `platform/contracts/src/lib.rs` | Rust DTOs, strict decoding, generated JSON Schema and TypeScript |
 | Verification | `tests`, module tests, `verification` | Real process and protocol checks plus recorded evidence |
@@ -170,7 +170,7 @@ cargo test --locked --lib
 
 The account (D22): `devagotchi login` signs in at a hub from any terminal. There is no built-in hub address: pass `--hub`, set `DEVAGOTCHI_HUB`, or reuse the hub the last login saved (it asks when none of those is set). `--issuer` signs in at an OpenID Connect issuer you name. It shows a code and a URL, you approve on any device where you are signed in with a sign-in method configured for that hub, and the tokens land owner-only in `~/.config/devagotchi/account.json` (`whoami` names the account, `logout` revokes). `devagotchi login --local` records the other choice: no account, everything on this machine. `devagotchi start` says which it is until one is on file. An agent reaches the hosted hub as that account with `devagotchi mcp --hub` — the same stdio command, relayed to the hub, the token never in the agent's config. `devagotchi connect` sets that up in Claude Code, Codex and Claude Desktop in one go (each config backed up and written whole), then starts the server once and lists its tools; `--local` points them at this machine's broker instead. A project's board moves to the hub with `devagotchi board bind`: from then on `devagotchi board …` and the hook pack run there as your account, your agents as seats, from every machine you sign in on (`board unbind` goes back).
 
-The quick way: `devagotchi start` runs your broker with no paths to remember — the first run writes `broker.json` (it runs what your account can, `exec_policy` `account`; workspace: your home directory, or `--workspace`; grants, used only if you set `exec_policy` to `granted`: the toolchains found on PATH, plus `--grant`) under `~/.config/devagotchi`, keeps its state under `~/.local/state/devagotchi`, and tells `devagotchi mcp` where to find it. The explicit way, with your own config (`config/broker.example.json` as a template; absolute, existing paths; only executables you intend to authorize; the state directory's parent must already exist — the broker creates the state directory with mode `0700` or verifies an existing private directory):
+The quick way: `devagotchi start` runs your broker with no paths to remember — the first run writes `broker.json` (it runs what your account can, `exec_policy` `account`; workspace: your home directory, or `--workspace`; grants, used only if you set `exec_policy` to `granted`: the toolchains found on PATH, plus `--grant`) under `~/.config/devagotchi`, keeps its state under `~/.local/state/devagotchi`, and tells `devagotchi mcp` where to find it. The explicit way, with your own config (`services/machines/config/broker.example.json` as a template; absolute, existing paths; only executables you intend to authorize; the state directory's parent must already exist — the broker creates the state directory with mode `0700` or verifies an existing private directory):
 
 ```bash
 ./target/debug/devagotchi broker run \
@@ -193,7 +193,7 @@ cargo build --locked --bins
 cargo test --locked --lib
 ```
 
-Use `config/broker.windows.example.json` as the template. Grants must name `.exe` or `.com` images. Batch files are interpreted by `cmd.exe`, so grant `cmd.exe` itself when you intend to run scripts. The state directory's parent must exist. The broker creates the state directory owned by your user, with a protected DACL that grants only your user, and refuses an existing directory that inherits other permissions.
+Use `services/machines/config/broker.windows.example.json` as the template. Grants must name `.exe` or `.com` images. Batch files are interpreted by `cmd.exe`, so grant `cmd.exe` itself when you intend to run scripts. The state directory's parent must exist. The broker creates the state directory owned by your user, with a protected DACL that grants only your user, and refuses an existing directory that inherits other permissions.
 
 ```powershell
 .\target\debug\devagotchi.exe broker run --state-dir X:\absolute\private\state\devagotchi --config X:\absolute\path\broker.json
@@ -210,7 +210,7 @@ This repository is also a plugin marketplace. In Claude Code:
 (the connector and the AgenticFF and machines skills) and, with `devagotchi` on PATH,
 `/plugin install devagotchi-agenticff@devagotchi` (board hooks). In Codex:
 `codex plugin marketplace add devagotchi/devagotchi`, `codex plugin add devagotchi@devagotchi`,
-`codex mcp login devagotchi`. Details, Grok and updates: [plugins/README.md](plugins/README.md).
+`codex mcp login devagotchi`. Details, Grok and updates: [plugins/README.md](services/clients/plugins/README.md).
 
 ## Connect a local MCP client
 
@@ -294,8 +294,8 @@ The UI does not create grants or start a hidden broker. Its unconfigured, offlin
 After installing the desktop development dependencies:
 
 ```bash
-node scripts/generate-contracts.cjs
-node scripts/generate-contracts.cjs --check
+node deploy/scripts/generate-contracts.cjs
+node deploy/scripts/generate-contracts.cjs --check
 ```
 
 The Rust exporter produces one JSON Schema bundle. `json-schema-to-typescript` generates the UI DTOs. The check compares fresh Rust output and generated TypeScript without changing either checked-in artifact. Rust remains responsible for domain bounds and executable grants; JSON Schema generation is not a substitute for that validation or an implemented task-graph engine.
@@ -343,4 +343,4 @@ The implementation here is a new foundation written from scratch in Rust. It mak
 
 The broker, desktop inspector, planning documents, audit evidence, and website source are published in this repository. The initial complete source import is commit [`72ea5db`](https://github.com/devagotchi/devagotchi/commit/72ea5db73e898efa0ebfc8800a531a2df29fe6f7), whose Git tree matches the verified 211-file source snapshot. Website code lives in [`apps/website`](apps/website/README.md) and retains its existing Sites deployment identity. The earlier `404` is preserved in historical audit artifacts; repository access is now verified.
 
-The website is published at https://devagotchi.justsayit.chatgpt.site as version 3, source commit `91bb93c49eb35fa37315973666ce71dbb437a659`. The [publication receipt](verification/website-publication.json) records 12 passing reference-handler checks, successful type checking/build, 13 successful public GET checks, and the deployed MCP OAuth challenge. The MCP plugin is provisioned and installed; its tools did not surface in this chat, so an authenticated named-client call is not claimed. Browser visual QA remained unavailable. `devagotchi.net` is pending DNS validation. Public reference availability does not imply graph/mesh/runtime HTTP implementation, a native installer, or measured superiority.
+The website is published at https://devagotchi.justsayit.chatgpt.site as version 3, source commit `91bb93c49eb35fa37315973666ce71dbb437a659`. The [publication receipt](tests/verification/website-publication.json) records 12 passing reference-handler checks, successful type checking/build, 13 successful public GET checks, and the deployed MCP OAuth challenge. The MCP plugin is provisioned and installed; its tools did not surface in this chat, so an authenticated named-client call is not claimed. Browser visual QA remained unavailable. `devagotchi.net` is pending DNS validation. Public reference availability does not imply graph/mesh/runtime HTTP implementation, a native installer, or measured superiority.

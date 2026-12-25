@@ -17,10 +17,10 @@ status = "enforced"
 version = 1
 
 [scope]
-include = ["engine/hub/src/**/*.rs"]
+include = ["apps/hub/src/**/*.rs"]
 exclude = [
-  "engine/hub/src/tenancy/**",
-  "engine/hub/src/config/**",
+  "apps/hub/src/commercial/tenancy/**",
+  "apps/hub/src/engine/config/**",
   "**/tests/**",
   "**/tests.rs",
   "**/*_tests.rs",
@@ -38,8 +38,8 @@ Ask `config.hosting()` the question this place needs: `is_hosted` (reports and t
 `takes_strangers` (sign-up, device codes, Connect with no session), `serves_customer_pages` \
 (organisations, the operator's pages), `counts_for_operator` or `is_operator`, `tags_machines`, \
 `requires_row_security`, `wakes_private_networks`. If none fits, add the question to \
-`engine/hub/src/tenancy/model.rs`, named for what this place needs."""
-example = "engine/hub/src/tenancy/model.rs"
+`apps/hub/src/commercial/tenancy/model.rs`, named for what this place needs."""
+example = "apps/hub/src/commercial/tenancy/model.rs"
 
 [approval]
 by = "operator"

@@ -625,7 +625,7 @@ install, not a production promotion. The gap that is still open is in
 - The fonts the document writers will use ship with Devagotchi, each from its family's own
   upstream release with its license file: Libertinus Serif and Libertinus Math (OFL-1.1),
   DejaVu Sans Mono (Bitstream Vera license) and Inter 4.1 with its woff2 copies (OFL-1.1),
-  5.28 MiB in all ([engine/documents/fonts/README.md](engine/documents/fonts/README.md)).
+  5.28 MiB in all ([engine/documents/fonts/README.md](services/machines/documents/fonts/README.md)).
 - Release archives carry the pack as `fonts/` beside the binary. Both installers
   (`install-devagotchi.sh`, user and system scope, and `install-devagotchi.ps1`) put it at
   `share/devagotchi/fonts` in the version directory, from a release archive or from a

@@ -25,9 +25,9 @@ updated: 2026-12-22
   carries from the done factory and AI-sessions plans: a running session is told of a board change,
   a note or an approval's answer when it happens (the factory's F11, live activity; AI sessions' S6,
   told when it matters), and nothing polls.
-  Code: `plugins/`, `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`,
-  `engine/hub/src/agenticff/cli.rs` (`plugin_hooks`, `plugin_host`),
-  `engine/hub/src/mcp/tests/plugins.rs`, and the real clients end to end in
+  Code: `services/clients/plugins/`, `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`,
+  `apps/hub/src/agenticff/cli.rs` (`plugin_hooks`, `plugin_host`),
+  `apps/hub/src/clients/mcp/tests/plugins.rs`, and the real clients end to end in
   `tests/plugins_connect.py` (with `tests/fake_anthropic.py` and `tests/pty_run.py`).
 
 ## The boundary
@@ -36,7 +36,7 @@ updated: 2026-12-22
 |---|---|---|
 | Connector | The hub's MCP endpoint, `https://<hub>/mcp`, OAuth (dynamic client registration at `/oauth/register`). Every tool, every write, every audit entry | the hub |
 | Shared state | Boards, tickets, notes between agents, approvals, machines, operations | the hub's store |
-| Plugin | What the client installs: the connector's address, skills, hooks, and later views and monitors. No state of its own | `plugins/` in this repository |
+| Plugin | What the client installs: the connector's address, skills, hooks, and later views and monitors. No state of its own | `services/clients/plugins/` in this repository |
 | Local UI | What the client shows when the hub's API says so: hook context at session start, a held Stop, MCP Apps views, monitor lines | the client, driven by the hub |
 
 ## What each client can take (verified 2026-11-12 on each client's own docs; Claude Code and Codex read again 2026-12-21)
@@ -180,7 +180,7 @@ Nothing is listed publicly until each row holds, on a hub installed from a tagge
   - **Plugins for AI clients:** this plan.
   - **Plugins for Devagotchi itself:** spokes a hub takes on, as operator rules 2 and 3 say ("the
     hub has spokes"). No plan holds them yet. **For the operator to decide:** whether they are
-    core's extension points (`engine/hub/src/extensions.rs`, which the cloud already uses) opened
+    core's extension points (`apps/hub/src/commercial/extensions/mod.rs`, which the cloud already uses) opened
     to others, or something new. Recommended: the extension points, so there is one way in.
 - **No `.mcp.json`.** The plugin once shipped a shared `.mcp.json` naming the hosted hub; since F1
   no manifest names a hub (`plugins.rs` holds it to that): Claude Code's connector is its own
@@ -212,8 +212,8 @@ Nothing is listed publicly until each row holds, on a hub installed from a tagge
 ## Verification receipts
 
 2026-11-13, Windows 11, branch `increment-136/plugins`:
-- `claude plugin validate` (Claude Code 2.1.322) on `plugins/devagotchi`,
-  `plugins/devagotchi-agenticff` and the repository's marketplace: passed; directory checks found
+- `claude plugin validate` (Claude Code 2.1.322) on `services/clients/plugins/devagotchi`,
+  `services/clients/plugins/devagotchi-agenticff` and the repository's marketplace: passed; directory checks found
   nothing to report; the only warning is the deliberate missing `version`.
 - Throwaway `CLAUDE_CONFIG_DIR`: `claude plugin marketplace add <checkout>`, both plugins
   installed and enabled at the commit's version; `claude mcp get plugin:devagotchi:devagotchi`
@@ -279,7 +279,7 @@ the plugins ready to install and truly tested):
   set to `https://app.devagotchi.com` or `https://devagotchi.com`, "Failed to connect". `codex
   plugin marketplace add devagotchi/devagotchi` and `codex plugin add devagotchi@devagotchi`
   installed 0.1.0.
-- `claude plugin validate` on `plugins/devagotchi` and the marketplace: passed, only the
+- `claude plugin validate` on `services/clients/plugins/devagotchi` and the marketplace: passed, only the
   deliberate missing `version`. `cargo test -p devagotchi-hub --lib -- mcp::tests::plugins` 5
   passed on Postgres; `site::brand` 2 passed.
 - Not run: CI (the step is new, on the e2e job's `ubuntu-24.04` leg, nightly or by hand; the POSIX

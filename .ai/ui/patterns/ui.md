@@ -8,14 +8,14 @@ This page is how every screen of Devagotchi is built. The authority is the opera
 The shared rules G1 to G14 in [README.md](../../engine/patterns/shared-rules.md) hold here too. The foundation (program
 step 5) built the checks for U2's `fetch`, U4, U5, U6 and U13, run by `.github/workflows/ui.yml`;
 the others arrive with the first domain's screens (step 7), and until each one exists, review holds
-its rule. How to work in `ui/` day to day is [ui/README.md](../../../ui/README.md); every component
-and token, with what each is for, is [ui/CATALOG.md](../../../ui/CATALOG.md).
+its rule. How to work in `apps/web/` day to day is [ui/README.md](../../../apps/web/README.md); every component
+and token, with what each is for, is [ui/CATALOG.md](../../../apps/web/CATALOG.md).
 
 ## What converts
 
 | Existing UI | Where it is | Becomes |
 |---|---|---|
-| The hub's server-rendered pages | `engine/*/web/`, HTML built in Rust strings | Svelte routes per domain in `ui/`. A Rust page is deleted once its Svelte route and its JSON (`http.rs`) ship |
+| The hub's server-rendered pages | `apps/hub/src/**/web/`, HTML built in Rust strings | Svelte routes per domain in `apps/web/`. A Rust page is deleted once its Svelte route and its JSON (`http.rs`) ship |
 | The original AgenticFF UI | `agent-hub/web/src`: React 19, 20 routed screens, 3,770 lines, 414 lines of CSS | Its screens and the API calls each makes are the spec. No code is carried over |
 | The website | `apps/website`: React, React Aria, Style Dictionary | SvelteKit, prerendered for search engines |
 | The desktop inspector | `apps/desktop`: Tauri and React | Svelte in the same Tauri shell |
@@ -35,26 +35,26 @@ The original AgenticFF screens, by the domain each goes to:
 ## Rules
 
 **U1. One UI app.**
-- `ui/` is a SvelteKit app. The hub serves its build.
+- `apps/web/` is a SvelteKit app. The hub serves its build.
 - The landing page is prerendered and SEO-friendly; the rest sits behind sign-in.
 
 **U2. The UI is dumb.**
 - It reads and writes only through the engine's JSON interfaces (`interfaces/http`, each
   domain's `http.rs`), and decides nothing the engine owns (G1).
 - A screen shows what the API answers, including its refusals' `next`.
-- Check: no `fetch` outside `ui/src/api/` (ESLint), and the API client is generated from the
-  hub's Rust (`devtool/api-codegen`, [api.md](../../engine/patterns/api.md)): `ui/src/api/generated/` is never
+- Check: no `fetch` outside `apps/web/src/api/` (ESLint), and the API client is generated from the
+  hub's Rust (`devtool/api-codegen`, [api.md](../../engine/patterns/api.md)): `apps/web/src/api/generated/` is never
   edited, and `call` is the one fetch.
 
 **U3. Folders are the navigation.**
-- Routes mirror the engine's domains: `ui/src/routes/(app)/<domain>/<tab>/+page.svelte`.
+- Routes mirror the engine's domains: `apps/web/src/routes/(app)/<domain>/<tab>/+page.svelte`.
 - Each domain folder has a `meta.ts` with its label, order and icon. The navigation and tabs
   are built from those files (`import.meta.glob`), never wired by hand.
 - Check: every engine domain with an `http.rs` has a route folder, and every route folder has
   a `meta.ts`.
 
 **U4. Style Dictionary makes all CSS.**
-- Tokens live in `ui/src/coldlight/tokens/`, in DTCG JSON, as three layers:
+- Tokens live in `apps/web/src/coldlight/tokens/`, in DTCG JSON, as three layers:
   - primitive (raw values);
   - semantic (roles: surface, text, accent, danger, space-m, step-0, …);
   - composite (typography, elevation, focus ring).
@@ -68,7 +68,7 @@ The original AgenticFF screens, by the domain each goes to:
   in either theme.
 
 **U5. ColdLight grows bottom up.**
-- `ui/src/coldlight/` holds `tokens/`, `primitives/`, `blocks/`, `templates/` and
+- `apps/web/src/coldlight/` holds `tokens/`, `primitives/`, `blocks/`, `templates/` and
   `patterns/`, imported as `#coldlight/…` (a subpath import: SvelteKit 3 retired `$lib` aliases).
 - Primitives come first: button, field, select, badge, notice, dialog, card, list, tabs,
   table, code, diff.
@@ -180,7 +180,7 @@ template).
   default family; the original's glass, retro vector, neumorphic, chrome and stark are families a
   section takes with `data-family`, over a backdrop it takes with `data-backdrop` (wash, glow, the
   circuit grid, a mesh); the original's bevels and glows are tokens; the effects tier (`data-fx`:
-  lite, standard, full) decides how much is drawn. How: `ui/src/coldlight/README.md`.
+  lite, standard, full) decides how much is drawn. How: `apps/web/src/coldlight/README.md`.
 - **Flat vector 2.0:** flat fills and crisp vector shapes with one soft shadow per step. The
   gradient is kept for brand moments: the mark, the passkey, the person's own chat bubble.
 - **Glass, at times:** only on layers that float over the page: the assistant dock, a header,
@@ -247,7 +247,7 @@ colors … per component per section per page … never relying on overrides …
     change. Several are offered, and more are added later (the operator, 2026-12-16): `system`
     (the default), `inter`, `atkinson` (low vision), `lexend` (easier reading), `geist` and
     `serif` (Source Serif 4 for reading, Inter for controls), each with a code face.
-  - **Adding a type set is one file**, `ui/src/coldlight/tokens/semantic/font.<name>.tokens.json`:
+  - **Adding a type set is one file**, `apps/web/src/coldlight/tokens/semantic/font.<name>.tokens.json`:
     its roles and, in `$extensions["coldlight.typeset"]`, its label, what it is for and its
     fonts. A font comes from an open-licensed package (Fontsource, installed as a dev
     dependency, its licence shipped with it) or from a file in the repository with its licence
@@ -259,12 +259,12 @@ colors … per component per section per page … never relying on overrides …
   reaches into a component's CSS. A section's hue is declared once, in its `meta.ts`.
 - **Generated, not hand-picked:** each colour is a 12-step ramp in OKLCH from the operator's seed
   (the seed itself is one of its steps), and each role is the step that meets its contrast target
-  in that scheme. Built 2026-12-20: `ui/src/coldlight/tokens/primitive/palette.seeds.json` names
-  each scale's seed and pins the approved look's values to their steps; `ui/scripts/tokens/palette.ts`
+  in that scheme. Built 2026-12-20: `apps/web/src/coldlight/tokens/primitive/palette.seeds.json` names
+  each scale's seed and pins the approved look's values to their steps; `apps/web/scripts/tokens/palette.ts`
   generates the other steps as `palette.<scale>.<1-12>` (spring, mint, lime, coral, neutral, amber),
   lightest to darkest. Roles are grouped by what they paint: `color.bg`, `color.fg`,
   `color.border`, a family per tone (`fg`, `fill`, `on-fill`, `subtle`, `-lit`), `color.brand`,
-  `color.diff`, `color.chart`, `color.effect` (ui/README.md). The four seeds and the neutral are the only colours written by hand.
+  `color.diff`, `color.chart`, `color.effect` (apps/web/README.md). The four seeds and the neutral are the only colours written by hand.
 - **Checked for every scheme, in the build** (WCAG 2.2 AA): text 4.5:1 (large text 3:1);
   component edges, focus rings, icons, chart series and map lines 3:1 against what they sit on
   (1.4.11); the accent never confused with a status colour; no white or black ground (U17).
@@ -300,7 +300,7 @@ overview and drilling down and different views on the dashboard").
   (every state), `<Name>View.test.ts`, `content.ts` (its words), `fixtures.ts` (recorded answers),
   `state.ts` (its states). Nothing is shared from a parent folder but `meta.ts` and the ColdLight
   components; a second page never imports a first page's files.
-- **Check** (`ui/scripts/structure.test.ts`, in CI): every engine domain with an `http.rs` has its
+- **Check** (`apps/web/scripts/structure.test.ts`, in CI): every engine domain with an `http.rs` has its
   route folder and `meta.ts`; every domain has its overview; every page folder has its files; the
   count of pages off this shape only falls.
 
@@ -361,11 +361,11 @@ a named, complete set of token choices for one scope, written once and chosen by
 what is already decided and built, in one place:
 
 - **Where the look is defined** (read these before any UI work):
-  - the approved look, light and dark: [ui/design](../../../ui/design/README.md) (Landing, Home, Sign
+  - the approved look, light and dark: [ui/design](../../../apps/web/design/README.md) (Landing, Home, Sign
     in, Chat cards, Components; approved "for now" on 2026-12-15) and its canvas;
   - the decisions: [components.md](../plans/components.md) D1 to D8 (Bits UI behaviour, one
     shell, the palette, physics and surfaces, themes by scope, variants as data, the routing map);
-  - the motion, in code: `ui/src/coldlight/motion/` (`springs.ts` with the springs themselves as
+  - the motion, in code: `apps/web/src/coldlight/motion/` (`springs.ts` with the springs themselves as
     tokens in `tokens/composite/motion.tokens.json`, `physics.ts`,
     `interaction.ts`);
   - the landing page's principles and scenes: [landing.md](../../site/archive/landing.md) (real views
@@ -397,7 +397,7 @@ what is already decided and built, in one place:
   `inverse` flips `color-scheme` on its region (`data-mode`, built in components C1c T1), so every
   role and component inside follows by the cascade; nothing inside is restyled.
 - **Component recipes** (components D8: a variant is data, one entry per state; built for Button,
-  `ui/src/coldlight/tokens/component/button.tokens.json`, the pattern every component with tones
+  `apps/web/src/coldlight/tokens/component/button.tokens.json`, the pattern every component with tones
   follows):
   - **Kinds of button, as approved:** primary (the `action` role: ink with spring text in light,
     spring with ink text in dark), brand (the gradient), secondary, ghost, danger ("End session"),
@@ -456,5 +456,5 @@ what is already decided and built, in one place:
 
 - [hub-pages.md](hub-pages.md) still holds the existing server-rendered pages until each one
   is converted. No new page is written that way.
-- The hand-written sheets under `engine/*/web/` and `web/style/` (#269) are replaced by the
+- The hand-written sheets under `apps/hub/src/**/web/` and `web/style/` (#269) are replaced by the
   token build, not extended.

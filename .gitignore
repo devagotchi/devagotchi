@@ -18,5 +18,5 @@ deploy/compose/.env
 /.claude/settings.local.json
 /.github/copilot/settings.local.json
 
-# The local development loop (scripts/dev.sh): the hub state, its log and the dev logins.
+# The local development loop (deploy/scripts/dev.sh): the hub state, its log and the dev logins.
 /.dev/

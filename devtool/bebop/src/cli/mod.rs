@@ -53,7 +53,7 @@ first baseline from today's tree and refuses when it already has one. map writes
 every domain of the hub read from the tree, the generated blocks of every folder's card and
 .ai/README.md, the skills of .ai/taxonomy.toml and the crate map; --check writes nothing and
 fails when one is stale.
-new domain writes engine/hub/src/<name>/ from .ai/engine/contracts/domain-template, registers it (its
+new domain writes apps/hub/src/<name>/ from .ai/engine/contracts/domain-template, registers it (its
 mod line, its table prefix in layout rule 8 and its test) and rewrites the map. new endpoint
 writes an endpoint where .ai/engine/patterns/api.md puts each part (a GET, or a POST with --post),
 registers its domain and types, formats the code and rewrites the map.

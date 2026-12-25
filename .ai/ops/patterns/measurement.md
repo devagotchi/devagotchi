@@ -59,7 +59,7 @@ B05, W01 to W15). Checked against the code on 2026-12-18.
 
 How flags sit beside permissions and plans, and the refusal each gate answers, is
 [ADR 0027](../decisions/0027-who-may-what-is-on-what-the-plan-includes-and-what-we-learn.md)
-point 1. Built (F1, 0027-a and -b): the hub's `flags` domain (`engine/hub/src/flags/`): each flag
+point 1. Built (F1, 0027-a and -b): the hub's `flags` domain (`apps/hub/src/ops/flags/`): each flag
 declared by its owner's `model.rs` (`pub const FLAGS`), the rules staff set in `flags_rules`
 (changed only through settings' save path, `settings:manage`, `flags_set`; each change
 `flags.changed` on the home tenant's chain and announced on `devagotchi_flags_changed`, which every
@@ -70,7 +70,7 @@ their defaults are listed in [docs/roles-and-permissions.md](../../../docs/roles
 The first ops flag is who may sign up, `tenancy.sign_up` (`nobody`, `invite_only`, `waiting_list`,
 `open`; read through `tenancy::access::Admission`), which replaced the setting of that key and the
 site file's `early_access.mode`. Built since (0027-c, -i): the UI given its flags in the one
-answer, and Cloud Admin › Settings › Flags (F3, `ui/src/routes/(cloud)/cloud/settings/flags/`):
+answer, and Cloud Admin › Settings › Flags (F3, `apps/web/src/routes/(cloud)/cloud/settings/flags/`):
 every flag with its kind and last day (marked when within 14 days or past), what it ships with on
 each edition, its rules and the ones it ships with, its value for the person reading and for
 someone signed out, a rule added, changed, moved or removed through the page's own confirm step,
@@ -100,7 +100,7 @@ switches (`DEVAGOTCHI_HUB_ANALYTICS`, `DEVAGOTCHI_TELEMETRY`, `DEVAGOTCHI_LOG`) 
 | The process | CPU, memory, open files, async tasks (OpenTelemetry's process and runtime metrics) | none | the runtime | built: `ops/observe/gauges/service.rs` (`process.memory.usage`, `process.cpu.time`, `process.unix.file_descriptor.count`, `process.thread.count` on Linux; `devagotchi.runtime.tasks` everywhere) |
 | The build | `devagotchi.build.info` gauge = 1 | `version`, `channel`, `edition` | start | built: `ops/observe/gauges/service.rs`; `/healthz` says it too |
 | The browser | LCP, INP, CLS, TTFB (web vitals) | the route template | the UI, sent first-party | missing (T3) |
-| The browser's errors | `devagotchi.ui.errors` counter | the route template, the error's kind | the UI | partial: kept in memory only (`ui/src/api/buffer.ts`) |
+| The browser's errors | `devagotchi.ui.errors` counter | the route template, the error's kind | the UI | partial: kept in memory only (`apps/web/src/api/buffer.ts`) |
 | The business | sign-ups, first connections, active accounts, usage per tool | plan | `ops/analytics` (first-party, consented) | built |
 | A control used (the operator, 2026-12-20: "track our interactions") | `devagotchi.ui.interaction` counter | `control` (the name the control declares, from its screen's `content.ts`: a fixed list, never its words or values), `interaction` (tap, commit, go, toggle, caution), `route` (the route template), `plan` | ColdLight's `interaction()`, so every control is counted once and no screen adds its own; sent first-party in batches, only where the business analytics is on and consented | missing; when built, its batches are records in the envelope (`source` `ui`) |
 | The installs (POA&M 62) | the daily report (`devagotchi.telemetry/2`), received | the envelope's `hub`, `build`, `channel`, `edition`; the host's platform | `ops/telemetry` (sent), `ops/telemetry/installs` (read) | built: Cloud Admin › Installation › Installs (`ops_installs_get`, `service:read`) |

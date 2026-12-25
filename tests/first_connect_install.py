@@ -2,7 +2,7 @@
 
 This build, staged twice from one archive for this machine:
 
-- as a release, the way `scripts/stage-downloads.sh --release` lays one out: the archive, the
+- as a release, the way `deploy/scripts/stage-downloads.sh --release` lays one out: the archive, the
   three installers stamped with the release's version, `SHA256SUMS` over all of them and
   `VERSION`. It is served on 127.0.0.1 (`install_check.serve`), and the README's own install
   line for this system runs against it with the release address replaced and

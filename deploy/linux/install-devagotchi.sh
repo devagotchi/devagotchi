@@ -33,7 +33,7 @@
 #   curl -fsSL https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.sh | sh
 # installs that release for the user who runs it (no sudo), starts the broker now and with the
 # computer, and runs `devagotchi setup` for every AI client it finds. The release's copy knows
-# its own version (RELEASE below, set by scripts/stage-downloads.sh --release), fetches the
+# its own version (RELEASE below, set by deploy/scripts/stage-downloads.sh --release), fetches the
 # archive for this machine from the same release and checks it against the release's
 # SHA256SUMS. DEVAGOTCHI_DOWNLOAD_URL replaces the release's download address (tests).
 #
@@ -51,7 +51,7 @@
 # command line, which other users can read) and writes it into hub.json (0600) as
 # "storage.url"; a re-run keeps what hub.json holds. Postgres itself is yours to run.
 # --auth-config is a JSON file with the hub's "auth" object (mode nomen or oidc; see
-# engine/hub/README.md) and, for nomen, "owner"; --person/--agent are then account IDs, let
+# apps/hub/README.md) and, for nomen, "owner"; --person/--agent are then account IDs, let
 # in by grant. Without it the hub runs on dev tokens, minted for each --person/--agent and
 # printed once — for tests only, so --public-url must be loopback http (plan D21).
 # The one-time enrollment code (from `devagotchi hub enroll --device NAME`) is read from stdin,
@@ -510,7 +510,7 @@ elif [ -n "$VERSION" ]; then
     dest=$PREFIX/versions/$VERSION
     work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
     # The release: its archives and SHA256SUMS, which lists every archive and both installers
-    # (scripts/stage-downloads.sh --release). --artifact-dir: an archive and its .sha256, as
+    # (deploy/scripts/stage-downloads.sh --release). --artifact-dir: an archive and its .sha256, as
     # the hub's join script and the link's update hand them over.
     base=${DEVAGOTCHI_DOWNLOAD_URL:-https://github.com/$REPO/releases/download/v$VERSION}
     proto='=https'

@@ -5,7 +5,7 @@ why = """
 When a crate's name is its folder's, the name in a dependency, an error or a log says where the \
 code lives (N2, the program §5, agreed 2026-11-25). Cargo names a package in its manifest and a \
 workspace finds members by path; this rule keeps the two the same. A binary keeps its own name \
-(`[[bin]] name`): `runtime/supervisor` is `devagotchi-supervisor` and still builds `devagotchi`."""
+(`[[bin]] name`): `apps/supervisor` is `devagotchi-supervisor` and still builds `devagotchi`."""
 sources = [
   "https://doc.rust-lang.org/cargo/reference/manifest.html#the-name-field",
   "https://doc.rust-lang.org/cargo/reference/workspaces.html",
@@ -17,12 +17,10 @@ version = 1
 [scope]
 include = [
   "platform/*/Cargo.toml",
-  "engine/*/Cargo.toml",
-  "interface/*/Cargo.toml",
-  "interfaces/*/Cargo.toml",
-  "runtime/*/Cargo.toml",
+  "services/*/*/Cargo.toml",
+  "services/agenticff/Cargo.toml",
+  "apps/*/Cargo.toml",
   "devtool/*/Cargo.toml",
-  "agenticff/Cargo.toml",
 ]
 
 [check]
@@ -34,7 +32,7 @@ expected = "The crate in `{folder}/` is named `{expected_name}`, not `{name}`."
 fix = """
 Set the package name in `{file}` to `{expected_name}`, or rename the folder so the two agree, and \
 update every dependency on the old name; a binary keeps its name with `[[bin]] name`."""
-example = "engine/machine-engine/Cargo.toml"
+example = "services/machines/link/Cargo.toml"
 
 [approval]
 by = "operator"

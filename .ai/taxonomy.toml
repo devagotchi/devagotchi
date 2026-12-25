@@ -34,25 +34,16 @@ verbatim = []
 # The word a decision's `categories` uses for "every category".
 every = "every"
 # The code folders each of which belongs to one category (or is split among the categories that
-# name folders inside it, as the hub crate is among its domains).
+# name folders inside it, as the hub crate is among its groups: a group per category,
+# `apps/hub/src/<category>`, beside a service per category, `services/<category>`).
 units = [
-  "engine/hub/src/*",
-  "engine/*",
-  "platform/*",
-  "interfaces/*",
-  "runtime/*",
-  "devtool/*",
+  "apps/hub/src/*",
   "apps/*",
-  "agenticff",
-  "ui",
+  "services/*",
+  "platform/*",
+  "devtool/*",
   "deploy",
-  "plugins",
   "tests",
-  "scripts",
-  "schemas",
-  "config",
-  "audit",
-  "verification",
   ".claude-plugin",
   ".codex",
   ".agents",
@@ -110,10 +101,8 @@ name = "site"
 title = "Site"
 holds = "The public site: its pages, words, content (blog, guides, help), offers and search"
 code = [
-  "engine/hub/src/site",
-  "engine/hub/src/content",
-  "engine/hub/src/offers",
-  "engine/hub/site",
+  "apps/hub/src/site",
+  "apps/hub/site",
   "apps/website",
   "apps/turnkey-video",
 ]
@@ -124,19 +113,13 @@ title = "Deployment"
 holds = "Installing a hub, keeping it updated, its addresses and names, hosting, the release, and the fleet: regions, servers, cells, placement, the edge and provisioning. What a dedicated place costs is commercial's"
 code = [
   "deploy",
-  "engine/hub/src/hosts",
-  "engine/hub/src/dns",
-  "engine/hub/src/updates",
-  "engine/hub/src/serve",
-  "runtime/devagotchi",
-  "engine/deploy",
-  "ui/src/views/deploy",
-  "scripts",
+  "apps/hub/src/deployment",
+  "apps/devagotchi",
+  "services/deployment",
+  "apps/web/src/views/deploy",
   ".github/workflows/release.yml",
   ".github/workflows/image.yml",
   ".github/workflows/install-check.yml",
-  ".github/workflows/live.yml",
-  ".github/workflows/closed.yml",
 ]
 
 [[categories]]
@@ -144,53 +127,37 @@ name = "ops"
 title = "Ops"
 holds = "Running the service: Cloud Admin and its staff screens, measurement, diagnostics, feature flags, settings, the operator's providers and feedback. Who may open a staff screen is identity's"
 code = [
-  "engine/hub/src/ops",
-  "engine/hub/src/flags",
-  "engine/hub/src/settings",
-  "engine/hub/src/feedback",
-  "engine/hub/src/providers",
-  "engine/providers",
+  "apps/hub/src/ops",
+  "services/ops",
   "platform/diagnostics",
-  "ui/src/routes/(cloud)",
-  "ui/src/routes/(app)/ops",
-  "ui/src/routes/(app)/feedback",
+  "apps/web/src/routes/(cloud)",
+  "apps/web/src/routes/(app)/ops",
+  "apps/web/src/routes/(app)/feedback",
 ]
 
 [[categories]]
 name = "identity"
 title = "Identity"
 holds = "Who people are and what they may do: accounts, sign-in, the claim, sessions, roles and permissions (for every screen, Cloud Admin's too)"
-code = [
-  "engine/hub/src/identity",
-  "engine/hub/src/authz",
-  "engine/hub/src/login",
-  "ui/src/routes/(app)/apps",
-]
+code = ["apps/hub/src/identity", "apps/web/src/routes/(app)/apps"]
 
 [[categories]]
 name = "commercial"
 title = "Commercial"
 holds = "The hosted edition: the editions and the boundary between core and the commercial repository, tenancy, plans, billing, entitlements and the control plane"
-code = ["engine/hub/src/tenancy", "engine/hub/src/extensions.rs"]
+code = ["apps/hub/src/commercial"]
 
 [[categories]]
 name = "engine"
 title = "Engine"
 holds = "The shared plumbing: layers and domains, configuration, data, typed contracts, the event stream, the kernel and the devtools that hold the code to its shape"
 code = [
-  "engine/hub/src/api",
-  "engine/hub/src/cli",
-  "engine/hub/src/config",
-  "engine/hub/src/database",
-  "engine/hub/src/events",
-  "engine/hub/src/kernel",
-  "engine/hub/src/store",
-  "engine/hub/src/tests",
-  "engine/kernel",
+  "apps/hub/src/engine",
+  "apps/hub/src/tests",
+  "platform/kernel",
   "platform/contracts",
   "platform/store",
   "devtool",
-  "schemas",
 ]
 
 [[categories]]
@@ -198,17 +165,10 @@ name = "machines"
 title = "Machines"
 holds = "The person's machines and their tools: the broker, the link, joining, documents, root steps, workflows and the desktop inspector (Desktop Commander parity)"
 code = [
-  "engine/hub/src/machines",
-  "engine/hub/src/workflows",
-  "engine/hub/src/catalog",
-  "engine/machine-engine",
-  "engine/documents",
-  "platform/ipc",
-  "runtime/link",
-  "runtime/root-helper",
+  "apps/hub/src/machines",
+  "services/machines",
   "apps/desktop",
-  "config",
-  "ui/src/routes/(app)/machines",
+  "apps/web/src/routes/(app)/machines",
 ]
 
 [[categories]]
@@ -216,41 +176,36 @@ name = "clients"
 title = "Clients"
 holds = "How AI clients and people reach the hub: the MCP surfaces, the client catalog, the plugins and notifications"
 code = [
-  "engine/hub/src/mcp",
-  "engine/hub/src/client_catalog",
-  "engine/hub/src/notify",
-  "engine/connectors",
-  "interfaces/mcp",
-  "plugins",
+  "apps/hub/src/clients",
+  "services/clients",
   ".claude-plugin",
   ".codex",
   ".agents/plugins",
-  "ui/src/routes/(app)/notify",
+  "apps/web/src/routes/(app)/notify",
 ]
 
 [[categories]]
 name = "connections"
 title = "Connections"
 holds = "Outside services a customer's agents and apps reach through the hub: the connections gateway, keys kept in a vault, the AI gateway"
-code = ["engine/hub/src/connections", "ui/src/routes/(app)/connections"]
+code = ["apps/hub/src/connections", "apps/web/src/routes/(app)/connections"]
 
 [[categories]]
 name = "ui"
 title = "UI"
 holds = "The app and the phone: ColdLight, the shells, the screens, the server-drawn pages still in Rust and the knowledge shown beside them"
-code = ["ui", "engine/hub/src/web", "engine/hub/src/knowledge"]
+code = ["apps/web", "apps/hub/src/ui"]
 
 [[categories]]
 name = "agenticff"
 title = "AgenticFF"
 holds = "The Agentic Factory Flow: the board agents share, tickets, notes, handoffs, approvals and what an AI asks of its person"
 code = [
-  "agenticff",
-  "engine/hub/src/agenticff",
-  "engine/hub/src/input",
-  "ui/src/routes/(app)/agenticff",
-  "ui/src/routes/(app)/input",
-  "ui/src/routes/(app)/asks",
+  "services/agenticff",
+  "apps/hub/src/agenticff",
+  "apps/web/src/routes/(app)/agenticff",
+  "apps/web/src/routes/(app)/input",
+  "apps/web/src/routes/(app)/asks",
 ]
 
 [[categories]]
@@ -259,10 +214,6 @@ title = "Testing"
 holds = "How the product is proven: the end-to-end scripts, CI and the nightly matrix, the audits and their recorded results"
 code = [
   "tests",
-  "audit",
-  "verification",
-  ".github/workflows/ci.yml",
-  ".github/workflows/ui.yml",
 ]
 
 [[categories]]
@@ -270,11 +221,10 @@ name = "security"
 title = "Security"
 holds = "What keeps the product and its users safe: the security baseline, the dependency policy, how to report a vulnerability, the security workflow, and the secrets the setup keeps on the person's own computer by reference until they have Vaultix, used by name and never seen by their AI"
 code = [
-  "engine/vault",
+  "services/security",
   "SECURITY.md",
   "deny.toml",
   "docs/security-baseline.md",
-  ".github/workflows/security.yml",
 ]
 
 [[categories]]

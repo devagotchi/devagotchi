@@ -62,7 +62,7 @@ installers and `docs/telemetry.md` say the same, and a test keeps the doc word f
 
 ## 2. Built (T2 to T6)
 
-- Report: [`ops/telemetry/report.rs`](../../../engine/hub/src/ops/telemetry/), fields
+- Report: [`ops/telemetry/report.rs`](../../../apps/hub/src/ops/telemetry/), fields
   listed in `docs/telemetry.md`, checked against fixed vocabularies; a tool the hub does not
   declare and an outcome that is not a code count as `other`.
 - Counting without load: the hourly pass folds new audit lines into `telemetry_counts` by the

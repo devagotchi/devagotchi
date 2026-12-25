@@ -155,7 +155,7 @@ if [ -n "${DEVAGOTCHI_HUB_STORAGE_URL:-}" ]; then
 fi
 
 echo "--- an update the link asks for: com.devagotchi.update applies it"
-# What the link writes (runtime/link/src/update/handoff.rs): the checked download in its state,
+# What the link writes (services/machines/link/src/update/handoff.rs): the checked download in its state,
 # then update-request.json. The update agent sees it and runs the installed installer.
 target=$(sh "$INSTALL" --print-target)
 mkdir -p "$WORK/ci-path/devagotchi-$target"

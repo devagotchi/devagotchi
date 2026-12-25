@@ -24,11 +24,11 @@ the compiler.
 | Part | Home |
 |---|---|
 | The wire: frames, sizes, versions, deadlines, signed bytes, words both sides compare | `platform/contracts/src/link/mod.rs`, re-exported flat from `lib.rs` (G10's contracts exception); its golden tests in `link/tests.rs` |
-| Machine side | `runtime/link/src/`: `lib.rs` (the command line), `run/` (enroll, run, backoff), `session/` (one connection), `update/` (updating the machine, with `handoff.rs`, `idle.rs` and the Windows updater script), `state.rs` |
-| Hub side | `engine/hub/src/machines/link/`, one job per file: `serve.rs` (the session loop), `enroll.rs` (`admit`, `may_enroll`), `calls.rs`, `updates.rs`, `presence.rs`, `registry.rs`; the door in `engine/hub/src/machines/routes.rs`; what the hub remembers about updates in `engine/hub/src/machines/update.rs` |
-| The AI's verbs `machines`, `machine_add`, `machine_update` | tools in `engine/hub/src/machines/manage.rs`; `update_machine` in `engine/hub/src/mcp/machines.rs` |
-| Join: the one line (sh, ps1, compose) and the installers it downloads | `engine/hub/src/machines/join/`, `deploy/linux/install-devagotchi.sh`, `deploy/windows/install-devagotchi.ps1` |
-| Build name | `runtime/devagotchi/build.rs` (`DEVAGOTCHI_BUILD`). The hub offers its downloads' version (`engine/hub/src/serve/mod.rs`, the `.offering(..)` call). |
+| Machine side | `services/machines/link/src/`: `lib.rs` (the command line), `run/` (enroll, run, backoff), `session/` (one connection), `update/` (updating the machine, with `handoff.rs`, `idle.rs` and the Windows updater script), `state.rs` |
+| Hub side | `apps/hub/src/machines/link/`, one job per file: `serve.rs` (the session loop), `enroll.rs` (`admit`, `may_enroll`), `calls.rs`, `updates.rs`, `presence.rs`, `registry.rs`; the door in `apps/hub/src/machines/routes.rs`; what the hub remembers about updates in `apps/hub/src/machines/update.rs` |
+| The AI's verbs `machines`, `machine_add`, `machine_update` | tools in `apps/hub/src/machines/manage.rs`; `update_machine` in `apps/hub/src/clients/mcp/machines.rs` |
+| Join: the one line (sh, ps1, compose) and the installers it downloads | `apps/hub/src/machines/join/`, `deploy/linux/install-devagotchi.sh`, `deploy/windows/install-devagotchi.ps1` |
+| Build name | `apps/devagotchi/build.rs` (`DEVAGOTCHI_BUILD`). The hub offers its downloads' version (`apps/hub/src/deployment/serve/mod.rs`, the `.offering(..)` call). |
 
 Versions are on three axes, each with one job:
 
@@ -54,8 +54,8 @@ field idiom.
 - Contracts: `LinkFrame::Hello.kind` and `MACHINE_KIND_CONTAINER`
   (`platform/contracts/src/link/mod.rs`). Its golden line in `link/tests.rs` `SEEN`, and
   `fields_added_after_v1_stay_off_the_wire_when_none`.
-- Link: `KIND_ENV` and `run` (`runtime/link/src/run/mod.rs`), `Updater::kind` and
-  `Updater::request` (`runtime/link/src/update/mod.rs`). Test
+- Link: `KIND_ENV` and `run` (`services/machines/link/src/run/mod.rs`), `Updater::kind` and
+  `Updater::request` (`services/machines/link/src/update/mod.rs`). Test
   `a_container_refuses_every_update_and_says_so` (`update/tests.rs`).
 - Hub: `admit` (`enroll.rs`), `Session.container` (`machines/link/mod.rs`), `ask_update` and
   `auto_update_now` (`updates.rs`). Test
@@ -65,7 +65,7 @@ field idiom.
 - Real OS: `tests/compose_join.py` `docker_leg`: `machine_update` on the Docker machine is
   refused as a container's, and a second `docker compose up -d` leaves it online.
 
-**Loop shape: the hub session**, `Links::serve` (`engine/hub/src/machines/link/serve.rs`).
+**Loop shape: the hub session**, `Links::serve` (`apps/hub/src/machines/link/serve.rs`).
 
 - Bounded before trust: the handshake permit (`routes.rs` `link_upgrade`), a hello of at most
   4 KiB within 10 s (`HELLO_TIMEOUT`, `MAX_HELLO_BYTES`), every write within
@@ -74,7 +74,7 @@ field idiom.
 - Each exit is a named reason, audited as `link.disconnect`.
 - Redacted wire refusals (`wire_refusal`) with an itemized, rate-limited audit (`refused`).
 
-**The same shape on the machine**, `connect_with` (`runtime/link/src/session/mod.rs`): its
+**The same shape on the machine**, `connect_with` (`services/machines/link/src/session/mod.rs`): its
 three frame matches name every variant; the serve loop Pings on every `LINK_HEARTBEAT`, gives
 the hub up after `LINK_IDLE_TIMEOUT` with nothing from it (its Pong included), and times out
 every write after `LINK_SEND_TIMEOUT` (`write`). `Liveness` carries the three so the tests in
@@ -189,7 +189,7 @@ match serde_json::from_str::<LinkFrame>(&text) {
      Weak keys are refused, then the signature is checked with `verify_strict` (`enroll.rs`
      `admit`). There is no other door: `POST /enroll` was removed in B2 (decision D3).
    - The enroll code is a secret under G8. Every program on the join path reads it from the
-     environment or stdin, never from argv (`runtime/link/src/lib.rs` `USAGE`, `run/mod.rs`
+     environment or stdin, never from argv (`services/machines/link/src/lib.rs` `USAGE`, `run/mod.rs`
      `enrollment_code`, `join.sh`, `join.ps1`, `compose.yml`, the hub's "Add a machine" page
      in `web/machines.rs`). The Windows installer's `-EnrollCode` is deprecated and warns.
 9. **Every lifecycle transition is audited (G7)** under a dotted name:
@@ -239,15 +239,15 @@ G10 holds.
 - `platform/contracts/src/link/mod.rs`: the frames, constants and signing bytes. `lib.rs`
   re-exports them flat with `mod link; pub use link::*;` (G10's contracts exception). Tests
   go in `link/tests.rs`.
-- `runtime/link/src/<step>/mod.rs`, with `tests.rs` beside it: `run/`, `session/`, `update/`.
+- `services/machines/link/src/<step>/mod.rs`, with `tests.rs` beside it: `run/`, `session/`, `update/`.
   `lib.rs` keeps `USAGE`, `parse_args` and `cli`, and the `parse_args` tests.
-- `engine/hub/src/machines/link/<job>.rs`, one job per file. Tests go in
+- `apps/hub/src/machines/link/<job>.rs`, one job per file. Tests go in
   `machines/link/tests/<subject>.rs` (`admit`, `calls`, `container`, `presence`, `socket`,
   `updates`, `wire`); `tests/mod.rs` holds the shared fixtures `test_links`, `hello` and
   `connect` over `Session::fake`.
 - `machine_add`, `machine_update` and `machines` are served from
-  `engine/hub/src/machines/manage.rs` (layout rule 7: the domain serves its tools).
-- Join templates stay in `engine/hub/src/machines/join/`, with their tests in
+  `apps/hub/src/machines/manage.rs` (layout rule 7: the domain serves its tools).
+- Join templates stay in `apps/hub/src/machines/join/`, with their tests in
   `join/tests.rs`. `join/compose.rs` and `machines/update.rs` keep their inline tests while
   under the cap (G10).
 
@@ -291,7 +291,7 @@ G10 holds.
    - Plays the device with `tokio-tungstenite` (a hub dev-dependency) and signs with
      `link_signing_message`.
    - Asserts what reached the device and the `link.disconnect` audit row's outcome.
-4. **Link unit** (`runtime/link/src/<step>/tests.rs`).
+4. **Link unit** (`services/machines/link/src/<step>/tests.rs`).
    - Exercises the step with a fake broker (`update/tests.rs`) or none.
    - A dispatch arm or a deadline gets a fake hub on `127.0.0.1:0` with
      `tokio_tungstenite::accept_async` (`session/tests/mod.rs`), driven through `connect_with`
@@ -341,15 +341,15 @@ assertions hold the liveness trio (G6). It catches:
 - a new variant not named in `hub_name` or `link_name` (does not compile);
 - a change to the signed bytes or the protocol version.
 
-**2. Source scan**, `runtime/devagotchi/tests/link_protocol.rs`, walking the workspace with
-`runtime/devagotchi/tests/support/mod.rs` (shared with `release_builds.rs`; G12). It needs no
+**2. Source scan**, `apps/devagotchi/tests/link_protocol.rs`, walking the workspace with
+`apps/devagotchi/tests/support/mod.rs` (shared with `release_builds.rs`; G12). It needs no
 allow-list. Test files (`tests.rs`, `*_tests.rs`, anything under a `tests/` folder) are not
 scanned, and neither is text after a file's first `#[cfg(test)]`. It fails when:
 
-- `runtime/link/src/session/mod.rs` or `engine/hub/src/machines/link/serve.rs` contains
+- `services/machines/link/src/session/mod.rs` or `apps/hub/src/machines/link/serve.rs` contains
   `Ok(_) =>` or `Ok(_) |` (rule 5);
-- a Rust file under `runtime/link/src`, `engine/hub/src/machines/link` or
-  `engine/hub/src/machines/join` holds the literal `"container"`, `"unavailable"`,
+- a Rust file under `services/machines/link/src`, `apps/hub/src/machines/link` or
+  `apps/hub/src/machines/join` holds the literal `"container"`, `"unavailable"`,
   `"waiting_for_jobs"`, `"downloading"` or `"installing"` (rule 1). `done` and `failed` are
   too common to scan for; review holds them;
 - `join.sh`, `join.ps1`, `compose.yml`, `deploy/windows/install-devagotchi.ps1` or

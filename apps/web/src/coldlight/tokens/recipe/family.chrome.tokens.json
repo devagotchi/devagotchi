@@ -1,0 +1,88 @@
+{
+  "$description": "Chrome (the original's chrome presets, ADR 0014 point 2), in the operator's palette: brushed liquid metal, lighter than the page. At the standard tier a specular sheen in bands across each surface with a fine brushed grain, a bright top edge and a turned foot; its quieter words take a stronger muted so they hold 4.5:1 on the metal (every stop measured). At the full tier the original's specular SVG filters and sweep join (not yet absorbed: apps/web/src/coldlight/README.md).",
+  "$extensions": {
+    "coldlight.family": {
+      "label": "Chrome",
+      "about": "Brushed metal: lighter than the page, a specular sheen across it and a bright top edge.",
+      "original": "chrome"
+    }
+  },
+  "depth": {
+    "$type": "shadow",
+    "part": {
+      "highlight": { "$value": "inset 0 0.0625rem 0 0 {color.chrome.shine}, inset 0 -0.0625rem 0 0 {color.bevel.shade}" },
+      "key": { "$value": "0 0.5rem 1.25rem -0.375rem {color.depth.key}" },
+      "contact": { "$value": "0 0.0625rem 0.1875rem 0 {color.depth.contact}" }
+    }
+  },
+  "text-depth": {
+    "$type": "shadow",
+    "heading": { "$value": "{text-depth.emboss}" }
+  },
+  "preset": {
+    "elevated": {
+      "image": { "$value": "repeating-linear-gradient(90deg, {color.chrome.grain} 0 0.0625rem, transparent 0.0625rem 0.1875rem), linear-gradient(165deg, {color.chrome.hi} 0%, {color.chrome.mid} 34%, {color.chrome.lo} 50%, {color.chrome.band} 66%, {color.chrome.hi} 100%)" },
+      "edge": { "$value": "{color.chrome.edge}" },
+      "radius": { "$value": "{radius.m}" },
+      "shadow": { "$value": "{depth.raised}" },
+      "shadow-lit": { "$value": "{depth.overlay}" },
+      "fill": { "$value": "{color.chrome.mid}" }
+    },
+    "deep": {
+      "image": { "$value": "repeating-linear-gradient(90deg, {color.chrome.grain} 0 0.0625rem, transparent 0.0625rem 0.1875rem)" },
+      "radius": { "$value": "{radius.m}" },
+      "fill": { "$value": "{color.chrome.lo}" }
+    },
+    "minimal": {
+      "radius": { "$value": "{radius.m}" },
+      "shadow-lit": { "$value": "{depth.rest}" }
+    },
+    "solid": {
+      "image": { "$value": "repeating-linear-gradient(90deg, {color.chrome.grain} 0 0.0625rem, transparent 0.0625rem 0.1875rem), linear-gradient(165deg, {color.chrome.hi} 0%, {color.chrome.mid} 34%, {color.chrome.lo} 50%, {color.chrome.band} 66%, {color.chrome.hi} 100%)" },
+      "radius": { "$value": "{radius.m}" },
+      "shadow": { "$value": "{depth.part.highlight}, {depth.rest}" },
+      "shadow-lit": { "$value": "{depth.raised}" },
+      "fill": { "$value": "{color.chrome.mid}" },
+      "edge": { "$value": "{color.chrome.edge}" }
+    },
+    "glow": {
+      "image": { "$value": "repeating-linear-gradient(90deg, {color.chrome.grain} 0 0.0625rem, transparent 0.0625rem 0.1875rem), linear-gradient(165deg, {color.chrome.hi} 0%, {color.chrome.mid} 34%, {color.chrome.lo} 50%, {color.chrome.band} 66%, {color.chrome.hi} 100%)" },
+      "edge": { "$value": "{color.accent.fg}" },
+      "radius": { "$value": "{radius.m}" },
+      "shadow": { "$value": "{depth.rest}" },
+      "shadow-lit": { "$value": "{depth.raised}" },
+      "fill": { "$value": "{color.chrome.mid}" }
+    },
+    "muted": {
+      "radius": { "$value": "{radius.m}" }
+    }
+  },
+  "control": {
+    "radius": { "$value": "{radius.s}" },
+    "solid": {
+      "$type": "shadow",
+      "shadow": { "$value": "inset 0 0.0625rem 0 0 {color.bevel.on-fill}, inset 0 -0.0625rem 0 0 {color.depth.contact}, {depth.part.contact}, 0 0.25rem 0.5rem -0.25rem {color.depth.key}" },
+      "shadow-lit": { "$value": "inset 0 0.0625rem 0 0 {color.bevel.on-fill}, inset 0 -0.0625rem 0 0 {color.depth.contact}, {depth.part.contact}, 0 0.5rem 1rem -0.375rem {color.depth.key}" }
+    },
+    "outline": {
+      "$type": "shadow",
+      "shadow": { "$value": "inset 0 0.0625rem 0 0 {color.bevel.light}, inset 0 -0.0625rem 0 0 {color.bevel.shade}, {depth.part.contact}" },
+      "shadow-lit": { "$value": "inset 0 0.0625rem 0 0 {color.bevel.light}, inset 0 -0.0625rem 0 0 {color.bevel.shade}, {depth.part.contact}, 0 0.5rem 1rem -0.375rem {color.depth.key}" }
+    }
+  },
+  "field": {
+    "radius": { "$value": "{radius.s}" }
+  },
+  "badge": {
+    "radius": { "$value": "{radius.s}" }
+  },
+  "float": {
+    "image": { "$value": "linear-gradient(135deg, {color.glass.sheen} 0%, transparent 60%)" },
+    "radius": { "$value": "{radius.l}" }
+  },
+  "color": {
+    "fg": {
+      "muted": { "$value": "{color.chrome.muted}" }
+    }
+  }
+}

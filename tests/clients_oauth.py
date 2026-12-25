@@ -36,7 +36,7 @@ claim code is printed or written.
 
     npm ci --prefix tests/clients --ignore-scripts
     python3 tests/clients_oauth.py --devagotchi "$PWD/target/debug/devagotchi" \
-        [--receipt verification/clients-oauth.json] [--channel chrome]
+        [--receipt tests/verification/clients-oauth.json] [--channel chrome]
 
 Needs Python Playwright with its Chromium (tests/requirements-browser.txt) and Node 20+.
 """

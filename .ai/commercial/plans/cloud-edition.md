@@ -146,9 +146,9 @@ stay first in priority. His words, translated:
 
 | Part | Repository and folder | Why there |
 |---|---|---|
-| Tenant addresses: host names per tenant, routing a request by its host, an MCP address per host | core, `engine/hub/src/tenancy/hosts/` | the tenancy mechanism is core's; `tenancy.domain`, read and never used, becomes `tenancy.domains` |
-| Names: the random name, usernames, display names, moderation, reserved names | core, `engine/hub/src/identity/names/` | a self-hosted hub with local users wants moderated names too; the word list is the site's, not the code's |
-| Sign-in (ADR 0006) | core, `engine/hub/src/identity/` | each app's own sign-in and its three postures are core's; the Shippin ID is Nomen's; the cloud only sets the managed posture |
+| Tenant addresses: host names per tenant, routing a request by its host, an MCP address per host | core, `apps/hub/src/commercial/tenancy/hosts/` | the tenancy mechanism is core's; `tenancy.domain`, read and never used, becomes `tenancy.domains` |
+| Names: the random name, usernames, display names, moderation, reserved names | core, `apps/hub/src/identity/names/` | a self-hosted hub with local users wants moderated names too; the word list is the site's, not the code's |
+| Sign-in (ADR 0006) | core, `apps/hub/src/identity/` | each app's own sign-in and its three postures are core's; the Shippin ID is Nomen's; the cloud only sets the managed posture |
 | The panel: customers, cells, names, domains, plans, support | cloud, `crates/panel` | commercial |
 | Custom domains: ownership check, the DNS connector, certificates | cloud, `crates/domains` | commercial; the edge asks it before issuing a certificate |
 | Placement: cells, dedicated cells and instances, moves | cloud, `crates/provisioning` | commercial |
@@ -251,12 +251,12 @@ name reaching the panel (C8's panel), Unicode's whole confusables table.
 
 ### Own domains (C15): how
 
-2026-12-21, branch `custom-domains` (POA&M 97), in core's `engine/hub/src/tenancy/address/` for
+2026-12-21, branch `custom-domains` (POA&M 97), in core's `apps/hub/src/commercial/tenancy/address/` for
 now: it is tenancy code, so it moves to the private repository with the rest of `tenancy` under
 ADR 0007 M2 ([tenancy to the cloud](tenancy-to-cloud.md), slice M2e). The table
 above still names `crates/domains` in the cloud as its home; that is where M2e takes it.
 
-1. **Adding a domain.** On `/account/address` (now the UI's page, `ui/src/routes/(app)/account/address/`,
+1. **Adding a domain.** On `/account/address` (now the UI's page, `apps/web/src/routes/(app)/account/address/`,
    over `tenancy_address_get` and its changes) a person adds `example.com` or `hub.example.com`.
    Refused: not a domain, a special-use name (`.test`, `.local`, ...), the service's own domain
    or a name under it (`domain_is_the_service`), a name under one of `tenancy.domains`
@@ -309,7 +309,7 @@ devagotchi-cloud/                 private; organisation: devagotchi (D1; moved f
   core/                           git submodule: devagotchi/devagotchi at a commit on its main
                                   until core's first release, a v* tag from then on
   Cargo.toml                      workspace: crates/*, depending on core's crates by path
-                                  (core/engine/hub, core/platform/store, ...)
+                                  (core/apps/hub, core/platform/store, ...)
   crates/cloud/                   the hosted binary: the core hub plus the extensions below
   crates/billing/                 plans and payments (D2), webhooks, the plan policy
   crates/provisioning/            tenant lifecycle at scale, quotas, abuse limits
@@ -440,7 +440,7 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
 | C1 | First pre-release tag `v0.1.0-alpha.1`: release archives and image `:0.1.0-alpha.1`; `:latest` moves only for tags without a pre-release suffix | D3 | Release run on the tag; anonymous pull of the tag | image rule done in `image.yml`; release notes drafted under CHANGELOG `Unreleased`; the tag is not created here (the operator tags after review) |
-| C2 | The extension points above, each with its default and tests; no change in behaviour | none for the interfaces; the cloud pins them at the C1 tag | `extensions` tests; hub behaviour unchanged for the defaults | done: `serve_with`, `PlanPolicy`, `TenantHooks`, `EventHook`, `RouteMount` in `engine/hub/src/extensions.rs`, on main |
+| C2 | The extension points above, each with its default and tests; no change in behaviour | none for the interfaces; the cloud pins them at the C1 tag | `extensions` tests; hub behaviour unchanged for the defaults | done: `serve_with`, `PlanPolicy`, `TenantHooks`, `EventHook`, `RouteMount` in `apps/hub/src/commercial/extensions/mod.rs`, on main |
 | C2b (decided: ADR 0032) | Core: **support access grants** (above): `/admin` → Support access, a named person, role, expiry, revoke; their calls audited in the hub's chain and shown to the owner | free-edition D1 (sign-in) | hub tests: no grant no access, expiry ends it, revoke ends it within a second, every call audited, the owner sees it | not started |
 | C2c (decided: ADR 0029) | Core: **one tenant's export and import** (all its rows, machines' keys included, as one signed archive), for a cell to instance move | free-edition R4 | round-trip test on Postgres between two databases | not started |
 | C3 | Create the private repository (D1), core as a submodule at the C1 tag, an empty `crates/cloud` that starts the core hub through C2's entry, CI building and testing both | C2, D1 | private CI green; the binary starts and answers `/healthz` | in progress: the repository exists with core at `v0.1.0`; devagotchi/devagotchi-cloud#1 adds `crates/cloud` (its CI passed) and waits on a core tag with C2 |

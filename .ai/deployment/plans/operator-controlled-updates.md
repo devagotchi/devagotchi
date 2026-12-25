@@ -9,7 +9,7 @@ updated: 2026-12-23
 
 - Work order: POA&M item 93 (with 04 and 05), Sprint 0.
 - Governs: `deploy/compose/` (the host's updater, backups, installer, compose file),
-  `engine/hub/src/updates/` (new domain), `ui/src/routes/(cloud)/cloud/settings/updates/`, and the
+  `apps/hub/src/deployment/updates/` (new domain), `apps/web/src/routes/(cloud)/cloud/settings/updates/`, and the
   commercial edition's release workflow (`devagotchi/devagotchi-cloud`).
 - Decisions: [ADR 0010](../decisions/0010-devagotchi-com-follows-main-while-channels-are-built.md)
   (devagotchi.com stays on `main` until the operator moves it; the channels are built and the
@@ -70,7 +70,7 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
 | Id | Milestone | Depends on | Evidence that closes it | State |
 |---|---|---|---|---|
 | U1 | The updater keeps the handshake: `install.sh` makes `control/` and the bind mount, `update.sh` reads `wish.json` (channel, pause, update now, roll back, back up now) and writes `status.json` with history, backups and notes (GitHub's compare of the two revisions), `backup.sh` records each backup; a `.path` unit runs the updater as soon as `wish.json` changes | none | `tests/deploy_scripts.sh` drives each wish on a real stack and reads `status.json` back | built; proven on the real stack 2026-12-21 (CI `hub (deploy scripts)` on 4ea311f7, every check) |
-| U2 | The hub's `updates` domain: typed endpoints `updates_get`, `updates_set` (channel, tag, paused), `updates_act` (update now, roll back, back up now), read with `service:read`, changed with `service:manage`, each change on the audit chain; a new rollback, failure or failed backup becomes an operator alert (push, and `operator_alerts` in `/healthz`) | U1's contract | HTTP tests over a control folder in a temp dir: every refusal, the wish written, the status read, the alert raised once | built 2026-12-21 (`engine/hub/src/updates/`: `service.rs`, `store.rs`, routes in `http.rs`, alerts in `/healthz` and pushed; its tests in `updates/tests/`); the end-to-end proof waits on U1 and U6 |
+| U2 | The hub's `updates` domain: typed endpoints `updates_get`, `updates_set` (channel, tag, paused), `updates_act` (update now, roll back, back up now), read with `service:read`, changed with `service:manage`, each change on the audit chain; a new rollback, failure or failed backup becomes an operator alert (push, and `operator_alerts` in `/healthz`) | U1's contract | HTTP tests over a control folder in a temp dir: every refusal, the wish written, the status read, the alert raised once | built 2026-12-21 (`apps/hub/src/deployment/updates/`: `service.rs`, `store.rs`, routes in `http.rs`, alerts in `/healthz` and pushed; its tests in `updates/tests/`); the end-to-end proof waits on U1 and U6 |
 | U3 | Cloud Admin › Settings › Updates: the channel (Select), pause (Switch), Update now, Roll back (a confirm that names the version it returns to), Back up now, the running version and what changed, the history as a timeline, the backups; "managed elsewhere" and "the updater has not run since" states | U2 | the page's stories and tests for each state; seen at 390 px and on a computer | built 2026-12-21; seen at 390 px and on a computer: pending |
 | U4 | The commercial edition's release channel: a tag `vX.Y.Z` on `devagotchi/devagotchi-cloud` builds `:X.Y.Z` and moves `:latest`, with a GitHub release whose notes are the commits since the last tag; core's release likewise | none | a release cut, `:latest` moved, its notes on GitHub and in `status.json` | built 2026-12-21 in devagotchi-cloud cb01d8a (its main path ran green); a real tag: pending |
 | U5 | Backups proven: the nightly backup and Back up now recorded; a restore performed on a scratch stack from a real backup | U1 | the restore's log and a hub answering with the restored data | pending |
@@ -104,7 +104,7 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
   folder, a file for one, and a failed `apt-get`. Run here: `bash -n`, `shellcheck -S warning`
   (clean), the harness (all pass). Not run: `tests/deploy_scripts.sh` (CI); a real systemd.
 
-- 2026-12-21: U3 built: Cloud Admin › Settings › Updates (`ui/src/routes/(cloud)/cloud/settings/updates/`)
+- 2026-12-21: U3 built: Cloud Admin › Settings › Updates (`apps/web/src/routes/(cloud)/cloud/settings/updates/`)
   and ColdLight's `Timeline`; the rollback dialog names `roll_back_to`, and Roll back waits while
   there is nothing to return to. 596 UI tests, build and Storybook pass, against fixtures.
 - 2026-12-21: U4 built in `devagotchi/devagotchi-cloud` (cb01d8a): a tag `vX.Y.Z` builds `:X.Y.Z`,
@@ -169,7 +169,7 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
   devagotchi.com stayed behind for hours. Now: release.yml's `custom-hub-image` runs when
   `plan` and the Linux and Windows builds succeed, whatever the macOS half did (`always()` and
   explicit results; a tag still needs every build); image.yml stages whichever archives the run
-  made; `scripts/stage-downloads.sh` requires Linux and Windows, takes macOS when present, and
+  made; `deploy/scripts/stage-downloads.sh` requires Linux and Windows, takes macOS when present, and
   writes each missing Mac archive to the downloads' `MISSING` with the release page
   (`$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest`), saying so in one log line. The hub
   reads `MISSING` (`machines/downloads.rs`): a Mac that runs the `/join/<code>` or `/add` line is

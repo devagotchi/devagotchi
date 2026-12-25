@@ -10,26 +10,26 @@ decides nothing about paths, people or permissions.
 Plan: [documents.md](../archive/documents-plan.md). Evidence: [documents-research.md](../archive/2026-11-30-documents-research.md).
 Status: **partly built.** DOC1 exists: the crate with its front doors, `package/`, `fonts/`
 and `render/`, the bounds in `platform/contracts/src/documents/`, the bounded child
-(`engine/machine-engine/src/execution/platform/bounded/`, a folder of its own because the
+(`services/machines/machine-engine/src/execution/platform/bounded/`, a folder of its own because the
 platform's `linux.rs` and `windows.rs` sit at their size-cap baselines), `devagotchi render`,
 and the font pack, embedded in the binary (DOC1c, D8), so every way of installing or running
 Devagotchi has it.
 DOC2 built PDF on the local surface (`devagotchi mcp`): `read_pdf`, `write_pdf`, `edit_pdf`.
-It is the exemplar: `platform/contracts/src/documents/pdf.rs`; `engine/documents/src/pdf/`
+It is the exemplar: `platform/contracts/src/documents/pdf.rs`; `services/machines/documents/src/pdf/`
 (`read.rs`, `write.rs`, `edit.rs`, `world.rs`, the Typst `World`) with `src/markdown/` and
-`src/render/pdf.rs`; `engine/machine-engine/src/broker/documents/{mod.rs, pdf.rs}`;
-`interfaces/mcp/src/adapter/documents_tools.rs`. DOC5 serves the three through a hub
-(`engine/hub/src/machines/documents/`); DOC6 admits them on a hub with its own accounts (D10).
+`src/render/pdf.rs`; `services/machines/machine-engine/src/broker/documents/{mod.rs, pdf.rs}`;
+`services/clients/mcp/src/adapter/documents_tools.rs`. DOC5 serves the three through a hub
+(`apps/hub/src/machines/documents/`); DOC6 admits them on a hub with its own accounts (D10).
 DOC3 built Excel the same way on every one of those surfaces: `read_xlsx`, `write_xlsx`,
-`edit_xlsx` (`documents/xlsx.rs`, `engine/documents/src/xlsx/`, `broker/documents/xlsx.rs`,
+`edit_xlsx` (`documents/xlsx.rs`, `services/machines/documents/src/xlsx/`, `broker/documents/xlsx.rs`,
 `machines/documents/xlsx/`). DOC4 built Word likewise: `read_docx`, `write_docx`, `edit_docx`
-(`documents/docx.rs`, `engine/documents/src/docx/`, `broker/documents/docx.rs`,
+(`documents/docx.rs`, `services/machines/documents/src/docx/`, `broker/documents/docx.rs`,
 `machines/documents/docx/`); its writer is WordprocessingML written here with quick-xml's
 escaping, not a part library (the documents plan's DOC4 spike). DOC7 made `read_file` read
 documents: the contract in `documents/shown.rs`; a PDF's pages as text or images in
-`engine/documents/src/pdf/{shown,glance,draw}.rs` (the read's own option, not a fourth verb),
+`services/machines/documents/src/pdf/{shown,glance,draw}.rs` (the read's own option, not a fourth verb),
 run by `render/shown.rs`; the broker's half in `broker/documents/shown.rs`; both surfaces'
-answer in `interfaces/mcp/src/shown.rs`.
+answer in `services/clients/mcp/src/shown.rs`.
 
 ## The shape, in one picture
 
@@ -43,7 +43,7 @@ platform/contracts/src/documents/            the wire (machine-capability.md, st
   pdf.rs  xlsx.rs  docx.rs                   <Format><Verb>Input, <Format>Content
   tests.rs
 
-engine/documents/                            crate devagotchi-documents: bytes in, bytes out
+services/machines/documents/                            crate devagotchi-documents: bytes in, bytes out
   src/lib.rs                                 wiring only
   src/pdf/  src/xlsx/  src/docx/             one folder per format, identical inside:
     mod.rs                                     front door: Owns / Serves / Settings / Depends on
@@ -58,12 +58,12 @@ engine/documents/                            crate devagotchi-documents: bytes i
   fonts/                                     the font pack (committed): text/ math/ mono/ ui/ web/ LICENSES/ fonts.json README.md
   fixtures/<format>/<case>.<ext>             small samples; source and license in fixtures/README.md
 
-engine/machine-engine/src/broker/documents/  the broker: paths, grant, child, commit
+services/machines/machine-engine/src/broker/documents/  the broker: paths, grant, child, commit
   mod.rs  pdf.rs  xlsx.rs  docx.rs
-engine/machine-engine/src/execution/platform/bounded/{mod,linux,windows}.rs   the bounded child (memory, CPU, wall clock)
-interfaces/mcp/src/adapter/documents_tools.rs    the local tools (devagotchi mcp)
-engine/hub/src/machines/documents/{mod.rs, mcp.rs}  the hub tools
-runtime/devagotchi/src/main.rs               Some("render") => devagotchi_documents::render::cli
+services/machines/machine-engine/src/execution/platform/bounded/{mod,linux,windows}.rs   the bounded child (memory, CPU, wall clock)
+services/clients/mcp/src/adapter/documents_tools.rs    the local tools (devagotchi mcp)
+apps/hub/src/machines/documents/{mod.rs, mcp.rs}  the hub tools
+apps/devagotchi/src/main.rs               Some("render") => devagotchi_documents::render::cli
 ```
 
 ## Rules
@@ -85,7 +85,7 @@ runtime/devagotchi/src/main.rs               Some("render") => devagotchi_docume
   it cost (documents plan DOC7, token-economy plan). `get_file_info` adds pages or sheets.
   Desktop Commander's page operations in `write_pdf` are `edit_pdf` here; its description says so.
 
-**D2. The format crate decides nothing about the machine.** `engine/documents` takes bytes and
+**D2. The format crate decides nothing about the machine.** `services/machines/documents` takes bytes and
 an input, and returns bytes, an answer, or a coded refusal. No `std::fs` or `std::env` outside
 `fonts/` (which reads the pack once) and `render/` (stdin and stdout); no network, no async, no
 clock (`today` is passed in). The broker resolves every path the job names (the file, `output_path`,
@@ -141,7 +141,7 @@ or running Devagotchi has it; `documents.fonts_dirs` in `broker.json` adds fonts
 replaces the pack.
 
 **D9. The UI is dumb and parallel.** If a screen shows a document job, its route folder uses the
-same names (`ui/src/routes/machines/documents/`), its types come from the generated client
+same names (`apps/web/src/routes/machines/documents/`), its types come from the generated client
 (`api.md`), and it renders the engine's answer and refusals as they are.
 
 **D10. Account hubs admit documents like files, or refuse.** On a hub with its own accounts,
@@ -173,7 +173,7 @@ held up by it.
 ## Anti-patterns
 
 - A fourth verb, or a tool named by a library (`typst_compile`, `calamine_read`).
-- Reading a file inside `engine/documents` (D2), or a reader that trusts a declared size.
+- Reading a file inside `services/machines/documents` (D2), or a reader that trusts a declared size.
 - Holding the mutation gate while a document renders.
 - A format writer with its own font list, or a font without a license file.
 - A refusal string that only one format uses for a meaning they share.
@@ -183,12 +183,12 @@ held up by it.
 
 | Check | Holds | Status |
 |---|---|---|
-| Served tool lists (hub probe, `mcp_protocol.py`, landing popups) contain the nine tools | D1 | in place (PDF DOC5, Excel DOC3, Word DOC4): `tests/hub_probe.py`, `tests/mcp_protocol.py`, `the_tool_list_is_the_tools_the_hub_serves` and the parity test (`engine/hub/src/machines/tests/parity.rs`) |
-| Source scan of `engine/documents` (no `std::fs`/`std::env` outside `fonts/` and `render/`; no network, process or clock) | D2 | in place (DOC1): `runtime/devagotchi/tests/documents_boundary.rs` |
-| A child past its deadline is killed as a timeout, one past its memory cap fails, the next answers | D3 | in place (DOC1): `engine/machine-engine/src/execution/platform/bounded/tests.rs`, Linux and Windows; macOS (a watchdog on the physical footprint, MAC4) on CI's macOS runner |
-| The broker refuses `render_timeout` and `render_failed` and answers the next call; a `write_file` during a render is not held up; every path is refused by the grant before a job starts | D2, D3 | in place (DOC2): `engine/machine-engine/src/broker/tests/documents.rs`; the real child end to end in `runtime/devagotchi/tests/documents_broker/main.rs` and `tests/adapter_documents_probe.py` |
-| Package bounds: zip bomb, entry count, truncation, header disagreement, raw copy | D4 | in place (DOC1): `engine/documents/src/package/tests.rs` |
-| Per-format round-trip, bound and damage tests | D4, D5, D7 | PDF in place (DOC2): `engine/documents/src/pdf/tests/{read,write,edit}.rs`; Excel in place (DOC3): `engine/documents/src/xlsx/tests/{read,write,edit}.rs`, with the Go bridge's five Excel bugs and a chart and comment kept byte for byte; Word in place (DOC4): `engine/documents/src/docx/tests/{read,write,edit}.rs`, with the Go bridge's docx test ported, its Word bugs each tested, a malformed `new_xml` refused `document_damaged`, and styles and every other part kept byte for byte |
-| Markdown text reaches Typst only as `sys.inputs` strings; the compiler is asked for no file | D2 | in place (DOC2): `typst_syntax_in_markdown_renders_literally_and_reads_nothing` in `engine/documents/src/pdf/tests/write.rs` |
-| The committed pack loads and covers every role | D8 | in place (DOC1): `engine/documents/src/fonts/tests.rs` |
-| Account-hub admission tests on Postgres | D10 | PDF in place (DOC6): `engine/hub/src/agenticff/http/tests/access_documents.rs` (CI's Postgres); Excel (DOC3): `access_documents_xlsx.rs` beside it; Word (DOC4): `access_documents_docx.rs`; the broker's half with the real child in `runtime/devagotchi/tests/documents_account/main.rs`; `paths()` of every operation in `platform/contracts/src/grants/files/tests/` |
+| Served tool lists (hub probe, `mcp_protocol.py`, landing popups) contain the nine tools | D1 | in place (PDF DOC5, Excel DOC3, Word DOC4): `tests/hub_probe.py`, `tests/mcp_protocol.py`, `the_tool_list_is_the_tools_the_hub_serves` and the parity test (`apps/hub/src/machines/tests/parity.rs`) |
+| Source scan of `services/machines/documents` (no `std::fs`/`std::env` outside `fonts/` and `render/`; no network, process or clock) | D2 | in place (DOC1): `apps/devagotchi/tests/documents_boundary.rs` |
+| A child past its deadline is killed as a timeout, one past its memory cap fails, the next answers | D3 | in place (DOC1): `services/machines/machine-engine/src/execution/platform/bounded/tests.rs`, Linux and Windows; macOS (a watchdog on the physical footprint, MAC4) on CI's macOS runner |
+| The broker refuses `render_timeout` and `render_failed` and answers the next call; a `write_file` during a render is not held up; every path is refused by the grant before a job starts | D2, D3 | in place (DOC2): `services/machines/machine-engine/src/broker/tests/documents.rs`; the real child end to end in `apps/devagotchi/tests/documents_broker/main.rs` and `tests/adapter_documents_probe.py` |
+| Package bounds: zip bomb, entry count, truncation, header disagreement, raw copy | D4 | in place (DOC1): `services/machines/documents/src/package/tests.rs` |
+| Per-format round-trip, bound and damage tests | D4, D5, D7 | PDF in place (DOC2): `services/machines/documents/src/pdf/tests/{read,write,edit}.rs`; Excel in place (DOC3): `services/machines/documents/src/xlsx/tests/{read,write,edit}.rs`, with the Go bridge's five Excel bugs and a chart and comment kept byte for byte; Word in place (DOC4): `services/machines/documents/src/docx/tests/{read,write,edit}.rs`, with the Go bridge's docx test ported, its Word bugs each tested, a malformed `new_xml` refused `document_damaged`, and styles and every other part kept byte for byte |
+| Markdown text reaches Typst only as `sys.inputs` strings; the compiler is asked for no file | D2 | in place (DOC2): `typst_syntax_in_markdown_renders_literally_and_reads_nothing` in `services/machines/documents/src/pdf/tests/write.rs` |
+| The committed pack loads and covers every role | D8 | in place (DOC1): `services/machines/documents/src/fonts/tests.rs` |
+| Account-hub admission tests on Postgres | D10 | PDF in place (DOC6): `apps/hub/src/agenticff/http/tests/access_documents.rs` (CI's Postgres); Excel (DOC3): `access_documents_xlsx.rs` beside it; Word (DOC4): `access_documents_docx.rs`; the broker's half with the real child in `apps/devagotchi/tests/documents_account/main.rs`; `paths()` of every operation in `platform/contracts/src/grants/files/tests/` |

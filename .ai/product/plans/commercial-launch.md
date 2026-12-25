@@ -12,7 +12,7 @@ mcp.devagotchi.com", first said about two weeks earlier and recorded nowhere unt
 the other plans (launch-ui.md, components.md, cloud-edition.md, telemetry-and-feedback.md,
 dev-build-and-diagnostics.md) are reconciled into it, not repeated. An item is done only when its
 "done when" is verified; nothing is committed before that, and nothing a person sees is pushed
-before the operator has looked at it in the local loop (scripts/dev.sh).
+before the operator has looked at it in the local loop (deploy/scripts/dev.sh).
 
 Evidence for the counts: three read-only inventories of the repository, 2026-12-16 (118 settings,
 7 with a Svelte screen, 84 with no UI; 20 Svelte routes, 64 server-rendered pages; 108 mutating
@@ -90,7 +90,7 @@ AgenticFF's board is only the hub's server-drawn pages.
 
 | # | Item | Done when |
 |---|---|---|
-| 5.1 | **The shell, the assistant dock (glass) and Home**, as the approved boards (ui/design). | Matches the boards in both themes; looked at in the local loop. |
+| 5.1 | **The shell, the assistant dock (glass) and Home**, as the approved boards (apps/web/design). | Matches the boards in both themes; looked at in the local loop. |
 | 5.2 | **Machines:** list, detail, update, revoke, and every machine setting (54, 47 with no UI): broker limits, files and shells, access settings, sandbox policies, updates. | The machine settings inventory shows none without a screen. |
 | 5.3 | **Approvals on the phone and in the browser:** push reaching a real phone, the app installed on a real phone, the approval email. | An approval made on a real phone. |
 | 5.4 | **The board in plain words:** projects, tickets, approvals, workflows, from the 64 server-rendered pages into the app. | Each page's actions work from the app; the Rust page is deleted. |
@@ -133,7 +133,7 @@ so nothing is quoted from it.
 
 | # | Item | Done when |
 |---|---|---|
-| 8.1 | **The local loop** (scripts/dev.sh): Postgres 19, the hub, the app with live reload. | Done 2026-12-16. |
+| 8.1 | **The local loop** (deploy/scripts/dev.sh): Postgres 19, the hub, the app with live reload. | Done 2026-12-16. |
 | 8.2 | **Release tells the cloud by itself** (image.yml, done in code). Needs the operator's GitHub App (CLOUD_APP_ID, CLOUD_APP_KEY). | A merge reaches the commercial server with no one starting anything. |
 | 8.3 | **The Linux hub image without waiting for the macOS builds.** | A merge reaches the commercial server in under 30 minutes. |
 | 8.4 | **The commercial server's setup in a repository:** hosts, edge, environment, operator, backups. It is undocumented today. | A new server is brought up from it. |

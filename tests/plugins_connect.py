@@ -88,7 +88,7 @@ PROJECT = "plugins-e2e"
 BROWSER_AGENT = "plugins_connect browser"
 PROBE_AGENT = "plugins_connect probe"
 AUTHORIZE = re.compile(r"https?://[^\s\"'<>]+?/oauth/authorize\?[^\s\"'<>]+")
-# What the connect skill tells the person for each edition (plugins/devagotchi/skills/connect).
+# What the connect skill tells the person for each edition (services/clients/plugins/devagotchi/skills/connect).
 EDITION_WORDS = {
     "cloud": "the hosted Devagotchi service",
     "self-hosted": "a self-hosted hub",
@@ -658,10 +658,10 @@ class Context:
         self.claude, self.codex = args.claude, args.codex
         self.fake = FakeAnthropic()
         self.subjects: dict[str, set] = {}
-        manifest = json.loads((ROOT / "plugins/devagotchi/.claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        manifest = json.loads((ROOT / "services/clients/plugins/devagotchi/.claude-plugin/plugin.json").read_text(encoding="utf-8"))
         self.version = manifest["mcpServers"]["devagotchi"]["headers"]["X-Devagotchi-Plugin"]
         # Codex's header is the line the connect skill gives it, the same version.
-        skill = (ROOT / "plugins/devagotchi/skills/connect/SKILL.md").read_text(encoding="utf-8")
+        skill = (ROOT / "services/clients/plugins/devagotchi/skills/connect/SKILL.md").read_text(encoding="utf-8")
         found = re.search(r'http_headers = \{ "X-Devagotchi-Plugin" = "([^"]+)" \}', skill)
         self.codex_header = found.group(0) if found else ""
         if not found or found.group(1) != self.version:
@@ -720,7 +720,7 @@ def main() -> int:
         forms = {"site": (cloud, f"http://{DOMAIN}:{port}"), "app": (cloud, f"http://app.{DOMAIN}:{port}"),
                  "mcp": (cloud, f"http://mcp.{DOMAIN}:{port}"), "ip": (cloud, f"http://127.0.0.1:{port}"),
                  "self": (own, own.url)}
-        skill = (ROOT / "plugins/devagotchi/skills/connect/SKILL.md").read_text(encoding="utf-8")
+        skill = (ROOT / "services/clients/plugins/devagotchi/skills/connect/SKILL.md").read_text(encoding="utf-8")
         check(all(words in skill.replace("\n    ", " ") for words in EDITION_WORDS.values()),
               "the connect skill tells the person each edition in the words printed below", EDITION_WORDS)
         cloud_person = Person("plugins@example.test", new=True)

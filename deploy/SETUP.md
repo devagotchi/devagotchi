@@ -6,7 +6,7 @@ run anything. The plan is data in `deploy/setup.json` (its shape: `deploy/setup.
 inputs, and its steps in order, each one `ai` (you run it), `operator` (the person does it, from
 its links) or `check`. A client with a UI draws that plan and shows the person each step as it
 happens, whichever AI drives it; this file says the same thing in prose, for you and for a client
-with no UI. The two are held together by `runtime/devagotchi/tests/setup_runbook.rs`.
+with no UI. The two are held together by `apps/devagotchi/tests/setup_runbook.rs`.
 
 ## Rules you follow
 
@@ -36,7 +36,7 @@ with no UI. The two are held together by `runtime/devagotchi/tests/setup_runbook
 5. **Connect only to a server the operator named.** Never SSH to a host you found or guessed.
 6. **Paste links from the plan, never from memory.** Each operator step names its links: a
    provider's page is its catalog entry's (`catalog:<kind>/<id>#<link-id>`, in
-   `engine/providers/catalog/`; `create` falls back to the entry's `get_credentials.url`), the
+   `services/ops/providers/catalog/`; `create` falls back to the entry's `get_credentials.url`), the
    runbook's own are `setup:<link-id>` (`links` in `setup.json`), and a hub page is its `route`, on
    the hub's own address. Each was read on its vendor's documentation on the day it names.
 

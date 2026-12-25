@@ -1,38 +1,38 @@
 # layout.file-size-cap: Rust files over the 500-line cap when the cap arrived (main 332bf25,
-# 2026-11-13), moved here from runtime/devagotchi/tests/layout/oversize.txt by bebop B0.
+# 2026-11-13), moved here from apps/devagotchi/tests/layout/oversize.txt by bebop B0.
 # <lines><TAB><path>, sorted by path. A listed file may shrink, never grow; a file that is
 # not listed may not exceed the cap. Lower a number with `bebop baseline tighten`; never add
 # a line or raise a number to make the check pass: see .ai/engine/patterns/layout.md.
-588	agenticff/src/clickhouse.rs
-619	engine/hub/src/agenticff/issue_lifecycle/tests.rs
-566	engine/hub/src/identity/accounts/oauth/mod.rs
-761	engine/hub/src/identity/accounts/tenants/tests.rs
-919	engine/hub/src/identity/accounts/tests.rs
-674	engine/hub/src/identity/auth.rs
-696	engine/hub/src/identity/nomen/mod.rs
-711	engine/hub/src/identity/nomen/tests/mod.rs
-764	engine/hub/src/identity/tests/providers.rs
-549	engine/hub/src/identity/web/oauth.rs
-1007	engine/hub/src/identity/web/passkeys.rs
-752	engine/hub/src/identity/web/providers.rs
-1319	engine/hub/src/identity/web/tests/passkeys.rs
-564	engine/hub/src/notify/signals/mod.rs
-844	engine/hub/src/offers/tests.rs
-574	engine/hub/src/ops/analytics/tests.rs
-540	engine/hub/src/settings/web/tests/admin.rs
-1470	engine/hub/src/site/model.rs
-570	engine/hub/src/site/web/landing/mod.rs
-622	engine/hub/src/site/web/tests/discovery.rs
-562	engine/hub/src/site/workflows.rs
-1082	engine/hub/src/tenancy/web/orgs.rs
-556	engine/hub/src/web/routes.rs
-917	engine/hub/src/web/tests/mod.rs
-525	engine/hub/src/workflows/mcp.rs
-625	engine/hub/src/workflows/stored/mod.rs
-1752	engine/hub/src/workflows/tests.rs
-1080	engine/hub/src/workflows/web/mod.rs
-1016	engine/kernel/src/capture/mod.rs
-550	engine/machine-engine/src/broker.rs
-540	engine/machine-engine/src/execution/platform/windows.rs
-802	interfaces/mcp/src/connect.rs
-516	platform/ipc/src/windows/security.rs
+619	apps/hub/src/agenticff/issue_lifecycle/tests.rs
+564	apps/hub/src/clients/notify/signals/mod.rs
+1082	apps/hub/src/commercial/tenancy/web/orgs.rs
+566	apps/hub/src/identity/accounts/oauth/mod.rs
+761	apps/hub/src/identity/accounts/tenants/tests.rs
+919	apps/hub/src/identity/accounts/tests.rs
+674	apps/hub/src/identity/auth.rs
+696	apps/hub/src/identity/nomen/mod.rs
+711	apps/hub/src/identity/nomen/tests/mod.rs
+764	apps/hub/src/identity/tests/providers.rs
+549	apps/hub/src/identity/web/oauth.rs
+1007	apps/hub/src/identity/web/passkeys.rs
+752	apps/hub/src/identity/web/providers.rs
+1319	apps/hub/src/identity/web/tests/passkeys.rs
+525	apps/hub/src/machines/workflows/mcp.rs
+625	apps/hub/src/machines/workflows/stored/mod.rs
+1752	apps/hub/src/machines/workflows/tests.rs
+1080	apps/hub/src/machines/workflows/web/mod.rs
+574	apps/hub/src/ops/analytics/tests.rs
+540	apps/hub/src/ops/settings/web/tests/admin.rs
+1470	apps/hub/src/site/model.rs
+844	apps/hub/src/site/offers/tests.rs
+570	apps/hub/src/site/web/landing/mod.rs
+622	apps/hub/src/site/web/tests/discovery.rs
+562	apps/hub/src/site/workflows.rs
+556	apps/hub/src/ui/web/routes.rs
+917	apps/hub/src/ui/web/tests/mod.rs
+1016	platform/kernel/src/capture/mod.rs
+588	services/agenticff/src/clickhouse.rs
+802	services/clients/mcp/src/connect.rs
+550	services/machines/machine-engine/src/broker.rs
+540	services/machines/machine-engine/src/execution/platform/windows.rs
+516	services/machines/ipc/src/windows/security.rs

@@ -4,8 +4,8 @@ Rust owns every shape the UI sees. A domain writes its wire types and its endpoi
 Rust; the UI's types and its calls are generated from them, so the UI can call only what the
 hub serves, with exactly the shapes it answers, and a change to the Rust that is not
 regenerated fails CI. The rules G1 to G14 in [README.md](shared-rules.md) hold here too. The
-exemplar is the client catalog: `engine/connectors/src/model.rs` (`ConnectorsAnswer`),
-`engine/hub/src/client_catalog/`, `ui/src/routes/connect/`.
+exemplar is the client catalog: `services/clients/connectors/src/model.rs` (`ConnectorsAnswer`),
+`apps/hub/src/clients/catalog/`, `apps/web/src/routes/connect/`.
 
 ## The shape, the same in every domain
 
@@ -18,13 +18,13 @@ exemplar is the client catalog: `engine/connectors/src/model.rs` (`ConnectorsAns
 | | `<domain>/http.rs` | One `pub const <VERB_NOUN>: Endpoint` per endpoint, each with its `ai` (below), `pub const ENDPOINTS: &[Endpoint]`, the handlers, and `routes()`, which mounts each handler at its endpoint's `path`, so a path is written once. |
 | | `<domain>/mcp.rs` | Its MCP tools ([mcp-tools.md](../../clients/patterns/mcp-tools.md)). |
 | | `<domain>/tests/` | A file per subject: one per endpoint over HTTP, as a client calls it. |
-| Hub | `engine/hub/src/api/mod.rs` | `domains()`: one line per domain with a typed API. |
+| Hub | `apps/hub/src/engine/api/mod.rs` | `domains()`: one line per domain with a typed API. |
 | Platform | `platform/contracts/src/api/` | `Endpoint` and `HttpMethod`: what an endpoint is, as plain data. `Ai`, `AiFacet`, `Effect` (`ai.rs`): how an AI may call it. `FieldClass` and `field_classes` (`fields.rs`): who fills each field of a tool's input. |
-| Devtool | `devtool/api-codegen/` | Writes `ui/src/api/generated/<domain>.ts`; `src/domains.rs` registers each domain's types, for their TypeScript and their JSON Schema. |
-| UI | `ui/src/api/call.ts` | The one fetch: `call(endpoint, input)` returns the typed answer or throws `ApiError {code, message, next}`. The `Endpoint`, `Ai` and `FieldClass` types. |
-| | `ui/src/api/stream.ts` | The same call, watched as it runs: `stream(endpoint, input, onstep)` asks for `text/event-stream`, hands each `step` event on as it comes, and returns the answer or throws the refusal as `call` does ([integration.md](../../ops/patterns/integration.md) rule 8; the DNS fix). |
-| | `ui/src/api/generated/<domain>.ts` | Generated, never edited: the types, one `Endpoint<Input, Output>` per endpoint with its `ai`, and `<endpoint>Fields` for each endpoint that is also a tool. |
-| | `ui/src/routes/<path>/` | `+page.svelte` (loads through `call`, holds the state), `<Name>View.svelte` (renders each state, no fetch), `content.ts` (every word), `fixtures.ts` (states typed against the generated types), `<Name>View.stories.svelte`, `<Name>View.test.ts`, `+page.ts`. |
+| Devtool | `devtool/api-codegen/` | Writes `apps/web/src/api/generated/<domain>.ts`; `src/domains.rs` registers each domain's types, for their TypeScript and their JSON Schema. |
+| UI | `apps/web/src/api/call.ts` | The one fetch: `call(endpoint, input)` returns the typed answer or throws `ApiError {code, message, next}`. The `Endpoint`, `Ai` and `FieldClass` types. |
+| | `apps/web/src/api/stream.ts` | The same call, watched as it runs: `stream(endpoint, input, onstep)` asks for `text/event-stream`, hands each `step` event on as it comes, and returns the answer or throws the refusal as `call` does ([integration.md](../../ops/patterns/integration.md) rule 8; the DNS fix). |
+| | `apps/web/src/api/generated/<domain>.ts` | Generated, never edited: the types, one `Endpoint<Input, Output>` per endpoint with its `ai`, and `<endpoint>Fields` for each endpoint that is also a tool. |
+| | `apps/web/src/routes/<path>/` | `+page.svelte` (loads through `call`, holds the state), `<Name>View.svelte` (renders each state, no fetch), `content.ts` (every word), `fixtures.ts` (states typed against the generated types), `<Name>View.stories.svelte`, `<Name>View.test.ts`, `+page.ts`. |
 
 ## Names
 
@@ -46,7 +46,7 @@ gate's refusal declared once in `devagotchi_contracts::GateRefusal` (`not_availa
 release flag, `turned_off` 503 for an ops flag; `not_in_plan` and `plan_limit` 403 for an
 entitlement), and lists it in its `refusals`. The access matrix (`authz/matrix/model.rs`) carries
 the same flag and entitlement for review, and its proof calls each flagged endpoint with its flag
-off too. The UI tells a gate's refusal from a failure with `ui/src/api/gate.ts` (codes generated
+off too. The UI tells a gate's refusal from a failure with `apps/web/src/api/gate.ts` (codes generated
 into `generated/gates.ts`) and shows it as a plain state in the engine's words.
 
 ## The one answer and what a page declares
@@ -55,10 +55,10 @@ A new endpoint gets its row in the access matrix (`authz/matrix/model.rs`) in th
 the generator writes each endpoint's decision into the client as `needs` (`anyone`, `account`,
 `key`, or a permission) and refuses an endpoint without one. The UI never asks who the browser is
 on its own: `identity_session_get` is the one answer (ADR 0027 point 2), read once by the root
-layout (`ui/src/routes/access.svelte.ts`), again when the account's stream says `access.changed`,
+layout (`apps/web/src/routes/access.svelte.ts`), again when the account's stream says `access.changed`,
 and given to every shell and page. Its keys are generated (`generated/access.ts`: `PERMISSIONS`,
 `FLAGS`, `ENTITLEMENTS`; the `Permission` type is identity's), never typed by hand. A page's
-`meta.ts` declares what it needs (`access`, `flag`), and `ui/src/routes/pages.test.ts` holds each
+`meta.ts` declares what it needs (`access`, `flag`), and `apps/web/src/routes/pages.test.ts` holds each
 declaration to the `needs` and `flag` of the endpoints the page imports. A grant, a role's
 change, a plan or a flag's rule announces `access.changed` (`crate::events`, live on
 `events_list` as `text/event-stream`).
@@ -82,8 +82,8 @@ and context), `ai` (the AI, from the conversation), `ask` (the person, when aske
 When the AI calls the tool without what only the person can give, the tool answers
 `needs_input` (`devagotchi_contracts::NeedsInput`: the needs, each `ask` or `secret` with its
 question, the request's id and `next`, the hub's page `/input?request=<id>`). The request is
-kept in the `input` domain (`engine/hub/src/input/`), bound to the tenant and the account that
-called. The person answers on that page (`ui/src/routes/(app)/input/`, through `input_get` and
+kept in the `input` domain (`apps/hub/src/agenticff/input/`), bound to the tenant and the account that
+called. The person answers on that page (`apps/web/src/routes/(app)/input/`, through `input_get` and
 `input_submit`, both person only), signed in as that account; any other account is refused. A
 secret goes from the page to the action's sealed store, and the AI, calling the tool again with
 the request's id, sees it only as `{field, set: true, label, set_at}`. The first such action
@@ -98,7 +98,7 @@ AI's token). The endpoint's own name is not written as well: no alias.
 
 `bebop new endpoint <domain> <domain>_<verb> --plan <file.md> --row <id> [--post] [--path <path>]`
 writes steps 1 to 3 (empty types for you to fill), mounts a domain without pages from
-`engine/hub/src/web/http.rs` (a domain with pages merges its routes in its own `web/`), formats
+`apps/hub/src/ui/web/http.rs` (a domain with pages merges its routes in its own `web/`), formats
 the code and rewrites the map; then do 4 and 5.
 
 1. Its types in the domain's `model.rs`, with the derives above; for a tool, each input field's
@@ -114,7 +114,7 @@ the code and rewrites the map; then do 4 and 5.
 - `devagotchi-api-codegen`'s `the_generated_client_is_the_one_the_rust_makes`: the generated
   files on disk are what the Rust makes now (`cargo run -p devagotchi-api-codegen -- --check`
   says the same from the command line).
-- `engine/hub/src/api/tests.rs`: names are `<domain>_<verb>`, unique, under `/api/v1/`, and no
+- `apps/hub/src/engine/api/tests.rs`: names are `<domain>_<verb>`, unique, under `/api/v1/`, and no
   method and path is declared twice. Each `ai` holds: a tool is one the hub serves, with the
   scope its scope map gives that tool (`None` on both sides for a tool closed to API keys) and
   an anchor in its domain; a `PersonOnly` reason is not empty; a `Later` reason starts with a
@@ -126,10 +126,10 @@ the code and rewrites the map; then do 4 and 5.
   `tools/list` sends it) takes the endpoint's input minus its `known` and `secret` fields, each
   field the same and required alike; and no tool the hub serves takes a `secret` field.
 - Each action has a test that its button and its tool write the same audit line
-  (`the_button_and_the_tool_write_the_same_audit_line`, `engine/hub/src/machines/tests/add.rs`;
+  (`the_button_and_the_tool_write_the_same_audit_line`, `apps/hub/src/machines/tests/add.rs`;
   for an action finished on the page, `connections/tests/ask.rs`, which also searches every
   answer, audit line, event and stored request for the key the person typed).
-- ESLint refuses `fetch` outside `ui/src/api/` (ui.md U2); the UI's types make a call with the
+- ESLint refuses `fetch` outside `apps/web/src/api/` (ui.md U2); the UI's types make a call with the
   wrong shape fail `npm run check`.
 
 ## Why specta, pinned and behind a feature

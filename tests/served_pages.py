@@ -2,7 +2,7 @@
 browser tests to call on the pages they open.
 
 The hub serves every page with a Content-Security-Policy that loads fonts, styles and scripts from
-the hub alone (`engine/hub/src/web/ui_build/http.rs`); Storybook runs without it, so a page that
+the hub alone (`apps/hub/src/ui/web/ui_build/http.rs`); Storybook runs without it, so a page that
 breaks it shows only here. On each page:
 
 - no policy refusal: none in the console, none as a `securitypolicyviolation` event;

@@ -32,7 +32,7 @@ include = [
   ".claude/skills/**/*.md",
   ".agents/skills/**/*.md",
 ]
-exclude = ["**/node_modules", "**/target", "agenticff"]
+exclude = ["**/node_modules", "**/target", "services/agenticff", "docs/reference"]
 
 [check]
 engine = "links_resolve"

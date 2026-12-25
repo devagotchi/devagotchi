@@ -20,13 +20,9 @@ version = 1
 [scope]
 include = [
   "platform/**/*.rs",
-  "engine/**/*.rs",
-  "interface/**/*.rs",
-  "interfaces/**/*.rs",
-  "runtime/**/*.rs",
-  "devtool/**/*.rs",
-  "agenticff/**/*.rs",
+  "services/**/*.rs",
   "apps/**/*.rs",
+  "devtool/**/*.rs",
 ]
 exclude = ["**/target", "**/node_modules", "**/.*"]
 
@@ -38,7 +34,7 @@ expected = "The module `{module}` has one home, `{home}`, and no `{file}` beside
 fix = """
 Move `{file}` to `{home}` (`git mv` keeps its history); the `mod {module};` line in its parent \
 stays as it is."""
-example = "engine/hub/src/settings/mod.rs"
+example = "apps/hub/src/ops/settings/mod.rs"
 
 [approval]
 by = "operator"

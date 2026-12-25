@@ -8,7 +8,7 @@ When every domain holds the same few files, a reader knows where a type, a table
 a tool, a route or a test is before opening the domain, and the UI can derive its grouping from \
 the tree (N5, the program §5 and §2, agreed 2026-11-25). Only the roles a domain has exist. A \
 sub-domain is a folder with its own `mod.rs` that follows the same rule. B0 holds the hub's \
-domains (`engine/hub/src/<domain>/`); today's files outside the roles are on the baseline, which \
+domains (`apps/hub/src/<domain>/`); today's files outside the roles are on the baseline, which \
 steps 5 and 6 of the program take to zero."""
 sources = [
   "https://martinfowler.com/bliki/PresentationDomainDataLayering.html",
@@ -19,11 +19,11 @@ status = "enforced"
 version = 1
 
 [scope]
-include = ["engine/hub/src/**"]
+include = ["apps/hub/src/**"]
 
 [check]
 engine = "domain_role_files"
-roots = ["engine/hub/src"]
+roots = ["apps/hub/src"]
 allowed_files = [
   "mod.rs",
   "model.rs",
@@ -41,7 +41,7 @@ expected = """
 `{domain}/` holds only its role files and folders ({roles}) and sub-domain folders that follow \
 the same rule; {detail}."""
 fix = "To keep the rule, {remedy}."
-example = "engine/hub/src/settings"
+example = "apps/hub/src/ops/settings"
 
 [approval]
 by = "operator"

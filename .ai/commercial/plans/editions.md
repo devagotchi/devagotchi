@@ -135,7 +135,7 @@ Decided by the operator on 2026-11-14, and recorded so this repository does not 
   ([ADR 0004](../../engine/decisions/0004-optional-cache-dragonfly.md)); AgenticFF is Postgres in every
   form, a library in Devagotchi and Shippin and a binary or container on its own
   ([ADR 0005](../../agenticff/decisions/0005-agenticff-postgres-everywhere.md)).
-- What the cloud replaces is `engine/hub/src/extensions.rs`: extra routes, plan limits, tenant
+- What the cloud replaces is `apps/hub/src/commercial/extensions/mod.rs`: extra routes, plan limits, tenant
   lifecycle, and an in-process event hook. Each default is what a self-hosted hub already does.
 
 Decided by the operator on 2026-11-18:
@@ -148,7 +148,7 @@ Decided by the operator on 2026-11-18:
     listed there and now sit on the multi-tenant side. The standalone release gets there through
     [ADR 0007](../../commercial/decisions/0007-core-and-enterprise-boundary.md) M2 (tenancy moves to the
     private repository). Until M2 lands, `/admin` shows a People section (sign-up limits and
-    organisations, `engine/hub/src/settings/web/admin.rs:224`, `:231`, `:251-255`) even on a
+    organisations, `apps/hub/src/ops/settings/web/admin.rs:224`, `:231`, `:251-255`) even on a
     single-owner hub; M2 removes it from core.
   - *Managed deployments*: offer multi-tenancy (how a client's hub is made, tagged, listed and updated from Cloud Admin: decided 2026-12-23 by [ADR 0032](../../deployment/decisions/0032-a-clients-hub-is-made-by-the-same-job-and-runbook-tagged-and-updated-from-cloud-admin.md)). [ADR 0003](../../commercial/decisions/0003-hosting-pooled-free-per-instance-paid.md)
     describes a paid instance as running "no tenancy code"; [ADR 0007](../../commercial/decisions/0007-core-and-enterprise-boundary.md)

@@ -8,27 +8,27 @@ catalog entry) to services the hub calls, and holds platform-foundations D1 and 
 ([the plan](../plans/platform-foundations.md)). The shared rules G1 to G14 in
 [README.md](../../engine/patterns/shared-rules.md) hold here too.
 
-**Exemplar:** DNS. The entries are `engine/providers/catalog/dns/*.json`; the kind's trait and
-its adapters are `engine/hub/src/dns/zone/` (each with its `proof.json`); the act and its steps are
-`engine/hub/src/dns/act/`; the conformance suite and the stand-ins are
-`engine/hub/src/dns/tests/conformance.rs`, `limits.rs` and `stand_in/`.
+**Exemplar:** DNS. The entries are `services/ops/providers/catalog/dns/*.json`; the kind's trait and
+its adapters are `apps/hub/src/deployment/dns/zone/` (each with its `proof.json`); the act and its steps are
+`apps/hub/src/deployment/dns/act/`; the conformance suite and the stand-ins are
+`apps/hub/src/deployment/dns/tests/conformance.rs`, `limits.rs` and `stand_in/`.
 
 ## The layers
 
 | Layer | Where | Holds |
 |---|---|---|
-| The entry | `engine/providers/catalog/<kind>/<id>.json` | What the vendor is, as data: its credentials, where to get them, its API's base and how a call carries the credentials, the call that proves them, its catches, its sources. |
-| The call | `engine/hub/src/providers/vendor/` (`Vendor`) | The one way the hub calls any vendor: the entry's origin only, the credentials as the entry carries them, retries, scrubbing. |
-| The adapter | `engine/hub/src/<kind>/<seam>/<vendor>/mod.rs` | What cannot be a field: one vendor's calls, behind its kind's one trait. |
-| The act | `engine/hub/src/<kind>/act/` | What the hub does with the trait, whoever's account it is, each step said as it happens and each change on the caller's ledger. |
+| The entry | `services/ops/providers/catalog/<kind>/<id>.json` | What the vendor is, as data: its credentials, where to get them, its API's base and how a call carries the credentials, the call that proves them, its catches, its sources. |
+| The call | `apps/hub/src/ops/providers/vendor/` (`Vendor`) | The one way the hub calls any vendor: the entry's origin only, the credentials as the entry carries them, retries, scrubbing. |
+| The adapter | `apps/hub/src/<kind>/<seam>/<vendor>/mod.rs` | What cannot be a field: one vendor's calls, behind its kind's one trait. |
+| The act | `apps/hub/src/<kind>/act/` | What the hub does with the trait, whoever's account it is, each step said as it happens and each change on the caller's ledger. |
 | Whose it is | `<kind>/service.rs` (the service's own, from Providers) or the connections gateway (a customer's own, tenant-scoped) | The account, the credentials opened from the vault, the audit chain, who may. |
-| The screen | `ui/src/routes/…` | The answer and its steps, drawn; nothing decided. |
+| The screen | `apps/web/src/routes/…` | The answer and its steps, drawn; nothing decided. |
 
 ## Rules
 
 1. **The entry is data, and holds the vendor's catches.** One file per vendor per kind
    (`catalog/<kind>/<id>.json`, schema `devagotchi.provider/v1`, generated from
-   `engine/providers/src/model.rs`). `credentials` are exactly what the adapter needs, each
+   `services/ops/providers/src/model.rs`). `credentials` are exactly what the adapter needs, each
    `secret` or not, with the vendor's own hint; `get_credentials` is the vendor's page and the
    steps there; `connect.base` is the only origin calls go to; `connect.auth` is how a call
    carries the credentials (`bearer`, `headers`, `basic`, `query`, `body`, `aws-sigv4`);
@@ -91,7 +91,7 @@ its adapters are `engine/hub/src/dns/zone/` (each with its `proof.json`); the ac
    or one `refused` with the refusal and its status (`dns::http`, as the board's stream serves
    SSE). It is the same call: one input, one permission, one origin check, one audit line per
    change; the act runs on its own task, so a page that leaves does not stop it half way. The
-   UI reads it with `ui/src/api/stream.ts`, the one other place it may fetch.
+   UI reads it with `apps/web/src/api/stream.ts`, the one other place it may fetch.
 9. **A conformance suite per kind, every adapter through it.** One suite of claims, each run
    against every adapter and its stand-in, each failure naming the vendor
    (`dns/tests/conformance.rs`): the zone found, a name's records read and no other's; what is
@@ -130,7 +130,7 @@ its adapters are `engine/hub/src/dns/zone/` (each with its `proof.json`); the ac
    when the file would pass 500 lines): a front door naming every endpoint it uses with its URL
    and the date read, `ID`, `NEXT`, an `open(Vendor)`, the trait implemented over `Vendor::send`;
    its `proof.json` with no runs; add its `Entry` to `ADAPTERS`. A vendor that is also a
-   registrar gets `engine/providers/registrars/<id>.json` (its IANA Registrar IDs, where its
+   registrar gets `services/ops/providers/registrars/<id>.json` (its IANA Registrar IDs, where its
    nameservers are changed).
 5. Run the kind's conformance suite and its limits tests until they pass, then the kind's HTTP
    tests on Postgres.
@@ -152,10 +152,10 @@ its adapters are `engine/hub/src/dns/zone/` (each with its `proof.json`); the ac
 
 | Check | Holds | Lives in |
 |---|---|---|
-| Every entry reads, sits where its kind and id say, names only its own credentials, dated, over HTTPS | 1 | `engine/providers/src/tests.rs` |
+| Every entry reads, sits where its kind and id say, names only its own credentials, dated, over HTTPS | 1 | `services/ops/providers/src/tests.rs` |
 | Every DNS entry has an adapter and a stand-in; each entry's check | 2, 9 | `dns/tests/conformance.rs` |
 | The conformance claims, for every adapter | 4, 6, 7, 9 | `dns/tests/conformance.rs` |
 | Each vendor's catch | 1, 4 | `dns/tests/limits.rs` |
 | The origin check, the credentials' places, retries, no secret in an error; AWS's vectors | 3, 5, 6 | `providers/vendor/tests.rs` |
 | No credential in any answer, refusal, audit line, event or printout | 5 | `dns/tests/token.rs` |
-| Steps streamed, then the answer; refused part-way; same origin and permission | 7, 8 | `dns/tests/stream.rs`; the UI's `ui/src/api/stream.test.ts` |
+| Steps streamed, then the answer; refused part-way; same origin and permission | 7, 8 | `dns/tests/stream.rs`; the UI's `apps/web/src/api/stream.test.ts` |

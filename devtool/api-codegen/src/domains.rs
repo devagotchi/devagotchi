@@ -1,4 +1,4 @@
-//! Each domain's wire types, by the domain's name in `devagotchi_hub::api::domains()`. A
+//! Each domain's wire types, by the domain's name in `devagotchi_hub::engine::api::domains()`. A
 //! domain gains a line here when it gains its typed API; its endpoints' `input` and
 //! `output` must name types registered on that line.
 
@@ -36,11 +36,11 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
             Ok(Registry::default().register::<devagotchi_connectors::ConnectorsAnswer>())
         }
         "identity" => {
-            use devagotchi_hub::api::models::identity;
+            use devagotchi_hub::engine::api::models::identity;
             Ok(Registry::default()
                 .register::<identity::AuthorizeQuery>()
                 // The one answer's types live with it (`identity::answer`).
-                .register::<devagotchi_hub::api::models::identity_answer::SessionAnswer>()
+                .register::<devagotchi_hub::engine::api::models::identity_answer::SessionAnswer>()
                 .register::<identity::ConsentAnswer>()
                 .register::<identity::MoveGuestPreview>()
                 .register::<identity::MoveGuestConfirm>()
@@ -84,7 +84,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<identity::FieldsSet>())
         }
         "ops" => {
-            use devagotchi_hub::api::models::ops;
+            use devagotchi_hub::engine::api::models::ops;
             Ok(Registry::default()
                 .register::<ops::TokensQuery>()
                 .register::<ops::TokensAnswer>()
@@ -96,15 +96,15 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<ops::DiagnosticsExport>()
                 .register::<ops::DiagnosticsMade>()
                 // Activity's types live with its display rules (`ops::analytics::display`).
-                .register::<devagotchi_hub::api::models::insights::InsightsQuery>()
-                .register::<devagotchi_hub::api::models::insights::InsightsAnswer>()
+                .register::<devagotchi_hub::engine::api::models::insights::InsightsQuery>()
+                .register::<devagotchi_hub::engine::api::models::insights::InsightsAnswer>()
                 // Installs' types live with the reports they add up (`ops::telemetry::installs`).
-                .register::<devagotchi_hub::api::models::installs::InstallsQuery>()
-                .register::<devagotchi_hub::api::models::installs::InstallsAnswer>()
-                .register::<devagotchi_hub::api::models::telemetry::InstallId>())
+                .register::<devagotchi_hub::engine::api::models::installs::InstallsQuery>()
+                .register::<devagotchi_hub::engine::api::models::installs::InstallsAnswer>()
+                .register::<devagotchi_hub::engine::api::models::telemetry::InstallId>())
         }
         "observe" => {
-            use devagotchi_hub::api::models::{
+            use devagotchi_hub::engine::api::models::{
                 observe_errors, observe_levels, observe_measure, observe_traces,
             };
             Ok(Registry::default()
@@ -120,7 +120,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<observe_levels::LevelChanged>())
         }
         "machines" => {
-            use devagotchi_hub::api::models::machines;
+            use devagotchi_hub::engine::api::models::machines;
             Ok(Registry::default()
                 .register::<machines::MachinesAnswer>()
                 .register::<machines::MachinesWaiting>()
@@ -131,7 +131,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<machines::MachineReady>())
         }
         "connections" => {
-            use devagotchi_hub::api::models::connections;
+            use devagotchi_hub::engine::api::models::connections;
             Ok(Registry::default()
                 .register::<connections::ConnectionsAnswer>()
                 .register::<connections::ConnectionAdd>()
@@ -141,7 +141,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<connections::CallAnswer>())
         }
         "providers" => {
-            use devagotchi_hub::api::models::providers;
+            use devagotchi_hub::engine::api::models::providers;
             Ok(Registry::default()
                 .register::<providers::ProvidersAnswer>()
                 .register::<providers::ProviderConnect>()
@@ -149,14 +149,14 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<providers::ProvidersChanged>())
         }
         "settings" => {
-            use devagotchi_hub::api::models::settings;
+            use devagotchi_hub::engine::api::models::settings;
             Ok(Registry::default()
                 .register::<settings::SettingsAnswer>()
                 .register::<settings::SettingsSave>()
                 .register::<settings::SettingsSaved>())
         }
         "agenticff" => {
-            use devagotchi_hub::api::models::agenticff;
+            use devagotchi_hub::engine::api::models::agenticff;
             Ok(Registry::default()
                 .register::<agenticff::BoardsAnswer>()
                 .register::<agenticff::BoardRef>()
@@ -170,7 +170,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<agenticff::StandingRevoke>())
         }
         "dns" => {
-            use devagotchi_hub::api::models::{dns, dns_domain};
+            use devagotchi_hub::engine::api::models::{dns, dns_domain};
             Ok(Registry::default()
                 .register::<dns::DnsAnswer>()
                 .register::<dns::DnsFix>()
@@ -179,7 +179,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<dns_domain::DomainAnswer>())
         }
         "hosts" => {
-            use devagotchi_hub::api::models::hosts;
+            use devagotchi_hub::engine::api::models::hosts;
             Ok(Registry::default()
                 .register::<hosts::HostsAnswer>()
                 .register::<hosts::HostAdd>()
@@ -187,14 +187,14 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<hosts::HostsChanged>())
         }
         "updates" => {
-            use devagotchi_hub::api::models::updates;
+            use devagotchi_hub::engine::api::models::updates;
             Ok(Registry::default()
                 .register::<updates::UpdatesAnswer>()
                 .register::<updates::UpdatesSet>()
                 .register::<updates::UpdatesAct>())
         }
         "notify" => {
-            use devagotchi_hub::api::models::{notify, notify_mail, notify_mail_records};
+            use devagotchi_hub::engine::api::models::{notify, notify_mail, notify_mail_records};
             Ok(Registry::default()
                 .register::<notify::PushAnswer>()
                 .register::<notify::PushSubscribe>()
@@ -211,11 +211,11 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<notify_mail_records::MailRecordsSetAnswer>())
         }
         "knowledge" => {
-            use devagotchi_hub::api::models::knowledge;
+            use devagotchi_hub::engine::api::models::knowledge;
             Ok(Registry::default().register::<knowledge::KnowledgeAnswer>())
         }
         "input" => {
-            use devagotchi_hub::api::models::input;
+            use devagotchi_hub::engine::api::models::input;
             Ok(Registry::default()
                 .register::<input::InputQuery>()
                 .register::<input::InputRequest>()
@@ -224,7 +224,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<input::AsksAnswer>())
         }
         "feedback" => {
-            use devagotchi_hub::api::models::{feedback, feedback_requests};
+            use devagotchi_hub::engine::api::models::{feedback, feedback_requests};
             Ok(Registry::default()
                 .register::<feedback::FeedbackDraft>()
                 .register::<feedback_requests::RequestsAnswer>()
@@ -233,18 +233,18 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<feedback_requests::RequestsChanged>())
         }
         "authz" => {
-            use devagotchi_hub::api::models::authz;
+            use devagotchi_hub::engine::api::models::authz;
             Ok(Registry::default()
-                .register::<devagotchi_hub::api::models::authz_roles::RolesAnswer>()
-                .register::<devagotchi_hub::api::models::authz_roles::RoleMake>()
-                .register::<devagotchi_hub::api::models::authz_roles::RoleEdit>()
-                .register::<devagotchi_hub::api::models::authz_roles::RoleDelete>()
+                .register::<devagotchi_hub::engine::api::models::authz_roles::RolesAnswer>()
+                .register::<devagotchi_hub::engine::api::models::authz_roles::RoleMake>()
+                .register::<devagotchi_hub::engine::api::models::authz_roles::RoleEdit>()
+                .register::<devagotchi_hub::engine::api::models::authz_roles::RoleDelete>()
                 .register::<authz::StaffAnswer>()
                 .register::<authz::GrantIn>()
                 .register::<authz::RevokeIn>())
         }
         "tenancy" => {
-            use devagotchi_hub::api::models::tenancy;
+            use devagotchi_hub::engine::api::models::tenancy;
             Ok(Registry::default()
                 .register::<tenancy::UsageQuery>()
                 .register::<tenancy::UsageAnswer>()
@@ -284,7 +284,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<tenancy::NotesAnswer>())
         }
         "content" => {
-            use devagotchi_hub::api::models::{content, content_editor};
+            use devagotchi_hub::engine::api::models::{content, content_editor};
             Ok(Registry::default()
                 .register::<content::ContentAnswer>()
                 .register::<content::ContentSave>()
@@ -296,7 +296,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<content_editor::VideoProps>())
         }
         "site" => {
-            use devagotchi_hub::api::models::site;
+            use devagotchi_hub::engine::api::models::site;
             Ok(Registry::default()
                 .register::<site::SitePagesAnswer>()
                 .register::<site::SitePageSave>()
@@ -307,20 +307,20 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<site::SiteSearchChanged>())
         }
         "flags" => {
-            use devagotchi_hub::api::models::flags;
+            use devagotchi_hub::engine::api::models::flags;
             Ok(Registry::default()
                 .register::<flags::FlagsAnswer>()
                 .register::<flags::FlagSet>()
                 .register::<flags::FlagChanged>())
         }
         "events" => {
-            use devagotchi_hub::api::models::events;
+            use devagotchi_hub::engine::api::models::events;
             Ok(Registry::default()
                 .register::<events::EventsListQuery>()
                 .register::<events::EventsListAnswer>())
         }
         "database" => {
-            use devagotchi_hub::api::models::database;
+            use devagotchi_hub::engine::api::models::database;
             Ok(Registry::default()
                 .register::<database::DatabaseAnswer>()
                 .register::<database::VaultAnswer>())

@@ -5,8 +5,8 @@ The rules every screen follows are [ui.md](patterns/ui.md) (U1 to U23) and the U
 - **Owns:** every screen of Devagotchi (the hub's pages, the website and the desktop inspector
   as each converts) and ColdLight, its design system: the tokens, primitives, blocks, templates
   and patterns, their stories, their tests and the catalog. A domain's own screens, in
-  `ui/src/routes/(app)/<domain>/`, are also its category's (the taxonomy names them).
-- **Depends on:** the engine's JSON interfaces only, through `ui/src/api/` (U2). Nothing in the
+  `apps/web/src/routes/(app)/<domain>/`, are also its category's (the taxonomy names them).
+- **Depends on:** the engine's JSON interfaces only, through `apps/web/src/api/` (U2). Nothing in the
   Rust workspace depends on it.
 - **Intake:** components from other projects come in only by being rewritten here to ui.md;
   nothing is shared until its reuse is confirmed.
@@ -15,7 +15,7 @@ The rules every screen follows are [ui.md](patterns/ui.md) (U1 to U23) and the U
 
 Holds: The app and the phone: ColdLight, the shells, the screens, the server-drawn pages still in Rust and the knowledge shown beside them.
 
-Governs: [`ui`](../../ui), [`engine/hub/src/web`](../../engine/hub/src/web), [`engine/hub/src/knowledge`](../../engine/hub/src/knowledge).
+Governs: [`apps/web`](../../apps/web), [`apps/hub/src/ui`](../../apps/hub/src/ui).
 
 ## Decisions
 
@@ -33,7 +33,7 @@ Recorded in other categories, and governing this one too:
 - [ADR 0009: Plans, decisions and agent context live in `.ai/`, by area](../process/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md): accepted. One work order, one decision log, and plans kept by area (one per code boundary), all in `.ai/`, answer context rot; amended in part by ADR 0034 (proposed, enforced pending the operator's word).
 - [ADR 0011: Paths are the boundaries, names are aliases: the hub loads on its IP and on any name](../deployment/decisions/0011-paths-are-the-boundaries-names-are-aliases.md): accepted. Every part answers under its path on every name and on the IP; names are aliases.
 - [ADR 0020: The built-in account returns, beside the person's own master account](../identity/decisions/0020-the-built-in-account-returns-beside-the-persons-master-account.md): accepted. The built-in account returns beside the person's own master account, with a one-hour single-use claim link and invite codes, and a commercial install starts with sign-ups closed; amended 2026-12-23, the claim page mails a fresh link to the owner address the install names; amended 2026-12-25, the claim makes the operator's sign-in, asks no customer field and lands in Cloud Admin.
-- [ADR 0021: Layers and domains: what each layer may use, one concept in one domain, sub-domains nested with the same role files](../engine/decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md): accepted. Layers say what each may use, one concept lives in one domain, and sub-domains nest with the same role files; point 8's area cards amended by ADR 0034 (proposed, enforced pending the operator's word).
+- [ADR 0021: Layers and domains: what each layer may use, one concept in one domain, sub-domains nested with the same role files](../engine/decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md): accepted. Layers say what each may use, one concept lives in one domain, and sub-domains nest with the same role files; point 8's area cards amended by ADR 0034 (proposed, enforced pending the operator's word); the code grouped by service, ADR 0034's categories, by the amendment of 2026-12-25.
 - [ADR 0022: Configuration belongs to its domain: each domain owns its deploy-time section and registers its live settings, and `config/` only loads](../engine/decisions/0022-configuration-belongs-to-its-domain-and-config-only-loads.md): accepted. Each domain owns its configuration and registers its live settings; `config/` only loads.
 - [ADR 0023: Data access: Postgres through sqlx and the one store, new queries built with SeaQuery, SQL only in `store.rs`, row-level security as the wall](../engine/decisions/0023-data-access-postgres-through-sqlx-seaquery-sql-only-in-store-rls-as-the-wall.md): accepted. Data goes through sqlx and the one Postgres store, new queries in SeaQuery, SQL only in `store.rs`, with row-level security as the wall.
 - [ADR 0024: Typed contracts from the engine to the UI and the AI: one name, one shape, one refusal, one live channel](../engine/decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md): accepted. One name, one shape and one refusal per act, from the engine to the UI and the AI, over one live channel.

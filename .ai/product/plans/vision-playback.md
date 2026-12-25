@@ -138,7 +138,7 @@ the check that proves it done.
 ### 2.2 Staff, by role
 
 Built on main: five built-in roles and your own, every endpoint's decision a reviewed row
-(`engine/hub/src/authz/tests/matrix.rs`, `docs/roles-and-permissions.md`), granted from Cloud Admin ›
+(`apps/hub/src/identity/authz/tests/matrix.rs`, `docs/roles-and-permissions.md`), granted from Cloud Admin ›
 Customers › Staff and › Roles. Every staff member is a customer too, with a space of their own
 (2026-12-10).
 
@@ -204,7 +204,7 @@ uninstall (22).
 | Codex | the same plugin, `codex mcp add` | proven locally | the same |
 | Claude apps (claude.ai, Desktop) | a custom connector (remote MCP); Desktop's config by `devagotchi setup` | partial | Desktop's package (18) |
 | ChatGPT | a custom MCP server (Business, Enterprise) | absent as a plugin | 18 |
-| Grok Build, Cursor | connect steps in the client catalog (`engine/connectors`) | steps only | a signed-in session recorded (18) |
+| Grok Build, Cursor | connect steps in the client catalog (`services/clients/connectors`) | steps only | a signed-in session recorded (18) |
 | VS Code | none | absent | an extension (docs/product.md, increment 268) |
 
 Every client must: install once, sign in, show UI inside the chat (cards for machines, usage and
@@ -232,12 +232,12 @@ defaults, unlinked from sign-up (42). **No item names an "About us" page (D13).*
         |     events: one stream per account (ADR 0008)                   |
         |     intents: "show this" (ADR 0017)                             |
   +-----v-------------------------------------------------------------------------------------------+
-  | the UI fabric, ui/ (SvelteKit, ColdLight): tokens > recipes > primitives > blocks > sections >   |
+  | the UI fabric, apps/web/ (SvelteKit, ColdLight): tokens > recipes > primitives > blocks > sections >   |
   | templates > patterns > pages (ADR 0012 to 0019, accepted); it renders what the engine says       |
   +-----------------------------------+-------------------------------------------------------------+
-                                      |  the seam: ui/src/api/ (generated client, one `call`, one refusal: ADR 0024)
+                                      |  the seam: apps/web/src/api/ (generated client, one `call`, one refusal: ADR 0024)
   +-----------------------------------v-------------------------------------------------------------+
-  | the hub, engine/hub (Rust), inside one binary `devagotchi` that also runs the broker and link   |
+  | the hub, apps/hub (Rust), inside one binary `devagotchi` that also runs the broker and link   |
   | each domain: mod (front door), model, store, service, http, mcp, cli, tests (ADR 0021)          |
   | identity  authz  machines  agenticff  connections  providers  dns  hosts  events  input  notify |
   | content  updates  settings  ops  tenancy*  offers*  ...                                         |
@@ -251,11 +251,12 @@ defaults, unlinked from sign-up (42). **No item names an "About us" page (D13).*
 **The decisions, by category.** Every decision, by number, with the one sentence it decides, is [the index](../../README.md) (generated); each category's card lists its own and those that govern it ([product](../README.md), [deployment](../../deployment/README.md), [identity](../../identity/README.md), [ops](../../ops/README.md), [ui](../../ui/README.md), [engine](../../engine/README.md) and the rest). ADR 0026 (where the chat lives) is not written; ADRs 0028 to 0033 (provisioning) were accepted on 2026-12-23.
 
 **The layers and domains** ([ADR 0021](../../engine/decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md),
-accepted, which took them from the program's §2, now history): `platform/` (contracts, store, ipc; depends on `platform/` only), `engine/` (machine
-engine, hub, lexicon, catalogs, documents), `interfaces/` (only an interface that is a crate of its
-own: the local MCP), `runtime/` (the wrapper, the link), `agenticff/` (submodule; `platform/` only),
-`apps/`, `ui/` (the generated client only), `devtool/` (bebop, api-codegen; nothing depends on it).
-Three crate edges point the wrong way today and go on a baseline (133). Inside the hub a domain is
+accepted, which took them from the program's §2, now history; regrouped by service on 2026-12-25,
+its amendment): `apps/` (the hub, the binary, the web app with the generated client only, the
+desktop inspector, the website), `services/` (a folder per category: machines, clients, AgenticFF,
+deployment, ops, security), `platform/` (contracts and their schemas, store, diagnostics, the
+lexicon; depends on `platform/` only), `devtool/` (bebop, api-codegen; nothing depends on it).
+What each group may use waits for the operator's word (133). Inside the hub a domain is
 the major category, a vertical slice that keeps its own `http.rs`, `mcp.rs`, `cli.rs` and `web/`;
 a part with a concept of its own nests as a sub-domain with the same role files
 (`identity/passkeys/{mod,model,store,service,http}.rs`); a role name is never a folder; each concept

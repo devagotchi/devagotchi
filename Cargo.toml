@@ -3,21 +3,21 @@ resolver = "3"
 members = [
     "platform/contracts",
     "platform/diagnostics",
-    "engine/connectors",
-    "engine/providers",
-    "engine/documents",
-    "engine/deploy",
-    "engine/vault",
-    "platform/ipc",
-    "engine/machine-engine",
-    "engine/kernel",
-    "interfaces/mcp",
+    "platform/kernel",
     "platform/store",
-    "agenticff",
-    "engine/hub",
-    "runtime/link",
-    "runtime/root-helper",
-    "runtime/devagotchi",
+    "services/machines/machine-engine",
+    "services/machines/documents",
+    "services/machines/ipc",
+    "services/machines/link",
+    "services/machines/root-helper",
+    "services/clients/connectors",
+    "services/clients/mcp",
+    "services/agenticff",
+    "services/deployment/deploy",
+    "services/ops/providers",
+    "services/security/vault",
+    "apps/hub",
+    "apps/devagotchi",
     "devtool/bebop",
     "devtool/api-codegen",
     "apps/desktop/src-tauri",
@@ -28,21 +28,21 @@ members = [
 default-members = [
     "platform/contracts",
     "platform/diagnostics",
-    "engine/connectors",
-    "engine/providers",
-    "engine/documents",
-    "engine/deploy",
-    "engine/vault",
-    "platform/ipc",
-    "engine/machine-engine",
-    "engine/kernel",
-    "interfaces/mcp",
+    "platform/kernel",
     "platform/store",
-    "agenticff",
-    "engine/hub",
-    "runtime/link",
-    "runtime/root-helper",
-    "runtime/devagotchi",
+    "services/machines/machine-engine",
+    "services/machines/documents",
+    "services/machines/ipc",
+    "services/machines/link",
+    "services/machines/root-helper",
+    "services/clients/connectors",
+    "services/clients/mcp",
+    "services/agenticff",
+    "services/deployment/deploy",
+    "services/ops/providers",
+    "services/security/vault",
+    "apps/hub",
+    "apps/devagotchi",
     "devtool/bebop",
     "devtool/api-codegen",
 ]
@@ -59,20 +59,20 @@ repository = "https://github.com/devagotchi/devagotchi"
 [workspace.dependencies]
 devagotchi-contracts = { path = "platform/contracts" }
 devagotchi-diagnostics = { path = "platform/diagnostics" }
-devagotchi-connectors = { path = "engine/connectors" }
-devagotchi-providers = { path = "engine/providers" }
-devagotchi-documents = { path = "engine/documents" }
-devagotchi-deploy = { path = "engine/deploy" }
-devagotchi-vault = { path = "engine/vault" }
-devagotchi-ipc = { path = "platform/ipc" }
-devagotchi-machine-engine = { path = "engine/machine-engine" }
-devagotchi-kernel = { path = "engine/kernel" }
+devagotchi-connectors = { path = "services/clients/connectors" }
+devagotchi-providers = { path = "services/ops/providers" }
+devagotchi-documents = { path = "services/machines/documents" }
+devagotchi-deploy = { path = "services/deployment/deploy" }
+devagotchi-vault = { path = "services/security/vault" }
+devagotchi-ipc = { path = "services/machines/ipc" }
+devagotchi-machine-engine = { path = "services/machines/machine-engine" }
+devagotchi-kernel = { path = "platform/kernel" }
 devagotchi-store = { path = "platform/store" }
-devagotchi-agenticff = { path = "agenticff" }
+devagotchi-agenticff = { path = "services/agenticff" }
 
 rmcp = { version = "=3.12.1", features = ["transport-io"] }
 schemars = "1"
-# Rust types to the UI's TypeScript (devtool/api-codegen, ui/src/api/generated). specta 2 is a
+# Rust types to the UI's TypeScript (devtool/api-codegen, apps/web/src/api/generated). specta 2 is a
 # release candidate, so it is pinned exactly and compiled only behind each crate's
 # `typescript` feature, by the code generator: the hub that ships does not build it.
 specta = { version = "=2.0.0-rc.28", features = ["derive"] }
@@ -105,7 +105,7 @@ tracing-subscriber = { version = "=0.3.24", default-features = false, features =
 # OpenTelemetry's API (`.ai/ops/patterns/measurement.md`, platform-foundations D6): instruments and
 # spans, a no-op until a process installs the SDK. No network in it. Apache-2.0.
 opentelemetry = { version = "0.33", default-features = false, features = ["trace", "metrics", "logs"] }
-# Its SDK, which only the hub installs (`engine/hub/src/ops/otel`), and tests. Apache-2.0.
+# Its SDK, which only the hub installs (`apps/hub/src/ops/otel`), and tests. Apache-2.0.
 opentelemetry_sdk = { version = "0.33", default-features = false, features = ["trace", "metrics", "logs"] }
 tempfile = "3"
 windows-sys = { version = "0.101.0", features = [
@@ -125,12 +125,12 @@ windows-sys = { version = "0.101.0", features = [
     "Win32_System_Threading",
 ] }
 
-# AgenticFF is its own repository (devagotchi/agenthub, the submodule at agenticff) and
+# AgenticFF is its own repository (devagotchi/agenthub, the submodule at services/agenticff) and
 # takes these crates from this repository by git; built here, they are this workspace's own.
 [patch."https://github.com/devagotchi/devagotchi"]
 devagotchi-contracts = { path = "platform/contracts" }
 devagotchi-diagnostics = { path = "platform/diagnostics" }
-devagotchi-connectors = { path = "engine/connectors" }
+devagotchi-connectors = { path = "services/clients/connectors" }
 devagotchi-store = { path = "platform/store" }
 
 [workspace.lints.rust]

@@ -59,7 +59,7 @@ services:
   clickhouse:
     container_name: ${COMPOSE_PROJECT_NAME}-clickhouse
     image: ${DEVAGOTCHI_CLICKHOUSE_IMAGE:-clickhouse/clickhouse-server:25.8@sha256:0152dd511befe6a2c2ef53e930726179669b08116da78500b37c51c96ff5ee77}
-    # The hub's board events, for statistics (ADR 0001, agenticff/src/clickhouse.rs). On
+    # The hub's board events, for statistics (ADR 0001, services/agenticff/src/clickhouse.rs). On
     # the compose network only, no published port: the hub alone talks to it, as the
     # devagotchi user with the password install.sh keeps in .env (0600). The boards never
     # need it; while it is down the events wait in Postgres and /healthz says so.
@@ -96,7 +96,7 @@ services:
     volumes:
       - hub-state:/var/lib/devagotchi
       - postgres-socket:/var/run/postgresql
-      # The hub's site (engine/hub/README.md, "The site"): DEVAGOTCHI_SITE_DIR on this host,
+      # The hub's site (apps/hub/README.md, "The site"): DEVAGOTCHI_SITE_DIR on this host,
       # read-only. The hub follows it: a change is served once it checks out, no rebuild.
       # Unset, the empty ./site beside this file stands in and the hub serves its built-in site.
       - ${DEVAGOTCHI_SITE_DIR:-./site}:/etc/devagotchi/site:ro
@@ -123,7 +123,7 @@ services:
       timeout: 5s
       start_period: 120s
       retries: 3
-    # A stop drains within 5 s (engine/hub/src/serve/service.rs); this leaves it the time
+    # A stop drains within 5 s (apps/hub/src/deployment/serve/service.rs); this leaves it the time
     # before Docker kills it.
     stop_grace_period: 10s
     # One owner's hub (single, the default) or a hosted one (multi), who operates it, and
@@ -132,16 +132,16 @@ services:
     environment:
       # Set only when the host names a site directory.
       DEVAGOTCHI_SITE_DIR: ${DEVAGOTCHI_SITE_DIR:+/etc/devagotchi/site}
-      # That folder, inside the container (engine/hub/src/updates).
+      # That folder, inside the container (apps/hub/src/deployment/updates).
       DEVAGOTCHI_UPDATES_DIR: /var/lib/devagotchi-updates
       # The server's public address (install.sh --ip, --ipv6): every host's DNS record points
-      # there, and the hub keeps them at its DNS provider (engine/hub/src/dns).
+      # there, and the hub keeps them at its DNS provider (apps/hub/src/deployment/dns).
       DEVAGOTCHI_HUB_PUBLIC_IPV4: ${DEVAGOTCHI_HUB_PUBLIC_IPV4:-}
       DEVAGOTCHI_HUB_PUBLIC_IPV6: ${DEVAGOTCHI_HUB_PUBLIC_IPV6:-}
-      # The edge the hub checks its own names through (engine/hub/src/hosts/proof): this stack's
+      # The edge the hub checks its own names through (apps/hub/src/deployment/hosts/proof): this stack's
       # Caddy, so a name is proven even where the router does not loop the public address back.
       DEVAGOTCHI_HUB_EDGE: ${DEVAGOTCHI_HUB_EDGE:-caddy:443}
-      # The DNS resolvers that check a space's own domain's records (engine/hub/src/tenancy/
+      # The DNS resolvers that check a space's own domain's records (apps/hub/src/commercial/tenancy/
       # address); unset, the container's own.
       DEVAGOTCHI_HUB_RESOLVERS: ${DEVAGOTCHI_HUB_RESOLVERS:-}
       DEVAGOTCHI_HUB_TENANCY: ${DEVAGOTCHI_HUB_TENANCY:-}
@@ -189,7 +189,7 @@ services:
     image: ${DEVAGOTCHI_CADDY_IMAGE:-caddy:2@sha256:36c24ad91a7ff7bc4c87fe22bfa8df3c4b18da0773d73fc12ee2c52b98c0bb7e}
     depends_on: [hub]
     # Every name this stack answers to and the server's IP, each with its own certificate, all
-    # to the hub, which serves each path on every name (engine/hub/src/hosts, ADR 0011), each
+    # to the hub, which serves each path on every name (apps/hub/src/deployment/hosts, ADR 0011), each
     # space's own address included.
     configs:
       - source: caddy
@@ -254,7 +254,7 @@ configs:
       	reverse_proxy hub:8787
       }
   hub:
-    # The hub's config (engine/hub/README.md). Its own accounts and passkeys; its store is
+    # The hub's config (apps/hub/README.md). Its own accounts and passkeys; its store is
     # the Postgres above, over the shared socket. The sign-in providers and the email link
     # (DEVAGOTCHI_HUB_PROVIDERS, DEVAGOTCHI_HUB_EMAIL: JSON install.sh writes from its
     # flags) name environment variables above for their ids and secrets, never the values.

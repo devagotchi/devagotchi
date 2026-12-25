@@ -50,7 +50,7 @@ python tests/e2e.py --bin-dir target/debug
 python tests/security_boundary.py --devagotchi target/debug/devagotchi
 python tests/mcp_protocol.py --devagotchi target/debug/devagotchi --socket UNUSED_ENDPOINT
 python tests/mcp_smoke.py --devagotchi target/debug/devagotchi
-node scripts/generate-contracts.cjs --check
+node deploy/scripts/generate-contracts.cjs --check
 devagotchi ai check
 ```
 

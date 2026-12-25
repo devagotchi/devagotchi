@@ -3,7 +3,7 @@
 //! its `known` fields (the hub fills them) and its `secret` ones (only the person, on the hub's
 //! own page), each field the same and required alike; and no tool's input holds a `secret`
 //! field at all. Both are read from the schemas as `tools/list` sends them
-//! (`devagotchi_hub::api::tool_inputs`), so what is checked is what an AI is given.
+//! (`devagotchi_hub::engine::api::tool_inputs`), so what is checked is what an AI is given.
 
 use std::collections::{BTreeMap, BTreeSet};
 

@@ -156,7 +156,7 @@ The Postgres migration foundation and native live-board cutover are implemented:
   Cold native opens do not hold the cache mutex across database work, and concurrent binds
   preserve cached waiters and report one actual creator.
 
-Operator procedure and limitations are in [the hub README](../../../engine/hub/README.md#hosted-boards).
+Operator procedure and limitations are in [the hub README](../../../apps/hub/README.md#hosted-boards).
 No production board was moved and no CI run or push was triggered. Imported staging rows
 are not automatically owner-bound; use fresh boards for this pre-release. The paired SQLite
 migrations are storage-contract fixtures, not the chosen hosted-board architecture.
@@ -183,7 +183,7 @@ that same authority and reject same-name personal-board impersonation. The exist
 page shows the source link/state, revision/epoch and honest pending finalization.
 Compose accepts configured shared boards, grants, repository mappings and the webhook
 secret. `board bind --shared` attaches the existing shared board without creating another.
-See the [hub contract](../../../engine/hub/README.md#issue-context) and
+See the [hub contract](../../../apps/hub/README.md#issue-context) and
 [Compose walkthrough](../../../deploy/compose/README.md#connect-a-github-issue-repository-to-the-shared-board).
 
 Focused real-Postgres HTTP tests passed for concurrent delivery/context replay, ordering,

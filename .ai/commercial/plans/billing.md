@@ -48,7 +48,7 @@ updated: 2026-12-24
   `devagotchi_hub::api::models::tenancy::{TenantOffers, InviteOffer, OfferDuration}`) and makes
   each a coupon at checkout (B3).
 - **UI**: a `billing/` route folder the cloud lays into core's app at build (deploy/Dockerfile
-  copies core's `ui/` then the cloud's routes), so the navigation shows it from its `meta.ts`
+  copies core's `apps/web/` then the cloud's routes), so the navigation shows it from its `meta.ts`
   with tabs Overview, Providers, Plans & prices, Subscriptions, Invoices, Events; a customer's
   Plan page for upgrading and managing the subscription.
 

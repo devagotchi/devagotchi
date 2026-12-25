@@ -91,8 +91,8 @@ The only copied value exposed by the UI is a user-selected command ID. Copy fail
 `src/generated/contracts.ts` comes from canonical Rust DTOs in `src/contracts.rs` at the project root. Do not edit it by hand. From the project root, after installing the locked desktop dependencies:
 
 ```bash
-node scripts/generate-contracts.cjs
-node scripts/generate-contracts.cjs --check
+node deploy/scripts/generate-contracts.cjs
+node deploy/scripts/generate-contracts.cjs --check
 ```
 
 The generator runs the Rust `export-contracts` binary, emits a shared JSON Schema graph, and compiles TypeScript from that graph. The drift check regenerates in memory and fails when the checked-in schema or types differ. It does not replace broker-side validation.

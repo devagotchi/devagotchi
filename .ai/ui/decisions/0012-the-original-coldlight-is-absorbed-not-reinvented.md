@@ -158,6 +158,6 @@ The original: `VISUAL-LANGUAGE.md`, `RENDERFORGE.md`, `TRUTH.md`, `theme/`, `tok
 `visual/`, `svg/`, `behaviors/`, `components/`, `blocks/`, `overlays/` (clyffy `120ee29`); DevPulse
 `ChatOverlay.svelte` and `layouts/chat/styles/`; Clyffy `ui/web/static/`. This repository:
 [operator rules](../../operator-rules.md), [ui.md](../patterns/ui.md),
-[components](../plans/components.md), [ui/design](../../../ui/design/README.md).
+[components](../plans/components.md), [ui/design](../../../apps/web/design/README.md).
 
 *Redacted on 2026-12-23, as the repository is public: a local path and a private project's path replaced by generic words. Nothing decided changed.*

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://devagotchi.com/schemas/setup.v1.schema.json",
   "title": "devagotchi.setup/v1: the plan an AI and its operator follow to set up a server",
-  "description": "deploy/setup.json follows this schema; runtime/devagotchi/tests/setup_runbook.rs holds it to it. Written by hand: setup.json is data that an AI, a UI and a test read, not a Rust type's output. `inputs` are what the plan needs, each with a class that decides how it is asked and `secret` on any that never passes through the chat or the AI. `steps` are the plan, in order: an `ai` step is run by the AI or the UI's engine (its command is data: `run` at `where`, inside `upload`, `as` root; its inputs named as {placeholders}; never a secret), an `operator` step is done by the person (the links they open; the hub route where they type its secret, `paste_on`), a `check` step verifies. A UI draws the steps in order and marks each done by its `check`, `expect` and `hub_setup`.",
+  "description": "deploy/setup.json follows this schema; apps/devagotchi/tests/setup_runbook.rs holds it to it. Written by hand: setup.json is data that an AI, a UI and a test read, not a Rust type's output. `inputs` are what the plan needs, each with a class that decides how it is asked and `secret` on any that never passes through the chat or the AI. `steps` are the plan, in order: an `ai` step is run by the AI or the UI's engine (its command is data: `run` at `where`, inside `upload`, `as` root; its inputs named as {placeholders}; never a secret), an `operator` step is done by the person (the links they open; the hub route where they type its secret, `paste_on`), a `check` step verifies. A UI draws the steps in order and marks each done by its `check`, `expect` and `hub_setup`.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -27,7 +27,7 @@
       }
     },
     "links": {
-      "description": "The runbook's own pages outside the hub that belong to no provider of the catalog (the Public Suffix List, the cloud-init file), keyed by link id and named in a step as `setup:<link-id>`. A provider's URLs live in its catalog entry's `links` (engine/providers/catalog), never here.",
+      "description": "The runbook's own pages outside the hub that belong to no provider of the catalog (the Public Suffix List, the cloud-init file), keyed by link id and named in a step as `setup:<link-id>`. A provider's URLs live in its catalog entry's `links` (services/ops/providers/catalog), never here.",
       "type": "object",
       "propertyNames": {
         "$ref": "#/$defs/linkId"

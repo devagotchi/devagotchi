@@ -2,7 +2,7 @@ id = "shape.typed-api-listed"
 category = "shape"
 statement = """
 A domain that declares typed endpoints is listed where the typed API is gathered: its line in \
-`api::domains()` (`crate::<domain>::http::ENDPOINTS`, `engine/hub/src/api/mod.rs`) and its \
+`api::domains()` (`crate::<group>::http::ENDPOINTS`, `apps/hub/src/engine/api/mod.rs`) and its \
 arm in api-codegen's registry (`"<domain>" =>`, `devtool/api-codegen/src/domains.rs`)."""
 why = """
 `ENDPOINTS` that no list names are served but never reach the UI's generated client or the \
@@ -15,20 +15,22 @@ status = "proposed"
 version = 1
 
 [scope]
-include = ["engine/hub/src/*/http.rs"]
+include = [
+  "apps/hub/src/*/http.rs",
+]
 exclude = [
-  "engine/hub/src/api/http.rs",
-  "engine/hub/src/cli/http.rs",
-  "engine/hub/src/serve/http.rs",
-  "engine/hub/src/store/http.rs",
-  "engine/hub/src/tests/http.rs",
-  "engine/hub/src/web/http.rs",
+  "apps/hub/src/engine/api/http.rs",
+  "apps/hub/src/engine/cli/http.rs",
+  "apps/hub/src/deployment/serve/http.rs",
+  "apps/hub/src/engine/store/http.rs",
+  "apps/hub/src/tests/http.rs",
+  "apps/hub/src/ui/web/http.rs",
 ]
 
 [check]
 engine = "listed_in"
 listings = [
-  { file = "engine/hub/src/api/mod.rs", text = "crate::{folder}::http::ENDPOINTS" },
+  { file = "apps/hub/src/engine/api/mod.rs", text = "crate::{folder}::http::ENDPOINTS" },
   { file = "devtool/api-codegen/src/domains.rs", text = "\"{folder}\" =>" },
 ]
 
@@ -40,4 +42,4 @@ Add `{folder}` to `{listing}`: its line `("{folder}", crate::{folder}::http::END
 `api::domains()` and `pub use crate::{folder}::model as {folder};` in `api::models`, or its arm \
 in api-codegen's `registry` registering its wire types; then run \
 `cargo run -p devagotchi-api-codegen`. `bebop new endpoint` does both with a domain's first."""
-example = "engine/hub/src/api/mod.rs"
+example = "apps/hub/src/engine/api/mod.rs"

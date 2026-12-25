@@ -1,7 +1,7 @@
 ---
 status: accepted
 categories: [every]
-decides: Layers say what each may use, one concept lives in one domain, and sub-domains nest with the same role files; point 8's area cards amended by ADR 0034 (proposed, enforced pending the operator's word).
+decides: Layers say what each may use, one concept lives in one domain, and sub-domains nest with the same role files; point 8's area cards amended by ADR 0034 (proposed, enforced pending the operator's word); the code grouped by service, ADR 0034's categories, by the amendment of 2026-12-25.
 amended-by: "0034"
 date: 2026-12-22
 ---
@@ -221,3 +221,63 @@ Read 2026-12-22, from the maintainers' own pages:
   https://martinfowler.com/bliki/PresentationDomainDataLayering.html
 - Cockburn, Hexagonal architecture (ports and adapters):
   https://alistair.cockburn.us/hexagonal-architecture/
+
+## Amendment, 2026-12-25: the code is grouped by service
+
+### The problem
+
+Point 1 put the code in layers, so one service was spread over many folders: on main at ea16d8cd
+(2026-12-25) the machines category's code was in nine (`engine/machine-engine`, `engine/documents`,
+`platform/ipc`, `runtime/link`, `runtime/root-helper`, `config`, and the hub's `machines`,
+`catalog` and `workflows`), and the hub held its 35 domains side by side in one `src/`. ADR 0034
+already names each category and the folders it governs. The operator, 2026-12-25: "I want it
+moved; I am in pre-release".
+
+### What changes
+
+1. **The top level is four groups.** `apps/` (what is built and run: `apps/hub`,
+   `apps/devagotchi`, `apps/web`, the UI that was `ui/`, `apps/desktop`, `apps/website`,
+   `apps/turnkey-video`), `services/` (a folder per category of ADR 0034, holding its crates and
+   data), `platform/` (`contracts` with its `schemas`, `store`, `diagnostics`, `kernel`) and
+   `devtool/`; beside them only `deploy/` (with `deploy/scripts`), `docs/` (with
+   `docs/reference`), `tests/` (with `tests/audit` and `tests/verification`) and the dot folders.
+   `engine/`, `interfaces/` and `runtime/` are gone. Point 1's layer table gives way to these
+   groups; what each may use, in point 1's sense, is proposed here for the operator's word with
+   POA&M 133: `platform/` only `platform/`; a service `platform/` and another service's public
+   surface, never in a cycle (AgenticFF still `platform/` only, and what it needs from a host a
+   trait it defines); `apps/` the services and `platform/`; `devtool/` anything, to read it.
+2. **The services are the categories.** `services/machines/` (`engine`, the broker that was
+   `engine/machine-engine`; `documents`; `ipc`; `link`; `root-helper`; `config`),
+   `services/clients/` (`mcp`, `connectors`, `plugins`), `services/agenticff/` (the submodule),
+   `services/deployment/deploy` (was `engine/deploy`), `services/ops/providers`,
+   `services/security/vault`. A crate keeps its package name (`devagotchi-machine-engine`,
+   `devagotchi-deploy`).
+3. **The hub's domains are grouped by the same categories.** `apps/hub/src/<group>/`, whose
+   `mod.rs` is the group's front door (its card and its `mod` lines): `machines` (and its
+   `catalog`, `workflows`), `identity` (`authz`, `login`), `site` (`content`, `offers`), `ops`
+   (`flags`, `settings`, `feedback`, `providers`), `agenticff` (`input`), `clients` (`mcp`,
+   `catalog`, which was `client_catalog`, `notify`), `deployment` (`dns`, `hosts`, `serve`,
+   `updates`), `commercial` (`tenancy`, `extensions`), `ui` (`web`, `knowledge`), `engine` (`api`,
+   `cli`, `config`, `database`, `events`, `kernel`, `store`), and `connections`. Where a group is
+   also a domain, its front door is that domain's and the others are its sub-domains; point 3's
+   two levels are counted from each domain, a group that is only a group (`clients`,
+   `deployment`, `commercial`, `ui`, `engine`) being none. Point 7's wiring folders sit in their
+   groups (`engine/api`, `engine/cli`, `deployment/serve`, `engine/store`, `ui/web`); `tests`
+   stays at the crate's top, which is `lib.rs` and the groups' `mod` lines.
+4. **No alias.** Every path moved with its code (`crate::identity::authz`,
+   `devagotchi_hub::engine::api`, `devagotchi_hub::identity::login`); each module keeps the
+   visibility it had. One rename: the site's own `site/offers.rs` (the `offers` section of
+   `site.json`) became `site/offers_copy.rs`, as the site's other words are named, because the
+   `offers` domain is now `site/offers/`.
+
+The other points stand: a domain keeps its interfaces (point 2), role names are never folders
+(point 4), one concept has one domain (point 5), a front door says what it is (point 6), and every
+domain has its card (point 8, as ADR 0034 amended it).
+
+### Confirmation
+
+`naming.layer-folders` allows the four groups and the agreed folders; the layout rules
+(`layout.file-size-cap`, `layout.module-home`, `layout.tests-with-their-domain`,
+`naming.folder-case`, `naming.crate-name-matches-folder`) look at `apps/`, `services/`,
+`platform/` and `devtool/`; `.ai/taxonomy.toml` names each group and service as its category's
+code; [layout](../patterns/layout.md) rule 0 is this layout.

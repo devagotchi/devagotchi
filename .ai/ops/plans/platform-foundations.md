@@ -26,7 +26,7 @@ updated: 2026-12-22
   kind field, `connections/catalog/model.rs`); sign-in providers (Google, GitHub, OIDC in the
   config and `auth_sign_in_settings`, guides hard-coded in `sign_in_cards.rs`); mail as SMTP
   rows in `hub_settings` with provider names only in help text; the AI clients
-  (`engine/connectors`, one JSON per client, the pattern to follow); the environment catalog.
+  (`services/clients/connectors`, one JSON per client, the pattern to follow); the environment catalog.
   No SMS, no DNS, no registrar, no payments code in core.
 - **Secrets** are sealed with AES-256-GCM bound to their name (`identity/sealed.rs`), in six
   tables each of its own; no general place for a provider's keys.
@@ -42,10 +42,10 @@ updated: 2026-12-22
 
 | | Decision | Why |
 |---|---|---|
-| D1 | **A provider is data.** New crate `engine/providers` (`devagotchi-providers`), the connectors pattern ([connectors.md](../../clients/patterns/connectors.md)): one file per provider, `catalog/<kind>/<id>.json`, the folder its kind; schema `devagotchi.provider/v1` generated from the types; compiled in; every fact with the vendor's page and the date it was read, what is unconfirmed in `gaps`. Kinds: `dns`, `email`, `sms`, `sign-in`, `payments`, `telemetry`. A vendor in several kinds has one file in each (Amazon SES and SNS, Twilio and SendGrid). | One source for the hub's API, its MCP tools, Cloud Admin, the public site's integrations and the CLI; a provider is added in one file and reviewed in a pull request |
+| D1 | **A provider is data.** New crate `services/ops/providers` (`devagotchi-providers`), the connectors pattern ([connectors.md](../../clients/patterns/connectors.md)): one file per provider, `catalog/<kind>/<id>.json`, the folder its kind; schema `devagotchi.provider/v1` generated from the types; compiled in; every fact with the vendor's page and the date it was read, what is unconfirmed in `gaps`. Kinds: `dns`, `email`, `sms`, `sign-in`, `payments`, `telemetry`. A vendor in several kinds has one file in each (Amazon SES and SNS, Twilio and SendGrid). | One source for the hub's API, its MCP tools, Cloud Admin, the public site's integrations and the CLI; a provider is added in one file and reviewed in a pull request |
 | D2 | **What differs is a field; what cannot be a field is an adapter.** Credentials, where to get them, the call that proves them, SMTP presets, OIDC issuers and scopes, nameserver patterns, OTLP endpoints and headers are data. Record changes at a DNS provider, sending through an HTTP email or SMS API and payment checkouts differ too much: one adapter per provider behind one trait per kind, as billing.md does for payments. | The data never grows a little language; an adapter is plain, tested code |
-| D3 | **A connected provider is a row.** Hub domain `engine/hub/src/providers`, prefix `providers_`: `providers_accounts` (kind, provider, label, settings JSON without secrets, each secret sealed under `provider:<account>:<field>` with its hint, when it was last checked and what the check said, which one is in use for its kind) with every connect, check, use and disconnect on the audit chain. Keys go in and never come back. | One vault for every kind instead of a seventh table |
-| D4 | **Permissions are `domain:action`, roles are sets of them, and Postgres enforces them too.** Domain `engine/hub/src/authz`, prefix `authz_`: the permissions as data in Rust (a typed `Permission`), `authz_roles` (built-in and custom, hub or tenant scope), `authz_role_permissions`, `authz_grants` (account, role, tenant, who, when, until). One check in Rust (`Authz::can`, from memory, as roles are now) and one in Postgres (`devagotchi.authz_can(permission)`, SECURITY DEFINER, reading `devagotchi.account` set per transaction beside `devagotchi.tenant`), used by row-level security on every staff-read table. `auth_roles` moves into it (operator to Admin, staff to Read-only) and goes. | Checked where the code runs and where the data is; a missed check in Rust still cannot read another tenant's or the service's rows |
+| D3 | **A connected provider is a row.** Hub domain `apps/hub/src/ops/providers`, prefix `providers_`: `providers_accounts` (kind, provider, label, settings JSON without secrets, each secret sealed under `provider:<account>:<field>` with its hint, when it was last checked and what the check said, which one is in use for its kind) with every connect, check, use and disconnect on the audit chain. Keys go in and never come back. | One vault for every kind instead of a seventh table |
+| D4 | **Permissions are `domain:action`, roles are sets of them, and Postgres enforces them too.** Domain `apps/hub/src/identity/authz`, prefix `authz_`: the permissions as data in Rust (a typed `Permission`), `authz_roles` (built-in and custom, hub or tenant scope), `authz_role_permissions`, `authz_grants` (account, role, tenant, who, when, until). One check in Rust (`Authz::can`, from memory, as roles are now) and one in Postgres (`devagotchi.authz_can(permission)`, SECURITY DEFINER, reading `devagotchi.account` set per transaction beside `devagotchi.tenant`), used by row-level security on every staff-read table. `auth_roles` moves into it (operator to Admin, staff to Read-only) and goes. | Checked where the code runs and where the data is; a missed check in Rust still cannot read another tenant's or the service's rows |
 | D5 | **Built-in roles, custom roles later the same way.** Hub: Owner (implicit, everything), Admin, Billing, Support, Operations, Read-only. Tenant: Owner, Admin, Member, Billing, Viewer, mapped onto the organisation roles that exist. References: Stripe's dashboard roles, GitHub's organisation and custom roles, AWS IAM's action names. An authorization engine (Cedar, OpenFGA, SpiceDB) is not taken now: role sets fit; relationship-based sharing is reconsidered if sharing between tenants grows. | Industry-standard shape with no new service to run |
 | D6 | **OpenTelemetry is the one telemetry standard.** Traces, metrics and logs over OTLP (`opentelemetry`, `opentelemetry-otlp`, `tracing-opentelemetry`), off unless an endpoint is set (`OTEL_EXPORTER_OTLP_ENDPOINT`, or a connected `telemetry` provider); the request id becomes the trace id and each hop a span. RED metrics per route and tool, pool and queue gauges, business counters. The browser reports web vitals and errors first-party, honouring DNT, GPC and the analytics switch. The backend is the operator's choice in the catalog (Grafana Cloud, Honeycomb, Datadog, SigNoz, Sentry, any OTLP collector); the commercial server's own is an OpenTelemetry Collector into Grafana's stack. | One instrumentation, any backend; the daily anonymous report and product analytics stay as they are |
 | D7 | **New queries go through SeaQuery** (commercial-launch 2.2) in the new domains from their first line; migrations and policies stay SQL. | The new code adds nothing to the conversion |
@@ -99,7 +99,7 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   yet run against Cloudflare itself, and devagotchi.com's records are not yet set through it. Next:
   the Cloud Admin screen (`/cloud/settings/dns`), then the commercial server's records.
 - 2026-12-21: the hub's DNS domain is on main (c6cab96b, acd923b4). The Cloud Admin screen built,
-  on branch `dns-screen`, not yet on main: Settings › DNS (`ui/src/routes/(cloud)/cloud/settings/dns/`,
+  on branch `dns-screen`, not yet on main: Settings › DNS (`apps/web/src/routes/(cloud)/cloud/settings/dns/`,
   `service:read`, after Updates) says in one line whether every address is right, how many need a
   change, or why the provider was not read with its next step (Providers, or Check again); shows the
   provider, the domain (a pending zone explained: its nameservers do not point there yet) and the
@@ -200,7 +200,7 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   (AgenticFF's repository), burn-rate alerts. Not run against a real collector or Grafana.
 
 - 2026-12-22: F1 built with ADR 0027's 0027-a and -b, on branch `flags`, not pushed. The hub's
-  `flags` domain (`engine/hub/src/flags/`, `flags_rules`, migration 0072): flags declared as data
+  `flags` domain (`apps/hub/src/ops/flags/`, `flags_rules`, migration 0072): flags declared as data
   by their owners (`notify.push`, `analytics.dashboards`, `tenancy.own_domains`,
   `dns.untried_adapters`, release flags until 2027-01-31: off on the hosted service's `main` and
   `release` builds, on in development and CI builds and on a self-hosted hub); rules staff set over
@@ -222,12 +222,12 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   (`identity/answer/`) answers every signed-in caller's `permissions` (a generated `Permission`
   type), the value of every flag the UI is given (`flags`, through `Flags::get`, signed out
   included) and `entitlements` (empty until 0027-e). The UI's root layout reads it once
-  (`ui/src/routes/access.svelte.ts`) and again on `access.changed`, which grants, revokes, a
+  (`apps/web/src/routes/access.svelte.ts`) and again on `access.changed`, which grants, revokes, a
   role's change, a role link spent and a plan set append to the account's stream, and which a
   flag's change sends to every open stream; `events_list` asked as `text/event-stream` is the
   stream, live (`events/live/`, E3's first part). The access matrix's decisions moved out of the
   tests (`authz/matrix/model.rs`) so the generator writes each endpoint's `needs`; each page's
-  `meta.ts` declares `access` and `flag`, held to its endpoints by `ui/src/routes/pages.test.ts`.
+  `meta.ts` declares `access` and `flag`, held to its endpoints by `apps/web/src/routes/pages.test.ts`.
   Billing's presence (`Extensions::with_billing`) and the setup guide's steps and count are
   `tenancy_service_get`'s (`billing`, `setup`), no longer a folder glob or `setup.ts`.
 
@@ -270,7 +270,7 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   `tenancy::address::lookup`, matched to each DNS entry's `nameservers` patterns, or a registrar's
   own DNS) and where it is registered and until when (RDAP: IANA's bootstrap registry, RFC 9224,
   then the registry, RFC 9082 and 9083), matched by IANA Registrar ID to a registrar catalog
-  (`engine/providers/registrars/`, `devagotchi.registrar/v1`: the page where nameservers are
+  (`services/ops/providers/registrars/`, `devagotchi.registrar/v1`: the page where nameservers are
   changed; Squarespace Domains with no DNS API), and says the next step with its pages:
   `dns_domain_get`, `devagotchi hub dns domain`, Settings › DNS's "Your domain" card. D2 grows a
   token auth (`Auth::Oauth2Token`: client credentials, or a service account's JWT) for the vendors

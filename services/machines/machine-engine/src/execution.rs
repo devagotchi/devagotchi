@@ -1,0 +1,447 @@
+//! Process orchestration for one admitted operation: spawn the exact argv,
+//! drain output into the broker's retained frames, and settle the owned process
+//! tree on exit, cancellation, or deadline. Native mechanics live in
+//! `platform`; admission and the operation lifecycle live in `crate::broker`.
+
+use crate::broker::Shared;
+use devagotchi_contracts::*;
+use std::path::PathBuf;
+use std::process::{ExitStatus, Stdio};
+use std::sync::Arc;
+use std::time::Duration;
+use tokio::process::Command;
+use tokio::sync::{mpsc, watch};
+use tokio::task::JoinHandle;
+use tokio::time::{Instant, sleep_until, timeout};
+
+const GROUP_SETTLE: Duration = Duration::from_millis(1000);
+const ROOT_WAIT: Duration = Duration::from_millis(2000);
+/// How long settlement waits for the output pipes to close once the root and its tree are
+/// done. They close at once unless something outside the owned tree holds them; on a loaded
+/// machine a terminated tree's teardown can take more than a second.
+const PIPE_DRAIN: Duration = Duration::from_secs(3);
+
+pub mod detached;
+mod input;
+mod output;
+pub(crate) mod platform;
+
+/// A root step's child, for the root helper (`services/machines/root-helper`, C6).
+#[cfg(unix)]
+pub use platform::bounded::tail::{Ended, TailChild, run_tail};
+/// The bounded child every document job runs in (`.ai/machines/patterns/documents.md`, D3).
+pub use platform::bounded::{BoundedChild, BoundedFailure, Finished, STDERR_KEPT, run_bounded};
+
+pub(crate) use input::{InputRequest, InputStep};
+use input::{InputSink, serve_input};
+use output::{PipeResult, drain_combined, drain_pipe, one_pipe};
+
+/// The canonical, validated inputs of one admitted process.
+#[derive(Clone)]
+pub(crate) struct ExecutionSpec {
+    pub(crate) executable: PathBuf,
+    pub(crate) args: Vec<String>,
+    /// Ends the command line exactly as written, after `args`: only Windows' cmd has one
+    /// (`platform::shells`), since the C runtime's quoting would change what cmd reads.
+    pub(crate) raw_tail: Option<String>,
+    /// The shell a `command` runs in, by its name in `platform::shells`; `None` for an
+    /// `executable`.
+    pub(crate) shell: Option<&'static str>,
+    pub(crate) cwd: PathBuf,
+    pub(crate) deadline_ms: u64,
+    /// Run with the broker account's own environment (the `account` policy) rather than a
+    /// cleared one.
+    pub(crate) account_environment: bool,
+    /// Keep input open, on a pseudo-terminal or a pipe.
+    pub(crate) interactive: Option<InteractiveInput>,
+    /// stdout and stderr on one pipe, in the order written (never with `interactive`).
+    pub(crate) combined_output: bool,
+    /// How the program was chosen, for the operation's detail and the broker log.
+    pub(crate) launch: Option<String>,
+}
+
+/// Why the broker asked an operation's process tree to stop.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum StopReason {
+    Cancelled,
+    Deadline,
+    Shutdown,
+    PersistenceFailure,
+    ObservationFailure,
+    GrantExpired,
+    GrantInterrupted,
+}
+
+pub(crate) async fn run_job(
+    shared: Arc<Shared>,
+    id: String,
+    spec: ExecutionSpec,
+    mut control: watch::Receiver<Option<StopReason>>,
+    deadline: Instant,
+    input: Option<mpsc::Receiver<InputRequest>>,
+) {
+    let early_stop = *control.borrow();
+    let grant_expired = shared.grant_expired(&id);
+    if early_stop.is_some() || Instant::now() >= deadline || grant_expired {
+        let state = if early_stop.is_none() && !grant_expired {
+            OperationState::TimedOut
+        } else {
+            OperationState::Cancelled
+        };
+        shared.mark_stop(&id);
+        shared.finish(
+            &id,
+            state,
+            None,
+            true,
+            "Operation stopped after durable admission and before spawn; no process was launched."
+                .into(),
+        );
+        return;
+    }
+    let mut command = Command::new(&spec.executable);
+    command.args(&spec.args).current_dir(&spec.cwd);
+    if !spec.account_environment {
+        command.env_clear();
+    }
+    let mode = spec
+        .interactive
+        .as_ref()
+        .map(|interactive| interactive.mode);
+    let mut terminal = None;
+    let mut combined = None;
+    let scope = match &spec.interactive {
+        Some(InteractiveInput {
+            mode: InputMode::Terminal,
+            cols,
+            rows,
+        }) => {
+            let opened =
+                platform::Terminal::open(*cols, *rows)
+                    .await
+                    .and_then(|(opened, program_side)| {
+                        platform::configure_terminal(&mut command, &program_side)?;
+                        Ok(opened)
+                    });
+            match opened {
+                Ok(opened) => terminal = Some(opened),
+                Err(error) => {
+                    shared.finish(
+                        &id,
+                        OperationState::Failed,
+                        None,
+                        true,
+                        format!("The pseudo-terminal could not be set up; no process was launched: {error}"),
+                    );
+                    return;
+                }
+            }
+            command.env("TERM", "xterm-256color");
+            platform::Scope::Session
+        }
+        _ => {
+            command.stdin(if mode == Some(InputMode::Pipe) {
+                Stdio::piped()
+            } else {
+                Stdio::null()
+            });
+            if spec.combined_output {
+                // One pipe, both streams: the order the program wrote them is kept. The
+                // broker's copies of the write end close with `command`, after the spawn.
+                match one_pipe() {
+                    Ok((reader, out, err)) => {
+                        command.stdout(out).stderr(err);
+                        combined = Some(reader);
+                    }
+                    Err(error) => {
+                        shared.finish(
+                            &id,
+                            OperationState::Failed,
+                            None,
+                            true,
+                            format!("The output pipe could not be made; no process was launched: {error}"),
+                        );
+                        return;
+                    }
+                }
+            } else {
+                command.stdout(Stdio::piped()).stderr(Stdio::piped());
+            }
+            // All destructive signalling is explicit while the owned root identity is
+            // held. Unexpected task/runtime failure remains Unknown; a drop handler must
+            // not turn a lost-ownership condition into an unverified PID-based kill.
+            platform::configure(&mut command);
+            platform::Scope::Group
+        }
+    };
+    let spawned = shared.while_launch_authorized(&id, deadline, || {
+        platform::spawn(
+            &mut command,
+            terminal.as_ref(),
+            spec.account_environment,
+            spec.raw_tail.as_deref(),
+        )
+    });
+    let Some(spawned) = spawned else {
+        shared.mark_stop(&id);
+        let state = if control.borrow().is_none() && !shared.grant_expired(&id) {
+            OperationState::TimedOut
+        } else {
+            OperationState::Cancelled
+        };
+        shared.finish(
+            &id,
+            state,
+            None,
+            true,
+            "Operation authority ended before process creation; no process was launched.".into(),
+        );
+        return;
+    };
+    // The broker's copies of a terminal's program side close here, so its master reads end
+    // of file once no program holds that side any more.
+    drop(command);
+    let mut child = match spawned {
+        Ok(child) => child,
+        Err(error) => {
+            shared.finish(
+                &id,
+                OperationState::Failed,
+                None,
+                true,
+                format!("Spawn failed before execution could be observed: {error}"),
+            );
+            return;
+        }
+    };
+    let pid = child.id();
+    let tree = match platform::OwnedTree::adopt(&mut child, scope).await {
+        Ok(tree) => tree,
+        Err(failure) => {
+            shared.finish(
+                &id,
+                failure.state,
+                None,
+                failure.output_complete,
+                failure.detail,
+            );
+            return;
+        }
+    };
+    shared.running(&id, pid);
+    let mut readers: Vec<(&'static str, JoinHandle<PipeResult>)> = Vec::new();
+    if let Some(terminal) = &terminal {
+        // A terminal merges what the program writes to stdout and stderr: one stream.
+        readers.push((
+            "terminal",
+            tokio::spawn(drain_pipe(
+                shared.clone(),
+                id.clone(),
+                "stdout",
+                terminal.io(),
+            )),
+        ));
+    } else if let Some(reader) = combined.take() {
+        readers.push((
+            "stdout",
+            tokio::spawn(drain_combined(shared.clone(), id.clone(), reader)),
+        ));
+    } else {
+        let pipes =
+            platform::piped(&mut child).map(|root| (root.stdout.take(), root.stderr.take()));
+        let Some((Some(stdout), Some(stderr))) = pipes else {
+            let termination = tree.terminate().await;
+            let _ = timeout(ROOT_WAIT, child.wait()).await;
+            shared.finish(&id, OperationState::Unknown, None, false, format!("Piped output handles were missing; attempted owned-group termination: {termination:?}"));
+            return;
+        };
+        readers.push((
+            "stdout",
+            tokio::spawn(drain_pipe(shared.clone(), id.clone(), "stdout", stdout)),
+        ));
+        readers.push((
+            "stderr",
+            tokio::spawn(drain_pipe(shared.clone(), id.clone(), "stderr", stderr)),
+        ));
+    }
+    let sink = match (terminal, mode) {
+        (Some(terminal), _) => Some(InputSink::Terminal {
+            io: terminal.io(),
+            terminal,
+        }),
+        (None, Some(InputMode::Pipe)) => Some(InputSink::Pipe {
+            stdin: platform::piped(&mut child).and_then(|root| root.stdin.take()),
+            signals: tree.signaller(),
+        }),
+        _ => None,
+    };
+    // A terminal stays open until the job ends even with nothing to type into it: on
+    // Windows, closing it ends the program's console.
+    let mut unserved = None;
+    let mut input_task = match (input, sink) {
+        (Some(requests), Some(sink)) => Some(tokio::spawn(serve_input(requests, sink))),
+        (_, sink) => {
+            unserved = sink;
+            None
+        }
+    };
+    let mut reason = None;
+    let mut observation_error = None;
+    // Sleep until something happens: a stop request, the deadline, the root's exit, then
+    // (the root kept unreaped while its ordinary inherited children still execute; they
+    // stay owned, cancellable and under the same deadline) the last member's exit.
+    let mut root_done = false;
+    let mut control_open = true;
+    loop {
+        if let Some(stop) = *control.borrow_and_update() {
+            reason = Some(stop);
+            break;
+        }
+        if Instant::now() >= deadline {
+            reason = Some(StopReason::Deadline);
+            break;
+        }
+        let observed = tokio::select! {
+            changed = control.changed(), if control_open => {
+                // A closed channel can carry no stop request; stop listening to it.
+                control_open = changed.is_ok();
+                continue;
+            }
+            _ = sleep_until(deadline) => continue,
+            observed = async {
+                if root_done { tree.members_settled().await } else { tree.root_exit(&mut child).await }
+            } => observed,
+        };
+        match (observed, root_done) {
+            (Ok(()), false) => root_done = true,
+            (Ok(()), true) => break,
+            (Err(error), false) => {
+                observation_error = Some(error.to_string());
+                break;
+            }
+            (Err(error), true) => {
+                observation_error = Some(error.to_string());
+                reason = Some(StopReason::ObservationFailure);
+                break;
+            }
+        }
+    }
+    // Input ends here, before the root is released: a pipe's Ctrl-C signals the root's
+    // group, which names it only while it is unreaped.
+    if let Some(task) = input_task.take() {
+        task.abort();
+        let _ = task.await;
+    }
+    drop(unserved);
+    shared.input_closed(&id);
+    let termination_error = if reason.is_some() {
+        shared.mark_stop(&id);
+        tree.terminate().await.err().map(|error| error.to_string())
+    } else {
+        None
+    };
+    // There is no tree termination after this point; wait may now release the root.
+    let waited = timeout(ROOT_WAIT, child.wait()).await;
+    let status: Option<ExitStatus> = match waited {
+        Ok(Ok(status)) => Some(status),
+        Ok(Err(error)) => {
+            observation_error = Some(format!("Root wait failed: {error}"));
+            None
+        }
+        Err(_) => {
+            observation_error =
+                Some("Root exit was not observed within the bounded settlement wait".into());
+            None
+        }
+    };
+    let mut pipe_detail = String::new();
+    let drained = timeout(PIPE_DRAIN, async {
+        let mut results = Vec::new();
+        for (name, reader) in &mut readers {
+            results.push((*name, reader.await));
+        }
+        results
+    })
+    .await;
+    let output_complete = match drained {
+        Ok(results) => {
+            let mut complete = true;
+            for (name, result) in results {
+                match result {
+                    Ok(result) => {
+                        if let Some(error) = result.error {
+                            pipe_detail.push_str(&format!(" {error}."));
+                        }
+                        complete &= result.complete;
+                    }
+                    Err(error) => {
+                        pipe_detail.push_str(&format!(
+                            " Output reader did not settle normally: {name}={error:?}."
+                        ));
+                        complete = false;
+                    }
+                }
+            }
+            complete
+        }
+        Err(_) => {
+            for (_, reader) in &readers {
+                reader.abort();
+            }
+            pipe_detail = platform::PIPE_TIMEOUT_DETAIL.into();
+            false
+        }
+    };
+    let exit_code = status.as_ref().and_then(ExitStatus::code);
+    let state = if observation_error.is_some() || termination_error.is_some() {
+        OperationState::Unknown
+    } else {
+        match reason {
+            Some(StopReason::Deadline) => OperationState::TimedOut,
+            Some(StopReason::PersistenceFailure | StopReason::ObservationFailure) => {
+                OperationState::Unknown
+            }
+            Some(
+                StopReason::Cancelled
+                | StopReason::Shutdown
+                | StopReason::GrantExpired
+                | StopReason::GrantInterrupted,
+            ) => OperationState::Cancelled,
+            None if status.as_ref().is_some_and(ExitStatus::success) => OperationState::Succeeded,
+            None => OperationState::Failed,
+        }
+    };
+    let mut detail = match reason {
+        Some(StopReason::Deadline) => {
+            "Execution deadline reached; cancellation was recorded. ".to_owned()
+        }
+        Some(StopReason::Cancelled) => "Cancellation was recorded. ".to_owned(),
+        Some(StopReason::Shutdown) => "Broker shutdown requested cancellation. ".to_owned(),
+        Some(StopReason::GrantExpired) => "Granted execution authority expired. ".to_owned(),
+        Some(StopReason::GrantInterrupted) => {
+            "Granted execution authority was interrupted. ".to_owned()
+        }
+        Some(StopReason::PersistenceFailure) => {
+            "Critical persistence failure requested cancellation. ".to_owned()
+        }
+        Some(StopReason::ObservationFailure) => platform::OBSERVATION_FAILED_DETAIL.to_owned(),
+        None => String::new(),
+    };
+    if let Some(status) = status {
+        detail.push_str(&format!("Root exit observed: {status}."));
+    }
+    if reason.is_some() && termination_error.is_none() {
+        detail.push_str(platform::TERMINATION_VERIFIED_DETAIL);
+    }
+    if let Some(error) = observation_error {
+        detail.push_str(&format!(" {error}."));
+    }
+    if let Some(error) = termination_error {
+        detail.push_str(&format!(
+            "{}: {error}.",
+            platform::TERMINATION_UNVERIFIED_DETAIL
+        ));
+    }
+    detail.push_str(&pipe_detail);
+    shared.finish(&id, state, exit_code, output_complete, detail);
+}

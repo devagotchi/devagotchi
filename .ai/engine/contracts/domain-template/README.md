@@ -1,6 +1,6 @@
 # The domain template
 
-A domain of the hub as a new one starts: `engine/hub/src/__domain__/`. Every domain has the
+A domain of the hub as a new one starts: `apps/hub/src/__domain__/`. Every domain has the
 same files, and only the roles it has exist ([layout](../../patterns/layout.md) rules 2, 3, 7 and 8, N5;
 [the typed API](../../patterns/api.md)). `__domain__` is the domain's name (snake_case, one word where one
 will do) and `__prefix__` its table prefix (layout rule 8). The authoring framework
@@ -21,6 +21,6 @@ will do) and `__prefix__` its table prefix (layout rule 8). The authoring framew
 
 `bebop new domain __domain__ --prefix __prefix__` writes these files and adds the domain's
 `mod` line and its prefix to layout rule 8 and its test. Its first `bebop new endpoint` adds
-`("__domain__", crate::__domain__::http::ENDPOINTS)` to `engine/hub/src/api/mod.rs`, its model
+`("__domain__", crate::__domain__::http::ENDPOINTS)` to `apps/hub/src/engine/api/mod.rs`, its model
 to `api::models`, its registry line to `devtool/api-codegen/src/domains.rs`, and its routes to
-`engine/hub/src/web/http.rs`.
+`apps/hub/src/ui/web/http.rs`.

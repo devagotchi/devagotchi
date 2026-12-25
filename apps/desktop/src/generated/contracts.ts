@@ -1,8 +1,8 @@
 /**
  * Generated from canonical Rust DTOs in src/contracts.rs. DO NOT EDIT.
- * Generator: node scripts/generate-contracts.cjs
- * Drift check: node scripts/generate-contracts.cjs --check
- * JSON Schema: schemas/broker-contracts.schema.json
+ * Generator: node deploy/scripts/generate-contracts.cjs
+ * Drift check: node deploy/scripts/generate-contracts.cjs --check
+ * JSON Schema: platform/contracts/schemas/broker-contracts.schema.json
  * Broker validation enforces domain bounds beyond these structural types.
  */
 

@@ -1,11 +1,12 @@
 id = "shape.front-door"
 category = "shape"
 statement = """
-Every domain's front door, `engine/hub/src/<domain>/mod.rs`, describes the domain in its module \
+Every group's front door, `apps/hub/src/<group>/mod.rs`, and every domain's in its group, \
+`apps/hub/src/<group>/<domain>/mod.rs`, describes it in its module \
 docs under four headings, in this order: `# Owns` (its tables, by prefix), `# Serves` (its \
 routes, MCP tools and pages), `# Settings` (each with the page it is set on, or deploy-time) and \
 `# Depends on` (the domains and crates it uses). The wiring folders (`api`, `cli`, `serve`, \
-`store`, `tests`, `web`) compose domains and are not one."""
+`store`, `tests`, `web`, in their groups) compose domains and are not one."""
 why = """
 One file then tells a person or an agent what a domain is, what it holds and what it touches, \
 before any of its code is read, and every domain answers the same four questions in the same \
@@ -19,14 +20,22 @@ status = "proposed"
 version = 1
 
 [scope]
-include = ["engine/hub/src/*/mod.rs"]
+include = [
+  "apps/hub/src/*/mod.rs",
+  "apps/hub/src/{clients,commercial,deployment,engine,ui}/*/mod.rs",
+  "apps/hub/src/machines/{catalog,workflows}/mod.rs",
+  "apps/hub/src/identity/{authz,login}/mod.rs",
+  "apps/hub/src/site/{content,offers}/mod.rs",
+  "apps/hub/src/ops/{feedback,flags,providers,settings}/mod.rs",
+  "apps/hub/src/agenticff/input/mod.rs",
+]
 exclude = [
-  "engine/hub/src/api/mod.rs",
-  "engine/hub/src/cli/mod.rs",
-  "engine/hub/src/serve/mod.rs",
-  "engine/hub/src/store/mod.rs",
-  "engine/hub/src/tests/mod.rs",
-  "engine/hub/src/web/mod.rs",
+  "apps/hub/src/engine/api/mod.rs",
+  "apps/hub/src/engine/cli/mod.rs",
+  "apps/hub/src/deployment/serve/mod.rs",
+  "apps/hub/src/engine/store/mod.rs",
+  "apps/hub/src/tests/mod.rs",
+  "apps/hub/src/ui/web/mod.rs",
 ]
 
 [check]
@@ -42,4 +51,4 @@ Add the domain's sections to the module docs of `{file}`, in order, from \
 `.ai/engine/contracts/domain-template/mod.rs`: what tables it owns (by prefix, or none), what it serves, \
 the settings it reads and where each is set, and what it depends on. Say what is true of the \
 code today; a section with nothing in it says so."""
-example = "engine/hub/src/tenancy/mod.rs"
+example = "apps/hub/src/commercial/tenancy/mod.rs"
