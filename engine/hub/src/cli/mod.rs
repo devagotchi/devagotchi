@@ -40,11 +40,11 @@ pub(crate) enum Command {
         replace: bool,
     },
     /// A one-time link that gives a staff role to the signed-in account that opens it, on a
-    /// hosted hub (`identity::accounts::roles`): how its first operator takes the role.
+    /// hosted hub (`authz::links`): how its first operator takes the role.
     RoleLink {
         state: PathBuf,
         config: PathBuf,
-        role: identity::accounts::roles::Role,
+        role: crate::authz::links::Role,
     },
     /// A new claim link for an unclaimed hub, replacing the one it printed at start: how the
     /// installer hands the founder the claim without reading the hub's log. Refuses when the
@@ -290,7 +290,7 @@ pub(crate) fn manage(command: Command) -> BridgeResult<()> {
                 .map_err(|error| BridgeError::new("runtime", error.to_string()))?;
             let token = runtime.block_on(async {
                 let accounts = identity::accounts_at(&state, &config).await?;
-                accounts.issue_role_link(role, "server").await
+                accounts.authz().issue_role_link(role, "server").await
             })?;
             // The link is the one secret this prints; it goes to stdout only, once.
             println!(

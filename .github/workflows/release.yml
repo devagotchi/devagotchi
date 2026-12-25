@@ -40,13 +40,12 @@ permissions:
 # will be marked as a prerelease.
 on:
   # No pull_request: dist-workspace.toml pr-run-mode = "skip".
+  # Until alpha, a push to main does not fire the 6-platform release builds, image
+  # pushes or the commercial handoff. A version tag publishes; workflow_dispatch builds.
   push:
-    # Every commit on main is built, attested and kept as workflow artifacts, so what
-    # runs on our servers is GitHub's build of a known commit, never a hand-built copy.
-    # Only a version tag publishes a release (the operator's act).
-    branches: [main]
     tags:
-      - '**[0-9]+.[0-9]+.[0-9]+*'
+      - 'v*'
+  workflow_dispatch:
 
 # Hand-added beyond dist's template (operator, 2026-12-13: the hosted server keeps up with what
 # merges): one Release runs per branch or tag, and only the newest waits. GitHub cancels a
@@ -65,11 +64,9 @@ jobs:
       tag: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
       tag-flag: ${{ startsWith(github.ref, 'refs/tags/') && format('--tag={0}', github.ref_name) || '' }}
       publishing: ${{ startsWith(github.ref, 'refs/tags/') }}
-      # Hand-added beyond dist's template: main builds and attests every commit as well as a
-      # tag (the push trigger above). pr-run-mode = "skip" only keeps pull requests from
-      # building; without this, it kept main from building too (2b3feec to 86b9d8b built
-      # nothing). Only a tag publishes.
-      building: ${{ startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main' }}
+      # Hand-added beyond dist's template: a version tag or a by-hand run builds. Only a
+      # tag publishes. Push to main no longer starts this workflow (until alpha).
+      building: ${{ startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' }}
       # Hand-added: dist's build matrix in two, the macOS targets apart (`matrices` below).
       matrix-main: ${{ steps.matrices.outputs.main }}
       matrix-apple: ${{ steps.matrices.outputs.apple }}

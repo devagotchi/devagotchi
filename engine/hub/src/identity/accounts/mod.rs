@@ -31,7 +31,6 @@ pub mod people;
 pub mod profile;
 pub mod receipts;
 pub mod reset;
-pub mod roles;
 pub mod sessions;
 pub mod sign_in_settings;
 pub mod signup;
@@ -55,7 +54,8 @@ pub use passkey::{Alg, NewCredential};
 pub(crate) use account::account_disabled;
 use account::create_in;
 use challenges::stored_key;
-use links::{link_token, live_link};
+pub(crate) use links::link_token;
+use links::live_link;
 
 /// How long a one-time link (the owner's, later invites and resets) stays valid.
 pub const LINK_TTL_SECS: u64 = 15 * 60;
@@ -298,6 +298,11 @@ async fn owner_in(connection: &mut AnyConnection) -> Result<Option<Account>, sql
 }
 
 impl Accounts {
+    /// Who may do what (`crate::authz`), as the running hub knows it.
+    pub fn authz(&self) -> &crate::authz::service::Authz {
+        &self.authz
+    }
+
     /// The fewest characters a new password may have: `/admin` → Passwords
     /// (`passwords.min_length`), never under 8.
     pub fn password_min_length(&self) -> u32 {

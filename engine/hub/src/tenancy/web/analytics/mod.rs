@@ -1,8 +1,8 @@
 //! `/operator/analytics`: what a hosted hub counted for its operator (`crate::ops::analytics`),
 //! and `/operator/analytics.csv`, the daily totals behind it (increment 67).
 //!
-//! - The operator page's rule: only the hub's owner, signed in, on a hosted hub; anyone
-//!   else, and any other hub, gets the empty 404 an unknown path gets.
+//! - Staff holding `insights:read` see it, signed in on a hosted hub; anyone else, and any
+//!   other hub, gets the empty 404 an unknown path gets.
 //! - A range of 7, 30 or 90 days, as plain links. Traffic: visitors and page views per
 //!   day as an inline SVG chart (each day's numbers in its tooltip) with the same numbers
 //!   in a table, the top pages, referrers and campaigns, and the device split. The funnel:
@@ -31,9 +31,17 @@ use crate::{
     site::{Ctx, Site},
 };
 use crate::{
-    tenancy::web::operator::{hidden, operator},
+    authz::model::Permission,
+    tenancy::web::operator::hidden,
     web::pages::{self, escape},
 };
+
+/// Staff holding `insights:read` see the measurements; anyone else gets an unknown path's 404.
+async fn may_read_insights(state: &AppState, headers: &HeaderMap) -> bool {
+    crate::authz::http::staff(state, headers)
+        .await
+        .is_some_and(|me| crate::authz::http::can(state, &me.id, Permission::InsightsRead))
+}
 
 mod accounts;
 mod chart;
@@ -68,7 +76,7 @@ pub async fn page(
     headers: HeaderMap,
     Query(range): Query<Range>,
 ) -> Response {
-    if operator(&state, &headers).await.is_none() {
+    if !may_read_insights(&state, &headers).await {
         return hidden();
     }
     let Some(hub) = &state.passkeys else {
@@ -128,7 +136,7 @@ pub async fn csv(
     headers: HeaderMap,
     Query(range): Query<Range>,
 ) -> Response {
-    if operator(&state, &headers).await.is_none() {
+    if !may_read_insights(&state, &headers).await {
         return hidden();
     }
     let Some(hub) = &state.passkeys else {

@@ -110,6 +110,67 @@ pub(crate) fn holds(state: &AppState, account: &str) -> BTreeSet<Permission> {
         .collect()
 }
 
+/// A signed-in person on this hosted hub's staff, holding a permission
+/// ([`on_staff`]): what may see the operator page. What each may do there is its
+/// permissions' to say.
+pub(crate) async fn staff(state: &AppState, headers: &HeaderMap) -> Option<Subject> {
+    if !state.hub.config.hosting().is_hosted() {
+        return None;
+    }
+    let hub = state.passkeys.as_ref()?;
+    // The panel's own session (ADR 0011), never the same person's session as a customer.
+    let subject = hub.staff_who(headers).await.ok().flatten()?;
+    on_staff(state, &subject.id).then_some(subject)
+}
+
+/// Who runs this hub, behind a request to one of the panel's endpoints: on a hosted hub a staff
+/// member by the panel's own session (its own cookie, ADR 0011), else (a hub with one owner) the
+/// person by their session. A customer's session is theirs, so the panel answers them as it
+/// answers anyone not on the staff (with nothing); `Who::SignedOut` when there is no session, or a
+/// staff member's session as a customer alone: they sign in again for the panel. Who is on the
+/// staff is a permission question ([`on_staff`]).
+pub(crate) async fn runner(state: &AppState, headers: &HeaderMap) -> crate::web::routes::Who {
+    use crate::web::routes::Who;
+    if !state.hub.config.hosting().keeps_staff_sessions() {
+        return crate::web::routes::who(state, headers).await;
+    }
+    let Some(hub) = state.passkeys.as_ref() else {
+        return Who::NotSetUp;
+    };
+    match hub.staff_who(headers).await {
+        Ok(Some(subject)) => Who::Person(subject),
+        Ok(None) => match hub.who(headers).await {
+            Ok(Some(subject)) if !on_staff(state, &subject.id) => Who::Person(subject),
+            Ok(_) => Who::SignedOut,
+            Err(()) => Who::Unavailable,
+        },
+        Err(()) => Who::Unavailable,
+    }
+}
+
+/// The staff member behind a change that needs `permission`: they go on; other staff are told
+/// only an operator can change it; anyone else gets the empty 404 an unknown path gets.
+pub(crate) async fn acting(
+    state: &AppState,
+    headers: &HeaderMap,
+    permission: Permission,
+) -> Result<Subject, Response> {
+    let Some(subject) = staff(state, headers).await else {
+        return Err(StatusCode::NOT_FOUND.into_response());
+    };
+    if can(state, &subject.id, permission) {
+        Ok(subject)
+    } else {
+        let site = crate::web::pages::site();
+        Err(crate::web::pages::message(
+            StatusCode::FORBIDDEN,
+            &site.messages.operator.title,
+            &site.messages.roles.needs_operator,
+            Some(("/operator", &site.messages.operator.title)),
+        ))
+    }
+}
+
 /// Whether `account` is on this hosted hub's staff: it holds a permission (the owner holds them
 /// all). Cloud Admin shows itself to them alone; each page asks its own permission again.
 pub(crate) fn on_staff(state: &AppState, account: &str) -> bool {
@@ -154,7 +215,7 @@ pub(crate) async fn allowed(
             "/cloud",
         ));
     }
-    let Some(subject) = crate::tenancy::web::roles::staff(state, headers).await else {
+    let Some(subject) = staff(state, headers).await else {
         return Err(refuse(
             StatusCode::NOT_FOUND,
             "not_found",

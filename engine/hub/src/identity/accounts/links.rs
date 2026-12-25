@@ -110,7 +110,7 @@ impl Accounts {
 }
 
 /// A one-time link's token: `dgl_` and 256 random bits.
-pub(super) fn link_token(random: [u8; 32]) -> String {
+pub(crate) fn link_token(random: [u8; 32]) -> String {
     format!("dgl_{}", URL_SAFE_NO_PAD.encode(random))
 }
 

@@ -1,36 +1,28 @@
 name: ci
 
-# Until a real release (operator, 2026-12-16), CI is a fast report, not a gate:
-# - every push to main and every pull request: core (build and every test) and the hub on
-#   Postgres, on ubuntu-24.04, in parallel, about 15 minutes; it blocks nothing;
-# - a pull request that changes only plans, docs, design boards or top-level notes: nothing;
-# - nightly, and by hand (workflow_dispatch, any branch): everything, every OS leg (ARM,
-#   Windows 2022 and 2025, Windows ARM, macOS on Apple silicon and Intel), e2e, the compose
-#   stack, the deploy scripts and the host installers.
-# Why: of the 40 runs before 2026-12-15, one passed, after 767 minutes; the failures that
-# mattered were on Linux, a broken main failed every OS the same way, and Intel macOS alone
-# took 78 to 100 minutes a run. A platform failure shows in the nightly run and is fixed on
-# main. Releases do not wait on this workflow (release.yml runs on every push to main).
+# Until the initial alpha / full self-hosting release (operator, 2026-12-25), CI is a fast
+# Linux baseline on every push to main and every pull request:
+# - core (fmt, clippy, cargo build --locked, cargo nextest) and the hub on throwaway Postgres;
+# - a pull request that changes only plans, docs, design boards or top-level notes: nothing.
+# The 7-OS matrix, hub-compose, hub-deploy, e2e and host-install stay defined and run only
+# by hand (workflow_dispatch). Full release/matrix CI is turned back on once alpha is ready.
 # e2e runs each test step even when an earlier one failed, so one run shows every failure.
 #
 # The Ubuntu x86_64 legs run on the operator's own CI server (a VM of its own, with its runners),
-# with warm caches, but only for trusted events: a push here, the nightly and
-# by-hand runs, or a pull request from a branch of this repository. A pull request from a fork
-# never reaches va; it runs on GitHub's own runners, as every other leg does (ARM, Windows,
-# macOS, and host-install, which needs a real systemd). (Increment 420, #419.)
+# with warm caches, but only for trusted events: a push here, a by-hand run, or a pull request
+# from a branch of this repository. A pull request from a fork never reaches va; it runs on
+# GitHub's own runners, as every other leg does (ARM, Windows, macOS, and host-install, which
+# needs a real systemd). (Increment 420, #419.)
 on:
   pull_request:
   push:
     branches: [main]
-  schedule:
-    - cron: "41 9 * * *"   # nightly, 01:41 in California: the whole matrix on main
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# A newer push to a pull request cancels its older run; main's runs always finish, so every
-# commit on main gets its whole matrix (cancelled, main went days without one).
+# A newer push to a pull request cancels its older run; main's runs always finish.
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
@@ -65,7 +57,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: true
+          submodules: recursive
       - name: Reject historical owner outside recorded history
         run: |
           old_owner='eonsof''stupid'
@@ -90,23 +82,29 @@ jobs:
         # exits, libproc members, the pseudo-terminal, the bounded child's memory watchdog)
         # with the rest. ubuntu-24.04-arm and windows-11-arm run the same tests natively on
         # 64-bit ARM (aarch64 Linux, Arm64 Windows 11).
-        os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-latest"]' || '["ubuntu-24.04"]') }}
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-latest"]' || '["ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os == 'ubuntu-24.04' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "va"]') || matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: true
+          submodules: recursive
       # Installs the toolchain pinned in rust-toolchain.toml.
       - run: rustup toolchain install
       - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: cargo-nextest
+      - if: matrix.os == 'ubuntu-24.04'
+        run: rustup component add rustfmt clippy
+      - if: matrix.os == 'ubuntu-24.04'
+        run: cargo fmt --all -- --check
+      - if: matrix.os == 'ubuntu-24.04'
+        run: cargo clippy --locked --all-targets
       # Default members: contracts, ipc, machine-engine, mcp, hub and the rest. The Tauri inspector
       # is a workspace member outside them: Linux and macOS need native webview
       # toolchains for it, Windows needs nothing, so it is compiled there.
-      - run: cargo build --locked --bins
+      - run: cargo build --locked
       - if: matrix.os == 'windows-2025'
         run: cargo check --locked -p devagotchi-desktop --all-targets
       # nextest runs every test binary (library, binary and integration tests),
@@ -130,7 +128,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: true
+          submodules: recursive
       - run: rustup toolchain install
       - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
@@ -153,14 +151,14 @@ jobs:
     # checked through Caddy by deploy/compose/check.sh.
     name: hub (compose)
     needs: changes
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
+    if: github.event_name == 'workflow_dispatch' && needs.changes.outputs.code == 'true'
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "va"]') || 'ubuntu-24.04' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: true
+          submodules: recursive
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build the hub image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -217,14 +215,14 @@ jobs:
     # the commit is on main (release.yml, image.yml).
     name: hub (deploy scripts)
     needs: changes
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
+    if: github.event_name == 'workflow_dispatch' && needs.changes.outputs.code == 'true'
     runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "va"]') || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: true
+          submodules: recursive
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build the hub image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -256,7 +254,7 @@ jobs:
     # the hub, and the token numbers; on every leg.
     name: e2e (${{ matrix.os }})
     needs: changes
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
+    if: github.event_name == 'workflow_dispatch' && needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -278,7 +276,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: true
+          submodules: recursive
       - run: rustup toolchain install
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -475,7 +473,7 @@ jobs:
     # revoke that leaves the link down, and uninstall (deploy/macos/ci-install-check.sh).
     name: host-install (${{ matrix.os }})
     needs: changes
-    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
+    if: github.event_name == 'workflow_dispatch' && needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -486,7 +484,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: true
+          submodules: recursive
       # The macOS scripts too, as POSIX sh (they run under macOS's /bin/sh).
       - if: runner.os == 'Linux'
         run: |

@@ -1,0 +1,33 @@
+id = "layout.front-door-size"
+category = "layout"
+statement = """
+A domain's or a sub-domain's `mod.rs` holds at most 200 lines: its module docs, its `mod` \
+lines and the names others may use. No logic."""
+why = """
+ADR 0021 point 6: the front door is read whole. A `mod.rs` past 200 lines is holding logic \
+that belongs in a role file or a sub-domain. Files already over the cap are on the baseline, \
+each held to its own number, which only shrinks."""
+sources = [
+  "https://doc.rust-lang.org/book/ch07-05-separating-modules-into-different-files.html",
+]
+severity = "error"
+status = "enforced"
+version = 1
+
+[scope]
+include = ["engine/hub/src/**/mod.rs"]
+
+[check]
+engine = "max_lines"
+max = 200
+
+[guidance]
+expected = "`{file}` holds at most {allowed} lines (the cap is {max}); it holds {lines}."
+fix = """
+Move logic out of `{file}` into the role file or sub-domain it belongs to. Never raise a \
+baseline number or add a line to make the check pass."""
+example = "engine/hub/src/authz/mod.rs"
+
+[approval]
+by = "operator"
+date = "2026-12-25"

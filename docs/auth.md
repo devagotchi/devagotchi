@@ -58,8 +58,5 @@ goes to Nomen.
 
 ## Website
 
-devagotchi.com profiles are a separate table, keyed today by a ChatGPT user id, with a unique
-email. They become the same Devagotchi account when someone signs in through this hub and the
-token's verified email matches the profile. See `apps/website/lib/hub-account.ts`. An
-unverified or different address does not link. An account id already stored on the profile is
-kept.
+The public site is the hub's (`engine/hub/src/site`). Hub accounts are the accounts. An earlier
+separate site kept profiles keyed by a ChatGPT user id; that tree is no longer in this repository.

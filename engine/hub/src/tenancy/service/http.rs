@@ -15,8 +15,8 @@ use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 use super::model::{ServiceAnswer, SetupAnswer, SetupFacts, SignInOffered};
 use crate::AppState;
 use crate::authz::http::{allowed, can};
+use crate::authz::links::Role;
 use crate::authz::model::Permission;
-use crate::identity::accounts::roles::Role;
 
 /// `tenancy_service_get`: what is set up and how the service runs.
 pub const TENANCY_SERVICE_GET: Endpoint = Endpoint {
@@ -41,7 +41,7 @@ pub async fn tenancy_service_get(State(state): State<AppState>, headers: HeaderM
     };
     let config = &state.hub.config;
     let public_url = config.public_url.trim_end_matches('/').to_string();
-    let holders = match hub.accounts().role_holders().await {
+    let holders = match hub.accounts().authz().role_holders().await {
         Ok(holders) => holders,
         Err(error) => {
             tracing::error!(target: "hub", "service: {}", error.message);

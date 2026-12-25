@@ -9,7 +9,7 @@
 //! - [`HOSTS_REMOVE`]: take a name Cloud Admin added off the list.
 //!
 //! Who asks comes from the browser: the hub's owner by their session, or on a hosted hub a staff
-//! member by the panel's own session (`crate::tenancy::web::roles::runner`) whose roles include the
+//! member by the panel's own session (`crate::authz::http::runner`) whose roles include the
 //! permission. Anyone else gets the empty `not_found`. A change also carries this hub's origin, and
 //! each is in the audit.
 
@@ -179,7 +179,7 @@ async fn person(
     let Some(sign_in) = state.passkeys.as_ref() else {
         return Err(not_found());
     };
-    let subject = match crate::tenancy::web::roles::runner(state, headers).await {
+    let subject = match crate::authz::http::runner(state, headers).await {
         Who::Person(subject) => subject,
         Who::SignedOut => {
             return Err(refuse(

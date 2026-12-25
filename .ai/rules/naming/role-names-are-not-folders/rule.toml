@@ -1,0 +1,44 @@
+id = "naming.role-names-are-not-folders"
+category = "naming"
+statement = """
+A role name is never a folder name. `model`, `store`, `service`, `mcp`, `http`, `cli` are \
+files; `web/` and `tests/` are the only role folders. A folder is named for its concept."""
+why = """
+ADR 0021 point 4 and the organization audit of 2026-12-22 (finding 5): role-named sub-domain \
+folders (`agenticff/http/`, `agenticff/mcp/`, `tenancy/service/`, `identity/cli/`, \
+`tenancy/orgs/api/`) hide the concept the folder holds. Today's five folders are on the \
+baseline, which only shrinks."""
+sources = [
+  "https://martinfowler.com/bliki/PresentationDomainDataLayering.html",
+]
+severity = "error"
+status = "enforced"
+version = 1
+
+[scope]
+include = ["engine/hub/src/**"]
+exclude = [
+  "engine/hub/src/api",
+  "engine/hub/src/cli",
+  "engine/hub/src/mcp",
+  "engine/hub/src/serve",
+  "engine/hub/src/store",
+  "engine/hub/src/tests",
+  "engine/hub/src/web",
+]
+
+[check]
+engine = "forbidden_folder_name"
+names = ["http", "mcp", "api", "service", "cli", "routes", "model", "store"]
+
+[guidance]
+expected = """
+`{file}/` is named for the concept it holds, never the role `{name}`."""
+fix = """
+Rename `{file}/` for its concept, or move what it holds into the domain's role files \
+(`http.rs`, `mcp.rs`, `cli.rs`, `service.rs`) or a sub-domain named for the concept."""
+example = "engine/hub/src/authz"
+
+[approval]
+by = "operator"
+date = "2026-12-25"

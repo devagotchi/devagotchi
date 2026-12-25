@@ -86,7 +86,7 @@ impl Accounts {
              VALUES ($1, $2, 'claim', $3)",
         )
         .bind(&id)
-        .bind(super::roles::Role::Operator.authz_id())
+        .bind(crate::authz::links::Role::Operator.authz_id())
         .bind(secs(now))
         .execute(&mut *connection)
         .await?;

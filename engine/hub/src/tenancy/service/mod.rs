@@ -15,7 +15,7 @@
 //! # Depends on
 //!
 //! Sign-in (`identity::web::passkeys`: providers, mail), the live settings and the site cell
-//! (who gets in, plans), roles (`identity::accounts::roles`).
+//! (who gets in, plans), roles (`authz::links`).
 
 pub mod http;
 pub mod model;

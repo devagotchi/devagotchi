@@ -2,8 +2,8 @@
 //! `.ai/commercial/archive/comped-plans-and-usage.md`), from the same answer as `tenancy_usage_get`
 //! (`tenancy::operator::http::usage_of`).
 //!
-//! - The operator page's rule: only the hub's owner, signed in, on a hosted hub; anyone else,
-//!   and any other hub, gets the empty 404 an unknown path gets.
+//! - Staff holding `insights:read` see it, signed in on a hosted hub; anyone else, and any
+//!   other hub, gets the empty 404 an unknown path gets.
 //! - A range of 7, 30 or 90 days, as plain links. By plan, how it is held and cohort: how many
 //!   tenants and what they used together, so comped friends and family show what their plan
 //!   costs to give beside those who pay. By tenant: its plan and how it holds it, what it used,
@@ -19,13 +19,14 @@ use serde::Deserialize;
 
 use crate::{
     AppState,
+    authz::model::Permission,
     site::{Ctx, Site},
     tenancy::operator::{
         http::usage_of,
         model::{USAGE_DAYS, UsageAnswer, UsageTotals},
         service::usage_days,
     },
-    tenancy::web::operator::{hidden, operator},
+    tenancy::web::operator::hidden,
     web::pages::{self, escape},
 };
 
@@ -40,7 +41,10 @@ pub async fn page(
     headers: HeaderMap,
     Query(range): Query<Range>,
 ) -> Response {
-    if operator(&state, &headers).await.is_none() {
+    let allowed = crate::authz::http::staff(&state, &headers)
+        .await
+        .is_some_and(|me| crate::authz::http::can(&state, &me.id, Permission::InsightsRead));
+    if !allowed {
         return hidden();
     }
     let asked = range.days.as_deref().and_then(|days| days.parse().ok());

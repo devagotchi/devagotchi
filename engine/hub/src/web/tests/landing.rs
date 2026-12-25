@@ -7,7 +7,7 @@
 use axum::http::{StatusCode, header};
 use serde_json::json;
 
-use crate::identity::accounts::roles::Role;
+use crate::authz::links::Role;
 use crate::tenancy::tests::hosted::{Hosted, hosted_with, set_cookie};
 
 const PASSWORD: &str = "a long enough password";
@@ -33,7 +33,12 @@ async fn signed_in(hub: &Hosted, email: &str, role: Option<Role>) -> String {
             "dg_session={}",
             hub.accounts.open_session(&account.id, None).await.unwrap()
         );
-        let token = hub.accounts.issue_role_link(role, "server").await.unwrap();
+        let token = hub
+            .accounts
+            .authz()
+            .issue_role_link(role, "server")
+            .await
+            .unwrap();
         let taken = hub
             .form("/account/role", Some(&session), &[("token", &token)])
             .await;

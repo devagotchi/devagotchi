@@ -1,14 +1,13 @@
-# Is the live hub working? Every hour, and on demand, tests/live_check.py checks the deployed
-# hub from the outside the way an AI app and a person reach it: health and builds, the MCP front
-# door and its OAuth metadata, the Connect page, the join line, and the public pages with their
-# files for AI agents and crawlers. It only reads; it never presses Connect or makes an account.
+# Is the live hub working? On demand, tests/live_check.py checks the deployed hub from the
+# outside the way an AI app and a person reach it: health and builds, the MCP front door and
+# its OAuth metadata, the Connect page, the join line, and the public pages with their files
+# for AI agents and crawlers. It only reads; it never presses Connect or makes an account.
 # The hub and site come from repository variables (DEVAGOTCHI_LIVE_HUB, DEVAGOTCHI_LIVE_SITE,
 # DEVAGOTCHI_LIVE_CLIENT); with no hub set, the job is skipped. Nothing here names a host.
+# Until alpha the hourly schedule is paused; run this workflow by hand.
 name: live
 
 on:
-  schedule:
-    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       hub:

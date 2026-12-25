@@ -1,8 +1,10 @@
 name: ui
 
-# The Svelte UI and ColdLight (ui/, ui.md). Until alpha (operator, 2026-11-24) it runs only when
-# ui/ or this file changes. It fails on any npm advisory, as cargo deny does for the workspace:
-# an advisory is fixed at its source, never ignored.
+# The Svelte UI and ColdLight (ui/, ui.md). Until alpha it runs only when ui/ or this file
+# changes. Fast path on push and pull request: npm ci, type-check, lint, unit tests, catalog
+# and build. Storybook and the Playwright story checks run only by hand (workflow_dispatch).
+# It fails on any npm advisory, as cargo deny does for the workspace: an advisory is fixed at
+# its source, never ignored.
 on:
   pull_request:
     paths:
@@ -13,6 +15,7 @@ on:
     paths:
       - "ui/**"
       - ".github/workflows/ui.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,9 +26,9 @@ concurrency:
 
 jobs:
   ui:
-    name: ui (tokens, check, lint, test, catalog, build, storybook, stories)
+    name: ui (tokens, check, lint, test, catalog, build)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: ui
@@ -51,6 +54,25 @@ jobs:
       - name: The catalog matches the sources
         run: npm run catalog:check
       - run: npm run build
+
+  stories:
+    name: ui (storybook, stories)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build-storybook
       # The stories run in Chromium (ADR 0018): Playwright's own headless build, cached under
       # Playwright's version, so a new version downloads once; a cached browser still needs the

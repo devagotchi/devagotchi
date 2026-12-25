@@ -39,10 +39,10 @@ async fn the_claim_makes_the_built_in_account_once_and_spends_the_code() {
         assert_eq!(wrong.unwrap_err().code, "password_wrong");
 
         // It holds the Admin role, given by the claim.
-        let holders = accounts.role_holders().await.unwrap();
+        let holders = accounts.authz().role_holders().await.unwrap();
         assert!(
             holders.iter().any(|holder| holder.account == made.id
-                && holder.role == super::super::roles::Role::Operator
+                && holder.role == crate::authz::links::Role::Operator
                 && holder.granted_by == "claim"),
             "{holders:?}"
         );

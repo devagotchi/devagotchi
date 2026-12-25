@@ -8,7 +8,7 @@ use reqwest::header;
 use serde_json::{Value, json};
 
 use crate::{
-    identity::accounts::roles::Role,
+    authz::links::Role,
     tenancy::{tests::tenants::Hosted, web::tests::operator::hub_on},
 };
 
@@ -26,7 +26,12 @@ async fn person(hub: &Hosted, email: &str, role: Option<Role>) -> String {
         hub.accounts.open_staff_session(&account.id).await.unwrap()
     );
     if let Some(role) = role {
-        let token = hub.accounts.issue_role_link(role, "server").await.unwrap();
+        let token = hub
+            .accounts
+            .authz()
+            .issue_role_link(role, "server")
+            .await
+            .unwrap();
         let taken = hub
             .form("/account/role", Some(&cookie), &[("token", &token)])
             .await;

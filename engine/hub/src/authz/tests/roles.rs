@@ -2,10 +2,10 @@
 //! and in Postgres's alike; the owner may do everything without a grant; a grant that ran out
 //! counts for nothing; and the staff roles of before are these roles now.
 
+use crate::authz::links::Role;
 use crate::authz::model::{BUILTIN, Permission};
 use crate::authz::service::Authz;
 use crate::identity::accounts::Accounts;
-use crate::identity::accounts::roles::Role;
 use crate::store::testing;
 
 const OWNER: &str = "acct_oooooooooooooooooooooooooo";
@@ -107,9 +107,17 @@ async fn a_staff_role_link_gives_its_built_in_role() {
         accounts.create(STAFF, "Sam", false).await.unwrap();
         let authz = Authz::open(store.store.clone()).await.unwrap();
 
-        let link = accounts.issue_role_link(Role::Staff, OWNER).await.unwrap();
+        let link = accounts
+            .authz()
+            .issue_role_link(Role::Staff, OWNER)
+            .await
+            .unwrap();
         assert_eq!(
-            accounts.spend_role_link(&link, STAFF).await.unwrap(),
+            accounts
+                .authz()
+                .spend_role_link(&link, STAFF)
+                .await
+                .unwrap(),
             Role::Staff
         );
         authz.reload().await.unwrap();
@@ -122,7 +130,7 @@ async fn a_staff_role_link_gives_its_built_in_role() {
         );
         assert!(authz.can(false, STAFF, Permission::CustomersRead));
         assert!(!authz.can(false, STAFF, Permission::CustomersManage));
-        let holders = accounts.role_holders().await.unwrap();
+        let holders = accounts.authz().role_holders().await.unwrap();
         assert!(
             holders
                 .iter()

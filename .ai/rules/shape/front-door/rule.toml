@@ -15,8 +15,12 @@ operator 2026-12-09) makes the written shape a checked one; the template a new d
 from is `.ai/engine/contracts/domain-template/mod.rs`."""
 sources = ["https://doc.rust-lang.org/rustdoc/how-to-write-documentation.html"]
 severity = "error"
-status = "proposed"
+status = "enforced"
 version = 1
+
+[approval]
+by = "operator"
+date = "2026-12-25"
 
 [scope]
 include = ["engine/hub/src/*/mod.rs"]

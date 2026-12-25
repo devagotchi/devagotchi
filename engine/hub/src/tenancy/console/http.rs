@@ -22,7 +22,7 @@ use super::model::{
 use super::service;
 use crate::authz::http::{allowed, can};
 use crate::authz::model::Permission;
-use crate::{AppState, identity::Subject, identity::accounts::roles::Role};
+use crate::{AppState, authz::links::Role, identity::Subject};
 
 /// What the console's endpoints answer with, each with its `next`.
 const CONSOLE_REFUSALS: &[&str] = &[
@@ -329,7 +329,7 @@ pub async fn tenancy_role_link_make(
     let Some(hub) = &state.passkeys else {
         return crate::web::routes::unavailable();
     };
-    match hub.accounts().issue_role_link(role, &me.id).await {
+    match hub.accounts().authz().issue_role_link(role, &me.id).await {
         Ok(token) => answer(RoleLinkMade {
             link: format!(
                 "{}/account/role#{token}",

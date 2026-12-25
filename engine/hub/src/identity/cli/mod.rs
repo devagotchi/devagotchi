@@ -79,10 +79,9 @@ pub(crate) fn parse_role_link(args: Vec<OsString>) -> BridgeResult<Command> {
             Some("--config") if config.is_none() => config = Some(PathBuf::from(value)),
             Some("--role") if role.is_none() => {
                 role = Some(
-                    crate::identity::accounts::roles::Role::parse(&value.to_string_lossy())
-                        .ok_or_else(|| {
-                            BridgeError::new("invalid_cli", "--role is operator or staff")
-                        })?,
+                    crate::authz::links::Role::parse(&value.to_string_lossy()).ok_or_else(
+                        || BridgeError::new("invalid_cli", "--role is operator or staff"),
+                    )?,
                 );
             }
             _ => return Err(BridgeError::new("invalid_cli", "unexpected flag")),
@@ -93,7 +92,7 @@ pub(crate) fn parse_role_link(args: Vec<OsString>) -> BridgeResult<Command> {
             Ok(Command::RoleLink {
                 state,
                 config,
-                role: role.unwrap_or(crate::identity::accounts::roles::Role::Operator),
+                role: role.unwrap_or(crate::authz::links::Role::Operator),
             })
         }
         _ => Err(BridgeError::new(

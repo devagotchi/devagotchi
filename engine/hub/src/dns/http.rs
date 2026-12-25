@@ -155,7 +155,7 @@ pub(crate) async fn person(
     if state.passkeys.is_none() || state.hub.providers.is_none() {
         return Err(not_found());
     }
-    let subject = match crate::tenancy::web::roles::runner(state, headers).await {
+    let subject = match crate::authz::http::runner(state, headers).await {
         Who::Person(subject) => subject,
         Who::SignedOut => {
             return Err(refuse(

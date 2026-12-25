@@ -18,7 +18,7 @@ it one step at a time; until a step lands, the code it covers stays where it is.
    | `interfaces/` | how the world reaches the engine: MCP, HTTP, CLI | `mcp` |
    | `runtime/` | the wrapper binary and the sub-processes it starts | `devagotchi`, `link`, `root-helper` |
    | `agenticff/` | AgenticFF, its own repository, pulled in as a submodule | `agenticff` |
-   | `apps/` | the desktop inspector, the website | `apps/desktop`, `apps/website` |
+   | `apps/` | the desktop inspector | `apps/desktop` |
    | `devtool/` | the tools that build and check the workspace, never in the official build | `bebop` |
 
    The hub still holds both its engine and its interfaces per domain; they move into
@@ -83,8 +83,11 @@ its `rule.toml`, its shrink-only `baseline.txt` and its good and bad examples:
 | `naming.forbidden-folder-names`, `naming.folder-case` | N1 |
 | `naming.crate-name-matches-folder` | N2 |
 | `naming.domain-role-files` | N5, in the hub's domains |
+| `naming.role-names-are-not-folders` | ADR 0021 point 4: a role name is never a folder name |
+| `layout.front-door-size` | ADR 0021 point 6: a `mod.rs` holds at most 200 lines |
+| `boundary.tenancy-imports` | ADR 0007 / the organization audit: `crate::tenancy` outside `tenancy/` only shrinks |
 | `naming.table-prefix` (proposed) | rule 8: every table the migrations leave carries its domain's prefix |
-| `shape.front-door` (proposed) | rule 7: a domain's `mod.rs` answers *Owns*, *Serves*, *Settings*, *Depends on* |
+| `shape.front-door` | rule 7: a domain's `mod.rs` answers *Owns*, *Serves*, *Settings*, *Depends on* |
 | `shape.tests-per-subject` (proposed) | rule 3, as the domain template starts it: `tests/`, a file per subject, never one `tests.rs` |
 | `shape.typed-api`, `shape.typed-api-listed` (proposed) | the typed API ([api](api.md)): a domain's `http.rs` declares `ENDPOINTS`, and `api::domains()` and api-codegen list it |
 

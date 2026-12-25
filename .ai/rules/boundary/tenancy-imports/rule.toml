@@ -1,0 +1,39 @@
+id = "boundary.tenancy-imports"
+category = "boundary"
+statement = """
+Core outside `tenancy/` does not import `crate::tenancy`. Today's imports are on the \
+baseline, which only shrinks, so the count cannot grow while tenancy moves to the private \
+repository (ADR 0007)."""
+why = """
+The organization audit of 2026-12-22 (finding 3): 129 files in 24 domains import \
+`crate::tenancy`. A shrink-only baseline holds the boundary now, without waiting for the \
+move. Tests may set up either mode, so they are out of scope."""
+sources = ["https://martinfowler.com/bliki/PresentationDomainDataLayering.html"]
+severity = "error"
+status = "enforced"
+version = 1
+
+[scope]
+include = ["engine/hub/src/**/*.rs"]
+exclude = [
+  "engine/hub/src/tenancy/**",
+  "**/tests/**",
+  "**/tests.rs",
+  "**/*_tests.rs",
+]
+
+[check]
+engine = "forbidden_text"
+texts = ["crate::tenancy"]
+
+[guidance]
+expected = """
+`{file}` uses tenancy through its service, never `{text}` (line {line})."""
+fix = """
+Ask `config.hosting()` or the owning domain's service. If this place still needs tenancy, \
+leave it on the baseline until the ADR 0007 move; never add a new import."""
+example = "engine/hub/src/authz/mod.rs"
+
+[approval]
+by = "operator"
+date = "2026-12-25"

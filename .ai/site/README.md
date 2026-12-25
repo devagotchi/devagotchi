@@ -6,7 +6,7 @@ The public site devagotchi.com is served by the hub from the site directory (`en
 
 Holds: The public site: its pages, words, content (blog, guides, help), offers and search.
 
-Governs: [`engine/hub/src/site`](../../engine/hub/src/site), [`engine/hub/src/content`](../../engine/hub/src/content), [`engine/hub/src/offers`](../../engine/hub/src/offers), [`engine/hub/site`](../../engine/hub/site), [`apps/website`](../../apps/website), [`apps/turnkey-video`](../../apps/turnkey-video).
+Governs: [`engine/hub/src/site`](../../engine/hub/src/site), [`engine/hub/src/content`](../../engine/hub/src/content), [`engine/hub/src/offers`](../../engine/hub/src/offers), [`engine/hub/site`](../../engine/hub/site), [`apps/turnkey-video`](../../apps/turnkey-video).
 
 ## Decisions
 

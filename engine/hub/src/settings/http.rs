@@ -99,7 +99,7 @@ async fn reader(state: &AppState, headers: &HeaderMap) -> Option<bool> {
     {
         return Some(true);
     }
-    let staff = crate::tenancy::web::roles::staff(state, headers).await?;
+    let staff = crate::authz::http::staff(state, headers).await?;
     crate::authz::http::can(
         state,
         &staff.id,

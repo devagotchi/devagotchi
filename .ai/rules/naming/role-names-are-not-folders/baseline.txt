@@ -1,0 +1,8 @@
+# naming.role-names-are-not-folders: the violations on the tree when the rule was enforced.
+# <path>, sorted by path. The list only shrinks: fix the code, then run
+# `bebop baseline tighten`. Never add a line or raise a number to make a check pass.
+engine/hub/src/agenticff/http
+engine/hub/src/agenticff/mcp
+engine/hub/src/identity/cli
+engine/hub/src/tenancy/orgs/api
+engine/hub/src/tenancy/service

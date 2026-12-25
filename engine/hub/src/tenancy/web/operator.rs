@@ -56,7 +56,7 @@ const MOST: u32 = 200;
 /// role can hold (the owner, an Admin). For an edition's `HubHandle::operator`; the hub's own
 /// pages ask the one permission each change needs.
 pub(crate) async fn operator(state: &AppState, headers: &HeaderMap) -> Option<Subject> {
-    let subject = super::roles::staff(state, headers).await?;
+    let subject = crate::authz::http::staff(state, headers).await?;
     Permission::ALL
         .into_iter()
         .filter(|permission| permission.offered())
@@ -94,7 +94,7 @@ pub async fn page(
     headers: HeaderMap,
     Query(done): Query<Done>,
 ) -> Response {
-    let Some(me) = super::roles::staff(&state, &headers).await else {
+    let Some(me) = crate::authz::http::staff(&state, &headers).await else {
         return hidden();
     };
     let Some(hub) = &state.passkeys else {
@@ -375,10 +375,11 @@ pub async fn admit(
     headers: HeaderMap,
     Form(fields): Form<Vec<(String, String)>>,
 ) -> Response {
-    let operator = match super::roles::acting(&state, &headers, Permission::CustomersManage).await {
-        Ok(subject) => subject,
-        Err(response) => return response,
-    };
+    let operator =
+        match crate::authz::http::acting(&state, &headers, Permission::CustomersManage).await {
+            Ok(subject) => subject,
+            Err(response) => return response,
+        };
     if !same_origin(&headers, &state.hub.config) {
         return not_from_here();
     }
@@ -417,10 +418,11 @@ pub async fn plan(
     headers: HeaderMap,
     Form(change): Form<super::grant::PlanChange>,
 ) -> Response {
-    let operator = match super::roles::acting(&state, &headers, Permission::CustomersManage).await {
-        Ok(subject) => subject,
-        Err(response) => return response,
-    };
+    let operator =
+        match crate::authz::http::acting(&state, &headers, Permission::CustomersManage).await {
+            Ok(subject) => subject,
+            Err(response) => return response,
+        };
     if !same_origin(&headers, &state.hub.config) {
         return not_from_here();
     }

@@ -4,7 +4,7 @@
 //! # Owns
 //!
 //! No table of its own: it reads and changes what `tenancy::access` (who is in, on which plan)
-//! and `identity::accounts::roles` (who is on the staff) keep.
+//! and `authz::links` (who is on the staff) keep.
 //!
 //! # Serves
 //!

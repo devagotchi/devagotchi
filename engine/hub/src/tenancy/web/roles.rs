@@ -1,4 +1,4 @@
-//! Staff roles on a hosted hub's pages (`identity::accounts::roles`): one account, the roles it
+//! Staff roles on a hosted hub's pages (`authz::links`): one account, the roles it
 //! holds, and a way in that shows only to those who hold one.
 //!
 //! - `/account/role#<token>`: the page a one-time role link opens. Its token is after `#`,
@@ -25,11 +25,8 @@ use serde::Deserialize;
 use crate::{
     AppState,
     agenticff::web::approvals::same_origin,
-    authz::{http::can, model::Permission},
-    identity::{
-        Subject,
-        accounts::{LINK_TTL_SECS, roles::Role},
-    },
+    authz::{http::can, links::Role, model::Permission},
+    identity::{Subject, accounts::LINK_TTL_SECS},
     site::{Ctx, Site},
     web::{
         pages::{self, escape, utc},
@@ -53,76 +50,13 @@ fn role_name(site: &Site, role: Role) -> &str {
     }
 }
 
-/// A signed-in person on this hosted hub's staff, holding a permission
-/// (`crate::authz::http::on_staff`): what may see the operator page. What each may do there is
-/// its permissions' to say.
-pub(crate) async fn staff(state: &AppState, headers: &HeaderMap) -> Option<Subject> {
-    if !state.hub.config.multi_tenant() {
-        return None;
-    }
-    let hub = state.passkeys.as_ref()?;
-    // The panel's own session (ADR 0011), never the same person's session as a customer.
-    let subject = hub.staff_who(headers).await.ok().flatten()?;
-    crate::authz::http::on_staff(state, &subject.id).then_some(subject)
-}
-
-/// Who runs this hub, behind a request to one of the panel's endpoints: on a hosted hub a staff
-/// member by the panel's own session (its own cookie, ADR 0011), else (a hub with one owner) the
-/// person by their session. A customer's session is theirs, so the panel answers them as it
-/// answers anyone not on the staff (with nothing); `Who::SignedOut` when there is no session, or a
-/// staff member's session as a customer alone: they sign in again for the panel. Who is on the
-/// staff is a permission question (`crate::authz::http::on_staff`).
-pub(crate) async fn runner(state: &AppState, headers: &HeaderMap) -> crate::web::routes::Who {
-    use crate::web::routes::Who;
-    if !state.hub.config.hosting().keeps_staff_sessions() {
-        return crate::web::routes::who(state, headers).await;
-    }
-    let Some(hub) = state.passkeys.as_ref() else {
-        return Who::NotSetUp;
-    };
-    match hub.staff_who(headers).await {
-        Ok(Some(subject)) => Who::Person(subject),
-        Ok(None) => match hub.who(headers).await {
-            Ok(Some(subject)) if !crate::authz::http::on_staff(state, &subject.id) => {
-                Who::Person(subject)
-            }
-            Ok(_) => Who::SignedOut,
-            Err(()) => Who::Unavailable,
-        },
-        Err(()) => Who::Unavailable,
-    }
-}
-
-/// The staff member behind a change that needs `permission`: they go on; other staff are told
-/// only an operator can change it; anyone else gets the empty 404 an unknown path gets.
-pub(crate) async fn acting(
-    state: &AppState,
-    headers: &HeaderMap,
-    permission: Permission,
-) -> Result<Subject, Response> {
-    let Some(subject) = staff(state, headers).await else {
-        return Err(super::operator::hidden());
-    };
-    if can(state, &subject.id, permission) {
-        Ok(subject)
-    } else {
-        let site = pages::site();
-        Err(pages::message(
-            StatusCode::FORBIDDEN,
-            &site.messages.operator.title,
-            &site.messages.roles.needs_operator,
-            Some(("/operator", &site.messages.operator.title)),
-        ))
-    }
-}
-
 /// The operator page's Staff section: who holds which role, and, for staff who may manage the
 /// staff, the links and the way to take a role away.
 pub(crate) async fn section(state: &AppState, site: &Site, me: &Subject) -> Result<String, ()> {
     let copy = &site.messages.roles;
     let hub = state.passkeys.as_ref().ok_or(())?;
     let accounts = hub.accounts();
-    let holders = accounts.role_holders().await.map_err(|error| {
+    let holders = accounts.authz().role_holders().await.map_err(|error| {
         tracing::error!(target: "hub", "account store: {}", error.message);
     })?;
     let operator = can(state, &me.id, Permission::StaffManage);
@@ -204,7 +138,8 @@ pub async fn make_link(
     headers: HeaderMap,
     Form(field): Form<RoleField>,
 ) -> Response {
-    let operator = match acting(&state, &headers, Permission::StaffManage).await {
+    let operator = match crate::authz::http::acting(&state, &headers, Permission::StaffManage).await
+    {
         Ok(subject) => subject,
         Err(response) => return response,
     };
@@ -217,7 +152,12 @@ pub async fn make_link(
     let Some(hub) = &state.passkeys else {
         return unavailable();
     };
-    let token = match hub.accounts().issue_role_link(role, &operator.id).await {
+    let token = match hub
+        .accounts()
+        .authz()
+        .issue_role_link(role, &operator.id)
+        .await
+    {
         Ok(token) => token,
         Err(error) => {
             tracing::error!(target: "hub", "account store: {}", error.message);
@@ -258,7 +198,8 @@ pub async fn remove(
     headers: HeaderMap,
     Form(fields): Form<RemoveFields>,
 ) -> Response {
-    let operator = match acting(&state, &headers, Permission::StaffManage).await {
+    let operator = match crate::authz::http::acting(&state, &headers, Permission::StaffManage).await
+    {
         Ok(subject) => subject,
         Err(response) => return response,
     };
@@ -364,6 +305,7 @@ pub async fn take(
     };
     match hub
         .accounts()
+        .authz()
         .spend_role_link(&field.token, &subject.id)
         .await
     {

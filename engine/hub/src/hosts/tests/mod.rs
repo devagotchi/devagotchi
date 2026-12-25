@@ -20,7 +20,7 @@ use serde_json::{Value, json};
 
 use super::model::{CertificateProof, DnsProof};
 use super::proof::service::Found;
-use crate::identity::accounts::roles::Role;
+use crate::authz::links::Role;
 use crate::tenancy::tests::hosted::{Hosted, hosted_with, set_cookie};
 
 const PASSWORD: &str = "a long enough password";
@@ -96,10 +96,12 @@ async fn operator(hub: &Hosted, host: &str, origin: &str) -> (String, String) {
         .unwrap();
     let link = hub
         .accounts
+        .authz()
         .issue_role_link(Role::Operator, "server")
         .await
         .unwrap();
     hub.accounts
+        .authz()
         .spend_role_link(&link, &account.id)
         .await
         .unwrap();

@@ -130,7 +130,7 @@ impl HubHandle {
     /// (`authz::http::allowed`).
     pub async fn permitted(&self, headers: &HeaderMap, permission: &str) -> Option<String> {
         let permission = crate::authz::model::Permission::parse(permission)?;
-        let subject = crate::tenancy::web::roles::staff(&self.state, headers).await?;
+        let subject = crate::authz::http::staff(&self.state, headers).await?;
         crate::authz::http::can(&self.state, &subject.id, permission).then_some(subject.id)
     }
 

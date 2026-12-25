@@ -26,26 +26,28 @@ because one of those can break.
 
 | Layer | What it proves | Where it lives | Runs in |
 |---|---|---|---|
-| static | deps and licences, bebop's structure rules (the layout ratchet, module homes, names), generated schemas, owner grep, shellcheck | `devtool/bebop/tests/workspace.rs` (bebop over `.ai/rules/`), `security.yml`, `ci.yml` `repository-owner`, the shellcheck steps in `hub-deploy` and `host-install` | every PR: the bebop rules and the owner grep; `security.yml` when the PR changes `Cargo.lock`, a `Cargo.toml` or `deny.toml`. Main and weekly: all of it |
-| unit | pure logic, parsers, renderers, OS backends | `src/<domain>/tests.rs` (G10) | every PR: `core` on ubuntu-24.04 and windows-2025. Main: all six OS legs |
-| store | everything that takes a store, on real Postgres (and ClickHouse) | `src/<domain>/tests.rs` with `or_skip!` | every PR, `hub-postgres` |
-| binary e2e | the one binary as processes: broker, `mcp`, hub, link, update, install | `runtime/devagotchi/tests/*.rs`, `tests/e2e.py` and its probes, `tests/file_mutation_concurrency.py`, `deploy/linux/ci-install-check.sh`, `deploy/windows/ci-install-check.ps1` | every PR: `e2e (ubuntu-24.04)`. Main: `e2e` on Linux x64 and arm64, Windows 2022, 2025 and arm64, and `host-install` |
-| browser | the hub's pages, passkeys, phone emulation, real AI clients over OAuth | `tests/*_browser.py`, `tests/clients_oauth.py` | every PR, `e2e (ubuntu-24.04)` |
-| deploy | compose stack, install, update and backup scripts | `deploy/compose/check.sh`, `tests/deploy_scripts.sh` | main: `hub-compose`, `hub-deploy` |
-| release artifacts | dist archives install from every shell; the image joins a machine | `install-check.yml` (`tests/install_check.py`), `image.yml` (`tests/compose_join.py`) | tags, through `release.yml`; `host` runs only when install-check succeeded or was skipped. Main runs only `plan` at 2b3feec (see Known violations, Cadence) |
+| static | deps and licences, bebop's structure rules (the layout ratchet, module homes, names), generated schemas, owner grep, rustfmt, clippy, shellcheck | `devtool/bebop/tests/workspace.rs` (bebop over `.ai/rules/`), `security.yml`, `ci.yml` `repository-owner` and `core` (fmt, clippy), the shellcheck steps in `hub-deploy` and `host-install` | every PR: the bebop rules, the owner grep, fmt and clippy on the Linux `core` job; `security.yml` weekly and by hand. Shellcheck runs with the parked deploy and host-install jobs |
+| unit | pure logic, parsers, renderers, OS backends | `src/<domain>/tests.rs` (G10) | every PR and every push to main: `core` on ubuntu-24.04. The other OS legs run only by hand (`workflow_dispatch`) |
+| store | everything that takes a store, on real Postgres (and ClickHouse) | `src/<domain>/tests.rs` with `or_skip!` | every PR and every push to main, `hub-postgres` |
+| binary e2e | the one binary as processes: broker, `mcp`, hub, link, update, install | `runtime/devagotchi/tests/*.rs`, `tests/e2e.py` and its probes, `tests/file_mutation_concurrency.py`, `deploy/linux/ci-install-check.sh`, `deploy/windows/ci-install-check.ps1` | by hand (`workflow_dispatch`): `e2e` on every OS leg, and `host-install` |
+| browser | the hub's pages, passkeys, phone emulation, real AI clients over OAuth | `tests/*_browser.py`, `tests/clients_oauth.py` | by hand, with `e2e (ubuntu-24.04)` |
+| deploy | compose stack, install, update and backup scripts | `deploy/compose/check.sh`, `tests/deploy_scripts.sh` | by hand: `hub-compose`, `hub-deploy` |
+| release artifacts | dist archives install from every shell; the image joins a machine | `install-check.yml` (`tests/install_check.py`), `image.yml` (`tests/compose_join.py`) | version tags (`v*`) and by hand, through `release.yml`; `host` runs only when install-check succeeded or was skipped |
 | ui unit | the UI's logic, components and page views in jsdom (reduced motion forced on) | `ui/src/**/*.test.ts`, `ui/scripts/**/*.test.ts` (`npm test`, Vitest project `unit`) | `ui.yml`, when `ui/` changes |
-| stories | every story in Chromium at 390 and 1280 px, in light and in dark: it renders, its play function passes, axe finds no violation (`a11y.test: "error"`), nothing reaches past the page's sides and no two words, fields or controls are drawn over each other in one layer ([ADR 0018](../../ui/decisions/0018-stories-first-are-the-look-and-accessibility-baseline.md)) | `ui/src/**/*.stories.svelte`, run by Storybook's Vitest addon (`npm run test-stories`, Vitest projects `stories-phone-light`, `stories-phone-dark`, `stories-computer-light` and `stories-computer-dark` in `ui/vite.config.ts`, from `ui/src/coldlight/testing/story-matrix.ts`); the layout check is `ui/src/coldlight/testing/layout.ts`, run after each story by `ui/.storybook/preview.ts` | `ui.yml`, when `ui/` changes, with Playwright's Chromium cached under Playwright's version |
-| live | the deployed test hub, seen from outside | `tests/live_check.py` | hourly (`live.yml`) |
+| stories | every story in Chromium at 390 and 1280 px, in light and in dark: it renders, its play function passes, axe finds no violation (`a11y.test: "error"`), nothing reaches past the page's sides and no two words, fields or controls are drawn over each other in one layer ([ADR 0018](../../ui/decisions/0018-stories-first-are-the-look-and-accessibility-baseline.md)) | `ui/src/**/*.stories.svelte`, run by Storybook's Vitest addon (`npm run test-stories`, Vitest projects `stories-phone-light`, `stories-phone-dark`, `stories-computer-light` and `stories-computer-dark` in `ui/vite.config.ts`, from `ui/src/coldlight/testing/story-matrix.ts`); the layout check is `ui/src/coldlight/testing/layout.ts`, run after each story by `ui/.storybook/preview.ts` | `ui.yml` by hand (`workflow_dispatch`), with Playwright's Chromium cached under Playwright's version |
+| live | the deployed test hub, seen from outside | `tests/live_check.py` | by hand (`live.yml`); the hourly schedule is paused until alpha |
 | hardware | a real Android phone, the operator's machines | plan receipts | by hand, before alpha is confirmed |
 
-Until alpha (operator, 2026-11-24), a pull request runs the smaller set above and every push to
-main runs all of it (`ci.yml`, `security.yml`). A red main is fixed on main.
+Until the initial alpha / full self-hosting release (operator, 2026-12-25), every push to main
+and every pull request runs the fast Linux baseline (`ci.yml` `core` and `hub-postgres`, `ui.yml`
+without Storybook). The 7-OS matrix, compose, deploy, e2e, host-install, Storybook and the hourly
+live check stay defined and run by hand. Full release/matrix CI is turned back on once alpha is
+ready. A red main is fixed on main.
 
 Known gaps, recorded here rather than hidden:
 
 - There is no macOS broker provider (`ci.yml` `core` matrix comment), so there is no macOS e2e.
 - No real Android device runs in CI. The browser layer is emulation.
-- No job runs `cargo fmt` or clippy yet. See Known violations.
 - The story run draws each story with motion on, in the default family and in one type set,
   Inter from the repository, with the browser's language en-US and its time zone UTC
   (`ui/src/coldlight/testing/story-matrix.ts`), so a story lays out the same on every computer.
@@ -57,13 +59,15 @@ Known gaps, recorded here rather than hidden:
 
 **Cadence.**
 
-- Pull request: static through deploy. A required workflow is never path-filtered, because a
+- Pull request: the fast Linux baseline (`core` with fmt and clippy, `hub-postgres`) and, when
+  `ui/` changes, `ui.yml` without Storybook. A required workflow is never path-filtered, because a
   workflow skipped by a path filter leaves its required checks pending.
-- Main: the same. `release.yml` also runs on main, but at 2b3feec only its `plan` job runs: the
-  builds, install-check and the image are skipped (see Known violations, Cadence).
-- Tag: plus the `release.yml` builds, install-check, the image and `host`. `host` runs only when
-  install-check succeeded or was skipped (`release.yml:285`).
-- Schedule: cargo deny weekly, live hourly.
+- Main: the same fast baseline. `release.yml` does not run on a push to main.
+- Tag (`v*`): the `release.yml` builds, install-check, the image and `host`. `host` runs only when
+  install-check succeeded or was skipped.
+- By hand (`workflow_dispatch`): the 7-OS matrix, `hub-compose`, `hub-deploy`, `e2e`,
+  `host-install`, Storybook and the story checks, the live check, and a release build.
+- Schedule: cargo deny weekly. The nightly CI matrix and the hourly live check are paused.
 
 ## Exemplar
 
@@ -493,7 +497,7 @@ Fixed in f13b8e1 (B0): `testing::server_url()` with `DEVAGOTCHI_TEST_REQUIRE_POS
 
 - `tests/mcp_protocol.py`, `tests/mcp_smoke.py`, `tests/security_boundary.py`: gates in `.ai/process/patterns/workflow.md:41-43` that no workflow runs. `.ai/product/archive/path.md:134` records that `mcp_protocol.py`'s catalog lacks the P7 to P9 tools, so it has drifted unseen. -> run `mcp_protocol.py` from `tests/e2e.py`, so it runs on Linux and Windows (C16); run `security_boundary.py` under `sudo` in the ci.yml `e2e` job on ubuntu-24.04, with `mcp_smoke.py` (B6).
 - `tests/native_ui_smoke.py`, `tests/retry_lifecycle.py`: no workflow runs either. native_ui_smoke drives the compiled Tauri app and needs Tauri WebDriver, WebKitWebDriver, Xvfb and D-Bus (`apps/desktop/README.md:114`); retry_lifecycle runs 4097 real retirements by default (its docstring). -> list both in `tests/MANUAL.md` (it does not exist yet) with the command and when to run them.
-- `apps/desktop/src-tauri/src/lib.rs` (tests at :244, :259, :291), `apps/website/package.json` (`test`, :15), `apps/desktop/package.json` (`qa:test`, :11): the 3 desktop Rust tests are only compiled (`ci.yml` :63-64, `cargo check --all-targets`); the website and desktop JS tests are run by nothing. -> on windows-2025 `core`, `cargo nextest run --locked --profile ci -p devagotchi-desktop`; list the JS tests in `tests/MANUAL.md` or add a node step.
+- `apps/desktop/src-tauri/src/lib.rs` (tests at :244, :259, :291), `apps/desktop/package.json` (`qa:test`, :11): the 3 desktop Rust tests are only compiled (`ci.yml` `core`, `cargo check --all-targets`); the desktop JS tests are run by nothing. -> on windows-2025 `core`, `cargo nextest run --locked --profile ci -p devagotchi-desktop`; list the JS tests in `tests/MANUAL.md` or add a node step. The unserved `apps/website` tree is gone (2026-12-25).
 
 ### Rule 16 (least privilege, pinned)
 
@@ -515,7 +519,7 @@ Fixed in f13b8e1 (B0): `testing::server_url()` with `DEVAGOTCHI_TEST_REQUIRE_POS
 
 ### Static layer (no rule number; `.ai/product/archive/implementation-and-release-plan.md:545`)
 
-- `.github/workflows/ci.yml` (no fmt or clippy step): `cargo fmt --all -- --check` is named as the baseline and `Cargo.toml:98-99` sets clippy `all = "warn"`, but no job runs either, and `rust-toolchain.toml`'s `profile = "minimal"` installs neither component. The backlog is unmeasured. -> a `static` job on ubuntu-24.04 with `timeout-minutes: 15`: `rustup component add rustfmt clippy`, `cargo fmt --all -- --check`, `cargo clippy --locked --all-targets -- -D warnings`, then the rule 10 and 15 gates. Measure the backlog first; the job lands green together with the fixes it needs (G12).
+- `.github/workflows/ci.yml` (`core` on ubuntu-24.04): `cargo fmt --all -- --check` passes. `cargo clippy --locked --all-targets` exits 0 with warnings (`Cargo.toml` sets clippy `all = "warn"`). `cargo clippy --locked --all-targets -- -D warnings` still fails on existing `clippy::large_enum_variant` in `platform/contracts` (`FileOutcome`, `RemoteWireResponse`, `WireResponse`, `HubFrame`) and the rest of the warning backlog. -> keep clippy without `-D warnings` until that backlog is fixed; then deny warnings.
 
 ### Cadence (release builds on main)
 

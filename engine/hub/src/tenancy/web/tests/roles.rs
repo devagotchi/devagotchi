@@ -6,7 +6,7 @@
 //! again. On the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`; CI sets it).
 
 use super::operator::hub_on;
-use crate::{identity::accounts::roles::Role, tenancy::tests::tenants::Hosted};
+use crate::{authz::links::Role, tenancy::tests::tenants::Hosted};
 
 /// A person who signed up with an email and a password, as their browser's cookie.
 async fn signed_up(hub: &Hosted, email: &str) -> (String, String) {
@@ -50,6 +50,7 @@ async fn roles(hub: Hosted) {
     // post takes the role for this same account.
     let token = hub
         .accounts
+        .authz()
         .issue_role_link(Role::Operator, "server")
         .await
         .unwrap();
