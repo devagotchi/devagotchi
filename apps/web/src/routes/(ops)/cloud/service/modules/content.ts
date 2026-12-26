@@ -29,7 +29,7 @@ export const content = {
     not_set_up: "This hub has nothing for the module to run on yet.",
     not_checked: "This module has no check of its own.",
   } as Record<string, string>,
-  switch: (title: string) => `${title} is on for everyone`,
+  switch: (title: string) => `${title} for everyone`,
   switchHint: "Off, everyone is told it is turned off. Nothing kept is lost.",
   custom: "Rules decide who has this module. Change them on its flag.",
   customLink: "Settings › Flags",
