@@ -36,7 +36,7 @@ Recorded for every category:
 - [ADR 0022: Configuration belongs to its domain: each domain owns its deploy-time section and registers its live settings, and `config/` only loads](../../../.ai/engine/decisions/0022-configuration-belongs-to-its-domain-and-config-only-loads.md): accepted.
 - [ADR 0023: Data access: Postgres through sqlx and the one store, new queries built with SeaQuery, SQL only in `store.rs`, row-level security as the wall](../../../.ai/engine/decisions/0023-data-access-postgres-through-sqlx-seaquery-sql-only-in-store-rls-as-the-wall.md): accepted.
 - [ADR 0024: Typed contracts from the engine to the UI and the AI: one name, one shape, one refusal, one live channel](../../../.ai/engine/decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md): accepted.
-- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../../../.ai/engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../../../.ai/engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): accepted.
 - [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../../../.ai/ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted.
 
 ## Patterns

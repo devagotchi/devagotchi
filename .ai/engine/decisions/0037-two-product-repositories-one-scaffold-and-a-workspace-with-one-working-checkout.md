@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 categories: [every]
 decides: Two product repositories and one scaffold, `apps/`, `services/`, `platform/` and `devtool/`; the screens and the site foldered by who uses them; and a workspace with one working checkout, its clones for reading and its runtime apart.
 date: 2026-12-25
@@ -67,10 +67,11 @@ on the operator's computer are laid out. Read at main 068cf3e7:
 - The commercial screens renamed with the pin (POA&M 330, step 5).
 - The workspace's loose files sorted (POA&M 330, step 3).
 
-## For the operator to decide
+## Accepted with
 
-1. The names `(ops)`, `(space)` and `(access)`. Recommended: keep them.
-2. `apps/website` folded in rather than kept as the public site. Recommended: fold it in, so the site has one engine, edited from Cloud Admin (row 71).
+The operator, 2026-12-25, told that this record waited for a yes or no: "why would i need to decide when we should be adopting proven mature patterns and structure".
+The recommended answer is taken to each choice it held: the names `(ops)`, `(space)` and `(access)` stay, and
+`apps/website` is folded into the one site. Deleting a loose file of his in the workspace is still asked first.
 
 ## Sources
 

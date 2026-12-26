@@ -28,8 +28,8 @@ Read this before you change the code below or write a document in `.ai/connectio
 
 Recorded in other categories, and governing this one too:
 
-- [ADR 0039: A provider is data, permissions live in Postgres, and telemetry is OpenTelemetry](../../../.ai/ops/decisions/0039-a-provider-is-data-permissions-live-in-postgres-and-telemetry-is-opentelemetry.md): proposed. A provider is one file of data and a connected one is a row; permissions are `domain:action`, checked in Rust and in Postgres; and telemetry is OpenTelemetry, off until an endpoint is set.
-- [ADR 0046: A capability is a module, declared in its own front door](../../../.ai/engine/decisions/0046-a-capability-is-a-module-declared-in-its-own-front-door.md): proposed. A capability of the hub is a module that declares itself once in its own front door; the hub plugs in what it declares and names nothing inside it; and staff see every module, its health and its switch on one page.
+- [ADR 0039: A provider is data, permissions live in Postgres, and telemetry is OpenTelemetry](../../../.ai/ops/decisions/0039-a-provider-is-data-permissions-live-in-postgres-and-telemetry-is-opentelemetry.md): accepted. A provider is one file of data and a connected one is a row; permissions are `domain:action`, checked in Rust and in Postgres; and telemetry is OpenTelemetry, off until an endpoint is set.
+- [ADR 0046: A capability is a module, declared in its own front door](../../../.ai/engine/decisions/0046-a-capability-is-a-module-declared-in-its-own-front-door.md): accepted. A capability of the hub is a module that declares itself once in its own front door; the hub plugs in what it declares and names nothing inside it; and staff see every module, its health and its switch on one page.
 
 Recorded for every category:
 
@@ -41,7 +41,7 @@ Recorded for every category:
 - [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../../../.ai/process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted.
 - [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../../../.ai/process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted.
 - [ADR 0035: Every document stays in its category and says its state; nothing is archived](../../../.ai/process/decisions/0035-every-document-stays-in-its-category-and-says-its-state-nothing-is-archived.md): accepted.
-- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../../../.ai/engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): proposed.
+- [ADR 0037: Two product repositories, one scaffold, and a workspace with one working checkout](../../../.ai/engine/decisions/0037-two-product-repositories-one-scaffold-and-a-workspace-with-one-working-checkout.md): accepted.
 - [ADR 0038: Work goes straight to main, organized before it is compiled, and checked by hand until there is a product](../../../.ai/process/decisions/0038-work-goes-straight-to-main-organized-before-compiled-and-checked-by-hand-until-there-is-a-product.md): accepted.
 - [ADR 0040: A business value is an input in Cloud Admin, never a file or a question](../../../.ai/ops/decisions/0040-a-business-value-is-an-input-in-cloud-admin-never-a-file-or-a-question.md): accepted.
 

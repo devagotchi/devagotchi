@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 categories: [engine, connections, ops]
 decides: A capability of the hub is a module that declares itself once in its own front door; the hub plugs in what it declares and names nothing inside it; and staff see every module, its health and its switch on one page.
 date: 2026-12-25
@@ -59,9 +59,10 @@ every domain uses lived in `machines`. The folders said where code is, and nothi
 
 - POA&M 331: each other category moved, one at a time.
 
-## For the operator to decide
+## Accepted with
 
-1. Whether this is how every capability of the hub is built from now on. Recommended: yes.
+The operator, 2026-12-25, told that this record waited for a yes or no: "why would i need to decide when we should be adopting proven mature patterns and structure".
+Every capability of the hub is built this way from now on, and the rest are moved to it (POA&M 331).
 
 ## Sources
 

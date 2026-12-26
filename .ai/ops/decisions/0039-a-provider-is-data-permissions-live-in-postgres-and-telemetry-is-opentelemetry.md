@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 categories: [ops, identity, engine, connections]
 decides: A provider is one file of data and a connected one is a row; permissions are `domain:action`, checked in Rust and in Postgres; and telemetry is OpenTelemetry, off until an endpoint is set.
 date: 2026-12-25
@@ -59,9 +59,12 @@ a thing; no metrics, traces or error reports.
 
 ## For the operator to decide
 
-1. Accept points 1 to 6 as the code follows them. Recommended: yes.
-2. D8, the vendors recommended first (Postmark, Twilio, Cloudflare, Stripe and PayPal). It stays in the plan, since a vendor is a setting.
-3. D10, a referral link beside Cloudflare's entry, said openly to be one. Recommended: yes, once you have the account.
+1. A referral link beside Cloudflare's entry, said openly to be one. A business choice his words did not make: proposed, for the operator to confirm or reverse.
+
+## Accepted with
+
+The operator, 2026-12-25, told that this record waited for a yes or no: "why would i need to decide when we should be adopting proven mature patterns and structure".
+Points 1 to 6 are accepted as the code follows them. The vendors recommended first stay in the plan, since a vendor is a setting.
 
 ## Sources
 

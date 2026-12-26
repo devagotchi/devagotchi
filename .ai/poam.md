@@ -24,9 +24,9 @@ that keep its detail.
 
 | Step | Done when | Rows | State |
 |---|---|---|---|
-| 1. The notes | no archive; every note in its category with its status; every decision the notes held has a record | 267, 268 | done 2026-12-25: 103 notes placed, ADRs 0037 to 0045 written; two wait for the operator's yes (0037, 0039) |
+| 1. The notes | no archive; every note in its category with its status; every decision the notes held has a record | 267, 268 | done 2026-12-25: 103 notes placed, ADRs 0037 to 0045 written; all accepted but the choices each says are open |
 | 2. The layout check | `bebop check --all` finds nothing | 111, 112, 113 | open: 11 files a few lines over their cap |
-| 3. The workspace | its top folder holds only what ADR 0037 point 6 names | 330 | waits: the operator's yes to sort the loose files |
+| 3. The workspace | its top folder holds only what ADR 0037 point 6 names | 330 | open: ADR 0037 accepted 2026-12-25; a loose file of his is deleted only after asking |
 | 4. The code and screens | the hub's folders read against ADR 0021 one category at a time; the site in one place; the phone in the one shell; a page's sections and templates in the UI fabric; each capability a module (ADR 0046) | 50, 53, 111 to 114, 228, 302, 331 | open: connections is the first module |
 | 5. The commercial repository | its screens under the core's names, its pin on the organized core | 330 | open |
 | 6. Compile and test | both repositories build and their tests pass, by hand, with the output kept | 330 | not started |
