@@ -5,8 +5,8 @@ members = ["cargo:."]
 [dist]
 # The preferred dist version to use in CI (Cargo.toml SemVer syntax)
 cargo-dist-version = "0.33.0"
-# CI backends to support
-ci = "github"
+# No CI: every workflow was deleted 2026-12-26 (AGENTS.md). Where this file names one, it is history.
+ci = []
 # None of dist's own installers (free-edition D8): ours (deploy/linux/install-devagotchi.sh,
 # deploy/macos/install-devagotchi.sh as install-devagotchi-macos.sh, and
 # deploy/windows/install-devagotchi.ps1) are the one way in. release.yml's

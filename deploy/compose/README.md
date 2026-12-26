@@ -447,9 +447,8 @@ shows the failure, and people keep signing in by password, passkey and provider.
 
 ## The image
 
-GitHub builds the hub image from every commit that lands on `main` (and every release tag),
-natively on x86_64 and ARM64, and publishes one multi-arch image to GHCR
-(`.github/workflows/image.yml`, run by `release.yml` once the release builds are done): `:main` and `:sha-<commit>` for main, the version for every `v*` tag, and
+Nothing builds the image by itself since 2026-12-26 (no CI, AGENTS.md): build it by hand with
+`deploy/compose/Dockerfile`. The images already on GHCR were built by GitHub until then: `:main` and `:sha-<commit>` for main, the version for every `v*` tag, and
 `:latest` only for a stable tag (no prerelease suffix). Each carries a signed build-provenance attestation, so you can check
 the image you pulled was built by this repository's workflow from a given commit:
 

@@ -3,9 +3,9 @@
 > ALPHA = PRE-RELEASE. Read [../README.md](../../README.md) and [README.md](../../engine/patterns/shared-rules.md) first.
 > This pattern describes how tests are written. It is not a release gate.
 >
-> **CI is off** (the operator, 2026-12-25: none until there is a real product). `ci.yml`, `ui.yml`,
-> `security.yml` and `live.yml` were removed; `release.yml` runs only for a tag. What follows about
-> CI is how it ran until then, kept for the day he brings it back. The layers and how to write a
+> **CI is off** (the operator, 2026-12-25: none until there is a real product). On 2026-12-26 he had
+> every workflow deleted, the release ones included: none is a base for a later one. What follows
+> about CI is history. The layers and how to write a
 > test still hold; run them on this computer.
 
 A test proves one claim or fails. It never passes without running. This file says how

@@ -108,9 +108,6 @@ code = [
   "apps/devagotchi",
   "services/deployment",
   "apps/web/src/views/deploy",
-  ".github/workflows/release.yml",
-  ".github/workflows/image.yml",
-  ".github/workflows/install-check.yml",
 ]
 
 [[categories]]

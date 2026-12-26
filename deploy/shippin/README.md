@@ -26,7 +26,7 @@ DEVAGOTCHI_ARTIFACT_DIR=/srv/devagotchi-release bash install-workspace.sh
 ```
 
 The installer downloads the release tarball (`devagotchi-<target>.tar.xz`, the one binary,
-built and attested by `.github/workflows/release.yml`), checks its sha256 and, when `gh` is
+built and attested by GitHub until 2026-12-26; nothing builds a new one now), checks its sha256 and, when `gh` is
 present, its provenance, installs it under `~/.local/share/devagotchi/<version>/bin` with a
 `~/.local/bin/devagotchi` symlink, writes `~/.config/devagotchi/broker.json` with grants for the toolchains
 actually present (git, rg, node, npm, python3, cargo, rustup, go, uv), and enables a

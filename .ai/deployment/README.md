@@ -6,7 +6,7 @@ An AI sets a server up from [deploy/SETUP.md](../../deploy/SETUP.md) (its steps 
 
 Holds: Installing a hub, keeping it updated, its addresses and names, hosting, the release, and the fleet: regions, servers, cells, placement, the edge and provisioning. What a dedicated place costs is commercial's.
 
-Governs: [`deploy`](../../deploy), [`apps/hub/src/deployment`](../../apps/hub/src/deployment), [`apps/devagotchi`](../../apps/devagotchi), [`services/deployment`](../../services/deployment), [`apps/web/src/views/deploy`](../../apps/web/src/views/deploy), [`.github/workflows/release.yml`](../../.github/workflows/release.yml), [`.github/workflows/image.yml`](../../.github/workflows/image.yml), [`.github/workflows/install-check.yml`](../../.github/workflows/install-check.yml).
+Governs: [`deploy`](../../deploy), [`apps/hub/src/deployment`](../../apps/hub/src/deployment), [`apps/devagotchi`](../../apps/devagotchi), [`services/deployment`](../../services/deployment), [`apps/web/src/views/deploy`](../../apps/web/src/views/deploy).
 
 ## Decisions
 

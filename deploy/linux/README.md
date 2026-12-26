@@ -123,8 +123,7 @@ it.
 
 ## Check
 
-`deploy/linux/ci-install-check.sh` runs in CI on a real systemd host, x86_64 and aarch64
-(`host-install` jobs): the release build it picks matches the runner, install, a real operation
+`deploy/linux/ci-install-check.sh` ran in CI until 2026-12-26 (no CI now, AGENTS.md) on a real systemd host, x86_64 and aarch64: the release build it picks matches the runner, install, a real operation
 through the broker, recovery after `kill -9`, joining a hub with a piped code and a real
 operation through the hub and the link, an upgrade that keeps the config and the enrollment,
 recovery of the link, a revoke that leaves the link down with exit 2, the hub role on the same

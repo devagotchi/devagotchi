@@ -7,6 +7,7 @@
 # artifact for TARGET (default x86_64-unknown-linux-gnu), checks each archive against its
 # .sha256 and verifies its GitHub build attestation (gh attestation verify). Prints OUT_DIR,
 # ready for: install-devagotchi.sh --version main-<short> --artifact-dir OUT_DIR
+# Only for commits built before 2026-12-26: the workflow is deleted, so nothing builds newer ones.
 # Needs gh signed in with read access to the repository's Actions.
 set -euo pipefail
 commit=${1:?usage: fetch-main-build.sh COMMIT [TARGET] [OUT_DIR]}

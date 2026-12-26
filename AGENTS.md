@@ -35,8 +35,8 @@ These hold until he says otherwise. When he does, change this section in the sam
   [at the top of the work order](.ai/poam.md#the-goal), row 330.
 - **Organize first.** The code, the screens and the notes reach their right folders before anything
   is compiled. A build is not a step toward organizing, and not evidence of it.
-- **No CI until there is a real product.** Nothing runs on a push or a pull request; the
-  release workflows left start only from a version tag. Add none. Run checks locally and name the ones
+- **No CI until there is a real product.** No repository has a workflow: all were
+  deleted on 2026-12-26 at his word and are not kept for later. Add none. Run checks locally and name the ones
   not run. Older documents that wait for CI or a nightly run describe how it was.
 - **Nothing is legacy.** Every document and every piece of code is part of the one product: read it
   whole, then move it to its place or fold it in. Never delete or file it away as unused
